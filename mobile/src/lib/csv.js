@@ -3,8 +3,9 @@
 // helpers, tested in csv.test.js.
 import { allExtras } from './foodExtras.js';
 import { addCustomExercise, nextId } from './data.js';
+import { cleanCardio } from './setPlan.js';
 
-export const CSV_HEADER = ['date', 'workout', 'exercise', 'muscle_group', 'set', 'weight_kg', 'reps', 'rpe'];
+export const CSV_HEADER = ['date', 'workout', 'exercise', 'muscle_group', 'set', 'weight_kg', 'reps', 'rpe', 'each_side'];
 const LB = 0.45359237;
 
 // A cell a spreadsheet would run as a formula (=, +, -, @, or a tab/CR
@@ -26,13 +27,24 @@ export function toCsv(data) {
   for (const w of workouts) {
     for (const s of w.sets) {
       const e = ex.get(s.exercise_id);
-      rows.push([w.log_date, w.notes || w.workout_type, e?.name || 'Exercise', e?.muscle_group || '', s.set_number, s.weight_kg ?? '', s.reps ?? '', s.rpe ?? '']);
+      rows.push([w.log_date, w.notes || w.workout_type, e?.name || 'Exercise', e?.muscle_group || '', s.set_number, s.weight_kg ?? '', s.reps ?? '', s.rpe ?? '', s.per_side === true ? 'yes' : '']);
     }
   }
   return rowsToCsv(rows);
 }
 
 const rowsToCsv = (rows) => rows.map((r) => r.map(cell).join(',')).join('\n') + '\n';
+
+/** Cardio sessions, one row each: minutes, speed, incline and distance
+ * (distance is speed x time when it wasn't typed). */
+export function cardioCsv(data) {
+  const rows = [...data.workouts].filter((w) => w.workout_type === 'cardio').sort((a, b) => (a.log_date === b.log_date ? a.id - b.id : a.log_date < b.log_date ? -1 : 1));
+  return rowsToCsv([['date', 'session', 'minutes', 'speed_kmh', 'incline_pct', 'distance_km', 'effort'], ...rows.map((w) => {
+    /** @type {{ speed_kmh?: number, incline_pct?: number, distance_km?: number }} */
+    const c = cleanCardio(w.cardio, w.duration_min) || {};
+    return [w.log_date, w.notes || 'Cardio', w.duration_min ?? '', c.speed_kmh ?? '', c.incline_pct ?? '', c.distance_km ?? '', w.session_rpe ?? ''];
+  })]);
+}
 
 /** Weigh-ins and measurements, one row per day. */
 export function bodyCsv(data) {
@@ -142,7 +154,9 @@ export function readWorkoutCsv(text, { unit = 'kg' } = {}) {
     const key = `${date}|${label}`;
     if (!groups.has(key)) groups.set(key, { date, label, sets: [] });
     const rpe = num(at(r, src.rpe));
-    groups.get(key).sets.push({ exercise, weightKg: weight == null ? 0 : Math.round(weight * 100) / 100, reps: Math.round(reps), rpe: rpe >= 1 && rpe <= 10 ? rpe : null });
+    // Our own export says which sets were reps each side.
+    const side = src.key === 'fitness-os' && String(at(r, 'each_side') || '').trim().toLowerCase() === 'yes';
+    groups.get(key).sets.push({ exercise, weightKg: weight == null ? 0 : Math.round(weight * 100) / 100, reps: Math.round(reps), rpe: rpe >= 1 && rpe <= 10 ? rpe : null, ...(side ? { perSide: true } : {}) });
   }
   const workouts = [...groups.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
   return { source: src.label, workouts, skipped };
@@ -198,7 +212,7 @@ export function applyImport(data, preview) {
       const exerciseId = idOf.get(s.exercise.toLowerCase());
       const n = (counts.get(exerciseId) || 0) + 1;
       counts.set(exerciseId, n);
-      return { id: sid++, exercise_id: exerciseId, set_number: n, reps: s.reps, weight_kg: s.weightKg, rpe: s.rpe };
+      return { id: sid++, exercise_id: exerciseId, set_number: n, reps: s.reps, weight_kg: s.weightKg, rpe: s.rpe, ...(s.perSide ? { per_side: true } : {}) };
     });
     return {
       id: wid++, log_date: w.date, workout_type: 'gym', duration_min: null, notes: w.label, session_rpe: null, is_deload: false,

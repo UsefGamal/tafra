@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.175',
+    items: [
+      { icon: 'dumbbell', text: 'Pyramid sets: give each set in your plan its own reps and rest, like 12, 10, 8. The workout follows them.' },
+      { icon: 'check', text: 'One-arm and one-leg moves say "each side", and kg lifted counts both sides. Change it per exercise.' },
+      { icon: 'chart', text: 'Cardio logs speed, incline and distance (worked out from speed and minutes if left empty).' },
+    ],
+  },
+  {
     version: '1.1.174',
     items: [
       { icon: 'trend', text: 'Stats > Strength shows Lift balance: your main lifts side by side, with a plain line when one is behind.' },
