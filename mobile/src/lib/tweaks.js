@@ -35,7 +35,7 @@ export function applyTweaks(day, tweaks) {
         ...paired,
         orig: i,
         sets: ex.sets + (t.extra[i] || 0),
-        ...(swapped ? { name: swapped, swapped_from: ex.name, video: null, note: null, alternative: null } : {}),
+        ...(swapped ? { name: swapped, swapped_from: ex.name, video: null, note: null, alternative: null, backup: null } : {}),
       };
     }),
   };

@@ -283,6 +283,19 @@ const withRanks = (d) => {
 };
 
 /** Start today's session on /workout (or the first one on a rest day). */
+// openGym gaps 1, 2, 4: rotation mode on; the first session's first move with a planned backup; linear rule.
+const rotationOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), plan_mode: 'rotation' } } });
+const withBackup = (d) => ({
+  ...d,
+  program: { ...d.program, blocks: d.program.blocks.map((b, i) => {
+    if (i !== 0) return b;
+    const first = (b.sessions || [])[0];
+    if (!first) return b;
+    const list = (b.overrides?.[first.key] || first.exercises).map((x, j) => (j === 0 ? { ...x, backup: 'Goblet Squat', progression: 'linear' } : x));
+    return { ...b, overrides: { ...(b.overrides || {}), [first.key]: list } };
+  }) },
+});
+const linearPlan = (d) => ({ ...d, program: { ...d.program, blocks: d.program.blocks.map((b, i) => (i === 0 ? { ...b, progression: 'linear' } : b)) } });
 const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
   if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
@@ -763,6 +776,14 @@ export const STATES = [
     },
     check: (p) => p.getByText(en['swap.noneSafe'].replace('{name}', 'Mountain Climbers')).waitFor(),
   },
+  // openGym gaps 1, 2, 4 (Dec 2026): rotation mode, progression rule per plan and move, planned backup.
+  { name: 'plan: my week in rotation', route: '/plan', data: rotationOn, act: async (p) => { await btnNamed(p, en['more.label']).first().click(); await p.getByRole('button', { name: new RegExp(en['plan.opt.week']) }).first().click(); }, check: (p) => p.getByText(en['week.modeRotationNote']).waitFor() },
+  { name: 'start: rotation on a weekday rest day', route: '/workout', data: rotationOn, check: (p) => p.getByRole('button', { name: /^Start / }).first().waitFor() },
+  { name: 'plan: edit with backup and rule', route: '/plan', data: (d) => withBackup(rotationOn(d)), act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.locator('details.ex-more summary').first().click(); }, check: (p) => p.getByText(en['backup.label']).first().waitFor() },
+  { name: 'workout: backup offered', route: '/workout', data: (d) => withBackup(rotationOn(d)), act: (p) => startSession(p), check: (p) => p.getByRole('button', { name: /^Machine taken\? Use / }).first().waitFor() },
+  { name: 'workout: linear rule reason', route: '/workout', data: (d) => linearPlan(doneBefore(rotationOn(d))), act: (p) => startSession(p), check: (p) => p.locator('.reason', { hasText: /^Linear/ }).first().waitFor() },
+  { name: 'light: my week in rotation', route: '/plan', data: (d) => lightTheme(rotationOn(d)), act: async (p) => { await btnNamed(p, en['more.label']).first().click(); await p.getByRole('button', { name: new RegExp(en['plan.opt.week']) }).first().click(); }, check: (p) => p.getByText(en['week.modeRotationNote']).waitFor() },
+  { name: 'light: workout backup offered', route: '/workout', data: (d) => lightTheme(withBackup(rotationOn(d))), act: (p) => startSession(p), check: (p) => p.getByRole('button', { name: /^Machine taken\? Use / }).first().waitFor() },
   // openGym gaps 3, 5, 9: pyramid sets, reps each side, cardio by speed.
   { name: 'plan: pyramid sets and each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('button', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('button', { name: /^Reps each side/ }).first().click(); }, check: (p) => p.getByRole('group', { name: /^Reps and rest per set/ }).first().waitFor() },
   { name: 'workout: pyramid set, each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('button', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('button', { name: /^Reps each side/ }).first().click(); await p.evaluate(() => { window.location.hash = '#/workout'; }); await startSession(p); }, check: (p) => p.getByText(/each side/).first().waitFor() },

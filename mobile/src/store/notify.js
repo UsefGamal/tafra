@@ -89,7 +89,7 @@ export function watchReminders(content) {
     const today = todayISO();
     const done = doneFrom(d);
     const ahead = (xs) => [...xs].filter((x) => x.slice(0, 10) >= today).sort();
-    return JSON.stringify([d.settings?.notifications, d.settings?.times, d.settings?.streak_pauses, d.session_moves, d.evening_plan, d.program, ahead(done.workouts), ahead(done.meals)]);
+    return JSON.stringify([d.settings?.notifications, d.settings?.times, d.settings?.streak_pauses, d.settings?.training?.plan_mode, d.session_moves, d.evening_plan, d.program, ahead(done.workouts), ahead(done.meals)]);
   };
   let last = key(useData.getState().data);
   let timer = null;

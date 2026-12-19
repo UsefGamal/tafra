@@ -25,10 +25,11 @@ import { safeVideo } from '../lib/links.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js';
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
-import { activePlan } from '../lib/plan.js';
+import { activePlan, planRule } from '../lib/plan.js';
+import { backupFor } from '../lib/backup.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
 import { gearStep, gymList, isMachine, setStack, snapTarget, snapToStack, stackFor, stackMove, stackStep, stackSummary } from '../lib/gyms.js';
-import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, stepFor } from '../lib/progression.js';
+import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -378,7 +379,8 @@ export default function Workout() {
   const stackSig = stack ? stack.join(',') : '';
   const curStep = (stack && stackStep(stack, weight)) || gearStep(entry, settings, stepFor(entry, { barbell }));
 
-  // Double progression from earlier sessions (lib/progression.js).
+  // Double progression from earlier sessions (lib/progression.js), or the rule picked for the plan or this move.
+  const rule = ruleFor(ex, planRule(data));
   const target = useMemo(() => {
     if (!active || !ex || !exRow) return null;
     if (recovery) return null; // same loads as last time: no progression in a recovery week
@@ -391,7 +393,7 @@ export default function Workout() {
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
     // Pyramid sets: each set against its own reps; a first time reads set 1's.
     const plain = (isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
-      || progressionTarget(exForSet(ex, 0).reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
+      || progressionTarget(exForSet(ex, 0).reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
@@ -400,7 +402,7 @@ export default function Workout() {
     const easyBefore = Boolean(history[0] && data.workouts.find((w) => w.id === history[0].workoutId)?.easy);
     return snapTarget(afterComeback(plain, sessions, easyBefore), stack, lastTop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active?.id, ex?.name, exRow?.id, catalogue, stackSig, settings.db_step]);
+  }, [active?.id, ex?.name, exRow?.id, catalogue, rule, stackSig, settings.db_step]);
 
   // Prefill weight and reps whenever the exercise changes: the last set of
   // today, else the progression target, else last time's first set.
@@ -1019,6 +1021,9 @@ export default function Workout() {
               {x.note ? <div className="ex-note"><Icon name="info" className="icon" /> {x.note}</div> : null}
               {exerciseNote(data, x.name) ? <div className="ex-note"><Icon name="info" className="icon" /> {t('workout.yourNote', { note: exerciseNote(data, x.name) })}</div> : null}
               {target && work === 0 ? <div className={`reason ${target.kind}`}>{target.reason}</div> : null}
+              {x === ex && work === 0 && backupFor(x, { unsafe, inDay: day.exercises.map((e) => e.name) }) ? (
+                <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start', textAlign: 'start' }} onClick={() => swapToName(x.backup)}><Icon name="swap" /> {t('backup.use', { name: x.backup })}</button>
+              ) : null}
               {target?.kind === 'harder' && work === 0 ? <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={openSwap}>{t('workout.harder')}</button> : null}
               {warm.length ? (
                 <div className="warm-card" role="group" aria-label={t('warm.title')}>
