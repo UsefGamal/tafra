@@ -47,7 +47,34 @@ export function editExercise(data, key, training, index, changes) {
 export function swapExercise(data, key, training, index, name) {
   return withExercises(data, key, training, (list) => {
     const old = list[index];
-    list[index] = { name, sets: old.sets, reps: repsForSwap(old.reps, name), rest: old.rest, rest_sec: old.rest_sec, rir: old.rir, type: old.type, pair: old.pair, swapped_from: old.swapped_from || old.name };
+    list[index] = { name, sets: old.sets, reps: repsForSwap(old.reps, name), rest: old.rest, rest_sec: old.rest_sec, rir: old.rir, type: old.type, pair: old.pair, swapped_from: old.swapped_from || old.name, ...keepPicks(old, name) };
+    return list;
+  });
+}
+
+/** A swap keeps the slot's own progression rule and its backup (unless
+ * the backup is what came in). */
+function keepPicks(old, name) {
+  const out = {};
+  if (old.progression) out.progression = old.progression;
+  if (old.backup && old.backup !== name) out.backup = old.backup;
+  return out;
+}
+
+/** The planned backup for a slot (openGym gap 4): a name, or null to clear. */
+export function setBackup(data, key, training, index, name) {
+  return withExercises(data, key, training, (list) => {
+    const { backup, ...rest } = list[index];
+    list[index] = name && name !== rest.name ? { ...rest, backup: name } : rest;
+    return list;
+  });
+}
+
+/** The slot's own progression rule, or null to follow the plan's. */
+export function setProgression(data, key, training, index, rule) {
+  return withExercises(data, key, training, (list) => {
+    const { progression, ...rest } = list[index];
+    list[index] = rule ? { ...rest, progression: rule } : rest;
     return list;
   });
 }

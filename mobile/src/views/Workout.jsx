@@ -24,9 +24,10 @@ import { safeVideo } from '../lib/links.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js';
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
-import { activePlan } from '../lib/plan.js';
+import { activePlan, planRule } from '../lib/plan.js';
+import { backupFor } from '../lib/backup.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
-import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, stepFor } from '../lib/progression.js';
+import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -377,7 +378,7 @@ export default function Workout() {
     const step = stepFor(entry, { barbell });
     // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule: ruleFor(ex, planRule(data)) });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
@@ -975,6 +976,9 @@ export default function Workout() {
               {x.note ? <div className="ex-note"><Icon name="info" className="icon" /> {x.note}</div> : null}
               {exerciseNote(data, x.name) ? <div className="ex-note"><Icon name="info" className="icon" /> {t('workout.yourNote', { note: exerciseNote(data, x.name) })}</div> : null}
               {target && work === 0 ? <div className={`reason ${target.kind}`}>{target.reason}</div> : null}
+              {x === ex && work === 0 && backupFor(x, { unsafe, inDay: day.exercises.map((e) => e.name) }) ? (
+                <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start', textAlign: 'start' }} onClick={() => swapToName(x.backup)}><Icon name="swap" /> {t('backup.use', { name: x.backup })}</button>
+              ) : null}
               {target?.kind === 'harder' && work === 0 ? <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={openSwap}>{t('workout.harder')}</button> : null}
               {warm.length ? (
                 <div className="warm-card" role="group" aria-label={t('warm.title')}>

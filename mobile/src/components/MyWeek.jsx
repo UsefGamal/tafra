@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
 import { t } from '../lib/i18n.js';
-import { activeBlock, isWeekEdited, resetWeek, setWeekday, WEEKDAYS } from '../lib/plan.js';
+import { activeBlock, isWeekEdited, planRule, resetWeek, setPlanRule, setWeekday, WEEKDAYS } from '../lib/plan.js';
+import { RULES } from '../lib/progression.js';
+import { planMode, setPlanMode } from '../lib/rotation.js';
 
 /** Choose which session goes on each weekday, every week. */
 export default function MyWeek({ data, update, content, training, open = false }) {
@@ -17,10 +19,26 @@ export default function MyWeek({ data, update, content, training, open = false }
   };
   // Start the list on the person's week start.
   const order = data.profile?.week_start === 'mon' ? [...WEEKDAYS.slice(1), WEEKDAYS[0]] : WEEKDAYS;
+  const mode = planMode(data);
+  const rotation = training.rotation || null;
+  const labelOf = (key) => training.program.find((p) => p.key === key)?.label || key;
+  const rule = planRule(data);
   return (
     <details className="card more" open={open || undefined}>
       <summary>{t('week.myWeek')}</summary>
-      <p className="muted small" style={{ margin: '8px 0' }}>{t('week.myWeekNote')}</p>
+      <div className="seg" role="group" aria-label={t('week.mode')} style={{ marginTop: 8 }}>
+        {['weekdays', 'rotation'].map((m) => (
+          <button key={m} type="button" aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => update((d) => setPlanMode(d, m))}>{t(m === 'rotation' ? 'week.modeRotation' : 'week.modeWeekdays')}</button>
+        ))}
+      </div>
+      <p className="muted small" style={{ margin: '8px 0' }}>{t(mode === 'rotation' ? 'week.modeRotationNote' : 'week.modeWeekdaysNote')}</p>
+      {rotation ? (
+        <>
+          <p className="small" style={{ margin: '0 0 4px' }}>{t('week.rotationNext', { label: labelOf(rotation.order[rotation.anchor]) })}</p>
+          <p className="muted small" style={{ margin: '0 0 8px' }}>{t('week.rotationOrder', { order: rotation.order.map(labelOf).join(' · ') })}</p>
+        </>
+      ) : null}
+      <p className="muted small" style={{ margin: '8px 0' }}>{t(mode === 'rotation' ? 'week.rotationWeekNote' : 'week.myWeekNote')}</p>
       <div className="stack" style={{ gap: 8 }}>
         {order.map((day) => (
           <label key={day} className="field" style={{ margin: 0 }}>
@@ -33,6 +51,13 @@ export default function MyWeek({ data, update, content, training, open = false }
         ))}
       </div>
       {refused ? <p className="small" role="alert" style={{ margin: '8px 0 0', color: 'var(--warn)' }}>{t('week.needOneDay')}</p> : null}
+      <label className="field" style={{ margin: '12px 0 0' }}>
+        <span>{t('prog.planRule')}</span>
+        <select value={rule} onChange={(e) => update((d) => setPlanRule(d, e.target.value))}>
+          {RULES.map((r) => <option key={r} value={r}>{t(`prog.${r}`)}</option>)}
+        </select>
+      </label>
+      <p className="muted small" style={{ margin: '6px 0 0' }}>{t('prog.planRuleNote')}</p>
       {isWeekEdited(data, content) ? (
         <button type="button" className="btn ghost small" style={{ marginTop: 10 }} onClick={() => update((d) => resetWeek(d, content))}>{t('week.reset')}</button>
       ) : null}

@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.174',
+    items: [
+      { icon: 'calendar', text: 'Rotation mode (Plan > My week): today is the next session after the last one you did. Rest when you like.' },
+      { icon: 'dumbbell', text: 'Choose how weights go up, for the plan or one move: double, linear, Greyskull, triple or add time.' },
+      { icon: 'swap', text: 'Pick a backup for a move on Plan > Edit. Machine taken? One tap swaps it in, same sets and reps.' },
+    ],
+  },
+  {
     version: '1.1.173',
     items: [
       { icon: 'camera', text: 'Every move now shows a real person: gym lifts, warm-ups, stretches, yoga and boxing. No more drawings or icons.' },
