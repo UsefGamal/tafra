@@ -131,7 +131,7 @@ export async function readSetHeartRate(now = Date.now()) {
   for (const w of workoutsWantingHr(useData.getState().data, now)) {
     try {
       const { samples } = await Health.readHeartRate({ start: w.started_at, end: w.finished_at });
-      useData.getState().update((d) => applyHeartRate(d, w.id, samples || []));
+      useData.getState().update((d) => applyHeartRate(d, w.id, samples || [], now));
       if (useData.getState().data.workouts.find((x) => x.id === w.id)?.hr_avg != null) found += 1;
     } catch {
       return found; // not allowed or not supported: try again next sync

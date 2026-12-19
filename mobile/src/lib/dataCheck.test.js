@@ -59,7 +59,7 @@ test('an upgrade keeps the hash: v1 to current, twice, a backup round trip, and 
   assert.notEqual(dataHash(ticked), dataHash(emptyData(content)));
   // Heart rate read from Health Connect later (lib/heartRate.js) is filled in by itself.
   const done = { ...emptyData(content), workouts: [{ id: 1, log_date: day, sets: [{ id: 1, exercise_id: 1, reps: 5, weight_kg: 60 }] }] };
-  const withHr = { ...done, workouts: [{ ...done.workouts[0], hr_avg: 130, hr_max: 170, hr_tries: 1, sets: [{ ...done.workouts[0].sets[0], hr_avg: 131, hr_max: 168 }] }] };
+  const withHr = { ...done, workouts: [{ ...done.workouts[0], hr_avg: 130, hr_max: 170, hr_partial: true, hr_next: 5, sets: [{ ...done.workouts[0].sets[0], hr_avg: 131, hr_max: 168 }] }] };
   assert.equal(dataHash(withHr), dataHash(done));
 });
 

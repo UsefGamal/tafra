@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import * as D from './data.js';
-import { applyHeartRate, heartRateOf, LOOK_FOR_MS, MAX_SET_WINDOW_MS, MAX_TRIES, setHrOn, setWindows, workoutsWantingHr, workoutWindow } from './heartRate.js';
+import { applyHeartRate, heartRateOf, LOOK_FOR_MS, MAX_SET_WINDOW_MS, RETRY_MS, SETTLE_MS, setHrOn, setWindows, workoutsWantingHr, workoutWindow } from './heartRate.js';
 import { content } from './testContent.js';
 
 const T0 = new Date('2026-12-19T07:00:00').getTime();
@@ -80,39 +80,59 @@ test('no samples in the workout means no heart rate', () => {
   assert.equal(heartRateOf(data.workouts[0], undefined), null);
 });
 
-test('heart rate is filled in once; a set without samples gets nothing', () => {
+test('heart rate is filled in; once it covers the last set it is left alone', () => {
   const { data, id } = workoutWith([5, 20]);
-  const out = applyHeartRate(data, id, [sample(2, 110), sample(4, 130)]);
+  const out = applyHeartRate(data, id, [sample(2, 110), sample(4, 130), sample(19, 120)]);
   const w = out.workouts[0];
   assert.equal(w.hr_avg, 120);
   assert.equal(w.hr_max, 130);
   assert.equal(w.sets[0].hr_avg, 120);
   assert.equal(w.sets[0].hr_max, 130);
-  assert.equal('hr_avg' in w.sets[1], false);
-  assert.equal(applyHeartRate(out, id, [sample(2, 180)]), out, 'already done: left alone');
+  assert.equal(w.sets[1].hr_avg, 120);
+  assert.equal('hr_partial' in w, false);
+  assert.equal(applyHeartRate(out, id, [sample(2, 180)]), out, 'read in full: left alone');
   assert.equal(data.workouts[0].hr_avg, undefined, 'input not changed');
 });
 
-test('a read with nothing counts a try, and the workout is given up on after a few', () => {
-  const { data, id } = workoutWith([5]);
-  const now = T0 + 60 * MIN;
-  assert.deepEqual(workoutsWantingHr(data, now).map((w) => w.id), [id]);
-  let d = data;
-  for (let i = 0; i < MAX_TRIES; i += 1) d = applyHeartRate(d, id, []);
-  assert.equal(d.workouts[0].hr_tries, MAX_TRIES);
-  assert.deepEqual(workoutsWantingHr(d, now), []);
-  const found = applyHeartRate(applyHeartRate(data, id, []), id, [sample(3, 120)]);
-  assert.equal('hr_tries' in found.workouts[0], false, 'tries cleared once found');
+test('part of the workout shows, and is read again later and replaced', () => {
+  const { data, id } = workoutWith([5, 20]);
+  const now = T0 + 40 * MIN + SETTLE_MS;
+  const part = applyHeartRate(data, id, [sample(2, 110), sample(4, 130)], now);
+  const w = part.workouts[0];
+  assert.equal(w.hr_avg, 120);
+  assert.equal(w.hr_partial, true);
+  assert.equal(w.hr_next, now + RETRY_MS);
+  assert.equal('hr_avg' in w.sets[1], false, 'the watch has not sent the second set yet');
+  assert.deepEqual(workoutsWantingHr(part, now + MIN), [], 'not again straight away');
+  assert.deepEqual(workoutsWantingHr(part, now + RETRY_MS).map((x) => x.id), [id]);
+  const full = applyHeartRate(part, id, [sample(2, 100), sample(4, 120), sample(18, 140)], now + RETRY_MS).workouts[0];
+  assert.equal(full.hr_avg, 120);
+  assert.equal(full.sets[0].hr_avg, 110);
+  assert.equal(full.sets[1].hr_avg, 140);
+  assert.equal('hr_partial' in full || 'hr_next' in full, false);
 });
 
-test('only recent finished workouts with real times are read, and only when on', () => {
+test('a read with nothing waits before the next try, and every open of the app does not count', () => {
+  const { data, id } = workoutWith([5]);
+  const now = T0 + 40 * MIN + SETTLE_MS;
+  assert.deepEqual(workoutsWantingHr(data, now).map((w) => w.id), [id]);
+  const d = applyHeartRate(data, id, [], now);
+  assert.equal(d.workouts[0].hr_next, now + RETRY_MS);
+  assert.equal(d.workouts[0].hr_avg, undefined);
+  assert.deepEqual(workoutsWantingHr(d, now + RETRY_MS - 1), []);
+  assert.deepEqual(workoutsWantingHr(d, now + RETRY_MS).map((w) => w.id), [id]);
+});
+
+test('only workouts that ended a while ago (not too long ago) with real times are read, and only when on', () => {
   const { data, id } = workoutWith([5]);
   const end = T0 + 40 * MIN;
+  assert.deepEqual(workoutsWantingHr(data, end + SETTLE_MS - 1), [], 'the watch may not have sent it yet');
   assert.deepEqual(workoutsWantingHr(data, end + LOOK_FOR_MS).map((w) => w.id), [id]);
   assert.deepEqual(workoutsWantingHr(data, end + LOOK_FOR_MS + 1), [], 'too long ago');
-  assert.deepEqual(workoutsWantingHr(workoutWith([5], 40, false).data, end + MIN), [], 'switched off');
+  const later = end + SETTLE_MS;
+  assert.deepEqual(workoutsWantingHr(workoutWith([5], 40, false).data, later), [], 'switched off');
   const imported = { ...data, workouts: data.workouts.map((w) => ({ ...w, imported: true })) };
-  assert.deepEqual(workoutsWantingHr(imported, end + MIN), [], 'imported history');
+  assert.deepEqual(workoutsWantingHr(imported, later), [], 'imported history');
   const logged = { ...data, workouts: data.workouts.map((w) => ({ ...w, started_at: null })) };
-  assert.deepEqual(workoutsWantingHr(logged, end + MIN), [], 'logged session without times');
+  assert.deepEqual(workoutsWantingHr(logged, later), [], 'logged session without times');
 });
