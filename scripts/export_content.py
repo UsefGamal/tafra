@@ -20,7 +20,6 @@ from content import (  # noqa: E402
     challenges,
     cooldown_stretches,
     eating_out_guide,
-    exercise_drawings,
     exercise_photos,
     exercise_targets,
     fitness_test,
@@ -35,6 +34,8 @@ from content import (  # noqa: E402
     meal_library,
     meal_plan,
     milestones,
+    move_clips,
+    move_photos,
     progressions,
     recovery_program,
     routines,
@@ -85,7 +86,6 @@ def build_content() -> dict:
                 "cardio_alternatives": cardio_program.ALTERNATIVES,
                 "guided": guided_sessions.GUIDED_SESSIONS,
                 "other_sports": guided_sessions.OTHER_SPORTS,
-                "yoga_poses": guided_sessions.YOGA_POSES,
                 "intervals": {
                     "moves": interval_program.INTERVAL_MOVES,
                     "preset_moves": interval_program.PRESET_MOVES,
@@ -96,14 +96,14 @@ def build_content() -> dict:
                 ],
                 "progressions": progressions.LADDERS,
                 "fitness_test": {"every_days": fitness_test.EVERY_DAYS, "items": fitness_test.ITEMS, "mobility": fitness_test.MOBILITY, "guide": fitness_test.GUIDE, "norms": fitness_test.NORMS, "levels": fitness_test.LEVELS},
-                "exercise_photos": {**guided_sessions.GUIDED_PHOTOS, **exercise_photos.EXERCISE_PHOTOS},
-                # Drawn pictures where no photo fits (content/exercise_drawings.py).
-                "exercise_drawings": {
-                    "credit": exercise_drawings.REPDB_CREDIT,
-                    "files": exercise_drawings.EXERCISE_DRAWINGS,
-                    "timed": exercise_drawings.TIMED_LINE_PICTURES,
-                    "art": exercise_drawings.MOVE_ART,
-                },
+                "exercise_photos": {**move_photos.MOVE_DB_PHOTOS, **guided_sessions.GUIDED_PHOTOS, **exercise_photos.EXERCISE_PHOTOS},
+                # Real photos for every other move (content/move_photos.py).
+                "move_photos": move_photos.MOVE_PHOTOS,
+                "move_photographers": move_photos.PHOTOGRAPHERS,
+                "timed_photos": move_photos.TIMED_LINE_PHOTOS,
+                # Looping clips that win over the photo (content/move_clips.py).
+                "move_clips": move_clips.MOVE_CLIP_KEYS,
+                "move_videographers": move_clips.VIDEOGRAPHERS,
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,
                     "stretches": [

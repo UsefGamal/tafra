@@ -44,6 +44,8 @@ test('every plan exercise with a mapping points at a real name in our content', 
   const lines = [];
   JSON.stringify(content.training, (k, v) => { if ((k === 'warmup' || k === 'cooldown') && Array.isArray(v)) lines.push(...v.filter((x) => typeof x === 'string')); return v; });
   Object.entries(content.training.home_alternates).forEach(([k, v]) => lines.push(k, ...v));
+  // Recovery lines ("Easy walk, {n} min"), as Follow along names them.
+  Object.values(content.training.recovery.lines).forEach((l) => lines.push(l.replace('{n}', '5')));
   for (const l of lines) { ours.add(l); ours.add(moveName(l)); }
   // Guided sessions' moves, as the follow-along names them, both versions.
   for (const g of Object.values(content.training.guided)) {

@@ -43,7 +43,7 @@ export default function ExerciseDetail() {
     .filter((r) => r.x);
   const photo = ex && catalogue ? entryFor(ex.name, content.training, catalogue.byId) : null;
   const target = targetFor(ex.name, plan, photo);
-  // No photo: a RepDB drawing or one of ours (Tibia Wall, Y-Bench), if any.
+  // No catalogue photo: the move's own photo (content/move_photos.py), if any.
   const drawn = ex && !photo ? pictureFor(ex.name, content.training, catalogue?.byId) : null;
   const video = inPlan.map((r) => safeVideo(r.x.video)).find(Boolean);
 

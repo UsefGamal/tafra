@@ -28,9 +28,10 @@ runs:
         python-version: "3.12"
 
     # Pillow shrinks the bundled exercise photos to WebP (about half the size).
+    # imageio-ffmpeg brings an ffmpeg binary for the move clips.
     - name: Install Pillow
       shell: bash
-      run: pip install pillow==12.3.0
+      run: pip install pillow==12.3.0 imageio-ffmpeg==0.8.2
 
     # The photos only change when content/exercise_photos.py pins a new
     # dataset commit, so keep the converted set between runs.
@@ -39,12 +40,19 @@ runs:
         path: mobile/public/exercise-db
         key: exercise-db-${{ hashFiles('content/exercise_photos.py', 'scripts/fetch_exercise_photos.py') }}
 
-    # RepDB drawings for moves with no photo (about 30 small WebP files);
-    # they change only when content/exercise_drawings.py changes.
+    # Pexels photos for moves the dataset doesn't show (about 50 WebP files);
+    # they change only when content/move_photos.py changes.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: mobile/public/exercise-art
-        key: exercise-art-${{ hashFiles('content/exercise_drawings.py', 'scripts/fetch_exercise_drawings.py') }}
+        path: mobile/public/move-photos
+        key: move-photos-${{ hashFiles('content/move_photos.py', 'scripts/fetch_move_photos.py') }}
+
+    # Looping move clips (about 26 animated WebP files, ~6 MB), made from
+    # Pexels videos; they change only when content/move_clips.py changes.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: mobile/public/move-clips
+        key: move-clips-${{ hashFiles('content/move_clips.py', 'scripts/fetch_move_clips.py') }}
 
     # Meal photos come from Wikimedia Commons, which limits request rates.
     # Each run starts from the last run's set, fetches what is missing for

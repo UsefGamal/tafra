@@ -1,6 +1,0 @@
-Yoga pose pictures for the Yoga flow session.
-
-From the Yoga API by Alexandre C. (https://github.com/alexcumplido/yoga-api),
-its red-style images, which that project licenses as CC0 (public domain).
-Only the CC0 images are used here; the API's pink and green images are
-Flaticon assets with other terms and are not included.

@@ -1,7 +1,7 @@
 {
   "name": "fitness-os-mobile",
   "private": true,
-  "version": "1.1.172",
+  "version": "1.1.173",
   "type": "module",
   "description": "Tafra, the offline training and meal plan app for Android. Data stays on the phone.",
   "scripts": {
@@ -21,7 +21,7 @@
     "e2e:monkey": "npm run build && node e2e/monkey.mjs",
     "e2e:journeys": "npm run content && VITE_FAKE_FS=1 vite build --outDir dist-device && node e2e/journeys.mjs",
     "build:mobile": "npm run photos && npm run build && cap sync android",
-    "photos": "python3 ../scripts/fetch_exercise_photos.py public/exercise-db && python3 ../scripts/fetch_exercise_drawings.py public/exercise-art && python3 ../scripts/fetch_meal_photos.py public/meal-photos"
+    "photos": "python3 ../scripts/fetch_exercise_photos.py public/exercise-db && python3 ../scripts/fetch_move_photos.py public/move-photos && python3 ../scripts/fetch_move_clips.py public/move-clips && python3 ../scripts/fetch_meal_photos.py public/meal-photos"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "8.0.1",

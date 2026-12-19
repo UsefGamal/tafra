@@ -1,8 +1,8 @@
-// Screenshots for move pictures (Dec 2026; not part of CI): Follow along's
-// list and playing screen with a RepDB drawing, a photo and one of our own
-// drawings, the Plan's warm-up list, and the credit in Settings > About.
+// Screenshots for move photos (Dec 2026; not part of CI): Follow along's list
+// and playing screen for a warm-up, boxing, yoga and a home session, the
+// Plan's warm-up list, and the photo credits in Settings > About.
 //   node e2e/shot-move-pictures.mjs <out dir> [port]   (with vite preview running,
-//   dist/exercise-db and dist/exercise-art in place: npm run photos, then build)
+//   dist/exercise-db and dist/move-photos in place: npm run photos, then build)
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import en from '../src/i18n/en.js';
@@ -15,14 +15,16 @@ const CONTENT = JSON.parse(readFileSync(new URL('../src/content.json', import.me
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME || '/opt/pw-browsers/chromium' });
 const ulppl = (d) => startRoutine(d, CONTENT, 'ul-ppl', '2026-11-01');
 const play = async (p) => { await p.getByRole('button', { name: /^Start / }).click(); await p.waitForTimeout(500); };
-const nextUntil = async (p, sel) => {
-  for (let i = 0; i < 10 && !(await p.locator(sel).count()); i++) { await p.getByRole('button', { name: en['aria.next'] }).click(); await p.waitForTimeout(250); }
+const nextTo = (src) => async (p) => {
+  await play(p);
+  for (let i = 0; i < 12 && !(await p.locator(`.timer-full .move-pic img[src*="${src}"]`).count()); i++) { await p.getByRole('button', { name: en['aria.next'] }).click(); await p.waitForTimeout(250); }
 };
 const SHOTS = [
   ['1-follow-list', '/follow?src=warmup:upper', ulppl, null],
-  ['2-follow-walk-drawing', '/follow?src=warmup:upper', ulppl, play],
-  ['3-follow-wall-slide-own', '/follow?src=warmup:upper', ulppl, async (p) => { await play(p); await nextUntil(p, '.timer-full .move-pic.art'); }],
-  ['4-follow-photo', '/follow?src=warmup:full_a', (d) => d, async (p) => { await play(p); await nextUntil(p, '.timer-full .move-pic.photo'); }],
+  ['2-follow-warmup', '/follow?src=warmup:upper', ulppl, play],
+  ['3-follow-boxing', '/follow?src=guided:boxing.1', (d) => d, nextTo('move-clips/straight')],
+  ['4-follow-yoga', '/follow?src=guided:yoga.1', (d) => d, nextTo('move-clips/warrior-1')],
+  ['4b-yoga-list', '/follow?src=guided:yoga.1', (d) => d, null],
   ['5-plan-warmup', '/plan', ulppl, async (p) => { await p.locator('details.warm-more summary').first().click(); await p.waitForTimeout(400); await p.locator('details.warm-more').first().scrollIntoViewIfNeeded(); }],
   ['6-about-credit', '/settings/about', (d) => d, async (p) => { await p.getByText(en['about.pictures']).scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 200)); }],
 ];

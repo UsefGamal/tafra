@@ -87,17 +87,3 @@ def test_photos_only_name_moves_we_play():
                 moves.add(_move(line.split(" | ")[0]))
                 moves.add(_move(_low(line)))
     assert set(GUIDED_PHOTOS) <= moves, sorted(set(GUIDED_PHOTOS) - moves)
-
-
-
-def test_yoga_pose_files_exist_and_name_moves_we_play():
-    from pathlib import Path
-
-    from content.guided_sessions import YOGA_POSES
-
-    folder = Path(__file__).resolve().parent.parent / "mobile" / "public" / "yoga-poses"
-    moves = {_move(line.split(" | ")[0]) for s in GUIDED_SESSIONS.values() for d in s["drills"] for line in _lines(s, d)}
-    assert set(YOGA_POSES) <= moves, sorted(set(YOGA_POSES) - moves)
-    for f in set(YOGA_POSES.values()):
-        svg = (folder / f"{f}.svg").read_text(encoding="utf-8")
-        assert "<script" not in svg.lower() and "href" not in svg.lower(), f

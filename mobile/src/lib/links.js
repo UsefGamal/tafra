@@ -26,12 +26,12 @@ export const RELEASES_URL = 'https://github.com/UsefGamal/fitness-os/releases/la
 /** Tafra's Google Play page (PLAY-1). Like RELEASES_URL, only opened on a tap. */
 export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.usefgamal.fitnessos';
 
-/** RepDB, whose drawings show moves the photos don't (credit asked for by
- * its licence, content/exercise_drawings.py). Only opened on a tap. */
-export const REPDB_URL = 'https://repdb.co';
+/** Pexels, where the photos of moves the dataset doesn't show come from
+ * (content/move_photos.py). Only opened on a tap. */
+export const PEXELS_URL = 'https://www.pexels.com';
 
 // The only pages outside the app a fixed button may open.
-const OUTSIDE = new Set([RELEASES_URL, PLAY_URL, REPDB_URL]);
+const OUTSIDE = new Set([RELEASES_URL, PLAY_URL, PEXELS_URL]);
 
 /** The URL when it is exactly one of the app's own outside pages, else null. */
 export function safeOutside(url) {

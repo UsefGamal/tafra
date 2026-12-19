@@ -7,7 +7,7 @@ import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock
 import Icon from '../components/Icon.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
-import { fromPlay, REPDB_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
+import { fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
 import InstallGuide from '../components/InstallGuide.jsx';
 import HelpPage from '../components/HelpPage.jsx';
 import PrivacyPage from '../components/PrivacyPage.jsx';
@@ -600,7 +600,7 @@ export default function Settings() {
       <div className="section-label">{t('about.pictures')}</div>
       <div className="list">
         <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
-        <a className="list-row" href={safeOutside(REPDB_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{content.training.exercise_drawings?.credit}</div><div className="meta">{t('about.drawingsNote')}</div></div><Icon name="chev" className="icon chev" /></a>
+        <a className="list-row" href={safeOutside(PEXELS_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.movePhotos')}</div><div className="meta">{t('about.movePhotosNote', { names: [...new Set([...(content.training.move_photographers || []), ...(content.training.move_videographers || [])])].sort().join(', ') })}</div></div><Icon name="chev" className="icon chev" /></a>
       </div>
       </>) : null}
     </div>

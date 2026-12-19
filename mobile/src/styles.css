@@ -48,7 +48,6 @@
      caution colour (failure sets, effort, lifts going down), never food. */
   --guava: #ff6b9d;
   --nile: #60a5fa;
-  --art-bg: #dff1fc; /* RepDB drawings' own sky-blue ground, so a drawing fills its frame */
   --blue: var(--nile);
   /* Muscle-group tag colours (TAG-1): small tags only, never buttons or big
      areas. Legs green, Chest coral, Back nile, Shoulders violet, Arms sun,
@@ -121,7 +120,6 @@
   --hair: 0.5px solid rgba(30, 45, 35, 0.22);
   --guava: #b0225f;
   --nile: #1d5fc4;
-  --art-bg: #dff1fc; /* RepDB drawings' own sky-blue ground, so a drawing fills its frame */
   --blue: var(--nile);
   --coral: #b4441a;
   --violet: #6236c9;
@@ -542,25 +540,21 @@ details.more > summary::-webkit-details-marker { display: none; }
 
 /* Phase 10 */
 .timer-full.follow { gap: 12px; }
-/* Move pictures (lib/movePicture.js): photo, RepDB drawing or our own
-   drawing. Two poses swap every 1.5 s on the big picture. */
+/* Move pictures (lib/movePicture.js): a looping clip or a photo. Two photo
+   poses swap every 1.5 s on the big picture. */
 .move-pic { position: relative; overflow: hidden; background: var(--surface2); flex: none; }
 .move-pic.big { width: min(100%, 420px, 45dvh); aspect-ratio: 3 / 2; /* at most 30% of a short screen's height, so Pause and Stop stay on screen */ border-radius: var(--r-lg); }
 .move-pic.thumb { width: 56px; height: 42px; border-radius: var(--r-sm); }
 .move-pic > img, .move-pic > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .move-pic > img { object-fit: cover; }
-.move-pic.drawing { background: var(--art-bg); }
-.move-pic.drawing > img { object-fit: contain; }
-.move-pic.art { color: var(--text); }
 .move-pic .pose-end { opacity: 0; animation: pose-swap 3s steps(1, end) infinite; }
 @keyframes pose-swap { 50% { opacity: 1; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
 :root[data-motion="reduce"] .move-pic .pose-end { animation: none; }
-@media (prefers-reduced-motion: reduce) { .move-pic .pose-end { animation: none; } }
+/* A clip's loop sits over its still frame; Reduce motion keeps the still. */
+:root[data-motion="reduce"] .move-pic .clip-loop, :root.low-power .move-pic .clip-loop { display: none; }
+@media (prefers-reduced-motion: reduce) { .move-pic .pose-end { animation: none; } .move-pic .clip-loop { display: none; } }
 .warm-line { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.move-pic.follow-art { color: var(--deck-ink);
-  background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--m1) var(--deck-m1), transparent), transparent 70%), radial-gradient(80% 60% at 90% 45%, color-mix(in srgb, var(--m2) var(--deck-m2), transparent), transparent 70%), var(--deck-base); }
-.move-pic.follow-art > .deck-art { inset: 8%; width: 84%; height: 84%; z-index: 0; }
 .follow-name { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 700; text-align: center; padding: 0 16px; }
 .follow-line { text-align: center; padding: 0 24px; }
 .interval-run { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }

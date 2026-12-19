@@ -1,7 +1,8 @@
-// Which picture shows a move (Dec 2026): a free-exercise-db photo first,
-// then a RepDB drawing, then one of our own drawings (components/MoveArt.jsx),
-// and for a timed line ("5 min easy walk or bike") a picture of the activity.
-// Tables come from content/exercise_drawings.py. Pure, tested beside it.
+// Which picture shows a move (Dec 2026): every move shows a real person.
+// A short looping clip of the move (content/move_clips.py) first, then the
+// move's own photo (content/move_photos.py, Pexels), then a
+// free-exercise-db photo, and for a timed line ("5 min easy walk or bike")
+// a photo of the activity. Pure, tested beside it.
 
 import { entryFor, photoSrc, thumbOf } from './catalogue.js';
 import { moveName } from './followAlong.js';
@@ -17,44 +18,39 @@ function lookup(table, name) {
   return null;
 }
 
-/** A RepDB file name -> its bundled URL. */
-export const drawingSrc = (file) => `exercise-art/${file}.webp`;
+/** A move photo id -> its bundled URLs (scripts/fetch_move_photos.py). */
+export const movePhotoSrc = (id) => `move-photos/${id}.webp`;
+const movePhotoThumb = (id) => `move-photos/${id}-t.webp`;
+/** A clip key -> its loop (scripts/fetch_move_clips.py). */
+export const moveClipSrc = (key) => `move-clips/${key}.webp`;
+
+/** A free-exercise-db entry -> a picture. */
+const dbPicture = (entry) => ({ kind: 'photo', srcs: entry.photos.slice(0, 2).map(photoSrc), thumb: photoSrc(thumbOf(entry)), entry });
 
 /** The picture for a plan line or a move name, or null:
- *   { kind: 'photo', srcs, thumb, entry }   free-exercise-db (start, end)
- *   { kind: 'drawing', srcs, thumb }        RepDB (start, end, or one hold)
- *   { kind: 'art', art }                    our own drawing, by MoveArt key
- * `byId` is the loaded catalogue's map; without it photos are skipped and
- * the drawings still show. */
+ *   { kind: 'clip', srcs: [still, loop], thumb }   a looping clip
+ *   { kind: 'photo', srcs, thumb, entry? }   start (and end) pose
+ * `byId` is the loaded catalogue's map; without it only the move photos show. */
 export function pictureFor(line, training, byId) {
   if (!line) return null;
   const name = moveName(line) || line;
+  const clip = lookup(training?.move_clips, name);
+  if (clip) return { kind: 'clip', srcs: [`move-clips/${clip}-s.webp`, moveClipSrc(clip)], thumb: `move-clips/${clip}-t.webp` };
+  const own = lookup(training?.move_photos, name);
+  if (own) return { kind: 'photo', srcs: [movePhotoSrc(own)], thumb: movePhotoThumb(own) };
+  if (!byId) return null;
   const photos = training?.exercise_photos || {};
-  const drawn = training?.exercise_drawings || {};
-  if (byId) {
-    const mapped = lookup(photos, name);
-    const entry = (mapped && byId.get(mapped)) || entryFor(name, training, byId);
-    if (entry?.photos?.length) {
-      return { kind: 'photo', srcs: entry.photos.slice(0, 2).map(photoSrc), thumb: photoSrc(thumbOf(entry)), entry };
-    }
-  }
-  const files = lookup(drawn.files, name);
-  if (files?.length) {
-    const srcs = files.slice(0, 2).map(drawingSrc);
-    return { kind: 'drawing', srcs, thumb: srcs[0] };
-  }
-  const art = lookup(drawn.art, name);
-  if (art) return { kind: 'art', art };
+  const mapped = lookup(photos, name);
+  const entry = (mapped && byId.get(mapped)) || entryFor(name, training, byId);
+  if (entry?.photos?.length) return dbPicture(entry);
   // The activity named first wins: "15 min cycling. Brisk walk or ..." is a bike.
   const low = String(line).toLowerCase();
   if (!/\d\s*min\b/.test(low)) return null; // "Farmer's walk" is a move, not time
   let best = null;
-  for (const [pattern, pic] of drawn.timed || []) {
+  for (const [pattern, id] of training?.timed_photos || []) {
     const at = low.indexOf(pattern);
-    if (at >= 0 && (!best || at < best.at)) best = { at, pic };
+    if (at >= 0 && (!best || at < best.at)) best = { at, id };
   }
-  if (!best) return null;
-  if (best.pic.startsWith('art:')) return { kind: 'art', art: best.pic.slice(4) };
-  const src = drawingSrc(best.pic);
-  return { kind: 'drawing', srcs: [src], thumb: src };
+  const timed = best && byId.get(best.id);
+  return timed?.photos?.length ? dbPicture(timed) : null;
 }

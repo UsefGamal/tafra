@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.173',
+    items: [
+      { icon: 'camera', text: 'Every move now shows a real person: gym lifts, warm-ups, stretches, yoga and boxing. No more drawings or icons.' },
+      { icon: 'play', text: 'Many yoga poses, punches, jumping jacks and high knees play as short moving clips. Reduce motion keeps them still.' },
+    ],
+  },
+  {
     version: '1.1.172',
     items: [
       { icon: 'play', text: 'Six new sessions to follow along: Yoga flow, Shadow boxing, Core 15, Jump rope, Sweat 20 and Wake-up 10.' },

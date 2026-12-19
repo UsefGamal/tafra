@@ -968,7 +968,8 @@ export default {
   'about.pictures': 'Exercise pictures',
   'about.photos': 'Photos: free-exercise-db',
   'about.photosNote': 'Public domain.',
-  'about.drawingsNote': 'Drawings of moves the photos don\'t show. Opens their page in your browser.',
+  'about.movePhotos': 'More photos and clips: Pexels',
+  'about.movePhotosNote': 'Free to use. By {names}. Opens Pexels in your browser.',
   'about.reportNote': 'Versions, counts and recent errors only; nothing personal.',
 
   'mtag.Legs': 'Legs',

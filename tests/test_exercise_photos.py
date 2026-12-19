@@ -84,7 +84,9 @@ def test_commit_is_pinned():
 def test_build_writes_slim_index_and_photos(tmp_path):
     src = tmp_path / "src"
     (src / "dist").mkdir(parents=True)
-    ids = sorted(set(EXERCISE_PHOTOS.values()) | set(GUIDED_PHOTOS.values()))
+    from content.move_photos import MOVE_DB_PHOTOS, TIMED_LINE_PHOTOS
+
+    ids = sorted(set(EXERCISE_PHOTOS.values()) | set(GUIDED_PHOTOS.values()) | set(MOVE_DB_PHOTOS.values()) | {i for _, i in TIMED_LINE_PHOTOS})
     exercises = []
     for i, ex_id in enumerate(ids):
         images = []
