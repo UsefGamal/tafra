@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
+import { GymSettings } from '../components/GymPicker.jsx';
 import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock } from '../lib/homeLayout.js';
 import Icon from '../components/Icon.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
@@ -20,8 +21,7 @@ import * as D from '../lib/data.js';
 import { MODULES } from '../lib/data.js';
 import Stepper from '../components/Stepper.jsx';
 import { HAPTIC_LEVELS, hapticLevel, REWARD_LEVELS } from '../lib/rewards.js';
-import { clock, REST_CHOICES, setTraining, SOUND_SETS, TARGET_CHOICES, trainingSettings, VOLUMES } from '../lib/training.js';
-import { ALL_PLATES, BARS } from '../lib/plates.js';
+import { clock, REST_CHOICES, setTraining, SOUND_SETS, TARGET_CHOICES, trainingSettings, VOLUMES, WORKOUT_LAYOUTS } from '../lib/training.js';
 import { LEVELS } from '../lib/levels.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
 import { applyImport, bodyCsv, cardioCsv, CSV_MAX_BYTES, mealsCsv, previewImport, readWorkoutCsv, toCsv } from '../lib/csv.js';
@@ -747,6 +747,9 @@ function TrainingSettings({ data, update }) {
           <PickRow label={tr('set.restBig')} value={t.rest_compound} options={rest} onChange={(v) => set({ rest_compound: Number(v) })} />
           <PickRow label={tr('set.restSmall')} value={t.rest_isolation} options={rest} onChange={(v) => set({ rest_isolation: Number(v) })} />
           <Toggle on={t.auto_rest} onClick={() => set({ auto_rest: !t.auto_rest })} title={tr('set.autoRest')} />
+          <Toggle on={t.flash_rest === true} onClick={() => set({ flash_rest: t.flash_rest !== true })} title={tr('set.flashRest')} note={tr('set.flashRestNote')} />
+          <PickRow label={tr('set.workoutLayout')} value={t.workout_layout === 'list' ? 'list' : 'cards'} onChange={(v) => set({ workout_layout: v })}
+            options={WORKOUT_LAYOUTS.map((k) => [k, tr(`set.layout.${k}`)])} />
           <PickRow label={tr('set.targetLength')} value={t.target_min} onChange={(v) => set({ target_min: Number(v) })}
             options={TARGET_CHOICES.map((m) => [m, m ? tr('set.minutes', { n: m }) : tr('set.off')])} />
         </div>
@@ -762,6 +765,7 @@ function TrainingSettings({ data, update }) {
         <div className="list">
           <button type="button" className="list-row" onClick={() => navigate('/stats/fitness-test')}><Icon name="timer" /><div className="grow"><div>{tr('ftest.settingsRow')}</div><div className="meta">{tr('ftest.settingsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         </div>
+        <GymSettings />
         <EquipmentPicker />
       </Fold>
 
@@ -785,17 +789,6 @@ function TrainingSettings({ data, update }) {
       <Fold title={tr('set.advanced')} {...fold('adv')}>
         <div className="list">
           <Toggle on={t.gym_mode !== false} onClick={() => set({ gym_mode: t.gym_mode === false })} title={tr('gym.title')} note={tr('gym.note')} />
-          <Choice label={tr('set.bar')} value={t.bar} onChange={(v) => set({ bar: v })} options={Object.entries(BARS).map(([k, b]) => [k, `${b.label} (${b.kg} kg)`])} />
-          <div className="list-row" style={{ flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ width: '100%' }}>{tr('set.plates')}</div>
-            {ALL_PLATES.map((p) => {
-              const on = t.plates.includes(p);
-              return (
-                <button key={p} type="button" className={`chip${on ? ' accent' : ''}`} aria-pressed={on}
-                  onClick={() => set({ plates: on ? t.plates.filter((x) => x !== p) : [...t.plates, p].sort((a, b) => b - a) })}>{p} kg</button>
-              );
-            })}
-          </div>
         </div>
       </Fold>
     </div>

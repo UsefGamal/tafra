@@ -2,6 +2,8 @@
 // time, and the step list behind interval mode. Pure helpers, tested in
 // training.test.js.
 
+import { applyChange, withGym } from './gyms.js';
+
 export const REST_CHOICES = [45, 60, 75, 90, 120, 150, 180, 240];
 export const TARGET_CHOICES = [0, 45, 60, 75, 90];
 export const VOLUMES = { low: 0.25, medium: 0.55, high: 1 };
@@ -21,16 +23,32 @@ export function defaultTraining() {
     bar: 'olympic', // lib/plates.js BARS
     plates: [25, 20, 15, 10, 5, 2.5, 1.25], // sizes you own, kg
     level: null, // lib/levels.js LEVELS; null = not chosen, so nothing is labelled
+    flash_rest: false, // flash the screen when a rest ends (lib/restFlash.js)
+    workout_layout: 'cards', // 'cards' | 'list' (WORKOUT_LAYOUTS)
   };
 }
 
-/** The training settings with defaults filled in (older data has none). */
-export function trainingSettings(data) {
+export const WORKOUT_LAYOUTS = ['cards', 'list'];
+
+/** The stored training settings with defaults filled in (older data has none). */
+export function storedTraining(data) {
   return { ...defaultTraining(), ...(data?.settings?.training || {}) };
 }
 
+/** The training settings in use: the gym picked lays its own bar, plates,
+ * equipment and machine stacks over the main ones (lib/gyms.js). */
+export function trainingSettings(data) {
+  return withGym(storedTraining(data));
+}
+
+/** Change training settings; gym gear goes to the gym in use. */
 export function setTraining(data, changes) {
-  return { ...data, settings: { ...data.settings, training: { ...trainingSettings(data), ...changes } } };
+  return { ...data, settings: { ...data.settings, training: applyChange(storedTraining(data), changes) } };
+}
+
+/** Change the stored training settings as a whole (the gym list). */
+export function updateStoredTraining(data, fn) {
+  return { ...data, settings: { ...data.settings, training: fn(storedTraining(data)) } };
 }
 
 /** Rest in seconds before the next set: a one-off override for this
