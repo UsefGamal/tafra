@@ -88,6 +88,12 @@ const painData = (d) => ({
 });
 const doneBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9001, log_date: '2026-11-04', workout_type: 'strength', duration_min: 60, notes: 'Earlier', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-04T08:00:00Z'), checklist_items: [], sets: d.exercises.flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 90000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 6, weight_kg: 50, rpe: 8 }))) }] });
 const gymOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_mode: true } } });
+// openGym gaps 6-8: a second gym with its own plates, machine weights on
+// every exercise, and the list layout.
+const STACK_5_100 = Array.from({ length: 20 }, (_, i) => (i + 1) * 5);
+const twoGyms = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_name: 'Club', gyms: [{ id: 'g1', name: 'Home', bar: 'olympic', plates: [10, 5, 2.5], equipment: ['Dumbbell'], db_step: 2, stacks: {} }] } } });
+const withStacks = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, stacks: Object.fromEntries(d.exercises.map((x) => [x.name.toLowerCase(), STACK_5_100])) } } });
+const listView = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, workout_layout: 'list' } } });
 // MAINT-1: the goal range is where the weight already is; then the second
 // week of maintenance after it.
 const goalReached = (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_low_kg: 94, target_high_kg: 97 })) });
@@ -559,6 +565,24 @@ export const STATES = [
       await p.getByRole('button', { name: en['rpe.max'] }).click();
       await p.getByRole('button', { name: en['rpe.max'], pressed: true }).waitFor({ timeout: 5000 });
     },
+  },
+  // openGym gaps 6-8: gyms, machine weights, list layout.
+  { name: 'settings: two gyms and machine weights', route: '/settings/training', data: (d) => withStacks(twoGyms(d)), act: (p) => btnNamed(p, en['set.equipExp']).click(), check: (p) => p.locator('.gym-stack-open').first().waitFor() },
+  { name: 'sheet: machine weights', route: '/settings/training', data: withStacks, act: async (p) => { await btnNamed(p, en['set.equipExp']).click(); await p.locator('.gym-stack-open').first().click(); }, check: (p) => p.getByRole('dialog').getByText(en['stack.label']).waitFor() },
+  {
+    name: 'workout: start with two gyms',
+    route: '/workout',
+    data: twoGyms,
+    act: async (p) => { if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click(); },
+    check: (p) => p.locator('.start-gym').waitFor(),
+  },
+  { name: 'workout: list layout', route: '/workout', data: (d) => listView(doneBefore(d)), act: async (p) => { await startSession(p); await p.locator('.ex-row').last().scrollIntoViewIfNeeded(); }, check: (p) => p.locator('.ex-row').first().waitFor() },
+  {
+    name: 'sheet: set rulers on a machine stack',
+    route: '/workout',
+    data: (d) => withStacks(doneBefore(d)),
+    act: async (p) => { await startSession(p); await kgCell(p).first().click(); },
+    check: (p) => p.locator('.stack-picks').waitFor(),
   },
   // The next set's weight and reps as rulers (SetPicker).
   {

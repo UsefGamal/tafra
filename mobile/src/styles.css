@@ -2470,3 +2470,26 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .warm-first { gap: 12px; margin: 12px 0; color: var(--text); text-decoration: none; min-height: 64px; }
 .warm-first-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent-dim); color: var(--accent); }
 .warm-first-title { display: block; font-weight: 700; }
+
+/* Rest flash (openGym gaps 7): a colour wash over the whole screen when a
+   rest ends, at most 2 flashes a second; steady with reduced motion. Taps
+   go through it. */
+.rest-flash { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: var(--accent-fill); opacity: 0; }
+.rest-flash.blink { animation: rest-flash var(--flash-ms, 500ms) steps(1, end) var(--flash-n, 3); }
+.rest-flash.steady { animation: rest-wash var(--flash-ms, 1500ms) ease-out 1; }
+@keyframes rest-flash { 0% { opacity: 0.55; } 50% { opacity: 0; } }
+@keyframes rest-wash { 0% { opacity: 0; } 20% { opacity: 0.4; } 80% { opacity: 0.4; } 100% { opacity: 0; } }
+.gym-name-row { gap: 12px; }
+.gym-name-label { flex: none; }
+.gym-name-row .gym-name { flex: 1 1 auto; width: auto; min-width: 0; }
+.gym-stack-open { background: none; border: 0; padding: 0; color: inherit; text-align: start; min-height: 44px; min-width: 0; font: inherit; }
+.gym-stack-name { text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stack-picks { margin-top: 10px; justify-content: center; }
+.stack-picks .chip { min-width: 44px; justify-content: center; }
+.start-gym { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.start-gym .chip-row { margin-bottom: 0; }
+/* Workout list layout (openGym gaps 8): rows, one hairline apart. */
+.ex-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 16px; margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--surface2); background: none; color: var(--text); text-align: start; font: inherit; }
+.ex-row .ex-name { font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-row .ex-next { color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-row + .ex-card.current { margin-top: 10px; }
