@@ -9,10 +9,15 @@ export function listLayout(settings) {
   return settings?.workout_layout === 'list';
 }
 
-/** One set, short: "60×8", "12" (no weight), "45 s" (a hold). */
+/** One set, short: "60×8", "12" (no weight), "45 s" (a hold), "2.5 km"
+ * or "20 min" (cardio). */
 export function shortSet(set) {
   const f = setFields(set);
   if (f.track === 'time') return `${f.duration_s || set.reps || 0} s`;
+  if (f.track === 'distance') {
+    if (f.distance_m) return f.distance_m >= 1000 ? `${Math.round(f.distance_m / 100) / 10} km` : `${f.distance_m} m`;
+    return `${Math.round((f.duration_s || 0) / 60)} min`;
+  }
   return set.weight_kg ? `${set.weight_kg}×${set.reps}` : `${set.reps}`;
 }
 
