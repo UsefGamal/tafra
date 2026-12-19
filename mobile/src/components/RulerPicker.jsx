@@ -13,7 +13,7 @@ const TICK = 12; // px between two small ticks
  * directions, like a tape measure. With `precise`, a typed or -/+ value
  * keeps up to 2 decimals (21.25 kg) instead of snapping to the ticks;
  * `compact` is the smaller look for two rulers in one sheet. */
-export default function RulerPicker({ value, onChange, min, max, step = 1, major = 10, nudge = step, unit, label, decimals = 0, precise = false, compact = false }) {
+export default function RulerPicker({ value, onChange, min, max, step = 1, major = 10, nudge = step, onNudge = null, unit, label, decimals = 0, precise = false, compact = false }) {
   const box = useRef(null);
   const busy = useRef(false); // the person is dragging: don't scroll under them
   const last = useRef(value);
@@ -68,8 +68,9 @@ export default function RulerPicker({ value, onChange, min, max, step = 1, major
   };
   const focus = (e) => { setDraft(e.target.value); e.target.select(); };
   const blur = () => { setDraft(null); };
-  const less = () => { set(value - nudge); };
-  const more = () => { set(value + nudge); };
+  // onNudge: -/+ chosen by the caller (a machine's stack); else by `nudge`.
+  const less = () => { if (onNudge) onNudge(-1); else set(value - nudge); };
+  const more = () => { if (onNudge) onNudge(1); else set(value + nudge); };
 
   const labels = [];
   const every = Math.round(major / step);

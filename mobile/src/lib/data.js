@@ -115,7 +115,7 @@ function updateWorkout(data, workoutId, fn) {
  * progression, records and older readers still see a number they know. */
 /** `doneAt`: when the set was done (ms), for heart rate per set
  * (lib/heartRate.js); now unless given, null when not known. */
-export function addSet(data, workoutId, { exerciseId, reps, weightKg, rpe = null, seconds = null, doneAt = Date.now() }) {
+export function addSet(data, workoutId, { exerciseId, reps, weightKg, rpe = null, seconds = null, perSide = null, doneAt = Date.now() }) {
   // The highest set id so far, without copying every set: this
   // runs on each tap of a set, and years of sets made it slow (FEEL-1).
   let maxId = 0;
@@ -123,8 +123,13 @@ export function addSet(data, workoutId, { exerciseId, reps, weightKg, rpe = null
   const nextSetId = maxId + 1;
   return updateWorkout(data, workoutId, (w) => {
     const setNumber = w.sets.filter((s) => s.exercise_id === exerciseId).length + 1;
-    const plain = { id: nextSetId, exercise_id: exerciseId, set_number: setNumber, reps, weight_kg: weightKg, rpe, rir: null, is_warmup: false, ...(doneAt != null ? { done_at: doneAt } : {}) };
+    const plain = { id: nextSetId, exercise_id: exerciseId, set_number: setNumber, reps, weight_kg: weightKg, rpe, rir: null, is_warmup: false };
     const set = seconds != null ? { ...plain, reps: seconds, track: 'time', duration_s: seconds } : plain;
+    // Reps for each side (lib/setPlan.js): said by the screen, else as the
+    // last set of this exercise in this workout (sets logged from the shade).
+    const sideOf = perSide ?? w.sets.filter((s) => s.exercise_id === exerciseId).pop()?.per_side === true;
+    if (sideOf === true && seconds == null) set.per_side = true;
+    if (doneAt != null) set.done_at = doneAt;
     return { ...w, sets: [...w.sets, set] };
   });
 }
@@ -191,7 +196,7 @@ const MAX_PENDING_DELETES = 200;
 /** Session types other than gym that are logged in one go. */
 export { SESSION_TYPES } from './guidedSessions.js';
 
-export function logSession(data, { date, type, label, durationMin = null, sessionRpe = null, result = null, notes = null, checklist = [], intervals = null, now = Date.now() }) {
+export function logSession(data, { date, type, label, durationMin = null, sessionRpe = null, result = null, notes = null, checklist = [], intervals = null, cardio = null, now = Date.now() }) {
   const id = nextWorkoutId(data);
   let itemId = nextId(data.workouts.flatMap((w) => w.checklist_items || []));
   const workout = {
@@ -211,6 +216,8 @@ export function logSession(data, { date, type, label, durationMin = null, sessio
     checklist_items: checklist.map((c) => ({ id: itemId++, workout_id: id, item_name: c.item_name, completed: !!c.completed, reps_achieved: c.reps_achieved ?? null })),
     // An interval run: its preset and rounds (the checklist holds rounds per move).
     ...(intervals ? { intervals } : {}),
+    // Cardio by time and speed (lib/setPlan.js cleanCardio): only when typed.
+    ...(cardio ? { cardio } : {}),
   };
   return { ...data, workouts: [...data.workouts, workout] };
 }

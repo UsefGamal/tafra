@@ -12,6 +12,7 @@ import SetPicker, { PICK_MAX_KG, PICK_MAX_REPS, PICK_MAX_SECS } from '../compone
 import SwipeRow from '../components/SwipeRow.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import EquipmentSheet from '../components/EquipmentPicker.jsx';
+import { GymChips, StackSheet } from '../components/GymPicker.jsx';
 import Icon from '../components/Icon.jsx';
 import LeapMark from '../components/LeapMark.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
@@ -26,6 +27,7 @@ import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan } from '../lib/plan.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
+import { gearStep, gymList, isMachine, setStack, snapTarget, snapToStack, stackFor, stackMove, stackStep, stackSummary } from '../lib/gyms.js';
 import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
@@ -36,7 +38,7 @@ import { pairedWithNext, pairWithNext, roundDone, roundRest, unpair } from '../l
 import { firstForMuscles, warmupPlan } from '../lib/warmup.js';
 import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom, setExerciseNote, setTweaks, skipToEnd, swapFor } from '../lib/tweaks.js';
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
-import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, targetProgress, trainingSettings } from '../lib/training.js';
+import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, setTraining, targetProgress, trainingSettings } from '../lib/training.js';
 import { againSwaps } from '../lib/doAgain.js';
 import { formatDate } from '../lib/dates.js';
 import { programDayFor, sessionKeyOn } from '../lib/schedule.js';
@@ -62,10 +64,12 @@ import { gateOn, safeDay } from '../lib/safety.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import { setFields, setLabel, TYPE_LETTER, typeChoices, withType } from '../lib/sets.js';
+import { listLayout, rowSets } from '../lib/workoutList.js';
 import { EFFORT, logBarMode, startMode } from '../lib/workoutFlow.js';
 import { useToday } from '../store/today.js';
 import { plannedSet, readNumber, setRows, stopwatch } from '../lib/liveStats.js';
 import { reducedMotion } from '../store/motionFx.js';
+import { exForSet, isPyramid, perSide, pyramidTarget, repsLine } from '../lib/setPlan.js';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
 const UNDO_MS = 7000;
@@ -367,6 +371,12 @@ export default function Workout() {
   const prevWork = useMemo(() => (exRow ? D.lastSets(data, exRow.id, active?.id) : []), [data, exRow, active?.id]);
   const barbell = ex ? isBarbell(ex.name, entry) : false;
   const barKg = BARS[settings.bar]?.kg ?? 20;
+  // The gym's gear (lib/gyms.js): this machine's weights, and the -/+ step
+  // (the stack's next jump, the gym's dumbbell step, else the usual one).
+  const stack = ex ? stackFor(settings, ex.name) : null;
+  const listView = listLayout(settings);
+  const stackSig = stack ? stack.join(',') : '';
+  const curStep = (stack && stackStep(stack, weight)) || gearStep(entry, settings, stepFor(entry, { barbell }));
 
   // Double progression from earlier sessions (lib/progression.js).
   const target = useMemo(() => {
@@ -374,19 +384,23 @@ export default function Workout() {
     if (recovery) return null; // same loads as last time: no progression in a recovery week
     const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
-    const step = stepFor(entry, { barbell });
+    // On a machine with its weights saved, the advice moves along its stack (snapTarget).
+    const lastTop = Math.max(0, ...(sessions[0] || []).map((st) => st.weight_kg || 0));
+    const step = gearStep(entry, settings, stepFor(entry, { barbell }));
     // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
+    // Pyramid sets: each set against its own reps; a first time reads set 1's.
+    const plain = (isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
+      || progressionTarget(exForSet(ex, 0).reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
-    if (level) return comebackTarget(plain, level, { planReps: ex.reps, sessions, step, barKg: floorKg });
+    if (level) return snapTarget(comebackTarget(plain, level, { planReps: ex.reps, sessions, step, barKg: floorKg }), stack, lastTop);
     // The session after the easy one back holds the old weight (audit TRN-4).
     const easyBefore = Boolean(history[0] && data.workouts.find((w) => w.id === history[0].workoutId)?.easy);
-    return afterComeback(plain, sessions, easyBefore);
+    return snapTarget(afterComeback(plain, sessions, easyBefore), stack, lastTop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active?.id, ex?.name, exRow?.id, catalogue]);
+  }, [active?.id, ex?.name, exRow?.id, catalogue, stackSig, settings.db_step]);
 
   // Prefill weight and reps whenever the exercise changes: the last set of
   // today, else the progression target, else last time's first set.
@@ -408,6 +422,15 @@ export default function Workout() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id, current, sessionKey, ex?.name, target]);
+
+  // Pyramid sets: each set starts at its own planned reps (after the
+  // prefill above, and again after every set logged).
+  const pyramidAt = ex && exRow && active && isPyramid(ex) ? active.sets.filter((s) => s.exercise_id === exRow.id && plannedSet(s)).length : -1;
+  useEffect(() => {
+    if (pyramidAt < 0 || holdRange(ex.reps)) return;
+    setReps(targetReps(exForSet(ex, pyramidAt).reps));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id, current, ex?.name, pyramidAt, target]);
 
   // After a set moves you on, bring the next exercise up so its log row
   // sits above the rest timer (E6-S5). Not on the first render.
@@ -451,7 +474,7 @@ export default function Workout() {
       const isTimed = Boolean(ex && holdRange(ex.reps));
       if (restOn && ex) {
         const lines = shadeLines({
-          setNo: work + 1, setsPlanned: ex.sets, targetReps: ex.reps, ...(isTimed ? {} : { weightKg: weight, reps }),
+          setNo: work + 1, setsPlanned: ex.sets, targetReps: exForSet(ex, sets.filter(plannedSet).length).reps, ...(isTimed ? {} : { weightKg: weight, reps }),
           workout: day.label, done, planned, warmup: barbell && !work ? warmupSets(weight, barKg, settings.plates) : [],
         });
         const st = useTimer.getState();
@@ -459,15 +482,15 @@ export default function Workout() {
         // "Log set" on Rest over logs the numbers on this screen.
         // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
         const loadKnown = isTimed || weight > 0 || bodyweightFor(ex, entry) === true;
-        const chain = exRow && !ex.pair && restS > 0 && loadKnown ? shadeLogChain({
+        const chain = exRow && !ex.pair && !isPyramid(ex) && restS > 0 && loadKnown ? shadeLogChain({
           workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
-          timed: isTimed, workout: day.label, done, planned, step: stepFor(entry, { barbell }),
+          timed: isTimed, workout: day.label, done, planned, step: curStep,
         }) : [];
         st.relabel(ex.name, { ...lines, photo: photoSrc(entry?.photos?.[0]) }, chain.length ? { restS, chain } : null);
       }
       sendCard(cardFor({
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
-        weightKg: weight, reps, targetReps: ex?.reps, timed: isTimed, done, planned,
+        weightKg: weight, reps, targetReps: ex ? exForSet(ex, sets.filter(plannedSet).length).reps : undefined, timed: isTimed, done, planned,
         exerciseSets: day.exercises.map((x) => x.sets),
         activeMs: activeMs(active, Date.now()), paused: Boolean(active.paused_at), allDone: t('shade.allDone'),
         photo: shadePhoto(photoSrc(entry?.photos?.[0])),
@@ -630,6 +653,9 @@ export default function Workout() {
             ) : null}
           </section>
         ) : null}
+        {gymList(settings).length > 1 ? (
+          <div className="start-gym"><span className="muted small">{t('gym.today')}</span><GymChips /></div>
+        ) : null}
         <SplitStart id="start-opts" label={t('start.go', { label: day.label })} tour="start-go" open={startMenu} setOpen={setStartMenu} onStart={() => start()} items={[
           ...(keepN ? [{ key: 'short', icon: 'timer', label: t('home.startShortTime'), sub: t('start.shortSub', { n: keepN, min: shortMinutes(day, keepN) }), onClick: () => start(true) }] : []),
           { key: 'other', icon: 'swap', label: t('start.otherItem'), onClick: () => setOtherOpen(true) },
@@ -644,7 +670,7 @@ export default function Workout() {
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (
             <div key={`${x.name}-${i}`} className="list-row">
-              <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div><div className="meta">{x.sets} × {x.reps}{x.rir ? ` · RIR ${x.rir}` : ''}</div></div>
+              <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div><div className="meta">{repsLine(x, t)}{x.rir ? ` · RIR ${x.rir}` : ''}</div></div>
             </div>
           ))}
         </div>
@@ -667,7 +693,7 @@ export default function Workout() {
     const drop = dropFor?.name === ex.name;
     const set = { exercise_id: exRow.id, reps: r, weight_kg: w, ...(timed ? { track: 'time', duration_s: r } : {}), ...(drop ? { set_type: 'drop' } : {}) };
     update((d) => {
-      const x = D.addSet(d, active.id, { exerciseId: exRow.id, reps: r, weightKg: w, seconds: timed ? r : null });
+      const x = D.addSet(d, active.id, { exerciseId: exRow.id, reps: r, weightKg: w, seconds: timed ? r : null, perSide: perSide(ex) });
       if (!drop) return x;
       const wk = x.workouts.find((z) => z.id === active.id);
       return D.replaceSet(x, active.id, withType(wk.sets[wk.sets.length - 1], 'drop'));
@@ -686,6 +712,8 @@ export default function Workout() {
     const restOf = (j) => {
       const x = day.exercises[j];
       const mech = j === current ? entry?.mechanic : entryOf(x.name)?.mechanic;
+      // Pyramid sets: the rest after the set just done is that set's own.
+      if (isPyramid(x)) return restFor(exForSet(x, Math.max(0, done[j] - 1)), settings, { mechanic: mech });
       return restFor(x, settings, { mechanic: mech, override: restPicked(x.name) });
     };
     const rest = roundDone(day.exercises, done, current) ? roundRest(day.exercises, current, restOf) : 0;
@@ -704,9 +732,9 @@ export default function Workout() {
       const warmup = !nxWork && isBarbell(nx.name, nxEntry) ? warmupSets(nxKg, barKg, settings.plates) : [];
       timer.start(rest, nx.name, {
         ...shadeLines({
-          setNo: nxWork + 1, setsPlanned: nx.sets, targetReps: nx.reps,
+          setNo: nxWork + 1, setsPlanned: nx.sets, targetReps: exForSet(nx, nxWork).reps,
           // The same exercise again: the load just lifted is the best guess.
-          ...(ni === current ? { weightKg: w, reps: r } : nxKg > 0 && warmup.length ? { weightKg: nxKg } : {}),
+          ...(ni === current ? { weightKg: w, reps: isPyramid(nx) ? targetReps(exForSet(nx, nxWork).reps) : r } : nxKg > 0 && warmup.length ? { weightKg: nxKg } : {}),
           workout: day.label, done: after.sets.filter(D.isWorkSet).length, planned: totalTarget, warmup,
         }),
         // The open notification shows the next exercise's photo.
@@ -714,12 +742,12 @@ export default function Workout() {
       },
       // More sets of this lift next (not a superset): "Log set & rest" on
       // Rest done logs each at this load and starts the same rest again.
-      ni === current && !nx.pair ? {
+      ni === current && !nx.pair && !isPyramid(nx) ? {
         restS: rest,
         chain: shadeLogChain({
           workoutId: active.id, exerciseId: exRow.id, logged: nxSets.length, workDone: nxWork, setsPlanned: nx.sets,
           reps: r, weightKg: w, timed, workout: day.label, done: after.sets.filter(D.isWorkSet).length, planned: totalTarget,
-          step: stepFor(entry, { barbell }),
+          step: curStep,
         }),
       } : null);
     }
@@ -771,8 +799,11 @@ export default function Workout() {
   const toggleDrop = () => {
     if (!ex) return;
     if (dropFor?.name === ex.name) { setWeight(dropFor.backKg); setDropFor(null); return; }
-    const step = stepFor(entry, { barbell });
-    const kg = Math.max(0, Math.round((weight * 0.8) / step) * step);
+    const step = curStep;
+    const near = stack ? snapToStack(weight * 0.8, stack) : 0;
+    const kg = stack ? (near >= weight ? stackMove(weight, stack, -1) : near) : Math.max(0, Math.round((weight * 0.8) / step) * step);
+    // Already on the lightest weight of the machine: nothing lighter to drop to.
+    if (stack && kg >= weight) return;
     if (timer.endsAt) timer.stop();
     setDropFor({ name: ex.name, backKg: weight });
     setWeight(+kg.toFixed(2));
@@ -824,7 +855,7 @@ export default function Workout() {
   // One grey line on a folded exercise: "3 × 10-12 · last 22.5 kg" (UX-12).
   const upcoming = (x) => {
     const last = lastTop[x.name];
-    return last ? t('workout.upcomingLast', { sets: x.sets, reps: x.reps, kg: last }) : t('workout.upcoming', { sets: x.sets, reps: x.reps });
+    return last ? t('workout.upcomingLine', { line: repsLine(x, t), kg: last }) : repsLine(x, t);
   };
 
   const totalTarget = day.exercises.reduce((n, x) => n + x.sets, 0);
@@ -922,13 +953,26 @@ export default function Workout() {
         const isCurrent = i === current;
         const restText = x.pair ? t('workout.restAfterRound', { rest: x.rest }) : x.rest ? t('plan.rest', { rest: x.rest }) : null;
         // "3 × 6-8" once: the status line already says it before the first set.
-        const meta = [sets.length ? `${x.sets} × ${x.reps}` : null, restText, x.rir ? t('workout.rir', { rir: x.rir }) : null].filter(Boolean).join(' · ');
+        const meta = [sets.length ? repsLine(x, t) : null, isPyramid(x) ? t('pyramid.restEach') : restText, x.rir ? t('workout.rir', { rir: x.rir }) : null].filter(Boolean).join(' · ');
         const xEntry = entryOf(x.name);
         // "1/4 logged · 10 kg" once a set is in, else the plan and last time (B2).
         const lastSet = sets[sets.length - 1];
         const status = sets.length
           ? (lastSet && setFields(lastSet).track !== 'time' && lastSet.weight_kg ? t('workout.loggedKg', { done: work, all: x.sets, kg: lastSet.weight_kg }) : t('workout.logged', { done: work, all: x.sets }))
           : upcoming(x);
+        if (!isCurrent && listView) {
+          // List layout: one short row with the sets logged so far.
+          const row = rowSets(sets, x.sets, work);
+          return (
+            <button key={`${x.name}-${i}`} type="button" className={`ex-lrow${work >= x.sets ? ' finished' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
+                <div className="small ex-next">{row ? <>{row.text}{row.left ? <span className="muted">{` · +${row.left}`}</span> : null}</> : status}</div>
+              </div>
+              {x.sets <= work ? <span className="st-tick on small" aria-hidden="true"><Icon name="check" /></span> : null}
+            </button>
+          );
+        }
         if (!isCurrent) {
           return (
             <button key={`${x.name}-${i}`} type="button" className={`ex-card collapsed${work >= x.sets ? ' finished' : ''}${sets.length ? ' started' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
@@ -947,7 +991,7 @@ export default function Workout() {
         const howToEntry = showHowTo(data, x.name) ? xEntry : null;
         // Warm-ups for the first lift of a muscle today, before any set of it.
         const warm = !sets.length && !timed && weight > 0 && !noWeight(weight) && firstForMuscles(targets, i)
-          ? warmupPlan({ workKg: weight, barbell, barKg, plates: settings.plates, step: stepFor(entry, { barbell }) })
+          ? warmupPlan({ workKg: weight, barbell, barKg, plates: settings.plates, step: curStep })
           : [];
         const dropOn = dropFor?.name === x.name;
         const howTo = howToSteps(howToEntry);
@@ -992,7 +1036,10 @@ export default function Workout() {
               <div className="set-list" role="group" aria-label={t('workout.tableAria', { name: x.name })}>
                 {setRows(sets, x.sets).map((r) => {
                   // A bodyweight set with no added weight reads "12 reps", not "0 kg × 12".
-                  const kgReps = (kg, n) => (!kg ? t('sets.reps', { reps: n }) : t('sets.kgReps', { kg, reps: n }));
+                  const kgReps = (kg, n) => {
+                    const base = !kg ? t('sets.reps', { reps: n }) : t('sets.kgReps', { kg, reps: n });
+                    return perSide(x) ? `${base} ${t('sets.eachSide')}` : base;
+                  };
                   if (r.kind === 'done') {
                     const s = r.set;
                     const type = setFields(s).set_type;
@@ -1013,10 +1060,10 @@ export default function Workout() {
                     );
                   }
                   if (!r.next) {
-                    return <div key={`open-${r.n}`} className="set-later">{t('sets.line', { set: t('picker.title', { n: r.n }), what: timed ? t('sets.secs', { secs: reps }) : kgReps(weight, reps) })}</div>;
+                    return <div key={`open-${r.n}`} className="set-later">{t('sets.line', { set: t('picker.title', { n: r.n }), what: timed ? t('sets.secs', { secs: reps }) : kgReps(weight, isPyramid(x) ? targetReps(exForSet(x, r.n - 1).reps) : reps) })}</div>;
                   }
                   const prev = prevWork[r.n - 1];
-                  const step = stepFor(entry, { barbell });
+                  const step = curStep;
                   return (
                     <div key={`open-${r.n}`} className="set-next">
                       {/* Swipe the head right to tick the set (motion pack); the tick button stays. */}
@@ -1033,21 +1080,22 @@ export default function Workout() {
                       <div className={`set-steps${timed ? ' one' : ''}`}>
                         {timed ? null : (
                           <Stepper value={weight} unit={t('story.kg')} label={t('sets.kgOf', { n: r.n })} pick={t('workout.pickKg', { n: r.n, kg: weight })} onPick={openPick}
-                            onStep={(dir) => setWeight(stepKg(weight, dir, { step, max: PICK_MAX_KG, barKg: barbell ? barKg : null }))} />
+                            onStep={(dir) => setWeight(stack ? stackMove(weight, stack, dir) : stepKg(weight, dir, { step, max: PICK_MAX_KG, barKg: barbell ? barKg : null }))} />
                         )}
                         {timed
                           ? <Stepper value={reps} unit={t('picker.secsUnit')} label={t('sets.secsOf', { n: r.n })} pick={t('workout.pickSecs', { n: r.n, secs: reps })} onPick={openPick} onStep={(dir) => setReps(stepCount(reps, dir, { step: 5, min: 5, max: PICK_MAX_SECS }))} />
-                          : <Stepper value={reps} unit={t('picker.repsUnit')} label={t('sets.repsOf', { n: r.n })} pick={t('workout.pickReps', { n: r.n, reps })} onPick={openPick} onStep={(dir) => setReps(stepCount(reps, dir, { step: 1, min: 1, max: PICK_MAX_REPS }))} />}
+                          : <Stepper value={reps} unit={perSide(x) ? t('sets.repsSideUnit') : t('picker.repsUnit')} label={t('sets.repsOf', { n: r.n })} pick={t(perSide(x) ? 'workout.pickRepsSide' : 'workout.pickReps', { n: r.n, reps })} onPick={openPick} onStep={(dir) => setReps(stepCount(reps, dir, { step: 1, min: 1, max: PICK_MAX_REPS }))} />}
                       </div>
                     </div>
                   );
                 })}
               </div>
               {barbell && weight > barKg ? <div className="plate-line">{t('workout.perSide', { plates: plateText(platesPerSide(weight, barKg, settings.plates).plates) })}{platesPerSide(weight, barKg, settings.plates).exact ? '' : ` (${t('workout.makes', { kg: platesPerSide(weight, barKg, settings.plates).loaded })})`}</div> : null}
+              {stack ? <div className="plate-line">{t('stack.line', stackSummary(stack))}</div> : null}
               {noWeight(weight) ? <div className="muted small" style={{ textAlign: 'center' }}>{t('workout.needWeight')}</div> : null}
               {dropOn ? <div className="small drop-note" role="status">{t('drop.armed', { kg: weight })}</div> : null}
               <div className="tool-row">
-                <button type="button" className="tbtn" aria-label={t('workout.restAria')} onClick={() => { unlockAudio(); timer.start(restFor(ex, settings, { mechanic: entry?.mechanic, override: restPicked(ex.name) }) || settings.rest_compound, ex.name, shadeLines({ setNo: sets.filter(D.isWorkSet).length + 1, setsPlanned: x.sets, weightKg: weight, reps, workout: day.label, done: totalDone, planned: totalTarget, warmup: barbell && !sets.some(D.isWorkSet) ? warmupSets(weight, barKg, settings.plates) : [] })); }}><Icon name="timer" /> {t('workout.rest')}</button>
+                <button type="button" className="tbtn" aria-label={t('workout.restAria')} onClick={() => { unlockAudio(); timer.start((isPyramid(ex) ? restFor(exForSet(ex, Math.max(0, work - 1)), settings, { mechanic: entry?.mechanic }) : restFor(ex, settings, { mechanic: entry?.mechanic, override: restPicked(ex.name) })) || settings.rest_compound, ex.name, shadeLines({ setNo: sets.filter(D.isWorkSet).length + 1, setsPlanned: x.sets, weightKg: weight, reps, workout: day.label, done: totalDone, planned: totalTarget, warmup: barbell && !sets.some(D.isWorkSet) ? warmupSets(weight, barKg, settings.plates) : [] })); }}><Icon name="timer" /> {t('workout.rest')}</button>
                 <button type="button" className="tbtn" onClick={() => tweak((tw, n) => addExtraSet(tw, n, x.orig))}><Icon name="plus" /> {t('workout.addSet')}</button>
                 {work > 0 && !timed && weight > 0 ? <button type="button" className={`tbtn${dropOn ? ' on' : ''}`} aria-pressed={dropOn} aria-label={dropOn ? t('drop.cancel') : t('drop.aria')} onClick={toggleDrop}><Icon name="drop" /> {t('drop.button')}</button> : null}
                 <button type="button" className="tbtn" aria-haspopup="dialog" onClick={() => setSheet('exmore')}><span className="more-dots" aria-hidden="true">⋯</span> {t('workout.moreShort')}</button>
@@ -1123,7 +1171,7 @@ export default function Workout() {
       {sheet === 'pick' && ex && exRow ? (
         <SetPicker
           setNo={curWork + 1} weight={weight} reps={reps} onWeight={setWeight} onReps={setReps}
-          kgStep={stepFor(entry, { barbell })} timed={timed} canLog={!noWeight(weight)}
+          kgStep={curStep} stack={stack} timed={timed} canLog={!noWeight(weight)}
           onLog={() => logSet()} onClose={() => setSheet(null)}
         />
       ) : null}
@@ -1131,6 +1179,7 @@ export default function Workout() {
         <Sheet title={ex.name} onClose={() => setSheet(null)}>
           <div className="list">
             <button type="button" className="list-row" onClick={openSwap}><Icon name="undo" /><div className="grow"><div>{t('workout.swap')}</div>{ex.alternative ? <div className="meta">{t('plan.taken', { alt: ex.alternative })}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
+            {!barbell && (stack || isMachine(ex.name, entry)) ? <button type="button" className="list-row" onClick={() => setSheet('stack')}><Icon name="dumbbell" /><div className="grow"><div>{t('stack.menu')}</div><div className="meta">{stack ? t('gym.stackLine', stackSummary(stack)) : t('stack.menuNote')}</div></div><Icon name="chev" className="icon chev" /></button> : null}
             {barbell ? <button type="button" className="list-row" onClick={() => setSheet('warmups')}><Icon name="barbell" /><div className="grow">{t('workout.warmups')}</div><Icon name="chev" className="icon chev" /></button> : null}
             <button type="button" className="list-row" onClick={() => { setNoteText(exerciseNote(data, ex.name)); setSheet('note'); }}><Icon name="book" /><div className="grow">{t('workout.note')}</div><Icon name="chev" className="icon chev" /></button>
             <button type="button" className="list-row" disabled={current === day.exercises.length - 1} onClick={() => { tweak((tw, n) => skipToEnd(tw, n, current)); setSheet(null); }}><Icon name="skip" /><div className="grow">{t('workout.skip')}</div></button>
@@ -1144,15 +1193,19 @@ export default function Workout() {
             ) : null}
             {safeVideo(ex.video) ? <a className="list-row" href={safeVideo(ex.video)} target="_blank" rel="noreferrer"><Icon name="video" /><div className="grow">{t('workout.video')}</div><Icon name="chev" className="icon chev" /></a> : null}
           </div>
-          <label className="field" style={{ marginTop: 12 }}>
+          {isPyramid(ex) ? <p className="muted small" style={{ margin: '12px 4px 0' }}>{t('pyramid.restNote')}</p> : <label className="field" style={{ marginTop: 12 }}>
             <span>{t('workout.restAfter')}</span>
             <select value={restPicked(ex.name) ?? ''} onChange={(e) => { const v = e.target.value === '' ? undefined : Number(e.target.value); update((d) => rememberRest(d, ex.name, v)); }}>
               <option value="">{ex.rest_sec ? t('workout.restPlan', { rest: clock(ex.rest_sec) }) : t('workout.restDefault')}</option>
               {REST_STEPS.map((sec) => <option key={sec} value={sec}>{clock(sec)}</option>)}
               <option value="0">{t('workout.noTimer')}</option>
             </select>
-          </label>
+          </label>}
         </Sheet>
+      ) : null}
+      {sheet === 'stack' && ex ? (
+        <StackSheet name={ex.name} stack={stack} onClose={() => setSheet(null)}
+          onSave={(st) => { update((d) => setTraining(d, { stacks: setStack(trainingSettings(d), ex.name, st) })); if (st) setWeight(snapToStack(weight, st)); }} />
       ) : null}
       {sheet === 'discard' ? (
         <ConfirmSheet title={t('workout.discard')} body={t('workout.discardConfirm', { label: day.label, sets: setsText(active.sets.length) })} action={t('workout.discard')} onConfirm={discard} onClose={() => setSheet(null)} />

@@ -30,6 +30,7 @@ import { restoreSet } from '../lib/training.js';
 import { offerUndo } from '../store/undo.js';
 import { questsOn } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
+import { cardioText, setSides } from '../lib/setPlan.js';
 
 /** A set or workout with heart rate read from Health Connect. */
 const hasHr = (x) => Number.isFinite(x?.hr_avg) && Number.isFinite(x?.hr_max);
@@ -84,7 +85,9 @@ export default function History() {
     if (!g) groups.push((g = { exercise_id: s.exercise_id, name: data.exercises.find((e) => e.id === s.exercise_id)?.name || 'Exercise', sets: [] }));
     g.sets.push(s);
   }
-  const volume = w.sets.reduce((v, s) => v + (D.isWorkSet(s) && s.track !== 'time' ? s.weight_kg * s.reps : 0), 0);
+  // Cardio by time and speed: its own line under the date.
+  const cardioLine = cardioText(w.cardio, t);
+  const volume = w.sets.reduce((v, s) => v + (D.isWorkSet(s) && s.track !== 'time' ? s.weight_kg * s.reps * setSides(s) : 0), 0);
 
   const sum = justFinished ? workoutSummary(data, w.id) : null;
   const kept = justFinished && questsOn(data) ? keptWeekBy(data, w) : 0;
@@ -173,6 +176,7 @@ export default function History() {
           <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>{t('history.changeDate')}</button>
         </p>
       )}
+      {cardioLine ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>{cardioLine}</p> : null}
       {w.auto_closed ? <p className="muted small" role="note" style={{ margin: '-8px 0 12px' }}>{t('history.autoClosed')}</p> : null}
       {again && !justFinished ? (
         <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="copy" /> {t('again.open')}</button>

@@ -326,3 +326,20 @@ test('T-46: bodyweight reps and timed holds set bests too', () => {
   assert.deepEqual(bodyRecords(d, 2), { reps: { n: 12, date: '2027-01-01' }, hold: null });
   assert.equal(bodyRecords(d, 3), null);
 });
+
+test('per-side sets: said by the screen, then carried to later sets of the move', () => {
+  const wid = 1;
+  let d = { workouts: [{ id: wid, sets: [] }], settings: {} };
+  d = D.addSet(d, wid, { exerciseId: 1, reps: 10, weightKg: 20, perSide: true });
+  d = D.addSet(d, wid, { exerciseId: 1, reps: 10, weightKg: 20 });
+  assert.deepEqual(d.workouts[0].sets.map((s) => s.per_side), [true, true]);
+  d = D.addSet(d, wid, { exerciseId: 1, reps: 10, weightKg: 20, perSide: false });
+  assert.equal(d.workouts[0].sets[2].per_side, undefined);
+});
+
+test('a cardio session keeps its speed and distance', () => {
+  const d = D.logSession({ workouts: [], settings: {} }, { date: '2026-12-19', type: 'cardio', label: 'Treadmill', durationMin: 30, cardio: { speed_kmh: 6, distance_km: 3 } });
+  assert.deepEqual(d.workouts[0].cardio, { speed_kmh: 6, distance_km: 3 });
+  const plain = D.logSession({ workouts: [], settings: {} }, { date: '2026-12-19', type: 'padel', label: 'Padel' });
+  assert.equal('cardio' in plain.workouts[0], false);
+});

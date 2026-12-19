@@ -3,6 +3,7 @@
 import { addDays, weekStart } from './dates.js';
 import { e1rm, isLoadSet, isWorkSet, personalBests } from './data.js';
 import { ranLong } from './training.js';
+import { setSides } from './setPlan.js';
 
 /** Under half the planned sets done: the Finish sheet names it a short session. */
 export function isShortSession(done, planned) {
@@ -33,7 +34,7 @@ export function workoutSummary(data, workoutId) {
     durationMin: w.duration_min || null,
     ranLong: ranLong(w),
     sets: work.length,
-    volumeKg: Math.round(work.filter(isLoadSet).reduce((v, s) => v + (s.weight_kg || 0) * (s.reps || 0), 0)),
+    volumeKg: Math.round(work.filter(isLoadSet).reduce((v, s) => v + (s.weight_kg || 0) * (s.reps || 0) * setSides(s), 0)),
     bests,
     weekSessions: days.size,
   };

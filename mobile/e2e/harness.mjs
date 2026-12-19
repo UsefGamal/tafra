@@ -90,6 +90,12 @@ const painData = (d) => ({
 const mainLifts = (kgByName) => (d) => ({ ...d, workouts: [...d.workouts, { id: 9101, log_date: '2026-11-05', workout_type: 'strength', duration_min: 60, notes: 'Main lifts', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: Object.entries(kgByName).flatMap(([name, kg], i) => [1, 2, 3].map((n) => ({ id: 91000 + i * 3 + n, exercise_id: d.exercises.find((x) => x.name === name).id, set_number: n, reps: 5, weight_kg: kg, rpe: 8 }))) }] });
 const doneBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9001, log_date: '2026-11-04', workout_type: 'strength', duration_min: 60, notes: 'Earlier', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-04T08:00:00Z'), checklist_items: [], sets: d.exercises.flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 90000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 6, weight_kg: 50, rpe: 8 }))) }] });
 const gymOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_mode: true } } });
+// openGym gaps 6-8: a second gym with its own plates, machine weights on
+// every exercise, and the list layout.
+const STACK_5_100 = Array.from({ length: 20 }, (_, i) => (i + 1) * 5);
+const twoGyms = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_name: 'Club', gyms: [{ id: 'g1', name: 'Home', bar: 'olympic', plates: [10, 5, 2.5], equipment: ['Dumbbell'], db_step: 2, stacks: {} }] } } });
+const withStacks = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, stacks: Object.fromEntries(d.exercises.map((x) => [x.name.toLowerCase(), STACK_5_100])) } } });
+const listView = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, workout_layout: 'list' } } });
 // MAINT-1: the goal range is where the weight already is; then the second
 // week of maintenance after it.
 const goalReached = (d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_low_kg: 94, target_high_kg: 97 })) });
@@ -570,6 +576,24 @@ export const STATES = [
       await p.getByRole('button', { name: en['rpe.max'], pressed: true }).waitFor({ timeout: 5000 });
     },
   },
+  // openGym gaps 6-8: gyms, machine weights, list layout.
+  { name: 'settings: two gyms and machine weights', route: '/settings/training', data: (d) => withStacks(twoGyms(d)), act: (p) => btnNamed(p, en['set.equipExp']).click(), check: (p) => p.locator('.gym-stack-open').first().waitFor() },
+  { name: 'sheet: machine weights', route: '/settings/training', data: withStacks, act: async (p) => { await btnNamed(p, en['set.equipExp']).click(); await p.locator('.gym-stack-open').first().click(); }, check: (p) => p.getByRole('dialog').getByText(en['stack.label']).waitFor() },
+  {
+    name: 'workout: start with two gyms',
+    route: '/workout',
+    data: twoGyms,
+    act: async (p) => { if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click(); },
+    check: (p) => p.locator('.start-gym').waitFor(),
+  },
+  { name: 'workout: list layout', route: '/workout', data: (d) => listView(doneBefore(d)), act: async (p) => { await startSession(p); await p.locator('.ex-lrow').last().scrollIntoViewIfNeeded(); }, check: (p) => p.locator('.ex-lrow').first().waitFor() },
+  {
+    name: 'sheet: set rulers on a machine stack',
+    route: '/workout',
+    data: (d) => withStacks(doneBefore(d)),
+    act: async (p) => { await startSession(p); await kgCell(p).first().click(); },
+    check: (p) => p.locator('.stack-picks').waitFor(),
+  },
   // The next set's weight and reps as rulers (SetPicker).
   {
     name: 'sheet: set rulers',
@@ -739,6 +763,11 @@ export const STATES = [
     },
     check: (p) => p.getByText(en['swap.noneSafe'].replace('{name}', 'Mountain Climbers')).waitFor(),
   },
+  // openGym gaps 3, 5, 9: pyramid sets, reps each side, cardio by speed.
+  { name: 'plan: pyramid sets and each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('button', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('button', { name: /^Reps each side/ }).first().click(); }, check: (p) => p.getByRole('group', { name: /^Reps and rest per set/ }).first().waitFor() },
+  { name: 'workout: pyramid set, each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('button', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('button', { name: /^Reps each side/ }).first().click(); await p.evaluate(() => { window.location.hash = '#/workout'; }); await startSession(p); }, check: (p) => p.getByText(/each side/).first().waitFor() },
+  { name: 'session: cardio speed and distance', route: '/session/cardio', act: async (p) => { await p.getByRole('textbox', { name: en['cardioLog.speed'] }).fill('6.5'); await p.getByRole('textbox', { name: en['cardioLog.incline'] }).scrollIntoViewIfNeeded(); }, check: (p) => p.getByRole('textbox', { name: en['cardioLog.distance'] }).waitFor() },
+  { name: 'history: cardio with speed and distance', route: '/history/9990', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9990, log_date: '2026-11-05', workout_type: 'cardio', duration_min: 30, notes: 'Treadmill', session_rpe: 6, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T17:00:00Z'), checklist_items: [], sets: [], cardio: { speed_kmh: 6.5, incline_pct: 8, distance_km: 3.25 } }] }), check: (p) => p.getByText(/3\.25 km/).first().waitFor() },
   { name: 'plan: edit with limits', route: '/plan', data: (d) => noJumps(withKnee(d)), act: (p) => btnNamed(p, en['plan.edit']).first().click(), check: (p) => p.getByText(/Swap for/).first().waitFor() },
   // Minimalist pass (PR 8): a restore that would drop an injury area asks
   // first, the Safety card lists areas on their own, and a stretch
