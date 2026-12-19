@@ -5,10 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.174',
+    version: '1.1.175',
     items: [
       { icon: 'heart', text: 'Heart rate for each set: wear your watch, and a workout in History shows the average and highest heart rate of every set.' },
       { icon: 'gear', text: 'Off until you turn it on in Settings > Health Connect. Tafra asks for heart rate only then.' },
+    ],
+  },
+  {
+    version: '1.1.174',
+    items: [
+      { icon: 'trend', text: 'Stats > Strength shows Lift balance: your main lifts side by side, with a plain line when one is behind.' },
+      { icon: 'dumbbell', text: 'See each main lift as times your body weight, from your latest weigh-in.' },
+      { icon: 'trophy', text: 'Stats > Strength also shows everything you have lifted in total.' },
     ],
   },
   {
