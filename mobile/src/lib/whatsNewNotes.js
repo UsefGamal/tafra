@@ -5,12 +5,20 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.174',
+    version: '1.1.175',
     items: [
       { icon: 'dumbbell', text: 'More than one gym? Add each in Settings > Training with its own bar, plates and dumbbells, then pick it before you start.' },
       { icon: 'dumbbell', text: "Machine weights: save a machine's weights (odd ones too, like 4.5 kg) from its ⋯ menu; -/+ and the advice stick to them." },
       { icon: 'timer', text: 'The screen can flash softly when a rest ends. Turn it on in Settings > Training.' },
       { icon: 'book', text: 'Pick List in Settings > Training to see every exercise in a workout as one short row with its sets.' },
+    ],
+  },
+  {
+    version: '1.1.174',
+    items: [
+      { icon: 'trend', text: 'Stats > Strength shows Lift balance: your main lifts side by side, with a plain line when one is behind.' },
+      { icon: 'dumbbell', text: 'See each main lift as times your body weight, from your latest weigh-in.' },
+      { icon: 'trophy', text: 'Stats > Strength also shows everything you have lifted in total.' },
     ],
   },
   {
