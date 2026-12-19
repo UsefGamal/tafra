@@ -383,19 +383,19 @@ export default function Workout() {
     if (recovery) return null; // same loads as last time: no progression in a recovery week
     const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
-    // On a machine with its weights saved, the jump is the stack's next one.
+    // On a machine with its weights saved, the advice moves along its stack (snapTarget).
     const lastTop = Math.max(0, ...(sessions[0] || []).map((st) => st.weight_kg || 0));
-    const step = (stack && stackStep(stack, lastTop)) || gearStep(entry, settings, stepFor(entry, { barbell }));
+    const step = gearStep(entry, settings, stepFor(entry, { barbell }));
     // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: Boolean(stack) || fixedStep(entry, { barbell }), barKg: floorKg });
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
-    if (level) return snapTarget(comebackTarget(plain, level, { planReps: ex.reps, sessions, step, barKg: floorKg }), stack);
+    if (level) return snapTarget(comebackTarget(plain, level, { planReps: ex.reps, sessions, step, barKg: floorKg }), stack, lastTop);
     // The session after the easy one back holds the old weight (audit TRN-4).
     const easyBefore = Boolean(history[0] && data.workouts.find((w) => w.id === history[0].workoutId)?.easy);
-    return snapTarget(afterComeback(plain, sessions, easyBefore), stack);
+    return snapTarget(afterComeback(plain, sessions, easyBefore), stack, lastTop);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.id, ex?.name, exRow?.id, catalogue, stackSig, settings.db_step]);
 
@@ -788,6 +788,8 @@ export default function Workout() {
     const step = curStep;
     const near = stack ? snapToStack(weight * 0.8, stack) : 0;
     const kg = stack ? (near >= weight ? stackMove(weight, stack, -1) : near) : Math.max(0, Math.round((weight * 0.8) / step) * step);
+    // Already on the lightest weight of the machine: nothing lighter to drop to.
+    if (stack && kg >= weight) return;
     if (timer.endsAt) timer.stop();
     setDropFor({ name: ex.name, backKg: weight });
     setWeight(+kg.toFixed(2));
@@ -948,7 +950,7 @@ export default function Workout() {
           // List layout: one short row with the sets logged so far.
           const row = rowSets(sets, x.sets, work);
           return (
-            <button key={`${x.name}-${i}`} type="button" className={`ex-row${work >= x.sets ? ' finished' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
+            <button key={`${x.name}-${i}`} type="button" className={`ex-lrow${work >= x.sets ? ' finished' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
                 <div className="small ex-next">{row ? <>{row.text}{row.left ? <span className="muted">{` · +${row.left}`}</span> : null}</> : status}</div>

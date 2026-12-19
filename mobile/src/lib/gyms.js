@@ -42,7 +42,9 @@ export function withGym(training) {
   const id = currentGymId(training);
   if (id === 'main') return training;
   const gym = extraGyms(training).find((g) => g.id === id);
-  const gear = Object.fromEntries(GEAR_KEYS.filter((k) => gym[k] !== undefined).map((k) => [k, gym[k]]));
+  // Only well-formed values: settings aren't checked on restore.
+  const ok = { bar: (v) => typeof v === 'string', plates: Array.isArray, equipment: (v) => v === null || Array.isArray(v), db_step: (v) => v === null || typeof v === 'number', stacks: (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v) };
+  const gear = Object.fromEntries(GEAR_KEYS.filter((k) => gym[k] !== undefined && ok[k](gym[k])).map((k) => [k, gym[k]]));
   return { ...training, ...gear };
 }
 
@@ -188,11 +190,35 @@ export function gearStep(entry, settings, fallback) {
   return fallback;
 }
 
-/** The progression target with its weight on the stack. */
-export function snapTarget(target, stack) {
-  if (!target || target.weightKg == null || !stack) return target;
-  const kg = snapToStack(target.weightKg, stack);
-  if (kg === target.weightKg) return target;
-  const reason = typeof target.reason === 'string' ? target.reason.split(`${target.weightKg} kg`).join(`${kg} kg`) : target.reason;
-  return { ...target, weightKg: kg, reason };
+/** The heaviest stack weight at or under `kg`, else the lightest. */
+export function stackFloor(kg, stack) {
+  if (!stack?.length) return kg;
+  return [...stack].reverse().find((w) => w <= kg + 1e-9) ?? stack[0];
+}
+
+/** The weight advice moved onto a machine's stack. `top` is last time's
+ * heaviest work set. Add goes one weight up the stack; a deload goes to the
+ * heaviest weight at or under 90% (else one down); a lighter comeback goes
+ * to the stack weight at or under it. Other advice repeats what was lifted
+ * and is left alone. */
+export function snapTarget(target, stack, top = null) {
+  if (!target || target.weightKg == null || !stack?.length) return target;
+  const say = (from, to) => (typeof target.reason === 'string' ? target.reason.split(from).join(to) : target.reason);
+  if (target.kind === 'add' && top) {
+    const kg = stackMove(top, stack, 1);
+    const addText = /add [\d.]+ kg\.$/;
+    if (kg <= top) return { ...target, weightKg: top, kind: 'repeat', reason: typeof target.reason === 'string' ? target.reason.replace(addText, 'the top of this machine, so add a rep instead.') : target.reason };
+    const add = r2(kg - top);
+    return { ...target, weightKg: kg, reason: typeof target.reason === 'string' ? target.reason.replace(addText, `add ${add} kg.`) : target.reason };
+  }
+  if (target.kind === 'deload' && top) {
+    const below = stackFloor(top * 0.9, stack);
+    const kg = below < top ? below : stackMove(top, stack, -1);
+    return { ...target, weightKg: kg, reason: say(`to ${target.weightKg} kg`, `to ${kg} kg`) };
+  }
+  if (target.kind === 'easy') {
+    const kg = stackFloor(target.weightKg, stack);
+    return kg === target.weightKg ? target : { ...target, weightKg: kg, reason: say(`${target.weightKg} kg`, `${kg} kg`) };
+  }
+  return target;
 }

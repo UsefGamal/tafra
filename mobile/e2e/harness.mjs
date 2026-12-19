@@ -576,7 +576,7 @@ export const STATES = [
     act: async (p) => { if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click(); },
     check: (p) => p.locator('.start-gym').waitFor(),
   },
-  { name: 'workout: list layout', route: '/workout', data: (d) => listView(doneBefore(d)), act: async (p) => { await startSession(p); await p.locator('.ex-row').last().scrollIntoViewIfNeeded(); }, check: (p) => p.locator('.ex-row').first().waitFor() },
+  { name: 'workout: list layout', route: '/workout', data: (d) => listView(doneBefore(d)), act: async (p) => { await startSession(p); await p.locator('.ex-lrow').last().scrollIntoViewIfNeeded(); }, check: (p) => p.locator('.ex-lrow').first().waitFor() },
   {
     name: 'sheet: set rulers on a machine stack',
     route: '/workout',

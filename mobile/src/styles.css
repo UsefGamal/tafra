@@ -2489,7 +2489,7 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .start-gym { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
 .start-gym .chip-row { margin-bottom: 0; }
 /* Workout list layout (openGym gaps 8): rows, one hairline apart. */
-.ex-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 16px; margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--surface2); background: none; color: var(--text); text-align: start; font: inherit; }
-.ex-row .ex-name { font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ex-row .ex-next { color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ex-row + .ex-card.current { margin-top: 10px; }
+.ex-lrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 16px; margin: 0; border: 0; border-radius: 0; border-bottom: 1px solid var(--surface2); background: none; color: var(--text); text-align: start; font: inherit; }
+.ex-lrow .ex-name { font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-lrow .ex-next { color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-lrow + .ex-card.current { margin-top: 10px; }

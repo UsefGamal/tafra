@@ -1,7 +1,7 @@
 import RulerPicker from './RulerPicker.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Icon from './Icon.jsx';
-import { stackAround, snapToStack } from '../lib/gyms.js';
+import { stackAround, stackMove, snapToStack } from '../lib/gyms.js';
 import { t } from '../lib/i18n.js';
 
 /** The heaviest weight and most reps the rulers go to. */
@@ -34,7 +34,7 @@ export default function SetPicker({ setNo, weight, reps, onWeight, onReps, kgSte
         {timed ? null : (
           <>
             <div className="section-label">{t('picker.weight')}</div>
-            <RulerPicker compact precise value={Math.min(weight, PICK_MAX_KG)} min={0} max={PICK_MAX_KG} step={0.5} major={5} nudge={kgStep} unit={t('story.kg')} label={t('workout.editKg', { n: setNo })} onChange={stack ? (v) => onWeight(snapToStack(v, stack)) : onWeight} />
+            <RulerPicker compact precise value={Math.min(weight, PICK_MAX_KG)} min={0} max={PICK_MAX_KG} step={0.5} major={5} nudge={kgStep} unit={t('story.kg')} label={t('workout.editKg', { n: setNo })} onChange={stack ? (v) => onWeight(snapToStack(v, stack)) : onWeight} onNudge={stack ? (dir) => onWeight(stackMove(weight, stack, dir)) : null} />
             {/* A machine with its weights saved: the ones near this weight, one tap each. */}
             {stack ? (
               <div className="chip-row stack-picks" role="group" aria-label={t('stack.picks')}>
