@@ -86,6 +86,8 @@ const painData = (d) => ({
     { id: 9811, log_date: '2026-10-29', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', pain_note: 'Left knee aches on squats', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-10-29T08:00:00Z'), sets: [] },
     { id: 9812, log_date: '2026-10-31', workout_type: 'gym', session_key: 'full_b', notes: 'Full body B', pain_note: 'Knee again', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-10-31T08:00:00Z'), sets: [] }],
 });
+// Lift balance (openGym gap 10/11): one workout of the main lifts, by name -> top kg x 5.
+const mainLifts = (kgByName) => (d) => ({ ...d, workouts: [...d.workouts, { id: 9101, log_date: '2026-11-05', workout_type: 'strength', duration_min: 60, notes: 'Main lifts', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: Object.entries(kgByName).flatMap(([name, kg], i) => [1, 2, 3].map((n) => ({ id: 91000 + i * 3 + n, exercise_id: d.exercises.find((x) => x.name === name).id, set_number: n, reps: 5, weight_kg: kg, rpe: 8 }))) }] });
 const doneBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9001, log_date: '2026-11-04', workout_type: 'strength', duration_min: 60, notes: 'Earlier', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-04T08:00:00Z'), checklist_items: [], sets: d.exercises.flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 90000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 6, weight_kg: 50, rpe: 8 }))) }] });
 const gymOn = (d) => ({ ...d, settings: { ...d.settings, training: { ...d.settings?.training, gym_mode: true } } });
 // MAINT-1: the goal range is where the weight already is; then the second
@@ -449,6 +451,9 @@ export const STATES = [
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
+  { name: 'stats: strength, lift balance and body weight', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100, 'Bench Press': 60, Deadlift: 125, 'Overhead Press': 45, 'Bent-over Row': 55 }), check: (p) => p.locator('[data-card="balance"] .balance-line').first().waitFor() },
+  { name: 'light: strength, lift balance', route: '/stats?tab=strength', data: (d) => lightTheme(mainLifts({ 'Back Squat': 100, 'Bench Press': 75, Deadlift: 120 })(d)), check: (p) => p.locator('[data-card="size"]').waitFor() },
+  { name: 'stats: strength, lift balance waiting', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100 }), check: (p) => p.getByText(/to see how your main lifts balance/).waitFor() },
   { name: 'sheet: earned badge, holo card', route: '/stats?tab=badges', data: withScores, act: async (p) => { await p.locator('.badge.b-earned').first().click(); }, check: (p) => p.locator('.holo').waitFor() },
   { name: 'stats: pause a week sheet', route: '/stats', act: (p) => p.getByRole('button', { name: 'Pause a week' }).click() },
   // T-24: this week paused: Home says so and doesn't nag about the session.
