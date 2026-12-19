@@ -7,7 +7,7 @@ import WeighInSheet from '../components/WeighInSheet.jsx';
 import WeightPace from '../components/WeightPace.jsx';
 import { goalProgress } from '../lib/progress.js';
 import { milestones } from '../lib/milestones.js';
-import { celebratesWeightLoss } from '../lib/safety.js';
+import { celebratesWeightLoss, swapLimits } from '../lib/safety.js';
 import EmptyState from '../components/EmptyState.jsx';
 import Sheet from '../components/Sheet.jsx';
 import { customTiles, moveTile, resetTiles, tileHidden, tileOrder, toggleTile } from '../lib/statsTiles.js';
@@ -32,7 +32,8 @@ import { keptWhileCutting, weeklyDays } from '../lib/overview.js';
 import { bento } from '../lib/bento.js';
 import * as D from '../lib/data.js';
 import { monthOf, recapMonths } from '../lib/monthRecap.js';
-import { e1rmSeries, trackedExercises, weekStreaks, weightVs, yearGrid } from '../lib/insights.js';
+import { e1rmSeries, totalVolume, trackedExercises, weekStreaks, weightVs, yearGrid } from '../lib/insights.js';
+import { liftBalance, liftsForSize } from '../lib/liftBalance.js';
 import { entryFor } from '../lib/catalogue.js';
 import { trainedGroups, GROUP16, GROUPS16, groupsOfTarget, groupStats, recoverDays, recoveryOf } from '../lib/muscleGroups.js';
 import { CARDIO_GUIDE_MIN, cardioMinutes, sessionLoads, WORKED_LOAD } from '../lib/sessionLoad.js';
@@ -494,7 +495,7 @@ function GroupExercises({ data, group, groupsOf }) {
   );
 }
 
-function Strength({ data, today }) {
+function Strength({ data, today, weightOn }) {
   const tracked = useMemo(() => trackedExercises(data), [data]);
   const [pick, setPick] = useViewState('strength', null);
   const id = (tracked.some((x) => x.id === pick) ? pick : null) ?? tracked[0]?.id;
@@ -513,11 +514,13 @@ function Strength({ data, today }) {
   const rec = recordSummary(D.personalBests(data).values(), today, 30, firstLoadDates(data.workouts));
   const change = seriesChange(series);
   const movers = strengthMovers(data, today);
+  const lifted = Math.round(totalVolume(data));
   return (
     <>
       <div className="tile-grid">
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.prs')}</div><div className="macro-value">{rec.total}</div></div>
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.newPrs')}</div><div className="macro-value" style={{ color: rec.recent ? 'var(--accent)' : undefined }}>{rec.recent}</div></div>
+        {lifted > 0 ? <div className="stat-tile macro wide"><div className="stat-tile-label">{t('stats.totalLifted')}</div><div className="macro-value">{t('stats.totalKg', { kg: formatNumber(lifted) })}</div></div> : null}
       </div>
       <Movers movers={movers} onPick={setPick} lifting={['gain', 'recomp'].includes(currentGoal(data)?.direction)} />
       <section className="card stack">
@@ -535,6 +538,8 @@ function Strength({ data, today }) {
         </label>
         <LineChart points={series} label="Estimated one-rep max" />
       </section>
+      <LiftBalance data={data} today={today} />
+      {weightOn ? <LiftsForSize data={data} /> : null}
       {/* The full A-Z list is one tap away (charts step 3): the movers above answer "what's changing". */}
       <details className="records-all">
         <summary><h2 className="section-title" style={{ margin: 0 }}>{t('movers.allRecords', { n: bests.length })}</h2><Icon name="chev" className="icon chev" /></summary>
@@ -548,6 +553,73 @@ function Strength({ data, today }) {
         </div>
       </details>
     </>
+  );
+}
+
+const liftName = (k) => t(`lift.${k}`);
+const liftList = (keys) => new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(keys.map(liftName));
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Locale digits with a fixed number of decimals. */
+const fixed = (n, d = 0) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/** Structural balance (openGym gap 10): main lifts against each other.
+ * Never says "do more" of a lift that loads an area the safety check limits. */
+function LiftBalance({ data, today }) {
+  const b = useMemo(() => liftBalance(data, swapLimits(data, today)), [data, today]);
+  // Nothing to say before any main lift is logged; the e1RM chart covers it.
+  if (!b.have.length) return null;
+  const pct = (n) => fixed(Math.round(n * 100));
+  return (
+    <section className="card balance" data-card="balance">
+      <h2 className="section-title" style={{ margin: 0 }}>{t('balance.title')}</h2>
+      {!b.ready ? <p className="muted small" style={{ margin: '6px 0 0' }}>{t('balance.waiting', { lifts: liftList(b.missing.slice(0, 2)) })}</p> : (
+        <>
+          <p className="muted small" style={{ margin: '6px 0 4px' }}>{t('balance.note')}</p>
+          <div className="movers-list">
+            {b.pairs.map((p, i) => {
+              // One plain line per lift that is behind, on its first pair.
+              const said = b.pairs.slice(0, i).some((q) => q.advise && q.behind === p.behind);
+              const status = p.status === 'apart' ? t('balance.apart')
+                : p.advise ? t('balance.behind', { lift: capital(liftName(p.behind)) })
+                  : p.behind ? t(p.status === 'low' ? 'balance.below' : 'balance.above') : t('balance.ok');
+              const span = Number.isFinite(p.high) ? t('balance.span', { low: pct(p.low), high: pct(p.high) }) : t('balance.spanMin', { low: pct(p.low) });
+              return (
+                <div key={p.key} className="balance-row">
+                  <div className="row between">
+                    <span className="grow"><span className="mover-name">{t(`balance.pair.${p.key}`)}</span><span className="meta">{t('balance.range', { span })}</span></span>
+                    <strong className="balance-pct">{pct(p.ratio)}%</strong>
+                    <span className={`chip${p.advise ? ' effort' : ''}`}>{status}</span>
+                  </div>
+                  {p.advise && !said ? <p className="small balance-line">{t('balance.line', { a: liftName(p.a), b: liftName(p.b), pct: pct(p.ratio), span, lift: liftName(p.behind) })}</p> : null}
+                </div>
+              );
+            })}
+          </div>
+          {b.missing.length ? <p className="muted small" style={{ margin: '6px 0 0' }}>{t('balance.more', { lifts: liftList(b.missing) })}</p> : null}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** Lifts as a share of body weight (openGym gap 11), from the latest weigh-in. */
+function LiftsForSize({ data }) {
+  const s = useMemo(() => liftsForSize(data), [data]);
+  if (!s) return null;
+  return (
+    <section className="card" data-card="size">
+      <h2 className="section-title" style={{ margin: 0 }}>{t('size.title')}</h2>
+      <div className="movers-list" style={{ marginTop: 6 }}>
+        {s.rows.map((r) => (
+          <div key={r.key} className="mover-row size-row">
+            <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('size.meta', { kg: fixed(Math.round(r.kg)) })}</span></span>
+            <strong>{t('size.times', { n: fixed(r.times, 2) })}</strong>
+          </div>
+        ))}
+      </div>
+      <p className="muted small" style={{ margin: '6px 0 0' }}>{t('size.note', { kg: fixed(s.bw, 1) })}</p>
+    </section>
   );
 }
 
@@ -904,7 +976,7 @@ export default function Stats() {
       </div>
       {tab === 'overview' ? <Summary data={data} update={update} today={today} onTab={weightOn ? setTab : null} /> : null}
       {tab === 'muscles' ? <Muscles data={data} today={today} /> : null}
-      {tab === 'strength' ? <Strength data={data} today={today} /> : null}
+      {tab === 'strength' ? <Strength data={data} today={today} weightOn={weightOn} /> : null}
       {tab === 'body' && weightOn ? <Body data={data} update={update} today={today} /> : null}
       {tab === 'badges' ? <Badges data={data} today={today} /> : null}
     </div>
