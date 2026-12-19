@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.179',
+    items: [
+      { icon: 'book', text: 'In the List workout screen, cardio sets show their distance or minutes, like 2.5 km or 20 min.' },
+    ],
+  },
+  {
     version: '1.1.178',
     items: [
       { icon: 'calendar', text: 'Rotation mode (Plan > My week): today is the next session after the last one you did. Rest when you like.' },

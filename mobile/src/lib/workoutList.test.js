@@ -14,6 +14,9 @@ test('short set text', () => {
   assert.equal(shortSet({ weight_kg: 60, reps: 8 }), '60×8');
   assert.equal(shortSet({ weight_kg: 0, reps: 12 }), '12');
   assert.equal(shortSet({ track: 'time', duration_s: 45, reps: 45 }), '45 s');
+  assert.equal(shortSet({ track: 'distance', distance_m: 2500 }), '2.5 km');
+  assert.equal(shortSet({ track: 'distance', distance_m: 400 }), '400 m');
+  assert.equal(shortSet({ track: 'distance', duration_s: 1200 }), '20 min');
 });
 
 test('row sets: logged ones, then how many are left', () => {
