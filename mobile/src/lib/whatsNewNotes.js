@@ -5,11 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.174',
+    version: '1.1.175',
     items: [
       { icon: 'calendar', text: 'Rotation mode (Plan > My week): today is the next session after the last one you did. Rest when you like.' },
       { icon: 'dumbbell', text: 'Choose how weights go up, for the plan or one move: double, linear, Greyskull, triple or add time.' },
       { icon: 'swap', text: 'Pick a backup for an exercise on Plan > Edit. Machine taken? One tap swaps it in, same sets and reps.' },
+    ],
+  },
+  {
+    version: '1.1.174',
+    items: [
+      { icon: 'trend', text: 'Stats > Strength shows Lift balance: your main lifts side by side, with a plain line when one is behind.' },
+      { icon: 'dumbbell', text: 'See each main lift as times your body weight, from your latest weigh-in.' },
+      { icon: 'trophy', text: 'Stats > Strength also shows everything you have lifted in total.' },
     ],
   },
   {

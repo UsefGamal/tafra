@@ -1847,7 +1847,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 .chal-dots li.d-missed { background: transparent; box-shadow: inset 0 0 0 2px var(--faint); opacity: 0.5; }
 .chal-dots li.d-open { background: transparent; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent-stroke); }
 .chal-dots li.d-future { background: var(--surface2); }
-.chal-note { margin: 0 4px; padding-inline-start: 12px; border-inline-start: 3px solid var(--nile); color: var(--text-body, var(--text)); }
+.chal-note { margin: 0 4px; padding-inline-start: 12px; border-inline-start: 3px solid var(--nile); color: var(--text-body); }
 .chal-asks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .chal-asks .chip { margin-inline-end: 6px; }
 .chal-ring { flex: none; }
@@ -2476,3 +2476,14 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .warm-first { gap: 12px; margin: 12px 0; color: var(--text); text-decoration: none; min-height: 64px; }
 .warm-first-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent-dim); color: var(--accent); }
 .warm-first-title { display: block; font-weight: 700; }
+
+/* Lift balance (openGym gap 10): one row per pair of main lifts. */
+.balance-row { padding: 10px 0; border-top: var(--hair); }
+.balance-row .row { gap: 10px; align-items: center; }
+.balance-row .grow { min-width: 0; display: flex; flex-direction: column; }
+.balance-row .mover-name { white-space: normal; }
+.size-row { cursor: default; }
+.balance-row .meta { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.balance-pct { font-variant-numeric: tabular-nums; }
+.balance-row .chip { flex: none; }
+.balance-line { margin: 6px 0 0; color: var(--text-body); }
