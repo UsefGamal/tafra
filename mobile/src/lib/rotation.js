@@ -22,11 +22,16 @@ export function setPlanMode(data, mode) {
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 /** The sessions in plan order: the weekly plan from the week start, rest
- * days left out. A session planned twice a week comes round twice. */
+ * days left out. A session planned twice a week comes round twice, but
+ * never twice in a row. */
 export function rotationOrder(schedule = [], program = [], monday = false) {
   const days = monday ? [...DAYS.slice(1), DAYS[0]] : DAYS;
   const known = new Set(program.map((p) => p.key));
-  const order = days.map((d) => schedule.find((e) => e.day === d)?.session).filter((k) => k && k !== 'rest' && known.has(k));
+  const listed = days.map((d) => schedule.find((e) => e.day === d)?.session).filter((k) => k && k !== 'rest' && known.has(k));
+  // No session twice in a row, also across the wrap: A, B, A on Sun, Tue,
+  // Thu comes round as A, B (else A would follow A).
+  const order = listed.filter((k, i) => i === 0 || k !== listed[i - 1]);
+  while (order.length > 1 && order[order.length - 1] === order[0]) order.pop();
   return order.length ? order : program.map((p) => p.key);
 }
 

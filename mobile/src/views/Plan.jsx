@@ -122,10 +122,12 @@ function EditList({ day, sessionKey }) {
               </optgroup>
             </select>
           </label>
+          <details className="ex-more">
+            <summary><span className="grow">{t('edit.moreOptions')}{ex.backup || ex.progression ? ` · ${[ex.progression ? t(`prog.short.${ex.progression}`) : null, ex.backup].filter(Boolean).join(' · ')}` : ''}</span><Icon name="chev" className="icon chev" /></summary>
           <label className="field">
             <span>{t('prog.exRule')}</span>
             <select value={ex.progression || ''} onChange={(e) => update((d) => P.setProgression(d, sessionKey, T, i, e.target.value || null))}>
-              <option value="">{t('prog.followPlan', { rule: t(`prog.short.${rule}`) })}</option>
+              <option value="">{holdRange(ex.reps) ? t('prog.followHold') : t('prog.followPlan', { rule: t(`prog.short.${rule}`) })}</option>
               {RULES.filter((r) => (r === 'time') === Boolean(holdRange(ex.reps))).map((r) => <option key={r} value={r}>{t(`prog.${r}`)}</option>)}
             </select>
           </label>
@@ -144,6 +146,7 @@ function EditList({ day, sessionKey }) {
               </optgroup>
             </select>
           </label>
+          </details>
           {i < day.exercises.length - 1 ? (
             pairedWithNext(day.exercises, i)
               ? <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start' }} aria-label={t('superset.undoAria', { name: ex.name })} onClick={() => update((d) => P.unpairExercise(d, sessionKey, T, i))}><Icon name="link" /> {t('superset.undo')}</button>

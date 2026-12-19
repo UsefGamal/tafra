@@ -8,7 +8,7 @@ import { weekStart } from './dates.js';
 import { MUSCLE, MUSCLES, targetFor } from './muscles.js';
 import { effectiveDay } from './planEdit.js';
 import { sessionLoads } from './sessionLoad.js';
-import { weekView } from './schedule.js';
+import { weekdaysOnly, weekView } from './schedule.js';
 
 export const GUIDE = { low: 10, high: 20 };
 export const HELPER_SHARE = 0.5;
@@ -56,7 +56,7 @@ export function doneThisWeek(data, training, today, entryOf = () => null) {
 export function plannedThisWeek(data, training, today, entryOf = () => null) {
   const muscles = {};
   let unknown = 0;
-  for (const day of weekView(today, training, data.session_moves || [], data)) {
+  for (const day of weekView(today, weekdaysOnly(training), data.session_moves || [], data)) {
     if (day.key === 'rest') continue;
     const session = effectiveDay(day.key, training, data);
     for (const ex of session?.exercises || []) {

@@ -52,7 +52,7 @@ test('greyskull: a miss resets 10% at once; a big last set jumps twice', () => {
   const miss = progressionTarget('5', 3, [sets(80, 5, 5, 3)], opts('greyskull'));
   assert.equal(miss.kind, 'deload');
   assert.equal(miss.weightKg, 72.5);
-  assert.match(miss.reason, /as many reps as you can/);
+  assert.match(miss.reason, /as many good reps as you can, stopping 1-2 short/);
   const ok = progressionTarget('5', 3, [sets(80, 5, 5, 7)], opts('greyskull'));
   assert.equal(ok.weightKg, 82.5);
   const big = progressionTarget('5', 3, [sets(80, 5, 5, 10)], opts('greyskull'));

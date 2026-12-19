@@ -6,7 +6,7 @@ import { formatDate } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { ACTIVITY, DIRECTIONS, GAIN_SURPLUS, PROTEIN_G_PER_KG, goalIssues, macroTargets, minGoalWeight, profileOf, safeGoalDate, saveProfile } from '../lib/macros.js';
 import { activePlan } from '../lib/plan.js';
-import { weekView } from '../lib/schedule.js';
+import { weekdaysOnly, weekView } from '../lib/schedule.js';
 import { JOBS, activityFor, settleSetup } from '../lib/setup.js';
 import { kcalHidden, recheckForSex } from '../lib/safety.js';
 import { content, useData } from '../store/useData.js';
@@ -35,7 +35,7 @@ export default function Profile() {
   const set = (k) => (e) => { setP({ ...p, [k]: e.target.value }); setSaved(false); };
   // Picking the job sets the activity level from it and this week's
   // training days (TRAIN-1); Activity can still be changed by hand after.
-  const trainingDays = weekView(today, activePlan(data, content), data.session_moves || [], data).filter((w) => w.key !== 'rest').length;
+  const trainingDays = weekView(today, weekdaysOnly(activePlan(data, content)), data.session_moves || [], data).filter((w) => w.key !== 'rest').length;
   const setJob = (e) => {
     const job = JOBS.includes(e.target.value) ? e.target.value : null;
     setP({ ...p, job, ...(job ? { activity_level: activityFor(job, trainingDays) } : {}) });

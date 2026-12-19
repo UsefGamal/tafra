@@ -123,6 +123,15 @@ export function setSessionOn(data, training, iso, key) {
   return { ...data, session_moves: [...keep, { from, to: iso, key }] };
 }
 
+/** The plan read by weekday even in rotation mode: for counts per week
+ * (planned sets, training days), where rotation's 'a session every day
+ * ahead' would overcount. The weekly plan has the same sessions. */
+export function weekdaysOnly(training) {
+  if (!training?.rotation) return training;
+  const { rotation, ...rest } = training;
+  return rest;
+}
+
 /** The moves that count: in rotation mode only one-day picks (weekday
  * moves mean nothing there), else all of them. */
 export function activeMoves(moves = [], training = null) {

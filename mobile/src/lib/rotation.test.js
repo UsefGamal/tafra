@@ -59,6 +59,21 @@ test('wraps round after the last session', () => {
   assert.equal(sessionKeyOn('2026-11-05', activePlan(data, content, '2026-11-05')), 'upper');
 });
 
+test('a session planned twice never comes round twice in a row', () => {
+  const program = [{ key: 'a' }, { key: 'b' }];
+  const schedule = [{ day: 'sunday', session: 'a' }, { day: 'tuesday', session: 'b' }, { day: 'thursday', session: 'a' }];
+  assert.deepEqual(rotationOrder(schedule, program), ['a', 'b']);
+  assert.deepEqual(rotationOrder(schedule, program, true), ['b', 'a']);
+});
+
+test('counts per week read the weekly plan, not a session every day', async () => {
+  const { weekdaysOnly } = await import('./schedule.js');
+  const plan = activePlan(rot(), content, '2026-11-03');
+  const days = weekView('2026-11-03', weekdaysOnly(plan), [], rot()).filter((d) => d.key !== 'rest').length;
+  assert.equal(days, 5);
+  assert.equal(weekdaysOnly(T), T);
+});
+
 test('a session planned twice is told apart by the one before it', () => {
   const r = { order: ['a', 'b', 'a', 'c'], today: '2026-11-10', done: {}, anchor: 0 };
   assert.equal(rotationKeyOn('2026-11-11', { ...r, anchor: 2 }), 'c');

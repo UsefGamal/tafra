@@ -369,7 +369,8 @@ export default function Workout() {
   const barbell = ex ? isBarbell(ex.name, entry) : false;
   const barKg = BARS[settings.bar]?.kg ?? 20;
 
-  // Double progression from earlier sessions (lib/progression.js).
+  // Double progression from earlier sessions (lib/progression.js), or the rule picked for the plan or this move.
+  const rule = ruleFor(ex, planRule(data));
   const target = useMemo(() => {
     if (!active || !ex || !exRow) return null;
     if (recovery) return null; // same loads as last time: no progression in a recovery week
@@ -378,7 +379,7 @@ export default function Workout() {
     const step = stepFor(entry, { barbell });
     // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
-    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule: ruleFor(ex, planRule(data)) });
+    const plain = progressionTarget(ex.reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
@@ -387,7 +388,7 @@ export default function Workout() {
     const easyBefore = Boolean(history[0] && data.workouts.find((w) => w.id === history[0].workoutId)?.easy);
     return afterComeback(plain, sessions, easyBefore);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active?.id, ex?.name, exRow?.id, catalogue]);
+  }, [active?.id, ex?.name, exRow?.id, catalogue, rule]);
 
   // Prefill weight and reps whenever the exercise changes: the last set of
   // today, else the progression target, else last time's first set.

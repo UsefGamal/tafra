@@ -9,7 +9,7 @@ export const WHATS_NEW = [
     items: [
       { icon: 'calendar', text: 'Rotation mode (Plan > My week): today is the next session after the last one you did. Rest when you like.' },
       { icon: 'dumbbell', text: 'Choose how weights go up, for the plan or one move: double, linear, Greyskull, triple or add time.' },
-      { icon: 'swap', text: 'Pick a backup for a move on Plan > Edit. Machine taken? One tap swaps it in, same sets and reps.' },
+      { icon: 'swap', text: 'Pick a backup for an exercise on Plan > Edit. Machine taken? One tap swaps it in, same sets and reps.' },
     ],
   },
   {

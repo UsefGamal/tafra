@@ -12,7 +12,8 @@ const data = { program: { active_block: 'b1', blocks: [{ id: 'b1' }] } };
 test('offers the backup only when it fits', () => {
   assert.equal(backupFor({ name: 'Leg Press', backup: 'Hack Squat' }), 'Hack Squat');
   assert.equal(backupFor({ name: 'Leg Press' }), null);
-  assert.equal(backupFor({ name: 'Hack Squat', swapped_from: 'Leg Press', backup: 'Hack Squat' }), null, 'already swapped');
+  assert.equal(backupFor({ name: 'Hack Squat', swapped_from: 'Leg Press', backup: 'Hack Squat' }), null, 'already in use');
+  assert.equal(backupFor({ name: 'Hack Squat', swapped_from: 'Leg Press', backup: 'Leg Press' }), 'Leg Press', 'a slot swapped in the plan still offers its backup');
   assert.equal(backupFor({ name: 'Leg Press', backup: 'Hack Squat' }, { inDay: ['Hack Squat'] }), null, 'already in today');
   assert.equal(backupFor({ name: 'Leg Press', backup: 'Hack Squat' }, { unsafe: () => true }), null, 'outside safety limits');
 });

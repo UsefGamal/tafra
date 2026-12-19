@@ -249,14 +249,14 @@ function otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, 
     const lastSet = atTop[atTop.length - 1];
     if (!allHit(atTop, lo)) {
       const kg = downFrom(top, step, bar, barKg);
-      if (kg != null) return { weightKg: kg, reps: lo, kind: 'deload', rule, reason: `Greyskull: missed ${lo} reps last time. Reset 10% to ${kg} kg; last set as many reps as you can.` };
-      return { weightKg: top, reps: lo, kind: 'repeat', rule, reason: `Greyskull: missed ${lo} reps last time. Stay at ${top} kg; last set as many reps as you can.` };
+      if (kg != null) return { weightKg: kg, reps: lo, kind: 'deload', rule, reason: `Greyskull: missed ${lo} reps last time. Reset 10% to ${kg} kg; last set: as many good reps as you can, stopping 1-2 short of failure.` };
+      return { weightKg: top, reps: lo, kind: 'repeat', rule, reason: `Greyskull: missed ${lo} reps last time. Stay at ${top} kg; last set: as many good reps as you can, stopping 1-2 short of failure.` };
     }
     // Twice the reps on the last set: a double jump.
     const twice = lastSet.reps >= lo * 2 && !held;
     const one = upFrom(top, step, bar);
     const kg = twice ? upFrom(one, step, bar) : one;
-    return { weightKg: kg, reps: lo, kind: 'add', rule, reason: `Greyskull: last time ${was}${twice ? `, ${lastSet.reps} on the last set` : ''}. Add ${Math.round((kg - top) * 100) / 100} kg; last set as many reps as you can.` };
+    return { weightKg: kg, reps: lo, kind: 'add', rule, reason: `Greyskull: last time ${was}${twice ? `, ${lastSet.reps} on the last set` : ''}. Add ${Math.round((kg - top) * 100) / 100} kg; last set: as many good reps as you can, stopping 1-2 short of failure.` };
   }
 
   // Triple: reps first, then one more set, then weight.
@@ -267,7 +267,7 @@ function otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, 
     return { weightKg: kg, reps: lo, sets: plannedSets, kind: 'add', rule, reason: `Triple: last time ${was}, an extra set at the top of ${lo}-${hi}. Add ${Math.round((kg - top) * 100) / 100} kg and go back to ${plannedSets} sets.` };
   }
   if (allHit(atTop, hi)) {
-    return { weightKg: top, reps: lo, sets: plannedSets + 1, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, add one set today (${plannedSets + 1} sets of ${lo}).` };
+    return { weightKg: top, reps: lo, sets: plannedSets + 1, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, tap Add set for ${plannedSets + 1} sets of ${lo} today.` };
   }
   const reps = Math.min(hi, Math.max(lo, minReps + 1));
   const sets = atTop.length > plannedSets ? atTop.length : plannedSets;

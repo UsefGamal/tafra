@@ -25,7 +25,7 @@ export default function MyWeek({ data, update, content, training, open = false }
   const rule = planRule(data);
   return (
     <details className="card more" open={open || undefined}>
-      <summary>{t('week.myWeek')}</summary>
+      <summary>{t(mode === 'rotation' ? 'week.myWeekRotation' : 'week.myWeek')}</summary>
       <div className="seg" role="group" aria-label={t('week.mode')} style={{ marginTop: 8 }}>
         {['weekdays', 'rotation'].map((m) => (
           <button key={m} type="button" aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => update((d) => setPlanMode(d, m))}>{t(m === 'rotation' ? 'week.modeRotation' : 'week.modeWeekdays')}</button>
@@ -54,7 +54,7 @@ export default function MyWeek({ data, update, content, training, open = false }
       <label className="field" style={{ margin: '12px 0 0' }}>
         <span>{t('prog.planRule')}</span>
         <select value={rule} onChange={(e) => update((d) => setPlanRule(d, e.target.value))}>
-          {RULES.map((r) => <option key={r} value={r}>{t(`prog.${r}`)}</option>)}
+          {RULES.filter((r) => r !== 'time').map((r) => <option key={r} value={r}>{t(`prog.${r}`)}</option>)}
         </select>
       </label>
       <p className="muted small" style={{ margin: '6px 0 0' }}>{t('prog.planRuleNote')}</p>

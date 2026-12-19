@@ -1711,6 +1711,12 @@ details.last-time[open] { padding-bottom: 8px; }
 .hero-card .hero-value .num { font-size: calc(var(--fs-display) * var(--ts)); }
 .hero-card .hero-value .unit { font-size: calc(var(--fs-sub) * var(--ts)); }
 /* Plan: the warm-up as one row that opens; muscle shapes beside the names. */
+/* Plan > Edit: weight steps and backup, folded under each exercise (no box). */
+details.ex-more > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--muted); font-size: var(--fs-sub); }
+details.ex-more > summary::-webkit-details-marker { display: none; }
+details.ex-more > summary .chev { transition: transform 0.2s; }
+details.ex-more[open] > summary .chev { transform: rotate(90deg); }
+details.ex-more > .field { margin-top: 8px; }
 details.warm-more { background: var(--surface); border-radius: var(--r-lg); padding: 0 16px; margin-bottom: 8px; box-shadow: var(--card-shadow); }
 details.warm-more > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 56px; cursor: pointer; }
 details.warm-more > summary::-webkit-details-marker { display: none; }
