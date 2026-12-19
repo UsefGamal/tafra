@@ -8,6 +8,7 @@ import { mergeDaily } from '../lib/activity.js';
 import { openRoute } from '../lib/liveSession.js';
 import { linkRoute } from '../lib/routes.js';
 import { clearHealthDeletes, healthRecordId, healthWorkouts, mergeWeighIns, pendingHealthDeletes, RECORD_GEN, recordKeyFor } from '../lib/health.js';
+import { applyHeartRate, workoutsWantingHr } from '../lib/heartRate.js';
 import { timesOf } from '../lib/times.js';
 import { widgetDays } from '../lib/widget.js';
 import { applyWidgetWater, waterWidgetSnapshot } from '../lib/widgetWater.js';
@@ -115,9 +116,28 @@ export async function syncHealth({ all = false } = {}) {
     ...(failed.includes('workouts') ? {} : { workouts_since: startedAt, record_gen: RECORD_GEN }),
   });
   const days = await readDaily(all ? 60 : 15);
+  const heart = await readSetHeartRate();
   // What worked is kept; a failed step is said, not swallowed (most likely a removed permission).
   if (failed.length) throw new Error(failed.includes('weights') ? 'Health Connect didn’t let Tafra read weight. Check its permissions.' : 'Health Connect didn’t take the workouts. Check its permissions.');
-  return { weighIns: added, workouts: workouts.length, days };
+  return { weighIns: added, workouts: workouts.length, days, heart };
+}
+
+/** Heart rate for each set of recent workouts (lib/heartRate.js), only when
+ * switched on. A workout the watch hasn't sent yet is tried again on a
+ * later sync. An older APK without readHeartRate, or no permission, just
+ * gives nothing. Returns how many workouts got their heart rate. */
+export async function readSetHeartRate(now = Date.now()) {
+  let found = 0;
+  for (const w of workoutsWantingHr(useData.getState().data, now)) {
+    try {
+      const { samples } = await Health.readHeartRate({ start: w.started_at, end: w.finished_at });
+      useData.getState().update((d) => applyHeartRate(d, w.id, samples || []));
+      if (useData.getState().data.workouts.find((x) => x.id === w.id)?.hr_avg != null) found += 1;
+    } catch {
+      return found; // not allowed or not supported: try again next sync
+    }
+  }
+  return found;
 }
 
 /** Steps, active calories, sleep and resting heart rate, when allowed. An

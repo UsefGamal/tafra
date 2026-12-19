@@ -159,8 +159,11 @@ test('pentest JS-01: a shared copy keeps only the plan, workouts and meals', () 
     checkins: [{ date: '2026-11-01' }],
     fitness_tests: [{ date: '2026-11-01', results: { plank: { value: 61, move: 'Plank' } } }],
   };
-  data.workouts = data.workouts.map((w) => ({ ...w, pain_note: 'left knee' }));
+  data.workouts = data.workouts.map((w) => ({ ...w, pain_note: 'left knee', hr_avg: 131, hr_max: 177, hr_tries: 2, sets: [{ id: 1, exercise_id: 1, reps: 5, weight_kg: 60, done_at: 1, hr_avg: 133, hr_max: 178 }] }));
   const copy = JSON.parse(toShareCopy(data));
+  // Heart rate (lib/heartRate.js) is health data: left out, sets too.
+  assert.equal(/"hr_(avg|max|tries)"/.test(JSON.stringify(copy)), false);
+  assert.equal(copy.workouts[0].sets[0].reps, 5);
   for (const k of ['profile', 'goals', 'diet', 'setup', 'checkins', 'settings', 'safety', 'body_logs', 'hydration_logs', 'health_daily', 'progress_photos', 'fitness_tests']) {
     assert.equal(k in copy, false, k);
     assert.ok(SHARE_OMITS.includes(k), k);

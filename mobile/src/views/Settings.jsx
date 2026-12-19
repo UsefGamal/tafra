@@ -39,7 +39,7 @@ import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, 
 import { BEDTIME_LEAD } from '../lib/reminders.js';
 import { Health, RestTimer, installer, isNative, signingCode } from '../store/native.js';
 import { deviceLine, liveUpdateState } from '../lib/liveUpdate.js';
-import { healthSettings, syncHealth } from '../store/phoneSync.js';
+import { healthSettings, readSetHeartRate, syncHealth } from '../store/phoneSync.js';
 import { enableReminders, scheduleReminders } from '../store/notify.js';
 import { content, flushSave, useData } from '../store/useData.js';
 import { gatesOn, isMinorNow, lowImpact, screeningState, setHide, setLowImpact } from '../lib/safety.js';
@@ -103,9 +103,10 @@ export default function Settings() {
   const [hcExtras, setHcExtras] = useState([]); // allowed optional reads: steps, active_kcal, sleep, resting_hr
   // The two needed permissions, read again here: removed in Health Connect, they would look on (audit AND-1).
   const [hcGranted, setHcGranted] = useState(null);
+  const [hcHeart, setHcHeart] = useState(null); // read heart rate allowed (heart rate for each set)
   useEffect(() => {
     if (!isNative()) return;
-    Health.status().then((r) => { setHcStatus(r.status); setHcExtras(r.extras || []); setHcGranted(r.granted !== false); }, () => setHcStatus('unavailable'));
+    Health.status().then((r) => { setHcStatus(r.status); setHcExtras(r.extras || []); setHcGranted(r.granted !== false); setHcHeart(r.heart === true); }, () => setHcStatus('unavailable'));
   }, []);
 
   const setHealth = (changes) => update((d) => ({ ...d, settings: { ...d.settings, health: { ...healthSettings(d), ...changes } } }));
@@ -153,6 +154,28 @@ export default function Settings() {
       setHcExtras(extras || []);
       const r = await syncHealth({ all: true });
       setMsg(extras?.length ? `Reading ${extrasText(extras)}. ${n(r?.days || 0, 'day')} found.` : 'Nothing extra allowed. You can change this in Health Connect any time.');
+    } catch (err) {
+      setMsg(err?.message || 'Could not open Health Connect.');
+    }
+  };
+  // Heart rate for each set (lib/heartRate.js): its own switch, asking only
+  // for heart rate, and only when it is turned on.
+  const toggleSetHr = async () => {
+    if (health.set_hr === true && hcHeart !== false) {
+      setHealth({ set_hr: false });
+      setMsg(t('health.setHrOff'));
+      return;
+    }
+    try {
+      const { heart } = await Health.connect({ extras: false, heart: true });
+      setHcHeart(heart === true);
+      if (heart !== true) {
+        setMsg(t('health.setHrRefused'));
+        return;
+      }
+      setHealth({ set_hr: true });
+      const found = await readSetHeartRate();
+      setMsg(found ? t('health.setHrFound', { n: found }) : t('health.setHrOn'));
     } catch (err) {
       setMsg(err?.message || 'Could not open Health Connect.');
     }
@@ -466,6 +489,11 @@ export default function Settings() {
                   <Icon name="heart" />
                   <div className="grow"><div>Steps, sleep and heart rate</div><div className="meta">{hcExtras.length ? `Reading ${extrasText(hcExtras)}. Tap to change.` : 'Optional, from your phone or watch. Tap to allow.'}</div></div>
                   <Icon name="chev" className="icon chev" />
+                </button>
+                <button type="button" className="list-row" aria-pressed={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
+                  <Icon name="heart" />
+                  <div className="grow"><div>{t('health.setHr')}</div><div className="meta">{health.set_hr === true && hcHeart === false ? t('health.setHrRemoved') : t('health.setHrNote')}</div></div>
+                  <span className={`check${health.set_hr === true && hcHeart !== false ? ' on' : ''}`}>{health.set_hr === true && hcHeart !== false ? <Icon name="check" /> : null}</span>
                 </button>
                 <button type="button" className="list-row" aria-pressed={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
                   <Icon name="flame" />

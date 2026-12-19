@@ -31,6 +31,9 @@ import { offerUndo } from '../store/undo.js';
 import { questsOn } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
 
+/** A set or workout with heart rate read from Health Connect. */
+const hasHr = (x) => Number.isFinite(x?.hr_avg) && Number.isFinite(x?.hr_max);
+
 function SetEditor({ set, onSave, onCancel, onDelete }) {
   const [w, setW] = useState(set.weight_kg);
   const [r, setR] = useState(set.reps);
@@ -196,6 +199,8 @@ export default function History() {
           <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
         </div>
       ) : null}
+      {/* Heart rate from the watch (lib/heartRate.js): only when there is some. */}
+      {hasHr(w) ? <p className="muted small" style={{ margin: '0 4px 12px' }}><Icon name="heart" /> {t('history.hr', { avg: w.hr_avg, max: w.hr_max })}</p> : null}
       {!sum && cmp?.last ? <section className="card"><Compare cmp={cmp} data={data} w={w} /></section> : null}
       {w.pain_note ? (
         <div className="card small stack" role="note">
@@ -217,8 +222,8 @@ export default function History() {
             ) : (
               <div key={s.id} className="set-row">
                 <span className="set-n done">{s.set_number}</span>
-                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe ? ` · RPE ${s.rpe}` : ''}, edit set ${s.set_number}`}>
-                  {setLabel(s)}{s.rpe ? <span className="muted"> · RPE {s.rpe}</span> : null}
+                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe ? ` · RPE ${s.rpe}` : ''}${hasHr(s) ? ` ${t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}` : ''}, edit set ${s.set_number}`}>
+                  {setLabel(s)}{s.rpe ? <span className="muted"> · RPE {s.rpe}</span> : null}{hasHr(s) ? <>{' '}<span className="muted small" style={{ display: 'block' }}>{t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}</span></> : null}
                 </button>
                 <span />
                 <Icon name="chev" className="icon chev" />

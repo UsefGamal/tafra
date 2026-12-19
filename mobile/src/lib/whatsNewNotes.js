@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.174',
+    items: [
+      { icon: 'heart', text: 'Heart rate for each set: wear your watch, and a workout in History shows the average and highest heart rate of every set.' },
+      { icon: 'gear', text: 'Off until you turn it on in Settings > Health Connect. Tafra asks for heart rate only then.' },
+    ],
+  },
+  {
     version: '1.1.173',
     items: [
       { icon: 'camera', text: 'Every move now shows a real person: gym lifts, warm-ups, stretches, yoga and boxing. No more drawings or icons.' },

@@ -17,6 +17,7 @@ If you turn it on, Tafra uses Android's Health Connect:
 - **Reads** weight, so weigh-ins from a scale or another app show in your progress.
 - **Writes** your finished workouts as exercise sessions.
 - **Reads, only if you allow each one:** daily steps, active calories burned, sleep and resting heart rate, to show a recovery hint and, only if you switch it on, to adjust your calorie target.
+- **Reads heart rate, only if you switch on "Heart rate for each set":** the heart rate during your own workouts, to show an average and highest per set on that workout's page. Only each workout's time window is read.
 
 This data is used only inside the app on your phone, to show your own progress and targets. It is never sent to me or anyone else, never used for ads, and never sold. You can take the permission back any time in Health Connect's settings or in Tafra's Settings. Tafra's use of Health Connect follows the [Health Connect Permissions policy](https://support.google.com/googleplay/android-developer/answer/12991134), including its Limited Use requirements.
 
