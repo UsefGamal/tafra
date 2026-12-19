@@ -91,3 +91,10 @@ test('bodyweight moves and first sessions keep their own path under any rule', (
     assert.notEqual(progressionTarget('8-12', 3, [sets(0, 12, 12, 12)], { rule, bodyweight: true }).kind, 'add');
   }
 });
+
+test('greyskull: a miss at the empty bar stays there', () => {
+  const t = progressionTarget('5', 3, [sets(20, 5, 5, 3)], opts('greyskull'));
+  assert.equal(t.kind, 'repeat');
+  assert.equal(t.weightKg, 20);
+  assert.match(t.reason, /^Greyskull: missed 5 reps last time\. Stay at 20 kg/);
+});

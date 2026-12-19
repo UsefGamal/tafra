@@ -147,3 +147,21 @@ test('week tiles keep session variants apart without an ellipsis', () => {
     assert.ok(!d.tile.includes('…'));
   }
 });
+
+import { weekdaysOnly } from './schedule.js';
+
+test('weekdaysOnly drops rotation and keeps the weekly plan', () => {
+  const plain = { days: { sunday: 'upper' } };
+  assert.equal(weekdaysOnly(plain), plain);
+  assert.equal(weekdaysOnly(null), null);
+  assert.deepEqual(weekdaysOnly({ ...plain, rotation: { on: true } }), plain);
+});
+
+import { activeMoves } from './schedule.js';
+
+test('activeMoves: rotation keeps only one-day picks', () => {
+  const moves = [{ from: null, to: '2026-12-20', key: 'upper' }, { from: '2026-12-21', to: '2026-12-22', key: 'lower' }];
+  assert.equal(activeMoves(moves), moves);
+  assert.deepEqual(activeMoves(moves, { rotation: { on: true } }), [moves[0]]);
+  assert.deepEqual(activeMoves(undefined, null), []);
+});
