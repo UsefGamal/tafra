@@ -7,7 +7,7 @@ import WeighInSheet from '../components/WeighInSheet.jsx';
 import WeightPace from '../components/WeightPace.jsx';
 import { goalProgress } from '../lib/progress.js';
 import { milestones } from '../lib/milestones.js';
-import { celebratesWeightLoss } from '../lib/safety.js';
+import { celebratesWeightLoss, swapLimits } from '../lib/safety.js';
 import EmptyState from '../components/EmptyState.jsx';
 import Sheet from '../components/Sheet.jsx';
 import { customTiles, moveTile, resetTiles, tileHidden, tileOrder, toggleTile } from '../lib/statsTiles.js';
@@ -512,12 +512,13 @@ function Strength({ data, today, weightOn }) {
   const rec = recordSummary(D.personalBests(data).values(), today, 30, firstLoadDates(data.workouts));
   const change = seriesChange(series);
   const movers = strengthMovers(data, today);
+  const lifted = Math.round(totalVolume(data));
   return (
     <>
       <div className="tile-grid">
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.prs')}</div><div className="macro-value">{rec.total}</div></div>
         <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.newPrs')}</div><div className="macro-value" style={{ color: rec.recent ? 'var(--accent)' : undefined }}>{rec.recent}</div></div>
-        <div className="stat-tile macro wide"><div className="stat-tile-label">{t('stats.totalLifted')}</div><div className="macro-value">{t('stats.totalKg', { kg: formatNumber(Math.round(totalVolume(data))) })}</div></div>
+        {lifted > 0 ? <div className="stat-tile macro wide"><div className="stat-tile-label">{t('stats.totalLifted')}</div><div className="macro-value">{t('stats.totalKg', { kg: formatNumber(lifted) })}</div></div> : null}
       </div>
       <Movers movers={movers} onPick={setPick} lifting={['gain', 'recomp'].includes(currentGoal(data)?.direction)} />
       <section className="card stack">
@@ -535,7 +536,7 @@ function Strength({ data, today, weightOn }) {
         </label>
         <LineChart points={series} label="Estimated one-rep max" />
       </section>
-      <LiftBalance data={data} />
+      <LiftBalance data={data} today={today} />
       {weightOn ? <LiftsForSize data={data} /> : null}
       {/* The full A-Z list is one tap away (charts step 3): the movers above answer "what's changing". */}
       <details className="records-all">
@@ -557,12 +558,16 @@ const liftName = (k) => t(`lift.${k}`);
 const liftList = (keys) => new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(keys.map(liftName));
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Structural balance (openGym gap 10): main lifts against each other. */
-function LiftBalance({ data }) {
-  const b = useMemo(() => liftBalance(data), [data]);
+/** Locale digits with a fixed number of decimals. */
+const fixed = (n, d = 0) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/** Structural balance (openGym gap 10): main lifts against each other.
+ * Never says "do more" of a lift that loads an area the safety check limits. */
+function LiftBalance({ data, today }) {
+  const b = useMemo(() => liftBalance(data, swapLimits(data, today)), [data, today]);
   // Nothing to say before any main lift is logged; the e1RM chart covers it.
   if (!b.have.length) return null;
-  const pct = (n) => Math.round(n * 100);
+  const pct = (n) => fixed(Math.round(n * 100));
   return (
     <section className="card balance" data-card="balance">
       <h2 className="section-title" style={{ margin: 0 }}>{t('balance.title')}</h2>
@@ -572,16 +577,19 @@ function LiftBalance({ data }) {
           <div className="movers-list">
             {b.pairs.map((p, i) => {
               // One plain line per lift that is behind, on its first pair.
-              const said = b.pairs.slice(0, i).some((q) => q.behind === p.behind);
-              const status = p.behind ? t('balance.behind', { lift: capital(liftName(p.behind)) }) : t('balance.ok');
+              const said = b.pairs.slice(0, i).some((q) => q.advise && q.behind === p.behind);
+              const status = p.status === 'apart' ? t('balance.apart')
+                : p.advise ? t('balance.behind', { lift: capital(liftName(p.behind)) })
+                  : p.behind ? t(p.status === 'low' ? 'balance.below' : 'balance.above') : t('balance.ok');
+              const span = Number.isFinite(p.high) ? t('balance.span', { low: pct(p.low), high: pct(p.high) }) : t('balance.spanMin', { low: pct(p.low) });
               return (
-                <div key={p.key} className="balance-row" role="group" aria-label={t('balance.aria', { pair: t(`balance.pair.${p.key}`), pct: pct(p.ratio), status })}>
+                <div key={p.key} className="balance-row">
                   <div className="row between">
-                    <span className="grow"><span className="mover-name">{t(`balance.pair.${p.key}`)}</span><span className="meta">{t('balance.range', { low: pct(p.low), high: pct(p.high) })}</span></span>
+                    <span className="grow"><span className="mover-name">{t(`balance.pair.${p.key}`)}</span><span className="meta">{t('balance.range', { span })}</span></span>
                     <strong className="balance-pct">{pct(p.ratio)}%</strong>
-                    <span className={`chip${p.behind ? ' effort' : ''}`}>{status}</span>
+                    <span className={`chip${p.advise ? ' effort' : ''}`}>{status}</span>
                   </div>
-                  {p.behind && !said ? <p className="small balance-line">{t('balance.line', { a: liftName(p.a), b: liftName(p.b), pct: pct(p.ratio), low: pct(p.low), high: pct(p.high), lift: liftName(p.behind) })}</p> : null}
+                  {p.advise && !said ? <p className="small balance-line">{t('balance.line', { a: liftName(p.a), b: liftName(p.b), pct: pct(p.ratio), span, lift: liftName(p.behind) })}</p> : null}
                 </div>
               );
             })}
@@ -603,12 +611,12 @@ function LiftsForSize({ data }) {
       <div className="movers-list" style={{ marginTop: 6 }}>
         {s.rows.map((r) => (
           <div key={r.key} className="mover-row size-row">
-            <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('size.meta', { kg: Math.round(r.kg) })}</span></span>
-            <strong>{t('size.times', { n: r.times })}</strong>
+            <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('size.meta', { kg: fixed(Math.round(r.kg)) })}</span></span>
+            <strong>{t('size.times', { n: fixed(r.times, 2) })}</strong>
           </div>
         ))}
       </div>
-      <p className="muted small" style={{ margin: '6px 0 0' }}>{t('size.note', { kg: s.bw })}</p>
+      <p className="muted small" style={{ margin: '6px 0 0' }}>{t('size.note', { kg: fixed(s.bw, 1) })}</p>
     </section>
   );
 }

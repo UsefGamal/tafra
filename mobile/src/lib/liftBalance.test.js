@@ -51,8 +51,25 @@ test('balance waits for two lifts, then judges each pair', () => {
   assert.deepEqual([by.bench_squat.ratio, by.bench_squat.status, by.bench_squat.behind], [0.6, 'low', 'bench']);
   assert.deepEqual([by.deadlift_squat.status, by.deadlift_squat.behind], ['ok', null]);
   assert.deepEqual([by.ohp_bench.ratio, by.ohp_bench.status, by.ohp_bench.behind], [0.75, 'high', 'bench']);
-  assert.equal(by.row_bench.status, 'high'); // 70 / 60 = 1.17: the bench is behind
-  assert.equal(by.row_bench.behind, 'bench');
+  assert.equal(by.row_bench.status, 'ok'); // 70 / 60 = 1.17: rowing more than you bench is fine
+  assert.equal(by.bench_squat.advise, true);
+});
+
+test('a limited area or pregnancy keeps the numbers but drops the advice', () => {
+  const sets = [set(1, 100, 1), set(3, 100, 1)]; // deadlift 1.0 x squat: deadlift behind
+  assert.equal(liftBalance(data(sets)).pairs[0].advise, true);
+  assert.equal(liftBalance(data(sets), ['lower_back']).pairs[0].advise, false);
+  assert.equal(liftBalance(data(sets), ['pregnancy']).pairs[0].advise, false);
+  assert.equal(liftBalance(data(sets), ['shoulder']).pairs[0].advise, true);
+});
+
+test('bests far apart in time are not judged', () => {
+  const d = { exercises: EX, body_logs: [], workouts: [
+    { id: 1, log_date: '2026-06-01', sets: [set(1, 140, 1)] },
+    { id: 2, log_date: '2026-12-01', sets: [set(2, 60, 1)] },
+  ] };
+  const [p] = liftBalance(d).pairs;
+  assert.deepEqual([p.status, p.behind, p.advise], ['apart', null, false]);
 });
 
 test('lifts for your size use the latest weigh-in', () => {

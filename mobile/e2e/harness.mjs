@@ -453,6 +453,7 @@ export const STATES = [
   { name: 'stats: badges', route: '/stats?tab=badges' },
   { name: 'stats: strength, lift balance and body weight', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100, 'Bench Press': 60, Deadlift: 125, 'Overhead Press': 45, 'Bent-over Row': 55 }), check: (p) => p.locator('[data-card="balance"] .balance-line').first().waitFor() },
   { name: 'light: strength, lift balance', route: '/stats?tab=strength', data: (d) => lightTheme(mainLifts({ 'Back Squat': 100, 'Bench Press': 75, Deadlift: 120 })(d)), check: (p) => p.locator('[data-card="size"]').waitFor() },
+  { name: 'stats: strength, lift balance with a sore shoulder', route: '/stats?tab=strength', data: (d) => { const x = mainLifts({ 'Back Squat': 100, 'Bench Press': 60 })(d); return { ...x, safety: { ...x.safety, injury_areas: ['shoulder'] } }; }, check: (p) => p.getByText(en['balance.below']).waitFor() },
   { name: 'stats: strength, lift balance waiting', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100 }), check: (p) => p.getByText(/to see how your main lifts balance/).waitFor() },
   { name: 'sheet: earned badge, holo card', route: '/stats?tab=badges', data: withScores, act: async (p) => { await p.locator('.badge.b-earned').first().click(); }, check: (p) => p.locator('.holo').waitFor() },
   { name: 'stats: pause a week sheet', route: '/stats', act: (p) => p.getByRole('button', { name: 'Pause a week' }).click() },

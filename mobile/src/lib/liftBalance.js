@@ -3,6 +3,7 @@
 // one-rep max (records.js, work sets of 12 reps or fewer) is compared with
 // the others against common ranges, and with the latest body weight.
 // Worked out from the logs every time, never stored. Pure; liftBalance.test.js.
+import { daysBetween } from './dates.js';
 import { latestWeight } from './data.js';
 import { records } from './records.js';
 
@@ -23,8 +24,23 @@ export const PAIRS = [
   { key: 'bench_squat', a: 'bench', b: 'squat', low: 0.65, high: 0.85 },
   { key: 'deadlift_squat', a: 'deadlift', b: 'squat', low: 1.1, high: 1.3 },
   { key: 'ohp_bench', a: 'ohp', b: 'bench', low: 0.55, high: 0.7 },
-  { key: 'row_bench', a: 'row', b: 'bench', low: 0.7, high: 1.0 },
+  // One-sided: rowing more than you bench is the healthy way round.
+  { key: 'row_bench', a: 'row', b: 'bench', low: 0.7, high: Infinity },
 ];
+
+/** Bests further apart than this aren't judged: after a break or a cut an
+ * old squat best would make this month's bench look behind. */
+export const APART_DAYS = 56;
+
+/** The safety areas (lib/safety.js swapLimits) each lift loads. When the
+ * lift that is behind loads a limited area, the app never says "do more". */
+export const LIFT_AREAS = {
+  squat: ['knee', 'hip', 'lower_back'],
+  deadlift: ['lower_back', 'hip', 'knee'],
+  bench: ['shoulder', 'elbow_wrist'],
+  ohp: ['shoulder', 'elbow_wrist', 'lower_back'],
+  row: ['lower_back', 'shoulder', 'elbow_wrist'],
+};
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -54,20 +70,30 @@ export function mainLiftBests(data) {
 }
 
 /** Structural balance. `pairs` holds each range both lifts are logged for:
- * { key, a, b, ratio, low, high, status: 'low' | 'ok' | 'high', behind }
- * where `behind` is the lift to bring up (null when in range). `missing`
- * lists the main lifts not logged yet, and `ready` is false until two are.
- * @param {import('../types').Data} data */
-export function liftBalance(data) {
+ * { key, a, b, ratio, low, high, status, behind, advise }
+ * status is 'low' | 'ok' | 'high', or 'apart' when the two bests are more
+ * than APART_DAYS apart (no judgement then). `behind` is the lift to bring
+ * up (null when in range or apart); `advise` is false when that lift loads
+ * an area in `limits` (safety.js swapLimits) or during pregnancy, so the
+ * screen shows the numbers without "do more". `missing` lists the main
+ * lifts not logged yet, and `ready` is false until two are.
+ * @param {import('../types').Data} data
+ * @param {string[]} [limits] */
+export function liftBalance(data, limits = []) {
   const bests = mainLiftBests(data);
   const have = MAIN_LIFTS.map((l) => l.key).filter((k) => bests[k]);
   const missing = MAIN_LIFTS.map((l) => l.key).filter((k) => !bests[k]);
   const pairs = [];
   for (const p of PAIRS) {
-    if (!bests[p.a] || !bests[p.b]) continue;
-    const ratio = round2(bests[p.a].kg / bests[p.b].kg);
-    const status = ratio < p.low ? 'low' : ratio > p.high ? 'high' : 'ok';
-    pairs.push({ ...p, ratio, status, behind: status === 'low' ? p.a : status === 'high' ? p.b : null });
+    const a = bests[p.a];
+    const b = bests[p.b];
+    if (!a || !b) continue;
+    const ratio = round2(a.kg / b.kg);
+    const apart = Math.abs(daysBetween(a.date, b.date)) > APART_DAYS;
+    const status = apart ? 'apart' : ratio < p.low ? 'low' : ratio > p.high ? 'high' : 'ok';
+    const behind = status === 'low' ? p.a : status === 'high' ? p.b : null;
+    const advise = !!behind && !limits.includes('pregnancy') && !LIFT_AREAS[behind].some((x) => limits.includes(x));
+    pairs.push({ ...p, ratio, status, behind, advise });
   }
   return { bests, have, missing, pairs, ready: have.length >= 2 };
 }
