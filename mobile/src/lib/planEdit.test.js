@@ -68,3 +68,26 @@ test('Undo after a remove puts the day back, edited or not', () => {
   const again = P.putBackDay(P.removeExercise(edited, 'lower', T, 1), 'lower', P.dayEdit(edited, 'lower'));
   assert.deepEqual(P.effectiveDay('lower', T, again).exercises, P.effectiveDay('lower', T, edited).exercises);
 });
+
+test('pyramid sets: on, edit a step, follow the set count, keep on swap, off', () => {
+  let d = P.setPyramid(fresh(), 'lower', T, 0, true);
+  let ex = P.effectiveDay('lower', T, d).exercises[0];
+  assert.equal(ex.steps.length, ex.sets);
+  d = P.editStep(d, 'lower', T, 0, 0, { reps: '15', rest: '1m' });
+  ex = P.effectiveDay('lower', T, d).exercises[0];
+  assert.deepEqual(ex.steps[0], { reps: '15', rest: '1m' });
+  d = P.editExercise(d, 'lower', T, 0, { sets: ex.sets + 1 });
+  ex = P.effectiveDay('lower', T, d).exercises[0];
+  assert.equal(ex.steps.length, ex.sets);
+  d = P.swapExercise(d, 'lower', T, 0, 'Hack Squat');
+  assert.equal(P.effectiveDay('lower', T, d).exercises[0].steps[0].reps, '15');
+  d = P.setPyramid(d, 'lower', T, 0, false);
+  assert.equal(P.effectiveDay('lower', T, d).exercises[0].steps, undefined);
+});
+
+test('reps each side: true, false, or back to the name guess', () => {
+  let d = P.setPerSide(fresh(), 'lower', T, 0, true);
+  assert.equal(P.effectiveDay('lower', T, d).exercises[0].per_side, true);
+  d = P.setPerSide(d, 'lower', T, 0, null);
+  assert.equal('per_side' in P.effectiveDay('lower', T, d).exercises[0], false);
+});

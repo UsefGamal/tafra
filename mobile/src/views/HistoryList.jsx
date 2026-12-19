@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
 import { t } from '../lib/i18n.js';
+import { cleanCardio } from '../lib/setPlan.js';
 import { formatDate, monthLabel } from '../lib/dates.js';
 import { useData } from '../store/useData.js';
 
@@ -39,7 +40,7 @@ export default function HistoryList() {
                 <div className="grow">
                   <div>{titleOf(w)}</div>
                   {/* The type only when the title isn't already it (rule 2: "Padel · Padel"). */}
-                  <div className="meta">{[formatDate(w.log_date), w.sets.length ? `${w.sets.length} set${w.sets.length === 1 ? '' : 's'}` : (titleOf(w) !== TYPE[w.workout_type] ? TYPE[w.workout_type] : null), w.duration_min ? `${w.duration_min} min` : null].filter(Boolean).join(' · ')}</div>
+                  <div className="meta">{[formatDate(w.log_date), w.sets.length ? `${w.sets.length} set${w.sets.length === 1 ? '' : 's'}` : (titleOf(w) !== TYPE[w.workout_type] ? TYPE[w.workout_type] : null), w.duration_min ? `${w.duration_min} min` : null, cleanCardio(w.cardio)?.distance_km ? t('cardioLog.distanceVal', { n: cleanCardio(w.cardio).distance_km }) : null].filter(Boolean).join(' · ')}</div>
                 </div>
                 {w.started_at && !w.finished_at ? <span className="chip accent">In progress</span> : null}
                 <Icon name="chev" className="icon chev" />

@@ -37,6 +37,7 @@ import { liftBalance, liftsForSize } from '../lib/liftBalance.js';
 import { entryFor } from '../lib/catalogue.js';
 import { trainedGroups, GROUP16, GROUPS16, groupsOfTarget, groupStats, recoverDays, recoveryOf } from '../lib/muscleGroups.js';
 import { CARDIO_GUIDE_MIN, cardioMinutes, sessionLoads, WORKED_LOAD } from '../lib/sessionLoad.js';
+import { cardioKm } from '../lib/setPlan.js';
 import { readiness, recoveryExtraDays, TREND_DAYS, watchTrends } from '../lib/activity.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { t } from '../lib/i18n.js';
@@ -360,6 +361,7 @@ function CardioWeek({ data, today }) {
       </div>
       <div className="progress" style={{ marginTop: 8 }} role="img" aria-label={t('cardio.aria', { n: mins, guide: CARDIO_GUIDE_MIN })}><span style={{ transform: `scaleX(${Math.min(1, mins / CARDIO_GUIDE_MIN)})` }} /></div>
       <p className="muted small" style={{ margin: '6px 0 0' }}>{t('cardio.note', { last })}</p>
+      {cardioKm(data.workouts, from, today) > 0 ? <p className="muted small" style={{ margin: '2px 0 0' }}>{t('cardioLog.weekKm', { n: cardioKm(data.workouts, from, today) })}</p> : null}
     </section>
   );
 }

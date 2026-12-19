@@ -30,6 +30,10 @@ import { restoreSet } from '../lib/training.js';
 import { offerUndo } from '../store/undo.js';
 import { questsOn } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
+import { cardioText, setSides } from '../lib/setPlan.js';
+
+/** A set or workout with heart rate read from Health Connect. */
+const hasHr = (x) => Number.isFinite(x?.hr_avg) && Number.isFinite(x?.hr_max);
 
 function SetEditor({ set, onSave, onCancel, onDelete }) {
   const [w, setW] = useState(set.weight_kg);
@@ -81,7 +85,9 @@ export default function History() {
     if (!g) groups.push((g = { exercise_id: s.exercise_id, name: data.exercises.find((e) => e.id === s.exercise_id)?.name || 'Exercise', sets: [] }));
     g.sets.push(s);
   }
-  const volume = w.sets.reduce((v, s) => v + (D.isWorkSet(s) && s.track !== 'time' ? s.weight_kg * s.reps : 0), 0);
+  // Cardio by time and speed: its own line under the date.
+  const cardioLine = cardioText(w.cardio, t);
+  const volume = w.sets.reduce((v, s) => v + (D.isWorkSet(s) && s.track !== 'time' ? s.weight_kg * s.reps * setSides(s) : 0), 0);
 
   const sum = justFinished ? workoutSummary(data, w.id) : null;
   const kept = justFinished && questsOn(data) ? keptWeekBy(data, w) : 0;
@@ -170,6 +176,7 @@ export default function History() {
           <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>{t('history.changeDate')}</button>
         </p>
       )}
+      {cardioLine ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>{cardioLine}</p> : null}
       {w.auto_closed ? <p className="muted small" role="note" style={{ margin: '-8px 0 12px' }}>{t('history.autoClosed')}</p> : null}
       {again && !justFinished ? (
         <button type="button" className="btn secondary again-btn" onClick={() => navigate(again)}><Icon name="copy" /> {t('again.open')}</button>
@@ -196,6 +203,8 @@ export default function History() {
           <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
         </div>
       ) : null}
+      {/* Heart rate from the watch (lib/heartRate.js): only when there is some. */}
+      {hasHr(w) ? <p className="muted small" style={{ margin: '0 4px 12px' }}><Icon name="heart" /> {t('history.hr', { avg: w.hr_avg, max: w.hr_max })}</p> : null}
       {!sum && cmp?.last ? <section className="card"><Compare cmp={cmp} data={data} w={w} /></section> : null}
       {w.pain_note ? (
         <div className="card small stack" role="note">
@@ -217,8 +226,8 @@ export default function History() {
             ) : (
               <div key={s.id} className="set-row">
                 <span className="set-n done">{s.set_number}</span>
-                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe ? ` · RPE ${s.rpe}` : ''}, edit set ${s.set_number}`}>
-                  {setLabel(s)}{s.rpe ? <span className="muted"> · RPE {s.rpe}</span> : null}
+                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe ? ` · RPE ${s.rpe}` : ''}${hasHr(s) ? ` ${t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}` : ''}, edit set ${s.set_number}`}>
+                  {setLabel(s)}{s.rpe ? <span className="muted"> · RPE {s.rpe}</span> : null}{hasHr(s) ? <>{' '}<span className="muted small" style={{ display: 'block' }}>{t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}</span></> : null}
                 </button>
                 <span />
                 <Icon name="chev" className="icon chev" />

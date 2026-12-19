@@ -180,3 +180,15 @@ test('red-team 9: Undo after deleting a set in History puts it back in place', a
   assert.deepEqual(back.workouts[0].sets, sets);
   assert.equal(put({ workouts: [] }, 1, sets[1]).workouts.length, 0, 'a workout deleted since: nothing happens');
 });
+
+test('gym gear goes to the gym in use; the stored settings stay the main gym', async () => {
+  const { storedTraining, updateStoredTraining } = await import('./training.js');
+  const { addGym } = await import('./gyms.js');
+  let d = updateStoredTraining({ settings: {} }, (tr) => addGym(tr, 'Home', 'g1'));
+  d = setTraining(d, { plates: [5], auto_rest: false });
+  assert.deepEqual(trainingSettings(d).plates, [5]);
+  assert.equal(storedTraining(d).plates.length, 7, 'main plates kept');
+  assert.equal(storedTraining(d).auto_rest, false);
+  assert.equal(trainingSettings({}).workout_layout, 'cards');
+  assert.equal(trainingSettings({}).flash_rest, false);
+});

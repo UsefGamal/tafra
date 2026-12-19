@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
+import { GymSettings } from '../components/GymPicker.jsx';
 import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock } from '../lib/homeLayout.js';
 import Icon from '../components/Icon.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
@@ -20,11 +21,10 @@ import * as D from '../lib/data.js';
 import { MODULES } from '../lib/data.js';
 import Stepper from '../components/Stepper.jsx';
 import { HAPTIC_LEVELS, hapticLevel, REWARD_LEVELS } from '../lib/rewards.js';
-import { clock, REST_CHOICES, setTraining, SOUND_SETS, TARGET_CHOICES, trainingSettings, VOLUMES } from '../lib/training.js';
-import { ALL_PLATES, BARS } from '../lib/plates.js';
+import { clock, REST_CHOICES, setTraining, SOUND_SETS, TARGET_CHOICES, trainingSettings, VOLUMES, WORKOUT_LAYOUTS } from '../lib/training.js';
 import { LEVELS } from '../lib/levels.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
-import { applyImport, bodyCsv, CSV_MAX_BYTES, mealsCsv, previewImport, readWorkoutCsv, toCsv } from '../lib/csv.js';
+import { applyImport, bodyCsv, cardioCsv, CSV_MAX_BYTES, mealsCsv, previewImport, readWorkoutCsv, toCsv } from '../lib/csv.js';
 import { checkLine } from '../lib/dataCheck.js';
 import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
@@ -39,7 +39,7 @@ import { isTime, leadText, REMIND_CHOICES, sessionTimeOn, setDayTime, setTimes, 
 import { BEDTIME_LEAD } from '../lib/reminders.js';
 import { Health, RestTimer, installer, isNative, signingCode } from '../store/native.js';
 import { deviceLine, liveUpdateState } from '../lib/liveUpdate.js';
-import { healthSettings, syncHealth } from '../store/phoneSync.js';
+import { healthSettings, readSetHeartRate, syncHealth } from '../store/phoneSync.js';
 import { enableReminders, scheduleReminders } from '../store/notify.js';
 import { content, flushSave, useData } from '../store/useData.js';
 import { gatesOn, isMinorNow, lowImpact, screeningState, setHide, setLowImpact } from '../lib/safety.js';
@@ -103,9 +103,10 @@ export default function Settings() {
   const [hcExtras, setHcExtras] = useState([]); // allowed optional reads: steps, active_kcal, sleep, resting_hr
   // The two needed permissions, read again here: removed in Health Connect, they would look on (audit AND-1).
   const [hcGranted, setHcGranted] = useState(null);
+  const [hcHeart, setHcHeart] = useState(null); // read heart rate allowed (heart rate for each set)
   useEffect(() => {
     if (!isNative()) return;
-    Health.status().then((r) => { setHcStatus(r.status); setHcExtras(r.extras || []); setHcGranted(r.granted !== false); }, () => setHcStatus('unavailable'));
+    Health.status().then((r) => { setHcStatus(r.status); setHcExtras(r.extras || []); setHcGranted(r.granted !== false); setHcHeart(r.heart === true); }, () => setHcStatus('unavailable'));
   }, []);
 
   const setHealth = (changes) => update((d) => ({ ...d, settings: { ...d.settings, health: { ...healthSettings(d), ...changes } } }));
@@ -153,6 +154,28 @@ export default function Settings() {
       setHcExtras(extras || []);
       const r = await syncHealth({ all: true });
       setMsg(extras?.length ? `Reading ${extrasText(extras)}. ${n(r?.days || 0, 'day')} found.` : 'Nothing extra allowed. You can change this in Health Connect any time.');
+    } catch (err) {
+      setMsg(err?.message || 'Could not open Health Connect.');
+    }
+  };
+  // Heart rate for each set (lib/heartRate.js): its own switch, asking only
+  // for heart rate, and only when it is turned on.
+  const toggleSetHr = async () => {
+    if (health.set_hr === true && hcHeart !== false) {
+      setHealth({ set_hr: false });
+      setMsg(t('health.setHrOff'));
+      return;
+    }
+    try {
+      const { heart } = await Health.connect({ extras: false, heart: true });
+      setHcHeart(heart === true);
+      if (heart !== true) {
+        setMsg(t('health.setHrRefused'));
+        return;
+      }
+      setHealth({ set_hr: true });
+      const found = await readSetHeartRate();
+      setMsg(found ? t('health.setHrFound', { n: found }) : t('health.setHrOn'));
     } catch (err) {
       setMsg(err?.message || 'Could not open Health Connect.');
     }
@@ -260,7 +283,7 @@ export default function Settings() {
   const [csvOut, setCsvOut] = useState(false);
   const exportCsv = onceAtATime(async (kinds) => {
     const day = todayISO();
-    const files = { workouts: () => toCsv(data), body: () => bodyCsv(data), meals: () => mealsCsv(data) };
+    const files = { workouts: () => toCsv(data), body: () => bodyCsv(data), meals: () => mealsCsv(data), cardio: () => cardioCsv(data) };
     const list = kinds.map((k) => ({ name: `fitness-os-${k}-${day}.csv`, text: files[k]() }));
     // Android 8-10 can't save to Documents without a storage permission we
     // don't ask for: then all the files go in one share sheet (T-35).
@@ -466,6 +489,11 @@ export default function Settings() {
                   <Icon name="heart" />
                   <div className="grow"><div>Steps, sleep and heart rate</div><div className="meta">{hcExtras.length ? `Reading ${extrasText(hcExtras)}. Tap to change.` : 'Optional, from your phone or watch. Tap to allow.'}</div></div>
                   <Icon name="chev" className="icon chev" />
+                </button>
+                <button type="button" className="list-row" aria-pressed={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
+                  <Icon name="heart" />
+                  <div className="grow"><div>{t('health.setHr')}</div><div className="meta">{health.set_hr === true && hcHeart === false ? t('health.setHrRemoved') : t('health.setHrNote')}</div></div>
+                  <span className={`check${health.set_hr === true && hcHeart !== false ? ' on' : ''}`}>{health.set_hr === true && hcHeart !== false ? <Icon name="check" /> : null}</span>
                 </button>
                 <button type="button" className="list-row" aria-pressed={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
                   <Icon name="flame" />
@@ -677,13 +705,13 @@ function CsvSheet({ onClose, onExport }) {
   return (
     <Sheet title={tr('set.csvTitle')} onClose={onClose}>
       <div className="list">
-        {['workouts', 'body', 'meals'].map((k) => {
+        {['workouts', 'body', 'meals', 'cardio'].map((k) => {
           const cap = k[0].toUpperCase() + k.slice(1);
           return <Toggle key={k} on={kinds.includes(k)} onClick={() => flip(k)} title={tr(`set.csv${cap}`)} note={tr(`set.csv${cap}Note`)} />;
         })}
       </div>
       <button type="button" className="btn" style={{ marginTop: 12 }} disabled={!kinds.length}
-        onClick={() => { onExport(['workouts', 'body', 'meals'].filter((k) => kinds.includes(k))); onClose(); }}>
+        onClick={() => { onExport(['workouts', 'body', 'meals', 'cardio'].filter((k) => kinds.includes(k))); onClose(); }}>
         {kinds.length === 1 ? tr('set.csvSaveOne') : tr('set.csvSave', { n: kinds.length })}
       </button>
     </Sheet>
@@ -747,6 +775,9 @@ function TrainingSettings({ data, update }) {
           <PickRow label={tr('set.restBig')} value={t.rest_compound} options={rest} onChange={(v) => set({ rest_compound: Number(v) })} />
           <PickRow label={tr('set.restSmall')} value={t.rest_isolation} options={rest} onChange={(v) => set({ rest_isolation: Number(v) })} />
           <Toggle on={t.auto_rest} onClick={() => set({ auto_rest: !t.auto_rest })} title={tr('set.autoRest')} />
+          <Toggle on={t.flash_rest === true} onClick={() => set({ flash_rest: t.flash_rest !== true })} title={tr('set.flashRest')} note={tr('set.flashRestNote')} />
+          <PickRow label={tr('set.workoutLayout')} value={t.workout_layout === 'list' ? 'list' : 'cards'} onChange={(v) => set({ workout_layout: v })}
+            options={WORKOUT_LAYOUTS.map((k) => [k, tr(`set.layout.${k}`)])} />
           <PickRow label={tr('set.targetLength')} value={t.target_min} onChange={(v) => set({ target_min: Number(v) })}
             options={TARGET_CHOICES.map((m) => [m, m ? tr('set.minutes', { n: m }) : tr('set.off')])} />
         </div>
@@ -762,6 +793,7 @@ function TrainingSettings({ data, update }) {
         <div className="list">
           <button type="button" className="list-row" onClick={() => navigate('/stats/fitness-test')}><Icon name="timer" /><div className="grow"><div>{tr('ftest.settingsRow')}</div><div className="meta">{tr('ftest.settingsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         </div>
+        <GymSettings />
         <EquipmentPicker />
       </Fold>
 
@@ -785,17 +817,6 @@ function TrainingSettings({ data, update }) {
       <Fold title={tr('set.advanced')} {...fold('adv')}>
         <div className="list">
           <Toggle on={t.gym_mode !== false} onClick={() => set({ gym_mode: t.gym_mode === false })} title={tr('gym.title')} note={tr('gym.note')} />
-          <Choice label={tr('set.bar')} value={t.bar} onChange={(v) => set({ bar: v })} options={Object.entries(BARS).map(([k, b]) => [k, `${b.label} (${b.kg} kg)`])} />
-          <div className="list-row" style={{ flexWrap: 'wrap', gap: 8 }}>
-            <div style={{ width: '100%' }}>{tr('set.plates')}</div>
-            {ALL_PLATES.map((p) => {
-              const on = t.plates.includes(p);
-              return (
-                <button key={p} type="button" className={`chip${on ? ' accent' : ''}`} aria-pressed={on}
-                  onClick={() => set({ plates: on ? t.plates.filter((x) => x !== p) : [...t.plates, p].sort((a, b) => b - a) })}>{p} kg</button>
-              );
-            })}
-          </div>
         </div>
       </Fold>
     </div>

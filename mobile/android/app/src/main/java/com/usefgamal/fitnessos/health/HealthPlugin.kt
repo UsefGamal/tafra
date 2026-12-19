@@ -7,6 +7,7 @@ import androidx.health.connect.client.aggregate.AggregateMetric
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
@@ -52,6 +53,8 @@ class HealthPlugin : Plugin() {
     private val sleepPerm = HealthPermission.getReadPermission(SleepSessionRecord::class)
     private val restingPerm = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
     private val extras = setOf(stepsPerm, activePerm, sleepPerm, restingPerm)
+    // Heart rate for each set: its own switch, asked only when it is turned on.
+    private val heartPerm = HealthPermission.getReadPermission(HeartRateRecord::class)
     private val contract = PermissionController.createRequestPermissionResultContract()
 
     private fun client(call: PluginCall): HealthConnectClient? {
@@ -79,7 +82,8 @@ class HealthPlugin : Plugin() {
                 val granted = c.permissionController.getGrantedPermissions()
                 call.resolve(
                     JSObject().put("status", status).put("granted", granted.containsAll(permissions))
-                        .put("extras", JSArray(extras.filter { it in granted }.map { name(it) })),
+                        .put("extras", JSArray(extras.filter { it in granted }.map { name(it) }))
+                        .put("heart", heartPerm in granted),
                 )
             } catch (e: Exception) {
                 call.reject(e.message ?: "Could not read Health Connect permissions", e)
@@ -96,7 +100,8 @@ class HealthPlugin : Plugin() {
     @PluginMethod
     fun connect(call: PluginCall) {
         if (client(call) == null) return
-        val ask = if (call.getBoolean("extras", false) == true) permissions + extras else permissions
+        var ask = if (call.getBoolean("extras", false) == true) permissions + extras else permissions
+        if (call.getBoolean("heart", false) == true) ask = ask + heartPerm
         startActivityForResult(call, contract.createIntent(context, ask), "permissionsResult")
     }
 
@@ -105,7 +110,8 @@ class HealthPlugin : Plugin() {
         val granted = contract.parseResult(result.resultCode, result.data)
         call.resolve(
             JSObject().put("granted", granted.containsAll(permissions))
-                .put("extras", JSArray(extras.filter { it in granted }.map { name(it) })),
+                .put("extras", JSArray(extras.filter { it in granted }.map { name(it) }))
+                .put("heart", heartPerm in granted),
         )
     }
 
@@ -184,6 +190,51 @@ class HealthPlugin : Plugin() {
                 call.reject("Tafra doesn't have permission to read that data", "PERMISSION", e)
             } catch (e: Exception) {
                 call.reject(e.message ?: "Could not read daily activity", e)
+            }
+        }
+    }
+
+    /**
+     * Heart rate samples between `start` and `end` (ms), oldest first:
+     * [{ time, bpm }]. Only one workout's window is read (at most
+     * MAX_WINDOW_MS); lib/heartRate.js splits it by set.
+     */
+    @PluginMethod
+    fun readHeartRate(call: PluginCall) {
+        val c = client(call) ?: return
+        val start = (call.data.opt("start") as? Number)?.toLong() ?: 0L
+        val end = (call.data.opt("end") as? Number)?.toLong() ?: 0L
+        if (!validWindow(start, end)) {
+            call.reject("Not a workout's time window", "RANGE")
+            return
+        }
+        scope.launch {
+            try {
+                val out = JSArray()
+                var token: String? = null
+                do {
+                    val response = c.readRecords(
+                        ReadRecordsRequest(
+                            HeartRateRecord::class,
+                            TimeRangeFilter.between(Instant.ofEpochMilli(start), Instant.ofEpochMilli(end)),
+                            pageToken = token,
+                        ),
+                    )
+                    for (r in response.records) {
+                        for (sample in r.samples) {
+                            val t = sample.time.toEpochMilli()
+                            if (t in start..end && validBpm(sample.beatsPerMinute)) {
+                                out.put(JSObject().put("time", t).put("bpm", sample.beatsPerMinute))
+                            }
+                        }
+                    }
+                    token = response.pageToken
+                } while (token != null)
+                call.resolve(JSObject().put("samples", out))
+            } catch (e: SecurityException) {
+                call.reject("Tafra doesn't have permission to read heart rate", "PERMISSION", e)
+            } catch (e: Exception) {
+                call.reject(e.message ?: "Could not read heart rate", e)
             }
         }
     }
@@ -288,6 +339,17 @@ class HealthPlugin : Plugin() {
 
     companion object {
         const val RECORD_PREFIX = "fitness-os-workout-"
+
+        /** The longest window readHeartRate reads: one workout, not a day. */
+        const val MAX_WINDOW_MS = 6L * 60 * 60 * 1000
+
+        /** A workout's window: start before end, no longer than MAX_WINDOW_MS. */
+        @JvmStatic
+        fun validWindow(start: Long, end: Long): Boolean = start > 0 && end > start && end - start <= MAX_WINDOW_MS
+
+        /** A heart rate a person can have (a watch can send 0 or junk). */
+        @JvmStatic
+        fun validBpm(bpm: Long): Boolean = bpm in 30..240
 
         /** The clientRecordId for a workout: the key from the app when it is
          * one of ours (AND-3), else the old "fitness-os-workout-<id>". */

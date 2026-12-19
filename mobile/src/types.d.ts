@@ -28,6 +28,11 @@ export interface WorkoutSet {
   added_kg?: number | null;
   distance_m?: number | null;
   duration_s?: number | null;
+  /** When the set was done (ms); heart rate per set (lib/heartRate.js). */
+  done_at?: number;
+  /** Heart rate during the set, from Health Connect. */
+  hr_avg?: number;
+  hr_max?: number;
   [key: string]: unknown;
 }
 

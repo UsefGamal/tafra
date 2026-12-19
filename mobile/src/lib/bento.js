@@ -3,11 +3,12 @@
 import { isWorkSet } from './data.js';
 import { addDays, weekStart } from './dates.js';
 import { weekStreaks } from './insights.js';
+import { setSides } from './setPlan.js';
 
 /** Nights a sleep average needs before it shows (as the Sunday wrap-up). */
 const MIN_NIGHTS = 3;
 
-const setKg = (s) => (isWorkSet(s) && s.weight_kg > 0 && s.reps > 0 ? s.weight_kg * s.reps : 0);
+const setKg = (s) => (isWorkSet(s) && s.weight_kg > 0 && s.reps > 0 ? s.weight_kg * s.reps * setSides(s) : 0);
 
 /**
  * The tiles' numbers for `today`.

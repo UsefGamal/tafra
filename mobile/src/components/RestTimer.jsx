@@ -10,6 +10,15 @@ import Icon from './Icon.jsx';
 import StarDust from './StarDust.jsx';
 import { t } from '../lib/i18n.js';
 import { announce } from '../lib/announce.js';
+import { flashPlan } from '../lib/restFlash.js';
+import { trainingSettings } from '../lib/training.js';
+import { useData } from '../store/useData.js';
+
+/** Reduce motion, from the phone or from Settings. */
+function motionReduced() {
+  return document.documentElement.dataset.motion === 'reduce'
+    || Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
 
 // Quick lengths on the full screen timer.
 const PRESETS = [45, 60, 90, 120, 180];
@@ -27,6 +36,8 @@ export default function RestTimer({ compact = false }) {
   const { endsAt, total, label, lines, pausedLeft, shadeBlocked, allowShade, add, pause, resume, skip, stop, start } = useTimer();
   const [now, setNow] = useState(Date.now());
   const [full, setFull] = useState(false);
+  const flashOn = useData((s) => trainingSettings(s.data).flash_rest === true);
+  const [flash, setFlash] = useState(null); // { key, plan } while the screen flashes
   // One tip per rest; a new rest (or a new length) moves on (BeFit item 4).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const tip = useMemo(() => restTip(Math.floor(Date.now() / 1000)), [label, total]);
@@ -72,8 +83,21 @@ export default function RestTimer({ compact = false }) {
       beeped.current = key;
       feedback('restDone', { inShade: useTimer.getState().inShade });
       announce(t('timer.over', { label }));
+      const plan = flashPlan({ on: flashOn && document.visibilityState !== 'hidden', reducedMotion: motionReduced() });
+      if (plan) setFlash({ key: endsAt, plan });
     }
-  }, [endsAt, left, paused, label]);
+  }, [endsAt, left, paused, label, flashOn]);
+
+  // The flash takes itself away when its blinks are over.
+  useEffect(() => {
+    if (!flash) return undefined;
+    const id = setTimeout(() => setFlash(null), flash.plan.totalMs + 50);
+    return () => clearTimeout(id);
+  }, [flash]);
+  const flashEl = flash ? (
+    <div key={flash.key} className={`rest-flash ${flash.plan.mode}`} aria-hidden="true"
+      style={{ '--flash-ms': `${flash.plan.periodMs}ms`, '--flash-n': flash.plan.count }} />
+  ) : null;
 
   if (!endsAt) return null;
   const done = left === 0 && !paused;
@@ -107,7 +131,7 @@ export default function RestTimer({ compact = false }) {
 
   if (compact && !full) {
     return (
-      <div className={`timer-pill${done ? ' done' : ''}${restEnding(left, !paused && !done) ? ' ending' : ''}`} role="timer" aria-live="off">
+      <>{flashEl}<div className={`timer-pill${done ? ' done' : ''}${restEnding(left, !paused && !done) ? ' ending' : ''}`} role="timer" aria-live="off">
         <button type="button" className="pill-open" onClick={() => navigate('/workout')} aria-label={t('pill.open')}>
           <Icon name="timer" />
           <span className="t">{done ? t('pill.go') : clock(left)}</span>
@@ -116,13 +140,13 @@ export default function RestTimer({ compact = false }) {
         {done
           ? <button type="button" className="pill-btn" onClick={stop}>{t('pill.close')}</button>
           : <button type="button" className="pill-btn" onClick={skip}>{t('pill.skip')}</button>}
-      </div>
+      </div></>
     );
   }
 
   if (full) {
     return (
-      <div className="timer-full" role="timer" aria-live="off">
+      <>{flashEl}<div className="timer-full" role="timer" aria-live="off">
         <StarDust />
         <button type="button" className="icon-btn timer-close" aria-label={t('aria.backToWorkout')} onClick={() => setFull(false)}><Icon name="chev" /></button>
         <div className="muted">{done ? 'Rest done' : paused ? 'Paused' : 'Rest'}</div>
@@ -141,12 +165,12 @@ export default function RestTimer({ compact = false }) {
             <button key={sec} type="button" className={`tpre${sec === total ? ' on' : ''}`} onClick={() => restart(sec)}>{clock(sec)}</button>
           ))}
         </div>
-      </div>
+      </div></>
     );
   }
 
   return (
-    <div className={`timer${done ? ' done' : paused ? ' paused' : ' resting'}`} role="timer" aria-live="off">
+    <>{flashEl}<div className={`timer${done ? ' done' : paused ? ' paused' : ' resting'}`} role="timer" aria-live="off">
       <button type="button" className="timer-open" onClick={() => setFull(true)}>
         <div className="t">{done ? 'Go' : clock(left)}</div>
         <div className="grow">
@@ -159,6 +183,6 @@ export default function RestTimer({ compact = false }) {
       <div className={`timer-bar${done || paused ? ' still' : ''}`} aria-hidden="true"><i ref={barRef} style={{ transform: `scaleX(${fraction})` }} /></div>
       {controls}
       {shadeHint}
-    </div>
+    </div></>
   );
 }

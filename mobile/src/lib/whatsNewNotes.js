@@ -5,11 +5,35 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.175',
+    version: '1.1.178',
     items: [
       { icon: 'calendar', text: 'Rotation mode (Plan > My week): today is the next session after the last one you did. Rest when you like.' },
       { icon: 'dumbbell', text: 'Choose how weights go up, for the plan or one move: double, linear, Greyskull, triple or add time.' },
       { icon: 'swap', text: 'Pick a backup for an exercise on Plan > Edit. Machine taken? One tap swaps it in, same sets and reps.' },
+    ],
+  },
+  {
+    version: '1.1.177',
+    items: [
+      { icon: 'heart', text: 'Heart rate for each set: wear your watch, and a workout in History shows the average and highest heart rate of every set.' },
+      { icon: 'gear', text: 'Off until you turn it on in Settings > Health Connect. Tafra asks for heart rate only then.' },
+    ],
+  },
+  {
+    version: '1.1.176',
+    items: [
+      { icon: 'dumbbell', text: 'More than one gym? Add each in Settings > Training with its own bar, plates and dumbbells, then pick it before you start.' },
+      { icon: 'dumbbell', text: "Machine weights: save a machine's weights (odd ones too, like 4.5 kg) from its ⋯ menu; -/+ and the advice stick to them." },
+      { icon: 'timer', text: 'The screen can flash softly when a rest ends. Turn it on in Settings > Training.' },
+      { icon: 'book', text: 'Pick List in Settings > Training to see every exercise in a workout as one short row with its sets.' },
+    ],
+  },
+  {
+    version: '1.1.175',
+    items: [
+      { icon: 'dumbbell', text: 'Pyramid sets: give each set in your plan its own reps and rest, like 12, 10, 8. The workout follows them.' },
+      { icon: 'check', text: 'One-arm and one-leg moves say "each side", and kg lifted counts both sides. Change it per exercise.' },
+      { icon: 'chart', text: 'Cardio logs speed, incline and distance (worked out from speed and minutes if left empty).' },
     ],
   },
   {

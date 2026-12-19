@@ -179,7 +179,7 @@ export function shadeLogsToAdd(data, logs) {
       }
     }
     if (!l || typeof l !== 'object') continue;
-    const { w, e, n, r, kg, s } = /** @type {Record<string, unknown>} */ (l);
+    const { w, e, n, r, kg, s, t } = /** @type {Record<string, unknown>} */ (l);
     if (![w, e, n, r].every((v) => Number.isInteger(v) && Number(v) > 0) || Number(r) > 1000) continue;
     const wk = (data?.workouts || []).find((x) => x.id === w && !x.finished_at);
     if (!wk) continue;
@@ -189,7 +189,9 @@ export function shadeLogsToAdd(data, logs) {
     count.set(key, have + 1);
     const weightKg = Number.isFinite(kg) && Number(kg) >= 0 ? Math.min(Number(kg), 1000) : 0;
     const seconds = Number.isInteger(s) && Number(s) > 0 ? Math.min(Number(s), 3600) : null;
-    out.push({ workoutId: /** @type {number} */ (w), exerciseId: /** @type {number} */ (e), reps: seconds ?? /** @type {number} */ (r), weightKg, seconds });
+    // When it was done in the shade (newer APKs); an older one's log has no time.
+    const doneAt = Number.isInteger(t) && Number(t) > 0 ? /** @type {number} */ (t) : null;
+    out.push({ workoutId: /** @type {number} */ (w), exerciseId: /** @type {number} */ (e), reps: seconds ?? /** @type {number} */ (r), weightKg, seconds, doneAt });
   }
   return out;
 }

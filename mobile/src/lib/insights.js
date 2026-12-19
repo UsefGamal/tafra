@@ -5,6 +5,7 @@
 import { addDays, daysBetween, fromISO, LOCALE, weekStart } from './dates.js';
 import { e1rm, isLoadSet, isWorkSet } from './data.js';
 import { pausedWeeks } from './streakPause.js';
+import { setSides } from './setPlan.js';
 
 export const GROUPS = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'];
 export const RECOVER_DAYS = 2; // a group trained in the last 48 h is still recovering
@@ -196,7 +197,7 @@ export function exerciseSeries(data, exerciseId, metric = 'e1rm') {
     for (const s of w.sets) {
       if (s.exercise_id !== exerciseId) continue;
       if (!isLoadSet(s) || !(s.reps > 0) || (metric !== 'reps' && !(s.weight_kg > 0))) continue;
-      const v = metric === 'top' ? s.weight_kg : metric === 'reps' ? s.reps : s.weight_kg * (s.reps || 0);
+      const v = metric === 'top' ? s.weight_kg : metric === 'reps' ? s.reps : s.weight_kg * (s.reps || 0) * setSides(s);
       const was = byDay.get(w.log_date) || 0;
       byDay.set(w.log_date, metric === 'volume' ? was + v : Math.max(was, v));
     }
@@ -268,7 +269,7 @@ export function weightVs(data, today, days = 28) {
 /** Total kg lifted (weight x reps) across every work set.
  * @param {import('../types').Data} data */
 export function totalVolume(data) {
-  return data.workouts.reduce((n, w) => n + w.sets.reduce((m, s) => m + (isLoadSet(s) ? (s.weight_kg || 0) * (s.reps || 0) : 0), 0), 0);
+  return data.workouts.reduce((n, w) => n + w.sets.reduce((m, s) => m + (isLoadSet(s) ? (s.weight_kg || 0) * (s.reps || 0) * setSides(s) : 0), 0), 0);
 }
 
 /** Months covered by a year grid, for the labels: [{ col, label }]. */

@@ -40,6 +40,7 @@ import { saveExport } from '../store/mirror.js';
 import { dataUrlOf, shareFile, shareText, shareTextFile } from '../store/share.js';
 import { content, useData } from '../store/useData.js';
 import { safeDay } from '../lib/safety.js';
+import { perSide, perSideByName, stepsDiffer, stepsOf } from '../lib/setPlan.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import { trainingSettings } from '../lib/training.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
@@ -105,9 +106,25 @@ function EditList({ day, sessionKey }) {
           </div>
           <div className="row">
             <label className="field" style={{ width: 80 }}><span>Sets</span><input type="number" inputMode="numeric" min="1" max="10" value={ex.sets} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 10) update((d) => P.editExercise(d, sessionKey, T, i, { sets: v })); }} /></label>
-            <label className="field grow"><span>Reps</span><input type="text" value={ex.reps} onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { reps: e.target.value }))} /></label>
-            <label className="field grow"><span>Rest</span><input type="text" value={ex.rest || ''} placeholder="2m" onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { rest: e.target.value }))} /></label>
+            {stepsOf(ex) ? null : <label className="field grow"><span>Reps</span><input type="text" value={ex.reps} onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { reps: e.target.value }))} /></label>}
+            {stepsOf(ex) ? null : <label className="field grow"><span>Rest</span><input type="text" value={ex.rest || ''} placeholder="2m" onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { rest: e.target.value }))} /></label>}
           </div>
+          <PlanToggle on={Boolean(stepsOf(ex))} title={t('pyramid.toggle')} note={stepsOf(ex) ? (stepsDiffer(ex) ? t('pyramid.onNote') : t('pyramid.sameNote')) : t('pyramid.offNote')}
+            onClick={() => update((d) => P.setPyramid(d, sessionKey, T, i, !stepsOf(ex)))} />
+          {stepsOf(ex) ? (
+            <div className="stack pyramid-steps" role="group" aria-label={t('pyramid.stepsAria', { name: ex.name })}>
+              <div className="row muted small" aria-hidden="true" style={{ gap: 12 }}><span style={{ width: 52 }} /><span className="grow">{t('pyramid.reps')}</span><span className="grow">{t('pyramid.rest')}</span></div>
+              {stepsOf(ex).map((st, k) => (
+                <div key={k} className="row" style={{ alignItems: 'center', gap: 12 }}>
+                  <span className="muted small" style={{ width: 52, flex: 'none' }}>{t('picker.title', { n: k + 1 })}</span>
+                  <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: e.target.value }))} />
+                  <input className="grow" style={{ minWidth: 0 }} type="text" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].rest ?? '' : st.rest || ''} placeholder="1.5m" aria-label={t('pyramid.restAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { rest: e.target.value }))} />
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <PlanToggle on={perSide(ex)} title={t('perSide.toggle')} note={typeof ex.per_side === 'boolean' ? t('perSide.note') : t(perSideByName(ex.name) ? 'perSide.autoOn' : 'perSide.autoOff')}
+            onClick={() => update((d) => P.setPerSide(d, sessionKey, T, i, !perSide(ex) === perSideByName(ex.name) ? null : !perSide(ex)))} />
           <label className="field">
             <span>Swap for</span>
             <select value="" onChange={(e) => swap(i, e.target.value)}>
@@ -413,5 +430,15 @@ export default function Plan() {
         </Sheet>
       ) : null}
     </div>
+  );
+}
+
+/** A quiet on/off row inside an exercise card (pyramid sets, each side). */
+function PlanToggle({ on, onClick, title, note }) {
+  return (
+    <button type="button" className="list-row plan-toggle" onClick={onClick} aria-pressed={on}>
+      <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
+      <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+    </button>
   );
 }
