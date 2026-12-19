@@ -7,6 +7,7 @@ import { planOverrides, withPlanOverrides } from './plan.js';
 import { programDay } from './schedule.js';
 import { repsForSwap } from './holds.js';
 import { pairWithNext, unpair } from './superset.js';
+import { resizeSteps, startSteps } from './setPlan.js';
 
 export const DEFAULT_REST = '1.5m';
 
@@ -38,6 +39,8 @@ export function editExercise(data, key, training, index, changes) {
   return withExercises(data, key, training, (list) => {
     const ex = { ...list[index], ...changes };
     if ('rest' in changes) ex.rest_sec = restSec(changes.rest);
+    // Pyramid steps follow the set count (one step per set).
+    if ('sets' in changes && Array.isArray(ex.steps)) ex.steps = resizeSteps(ex.steps, ex.sets);
     list[index] = ex;
     return list;
   });
@@ -47,7 +50,7 @@ export function editExercise(data, key, training, index, changes) {
 export function swapExercise(data, key, training, index, name) {
   return withExercises(data, key, training, (list) => {
     const old = list[index];
-    list[index] = { name, sets: old.sets, reps: repsForSwap(old.reps, name), rest: old.rest, rest_sec: old.rest_sec, rir: old.rir, type: old.type, pair: old.pair, swapped_from: old.swapped_from || old.name };
+    list[index] = { name, sets: old.sets, reps: repsForSwap(old.reps, name), rest: old.rest, rest_sec: old.rest_sec, rir: old.rir, type: old.type, pair: old.pair, swapped_from: old.swapped_from || old.name, ...(Array.isArray(old.steps) && repsForSwap(old.reps, name) === old.reps ? { steps: old.steps } : {}) };
     return list;
   });
 }
@@ -101,4 +104,35 @@ export function pairExerciseWithNext(data, key, training, index) {
 /** Take the exercise at `index` out of its superset. */
 export function unpairExercise(data, key, training, index) {
   return withExercises(data, key, training, (list) => unpair(list, index));
+}
+
+/** Turn pyramid sets on (each set its own reps and rest, starting from the
+ * exercise's) or off (null). */
+export function setPyramid(data, key, training, index, on) {
+  return withExercises(data, key, training, (list) => {
+    const { steps: _old, ...ex } = list[index];
+    list[index] = on ? { ...ex, steps: startSteps(ex) } : ex;
+    return list;
+  });
+}
+
+/** Change one pyramid step's reps or rest. */
+export function editStep(data, key, training, index, step, changes) {
+  return withExercises(data, key, training, (list) => {
+    const ex = list[index];
+    const steps = Array.isArray(ex.steps) && ex.steps.length ? ex.steps.map((s) => ({ ...s })) : startSteps(ex);
+    if (!steps[step]) return list;
+    steps[step] = { ...steps[step], ...changes };
+    list[index] = { ...ex, steps };
+    return list;
+  });
+}
+
+/** Reps count for each side: true, false, or null for the name's guess. */
+export function setPerSide(data, key, training, index, value) {
+  return withExercises(data, key, training, (list) => {
+    const { per_side: _old, ...ex } = list[index];
+    list[index] = typeof value === 'boolean' ? { ...ex, per_side: value } : ex;
+    return list;
+  });
 }

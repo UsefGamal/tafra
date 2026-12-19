@@ -1,6 +1,7 @@
 // The live strip at the top of a running workout (BeFit idea B2): time,
 // volume and a rough calorie figure.
 import { isWorkSet } from './data.js';
+import { setSides } from './setPlan.js';
 
 // Resistance training, a general effort: about 5 METs (Compendium of
 // Physical Activities, code 02054). Rough on purpose: it's shown as "about".
@@ -15,7 +16,7 @@ export function workoutVolume(sets) {
   let kg = 0;
   for (const s of sets || []) {
     if (!isWorkSet(s) || s.track === 'time') continue;
-    kg += (Number(s.weight_kg) || 0) * (Number(s.reps) || 0);
+    kg += (Number(s.weight_kg) || 0) * (Number(s.reps) || 0) * setSides(s);
   }
   return Math.round(kg);
 }

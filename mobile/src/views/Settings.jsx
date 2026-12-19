@@ -24,7 +24,7 @@ import { HAPTIC_LEVELS, hapticLevel, REWARD_LEVELS } from '../lib/rewards.js';
 import { clock, REST_CHOICES, setTraining, SOUND_SETS, TARGET_CHOICES, trainingSettings, VOLUMES, WORKOUT_LAYOUTS } from '../lib/training.js';
 import { LEVELS } from '../lib/levels.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
-import { applyImport, bodyCsv, CSV_MAX_BYTES, mealsCsv, previewImport, readWorkoutCsv, toCsv } from '../lib/csv.js';
+import { applyImport, bodyCsv, cardioCsv, CSV_MAX_BYTES, mealsCsv, previewImport, readWorkoutCsv, toCsv } from '../lib/csv.js';
 import { checkLine } from '../lib/dataCheck.js';
 import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
@@ -260,7 +260,7 @@ export default function Settings() {
   const [csvOut, setCsvOut] = useState(false);
   const exportCsv = onceAtATime(async (kinds) => {
     const day = todayISO();
-    const files = { workouts: () => toCsv(data), body: () => bodyCsv(data), meals: () => mealsCsv(data) };
+    const files = { workouts: () => toCsv(data), body: () => bodyCsv(data), meals: () => mealsCsv(data), cardio: () => cardioCsv(data) };
     const list = kinds.map((k) => ({ name: `fitness-os-${k}-${day}.csv`, text: files[k]() }));
     // Android 8-10 can't save to Documents without a storage permission we
     // don't ask for: then all the files go in one share sheet (T-35).
@@ -677,13 +677,13 @@ function CsvSheet({ onClose, onExport }) {
   return (
     <Sheet title={tr('set.csvTitle')} onClose={onClose}>
       <div className="list">
-        {['workouts', 'body', 'meals'].map((k) => {
+        {['workouts', 'body', 'meals', 'cardio'].map((k) => {
           const cap = k[0].toUpperCase() + k.slice(1);
           return <Toggle key={k} on={kinds.includes(k)} onClick={() => flip(k)} title={tr(`set.csv${cap}`)} note={tr(`set.csv${cap}Note`)} />;
         })}
       </div>
       <button type="button" className="btn" style={{ marginTop: 12 }} disabled={!kinds.length}
-        onClick={() => { onExport(['workouts', 'body', 'meals'].filter((k) => kinds.includes(k))); onClose(); }}>
+        onClick={() => { onExport(['workouts', 'body', 'meals', 'cardio'].filter((k) => kinds.includes(k))); onClose(); }}>
         {kinds.length === 1 ? tr('set.csvSaveOne') : tr('set.csvSave', { n: kinds.length })}
       </button>
     </Sheet>

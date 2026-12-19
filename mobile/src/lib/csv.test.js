@@ -10,7 +10,7 @@ const base = () => ({
 
 test('export writes one quoted row per set, and reads back', () => {
   const csv = toCsv(base());
-  assert.match(csv, /^date,workout,exercise,muscle_group,set,weight_kg,reps,rpe\n/);
+  assert.match(csv, /^date,workout,exercise,muscle_group,set,weight_kg,reps,rpe,each_side\n/);
   assert.match(csv, /2026-11-01,"Push, ""heavy""",Bench Press,Chest,1,60,8,/);
   const back = readWorkoutCsv(csv);
   assert.equal(back.source, 'Tafra (and Fitness OS)');
@@ -111,4 +111,23 @@ test('T-35: our own export imported back adds nothing, notes or not', () => {
   const p = previewImport(d, readWorkoutCsv(toCsv(d)));
   assert.equal(p.workouts.length, 0);
   assert.equal(p.duplicates, 3);
+});
+
+test('cardio CSV: one row per cardio session, distance from speed x time', async () => {
+  const { cardioCsv } = await import('./csv.js');
+  const data = { workouts: [
+    { id: 2, log_date: '2026-12-02', workout_type: 'cardio', duration_min: 30, notes: 'Treadmill', session_rpe: 6, cardio: { speed_kmh: 6, incline_pct: 5 }, sets: [] },
+    { id: 1, log_date: '2026-12-01', workout_type: 'padel', duration_min: 60, notes: 'Padel', sets: [] },
+  ] };
+  assert.equal(cardioCsv(data), 'date,session,minutes,speed_kmh,incline_pct,distance_km,effort\n2026-12-02,Treadmill,30,6,5,3,6\n');
+});
+
+test('each side: written on export and read back on import', async () => {
+  const { applyImport: apply, previewImport: preview } = await import('./csv.js');
+  const data = { exercises: [{ id: 1, name: 'Walking lunge', muscle_group: 'Legs' }], workouts: [{ id: 1, log_date: '2026-12-01', workout_type: 'gym', notes: 'Legs', sets: [{ id: 1, exercise_id: 1, set_number: 1, reps: 10, weight_kg: 20, rpe: null, per_side: true }, { id: 2, exercise_id: 1, set_number: 2, reps: 10, weight_kg: 20, rpe: null }] }] };
+  const back = readWorkoutCsv(toCsv(data));
+  assert.equal(back.workouts[0].sets[0].perSide, true);
+  assert.equal('perSide' in back.workouts[0].sets[1], false);
+  const out = apply({ exercises: data.exercises, workouts: [] }, preview({ exercises: data.exercises, workouts: [] }, back));
+  assert.deepEqual(out.workouts[0].sets.map((s) => s.per_side), [true, undefined]);
 });

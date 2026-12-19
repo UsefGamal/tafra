@@ -14,6 +14,7 @@ import { useLiveSession } from '../store/liveSession.js';
 import { useTimer } from '../store/useTimer.js';
 import { useSessionClock } from '../components/SessionRunner.jsx';
 import { GUIDED_KEYS, guidedLow, guidedPlan, guidedSrc, hasJumps, isMatchSport, isRest } from '../lib/guidedSessions.js';
+import { cleanCardio, distanceFrom } from '../lib/setPlan.js';
 
 const T = content.training;
 
@@ -143,6 +144,9 @@ export function SessionForm({ type, onSaved }) {
   const [machine, setMachine] = useState(T.cardio_session.label);
   const [minutes, setMinutes] = useState(rest ? rest.minutes : plan ? plan.minutes : meta?.minutes ?? 30);
   const [rpe, setRpe] = useState('');
+  const [speed, setSpeed] = useState('');
+  const [incline, setIncline] = useState('');
+  const [km, setKm] = useState('');
   const [result, setResult] = useState(null);
   const [notes, setNotes] = useState('');
   const [ticked, setTicked] = useState(new Set());
@@ -199,7 +203,7 @@ export function SessionForm({ type, onSaved }) {
     // Timed: the minutes as they are now, not as the page last drew them.
     const durationMin = live ? minutesOf(useLiveSession.getState().session || live) : mins;
     update((d) => D.logSession(d, {
-      date, type, label, durationMin, sessionRpe: rpeN, result: showResult ? result : null, notes: notes.trim() || null,
+      date, type, label, durationMin, sessionRpe: rpeN, cardio: type === 'cardio' ? cleanCardio({ speed_kmh: speed, incline_pct: incline, distance_km: km }, durationMin) : null, result: showResult ? result : null, notes: notes.trim() || null,
       checklist: items.map((name) => ({ item_name: name, completed: shownTicks.has(name) })),
     }));
     if (live) useLiveSession.getState().clear();
@@ -279,6 +283,16 @@ export function SessionForm({ type, onSaved }) {
           {live ? null : <label className="field grow"><span>Minutes</span><input type="number" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
           <label className="field grow"><span>Effort, 1-10</span><input type="number" inputMode="numeric" min="1" max="10" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
         </div>
+        {type === 'cardio' ? (
+          <>
+            <div className="row">
+              <label className="field grow"><span>{t('cardioLog.speed')}</span><input type="text" inputMode="decimal" value={speed} placeholder="6.5" onChange={(e) => setSpeed(e.target.value)} /></label>
+              <label className="field grow"><span>{t('cardioLog.incline')}</span><input type="text" inputMode="decimal" value={incline} placeholder="0" onChange={(e) => setIncline(e.target.value)} /></label>
+            </div>
+            <label className="field"><span>{t('cardioLog.distance')}</span><input type="text" inputMode="decimal" value={km} placeholder={distanceFrom(speed, mins) != null ? String(distanceFrom(speed, mins)) : t('cardioLog.optional')} onChange={(e) => setKm(e.target.value)} /></label>
+            <p className="muted small" style={{ margin: 0 }}>{t('cardioLog.note')}</p>
+          </>
+        ) : null}
         {showResult ? (
           <div className="seg">
             {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} aria-pressed={result === k} onClick={() => setResult(result === k ? null : k)}>{l}</button>)}
