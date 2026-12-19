@@ -24,7 +24,7 @@ import { eveningDone, eveningOn } from '../lib/evening.js';
 import { firstName, partOfDay, watchTiles } from '../lib/home.js';
 import { mealDayFor, mealStart } from '../lib/meals.js';
 import { doneKeys, questsOn } from '../lib/quests.js';
-import { isChangedOn, moveSession, moveTargets, programDayFor, sessionKeyOn, weekView } from '../lib/schedule.js';
+import { activeMoves, isChangedOn, moveSession, moveTargets, programDayFor, sessionKeyOn, weekView } from '../lib/schedule.js';
 import { weekGlance } from '../lib/weekGlance.js';
 import WeekStrip from '../components/WeekStrip.jsx';
 import { t } from '../lib/i18n.js';
@@ -82,7 +82,7 @@ export default function Today() {
   const today = useToday();
   const T = activePlan(data, content);
   const times = effectiveTimes(data, content, today);
-  const moves = data.session_moves || [];
+  const moves = activeMoves(data.session_moves || [], T);
   const next = programDayFor(today, T, moves);
   const tonight = eveningOn(data, today);
   const todays = D.workoutOn(data, today);

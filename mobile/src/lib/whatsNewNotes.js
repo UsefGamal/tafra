@@ -5,9 +5,24 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.177',
+    version: '1.1.179',
     items: [
       { icon: 'book', text: 'In the List workout screen, cardio sets show their distance or minutes, like 2.5 km or 20 min.' },
+    ],
+  },
+  {
+    version: '1.1.178',
+    items: [
+      { icon: 'calendar', text: 'Rotation mode (Plan > My week): today is the next session after the last one you did. Rest when you like.' },
+      { icon: 'dumbbell', text: 'Choose how weights go up, for the plan or one move: double, linear, Greyskull, triple or add time.' },
+      { icon: 'swap', text: 'Pick a backup for an exercise on Plan > Edit. Machine taken? One tap swaps it in, same sets and reps.' },
+    ],
+  },
+  {
+    version: '1.1.177',
+    items: [
+      { icon: 'heart', text: 'Heart rate for each set: wear your watch, and a workout in History shows the average and highest heart rate of every set.' },
+      { icon: 'gear', text: 'Off until you turn it on in Settings > Health Connect. Tafra asks for heart rate only then.' },
     ],
   },
   {

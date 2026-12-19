@@ -53,6 +53,7 @@ Play asks for a reason per data type. Tafra only uses the data inside the app to
 | Read active calories burned | Optional. Same as steps: activity-based calorie target, off by default. |
 | Read sleep | Optional. A recovery hint on the Today card: under 6 hours, or 90 minutes under the user's usual (the median of the last 14 days), suggests an easier day. After a poor night the Stats body map keeps muscles "recovering" one extra day. Advice only: it never changes weights or the plan. |
 | Read resting heart rate | Optional. Part of the same recovery hint: 5 beats a minute or more above the user's usual (the median of the last 14 days) suggests an easier day. Advice only. |
+| Read heart rate | Optional, its own switch (Settings > Health Connect > Heart rate for each set), off by default. After a workout, the heart rate from the user's watch during that workout is split by set and shown on that workout's History page (average and highest per set). Only the workout's own time window is read. It never changes weights or the plan. |
 
 Each read is optional and the app works fully without Health Connect. The in-app explanation is the "Tafra and Health Connect" screen (`HealthPrivacyActivity`), linked from Health Connect's own settings.
 

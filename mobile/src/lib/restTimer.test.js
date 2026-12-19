@@ -113,15 +113,16 @@ test('a timed hold logs seconds; nothing is offered when done or unknown', () =>
 test('shade logs are added once each, in order, only to the workout under way', () => {
   const data = { workouts: [{ id: 3, finished_at: null, sets: [{ exercise_id: 7 }, { exercise_id: 7 }] }, { id: 2, finished_at: 99, sets: [] }] };
   const a = { w: 3, e: 7, n: 3, r: 8, kg: 60, s: null };
-  const b = { w: 3, e: 7, n: 4, r: 8, kg: 60, s: null };
+  // A newer APK stamps when the set was done in the shade (t); an older one doesn't.
+  const b = { w: 3, e: 7, n: 4, r: 8, kg: 60, s: null, t: 1700000000000 };
   assert.deepEqual(shadeLogsToAdd(data, [JSON.stringify(a), b, a, { ...b, n: 9 }]), [
-    { workoutId: 3, exerciseId: 7, reps: 8, weightKg: 60, seconds: null },
-    { workoutId: 3, exerciseId: 7, reps: 8, weightKg: 60, seconds: null },
+    { workoutId: 3, exerciseId: 7, reps: 8, weightKg: 60, seconds: null, doneAt: null },
+    { workoutId: 3, exerciseId: 7, reps: 8, weightKg: 60, seconds: null, doneAt: 1700000000000 },
   ]);
   assert.deepEqual(shadeLogsToAdd(data, [{ w: 2, e: 7, n: 1, r: 8, kg: 0 }]), [], 'finished workout');
   assert.deepEqual(shadeLogsToAdd(data, [{ w: 3, e: 7, n: 2, r: 8, kg: 0 }]), [], 'already logged in the app');
   assert.deepEqual(shadeLogsToAdd(data, ['{bad', null, { w: 3, e: 7, n: 3, r: -1 }, { w: 3, e: 7, n: 3, r: 5000 }]), []);
-  assert.deepEqual(shadeLogsToAdd(data, [{ w: 3, e: 8, n: 1, r: 40, kg: 0, s: 40 }]), [{ workoutId: 3, exerciseId: 8, reps: 40, weightKg: 0, seconds: 40 }]);
+  assert.deepEqual(shadeLogsToAdd(data, [{ w: 3, e: 8, n: 1, r: 40, kg: 0, s: 40 }]), [{ workoutId: 3, exerciseId: 8, reps: 40, weightKg: 0, seconds: 40, doneAt: null }]);
   assert.deepEqual(shadeLogsToAdd(data, 'nope'), []);
 });
 

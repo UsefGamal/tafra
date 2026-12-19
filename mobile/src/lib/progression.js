@@ -111,11 +111,25 @@ export const HOLD_RPE = 10;
  * import can't hold the weight for good), or a set logged "To failure". */
 export const allOut = (s) => s?.set_type === 'failure' || (Number(s?.rpe) >= HOLD_RPE - 0.5 && Number(s?.rpe) <= 10);
 
-export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5, bodyweight = null, bar = false, barKg = null } = {}) {
+// How weights go up (openGym gap 2, Dec 2026): a rule per plan, and per
+// exercise on top of it. 'double' is the rule above and the default.
+export const RULES = ['double', 'linear', 'greyskull', 'triple', 'time'];
+
+/** The rule for one exercise: its own, else the plan's, else double. */
+export function ruleFor(ex, planRule) {
+  if (RULES.includes(ex?.progression)) return ex.progression;
+  return RULES.includes(planRule) ? planRule : 'double';
+}
+
+export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5, bodyweight = null, bar = false, barKg = null, rule = 'double' } = {}) {
   const hold = holdRange(planReps);
-  if (hold) return holdTarget(hold, plannedSets, sessions);
+  if (hold) return holdTarget(hold, plannedSets, sessions, { addTime: rule === 'time' });
   const range = repRange(planReps);
   const last = sessions[0];
+  if (last?.length && range && (rule === 'linear' || rule === 'greyskull' || rule === 'triple')) {
+    const out = otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, barKg });
+    if (out) return out;
+  }
   if (!last?.length) {
     // A bodyweight move needs no weight to pick (audit C-F4).
     if (bodyweight === true) return { weightKg: 0, reps: range ? range[0] : null, kind: 'start', reason: range ? `First time: aim for ${range[0]} good reps, stopping with a few to spare.` : 'First time: find a comfortable pace.' };
@@ -166,7 +180,7 @@ export function progressionTarget(planReps, plannedSets, sessions, { step = 2.5,
  * in duration_s), so it climbs through the plan's range HOLD_STEP seconds
  * at a time, then points to a harder version. Any weight stays as it was.
  * @param {number[]} range @param {number} plannedSets @param {any[][]} sessions */
-function holdTarget(range, plannedSets, sessions) {
+function holdTarget(range, plannedSets, sessions, { addTime = false } = {}) {
   const [lo, hi] = range;
   const last = sessions[0];
   if (!last?.length) return { weightKg: 0, reps: lo, kind: 'start', timed: true, reason: `First time: hold for ${lo} seconds with good form.` };
@@ -175,9 +189,87 @@ function holdTarget(range, plannedSets, sessions) {
   const secs = atTop.map((s) => s.reps || 0);
   const same = secs.every((r) => r === secs[0]);
   const was = `${atTop.length}×${same ? secs[0] : secs.join('/')} s${top > 0 ? ` at ${top} kg` : ''}`;
+  // Add time: keep adding seconds past the plan's range, no harder version.
+  if (addTime && atTop.length >= plannedSets) {
+    const reps = Math.min(...secs) + HOLD_STEP;
+    return { weightKg: top, reps, kind: 'repeat', timed: true, reason: `Last time ${was}. Add time: aim for ${reps} seconds.` };
+  }
   if (atTop.length >= plannedSets && secs.every((r) => r >= hi)) {
     return { weightKg: top, reps: hi, kind: 'harder', timed: true, reason: `Last time ${was}, all at the top of ${lo}-${hi} s: try a harder version, or hold ${HOLD_STEP} s longer.` };
   }
   const reps = Math.min(hi, Math.max(lo, Math.min(...secs) + HOLD_STEP));
   return { weightKg: top, reps, kind: 'repeat', timed: true, reason: `Last time ${was}: aim for ${reps} seconds.` };
+}
+
+/** The next weight up from `top`, on the rack's steps. */
+function upFrom(top, step, bar) {
+  if (bar && offGrid(top, step)) return Math.ceil(top / step) * step;
+  return Math.round((top + jumpFor(top, step, bar)) * 100) / 100;
+}
+
+/** 10% lighter, at least one step, never under the empty bar; null when
+ * there is nothing lighter to go to. */
+function downFrom(top, step, bar, barKg) {
+  const down = bar && offGrid(top, step) ? Math.floor((top * 0.9) / step) * step : Math.max(0, Math.min(roundTo(top * 0.9, step), top - step));
+  const kg = barKg && top >= barKg ? Math.max(barKg, down) : down;
+  return kg <= 0 || kg >= top ? null : kg;
+}
+
+/** Linear, Greyskull and triple progression. null hands back to double
+ * progression (a bodyweight move done without weight keeps its own path). */
+/** @param {string} rule @param {number[]} range @param {number} plannedSets @param {any[][]} sessions @param {any} opts */
+function otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, barKg }) {
+  const [lo, hi] = range;
+  const last = sessions[0];
+  const top = Math.max(...last.map(kgOf));
+  if (top === 0 && bodyweight !== false) return null;
+  const atTop = last.filter((s) => kgOf(s) === top);
+  const was = fmt(last);
+  const allHit = (sets, reps) => sets.length >= plannedSets && sets.every((s) => s.reps >= reps);
+  const held = atTop.some(allOut);
+
+  if (rule === 'linear') {
+    // Same reps every time (the bottom of the range); each clean session adds weight.
+    if (allHit(atTop, lo) && !held) {
+      const kg = upFrom(top, step, bar);
+      return { weightKg: kg, reps: lo, kind: 'add', rule, reason: `Linear: last time ${was}, every set done. Add ${Math.round((kg - top) * 100) / 100} kg.` };
+    }
+    const prev = sessions[1];
+    const prevTop = prev?.length ? Math.max(...prev.map(kgOf)) : null;
+    const prevMissed = prevTop === top && !allHit(prev.filter((s) => kgOf(s) === top), lo);
+    if (!allHit(atTop, lo) && prevMissed) {
+      const kg = downFrom(top, step, bar, barKg);
+      if (kg != null) return { weightKg: kg, reps: lo, kind: 'deload', rule, reason: `Linear: missed ${lo} reps two sessions running. Drop 10% to ${kg} kg and build back up.` };
+    }
+    return { weightKg: top, reps: lo, kind: 'repeat', rule, reason: `Linear: last time ${was}. Same weight, get all ${plannedSets}×${lo} this time.` };
+  }
+
+  if (rule === 'greyskull') {
+    // Every set at the bottom of the range, the last one as many as you can.
+    const lastSet = atTop[atTop.length - 1];
+    if (!allHit(atTop, lo)) {
+      const kg = downFrom(top, step, bar, barKg);
+      if (kg != null) return { weightKg: kg, reps: lo, kind: 'deload', rule, reason: `Greyskull: missed ${lo} reps last time. Reset 10% to ${kg} kg; last set: as many good reps as you can, stopping 1-2 short of failure.` };
+      return { weightKg: top, reps: lo, kind: 'repeat', rule, reason: `Greyskull: missed ${lo} reps last time. Stay at ${top} kg; last set: as many good reps as you can, stopping 1-2 short of failure.` };
+    }
+    // Twice the reps on the last set: a double jump.
+    const twice = lastSet.reps >= lo * 2 && !held;
+    const one = upFrom(top, step, bar);
+    const kg = twice ? upFrom(one, step, bar) : one;
+    return { weightKg: kg, reps: lo, kind: 'add', rule, reason: `Greyskull: last time ${was}${twice ? `, ${lastSet.reps} on the last set` : ''}. Add ${Math.round((kg - top) * 100) / 100} kg; last set: as many good reps as you can, stopping 1-2 short of failure.` };
+  }
+
+  // Triple: reps first, then one more set, then weight.
+  const minReps = Math.min(...atTop.map((s) => s.reps));
+  if (allHit(atTop, hi) && atTop.length > plannedSets) {
+    if (held) return { weightKg: top, reps: hi, sets: atTop.length, kind: 'repeat', rule, reason: `Triple: last time ${was}, but a set was all out. Stay at ${top} kg until it feels easier.` };
+    const kg = upFrom(top, step, bar);
+    return { weightKg: kg, reps: lo, sets: plannedSets, kind: 'add', rule, reason: `Triple: last time ${was}, an extra set at the top of ${lo}-${hi}. Add ${Math.round((kg - top) * 100) / 100} kg and go back to ${plannedSets} sets.` };
+  }
+  if (allHit(atTop, hi)) {
+    return { weightKg: top, reps: lo, sets: plannedSets + 1, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, tap Add set for ${plannedSets + 1} sets of ${lo} today.` };
+  }
+  const reps = Math.min(hi, Math.max(lo, minReps + 1));
+  const sets = atTop.length > plannedSets ? atTop.length : plannedSets;
+  return { weightKg: top, reps, sets, kind: 'repeat', rule, reason: `Triple: last time ${was}. Same weight, aim for ${reps} reps${sets > plannedSets ? ` on all ${sets} sets` : ''}.` };
 }

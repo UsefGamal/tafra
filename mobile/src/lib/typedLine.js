@@ -10,7 +10,7 @@ import { sessionDays } from './holdCommit.js';
 import { t } from './i18n.js';
 import { activePlan } from './plan.js';
 import { effectiveTimes } from './ramadan.js';
-import { programDayFor, weekView } from './schedule.js';
+import { programDayFor, weekdaysOnly, weekView } from './schedule.js';
 import { sessionTimeOn } from './times.js';
 
 /** Time per letter, in ms. */
@@ -67,7 +67,7 @@ export function welcomeLine(data, content, today, { hour12 = undefined } = {}) {
   const T = activePlan(data, content);
   const next = programDayFor(today, T, data.session_moves || []);
   if (!next?.label) return null;
-  const days = sessionDays(weekView(today, T, [], data)).join(', ');
+  const days = sessionDays(weekView(today, weekdaysOnly(T), [], data)).join(', ');
   const at = sessionTimeOn(effectiveTimes(data, content, next.onDate), weekdayName(next.onDate));
   const time = at ? clockTime(at, { hour12, am: t('time.am'), pm: t('time.pm') }) : null;
   const vars = { plan: T.trainer_plan?.name || '', days, time, session: next.label, day: longWeekday(next.onDate) };

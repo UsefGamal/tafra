@@ -23,7 +23,8 @@ import { t } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
-import { activeBlock, activePlan, planOverview } from '../lib/plan.js';
+import { activeBlock, activePlan, planOverview, planRule } from '../lib/plan.js';
+import { holdRange, RULES } from '../lib/progression.js';
 import { checkInDue, snoozeCheckIn } from '../lib/checkIn.js';
 import { dismissSplitTip, splitTip } from '../lib/splitFit.js';
 import { isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
@@ -32,7 +33,7 @@ import { MUSCLE, dayMuscles, targetFor } from '../lib/muscles.js';
 import { warmupFor } from '../lib/warmupDrills.js';
 import { pictureFor } from '../lib/movePicture.js';
 import MovePicture from '../components/MovePicture.jsx';
-import { moveSession, moveTargets, undoMove, weekView } from '../lib/schedule.js';
+import { activeMoves, moveSession, moveTargets, undoMove, weekView } from '../lib/schedule.js';
 import { swapPicks } from '../lib/similar.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { saveExport } from '../store/mirror.js';
@@ -80,6 +81,13 @@ function EditList({ day, sessionKey }) {
     update((d) => P.removeExercise(d, sessionKey, T, i));
     offerUndo(t('undo.removed', { name }), (d) => P.putBackDay(d, sessionKey, before));
   };
+  const rule = planRule(data);
+  // A backup is stored by name; a catalogue pick joins the Library so its sets can be logged.
+  const setBackup = (i, name) => {
+    const e = name && catalogue ? catalogue.exercises.find((c) => c.name === name) : null;
+    update((d) => P.setBackup(e && !d.exercises.some((x) => x.name === e.name) ? D.addCustomExercise(d, { name: e.name, muscle_group: groupOf(e), equipment: e.equipment }) : d, sessionKey, T, i, name || null));
+  };
+  const backupNames = (name) => [...recommended(name).map((o) => o.name), ...options(name).map((o) => o.name)];
   const byMuscle = (name) => data.exercises.find((e) => e.name === name)?.muscle_group;
   const options = (current) => {
     const m = byMuscle(current);
@@ -131,6 +139,31 @@ function EditList({ day, sessionKey }) {
               </optgroup>
             </select>
           </label>
+          <details className="ex-more">
+            <summary><span className="grow">{t('edit.moreOptions')}{ex.backup || ex.progression ? ` · ${[ex.progression ? t(`prog.short.${ex.progression}`) : null, ex.backup].filter(Boolean).join(' · ')}` : ''}</span><Icon name="chev" className="icon chev" /></summary>
+          <label className="field">
+            <span>{t('prog.exRule')}</span>
+            <select value={ex.progression || ''} onChange={(e) => update((d) => P.setProgression(d, sessionKey, T, i, e.target.value || null))}>
+              <option value="">{holdRange(ex.reps) ? t('prog.followHold') : t('prog.followPlan', { rule: t(`prog.short.${rule}`) })}</option>
+              {RULES.filter((r) => (r === 'time') === Boolean(holdRange(ex.reps))).map((r) => <option key={r} value={r}>{t(`prog.${r}`)}</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t('backup.label')}</span>
+            <select value={ex.backup || ''} onChange={(e) => setBackup(i, e.target.value)}>
+              <option value="">{t('backup.none')}</option>
+              {ex.backup && !backupNames(ex.name).includes(ex.backup) ? <option value={ex.backup}>{ex.backup}</option> : null}
+              {recommended(ex.name).length ? (
+                <optgroup label={t('backup.similar')}>
+                  {recommended(ex.name).map((o) => <option key={o.id} value={o.name}>{o.name} · {o.equipment || 'body only'}</option>)}
+                </optgroup>
+              ) : null}
+              <optgroup label={t('backup.library')}>
+                {options(ex.name).filter((o) => !recommended(ex.name).some((r) => r.name === o.name)).map((o) => <option key={o.id} value={o.name}>{o.name} · {o.muscle_group}</option>)}
+              </optgroup>
+            </select>
+          </label>
+          </details>
           {i < day.exercises.length - 1 ? (
             pairedWithNext(day.exercises, i)
               ? <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start' }} aria-label={t('superset.undoAria', { name: ex.name })} onClick={() => update((d) => P.unpairExercise(d, sessionKey, T, i))}><Icon name="link" /> {t('superset.undo')}</button>
@@ -177,7 +210,7 @@ export default function Plan() {
   const navigate = useNavigate();
   const day = picked.key === 'rest' ? null : safeDay(data, plannedDay(data, P.effectiveDay(picked.key, T, data), picked.date), today, content.training.safety_swaps?.swaps);
   const dayHits = dayMuscles(day?.exercises, T);
-  const moves = data.session_moves || [];
+  const moves = activeMoves(data.session_moves || [], T);
   const movedHere = moves.find((m) => m.to === picked.date && m.from);
   const pick = (date) => setPicked(weekView(today, T, data.session_moves || [], data).find((d) => d.date === date) || picked);
   const move = (to) => {

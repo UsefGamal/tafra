@@ -1,12 +1,12 @@
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 import { t } from '../lib/i18n.js';
-import { isChangedOn, sessionKeyOn, setSessionOn, undoMove } from '../lib/schedule.js';
+import { activeMoves, isChangedOn, sessionKeyOn, setSessionOn, undoMove } from '../lib/schedule.js';
 
 /** Pick what to do on one date: any session of the plan, or rest. Only
  * that date changes; the weekly plan stays as it is. */
 export default function DayPicker({ date, dayName, training, data, update, onClose }) {
-  const moves = data.session_moves || [];
+  const moves = activeMoves(data.session_moves || [], training);
   const current = sessionKeyOn(date, training, moves);
   const changed = isChangedOn(date, moves);
   const pick = (key) => {

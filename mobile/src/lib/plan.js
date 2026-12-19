@@ -6,6 +6,8 @@
 // data.program.blocks with its own copy of the sessions and weekly
 // schedule, so a later change to content/ can't quietly rewrite it. Data
 // without a block (not yet migrated, or a test) falls back to the content.
+import { todayISO } from './dates.js';
+import { rotationFor } from './rotation.js';
 
 export function activeBlock(data) {
   const program = data?.program;
@@ -13,8 +15,16 @@ export function activeBlock(data) {
   return program.blocks.find((b) => b.id === program.active_block) || program.blocks.find((b) => !b.ended_on) || null;
 }
 
-/** content.training, with the active block's sessions and weekly schedule. */
-export function activePlan(data, content) {
+/** content.training, with the active block's sessions and weekly schedule.
+ * In rotation mode it also carries `rotation` (lib/rotation.js), so
+ * sessionKeyOn gives the next session in order instead of the weekday's. */
+export function activePlan(data, content, today = todayISO()) {
+  const plan = weeklyPlan(data, content);
+  const rotation = rotationFor(data, plan, today);
+  return rotation ? { ...plan, rotation } : plan;
+}
+
+function weeklyPlan(data, content) {
   const T = content.training;
   const block = activeBlock(data);
   if (!block) return T;
@@ -111,4 +121,23 @@ export function isWeekEdited(data, content) {
 export function planOverview({ name, days, min, time = null }, t) {
   const short = String(name || '').replace(new RegExp(`,\\s*${days} days?\\b`), '').trim();
   return [t('plan.overview', { name: short, days, min }), time].filter(Boolean).join(' · ');
+}
+
+// ── How weights go up for this plan (lib/progression.js RULES) ─────────
+
+/** The running plan's progression rule; 'double' when none is set. */
+export function planRule(data) {
+  return activeBlock(data)?.progression || 'double';
+}
+
+/** Set the running plan's rule ('double' clears it back to the default). */
+export function setPlanRule(data, rule) {
+  const block = activeBlock(data);
+  if (!block) return data;
+  const blocks = data.program.blocks.map((b) => {
+    if (b !== block) return b;
+    const { progression, ...rest } = b;
+    return rule && rule !== 'double' ? { ...rest, progression: rule } : rest;
+  });
+  return { ...data, program: { ...data.program, blocks } };
 }

@@ -34,7 +34,7 @@ EAT
 SEE PROGRESS
 • Weight trend with a safe pace, body measurements and progress photos (kept only on your phone, with location removed).
 • Strength records, muscle volume and recovery, weekly streaks with a free skip, and badges that never reward weight loss alone.
-• Optional Health Connect: bring in weight from your scale, steps, sleep and resting heart rate from your watch, and send finished workouts back.
+• Optional Health Connect: bring in weight from your scale, steps, sleep and resting heart rate from your watch, heart rate for each set, and send finished workouts back.
 
 SAFE AND PRIVATE
 • A short safety check at setup switches off a calorie deficit or changes targets when it should.

@@ -2,6 +2,7 @@
 // (session_key_on, program_day_for, week_view); schedule.test.js keeps the
 // same cases as tests/test_gym_program.py, so change both together.
 import { addDays, shortWeekday, weekStart, weekdayName } from './dates.js';
+import { rotationKeyOn } from './rotation.js';
 
 /** The session on `iso`. `moves` ([{ from, to, key }], data.session_moves)
  * shift a session to another day without touching the weekly plan. */
@@ -10,6 +11,12 @@ export function sessionKeyOn(iso, training, moves = []) {
   // before a routine switch, or a deleted session) reads as rest, never as a
   // crash (QA-01).
   const known = (key) => (key && key !== 'rest' && programDay(key, training) ? key : 'rest');
+  if (training.rotation) {
+    // Rotation mode (lib/rotation.js): weekday moves mean nothing here, but a
+    // session or rest picked for one day still wins.
+    const pick = moves.find((m) => m.to === iso && m.from == null && (m.key === 'rest' || known(m.key) !== 'rest'));
+    return pick ? known(pick.key) : known(rotationKeyOn(iso, training.rotation));
+  }
   const moved = moves.find((m) => m.to === iso);
   if (moved) return known(moved.key);
   if (moves.some((m) => m.from === iso)) return 'rest';
@@ -114,6 +121,21 @@ export function setSessionOn(data, training, iso, key) {
   const from = existing?.from ?? null;
   if (from == null && sessionKeyOn(iso, training, keep) === key) return { ...data, session_moves: keep };
   return { ...data, session_moves: [...keep, { from, to: iso, key }] };
+}
+
+/** The plan read by weekday even in rotation mode: for counts per week
+ * (planned sets, training days), where rotation's 'a session every day
+ * ahead' would overcount. The weekly plan has the same sessions. */
+export function weekdaysOnly(training) {
+  if (!training?.rotation) return training;
+  const { rotation, ...rest } = training;
+  return rest;
+}
+
+/** The moves that count: in rotation mode only one-day picks (weekday
+ * moves mean nothing there), else all of them. */
+export function activeMoves(moves = [], training = null) {
+  return training?.rotation ? moves.filter((m) => m.from == null) : moves;
 }
 
 /** True when `iso` shows something other than the weekly plan. */

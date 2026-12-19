@@ -303,7 +303,14 @@ public class RestTimerService extends Service {
             }
             return;
         }
-        addPending(this, head.optJSONObject("set").toString());
+        org.json.JSONObject done = head.optJSONObject("set");
+        // When the set was done, so its heart rate window is right (lib/heartRate.js).
+        try {
+            done.put("t", System.currentTimeMillis());
+        } catch (org.json.JSONException ignored) {
+            // the set is still logged, without a time
+        }
+        addPending(this, done.toString());
         chain.remove(0);
         logs = chain.toString();
         org.json.JSONObject next = chain.optJSONObject(0);

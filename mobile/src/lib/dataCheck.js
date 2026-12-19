@@ -18,12 +18,14 @@
 // Pure; dataCheck.test.js.
 import { isSetDefault, SET_FIELDS } from './sets.js';
 import { summarize } from './dataFile.js';
+import { HR_FIELDS } from './heartRate.js';
 
 /** Top-level keys left out of the hash. */
 export const SKIP = ['saved_at', 'settings', 'health_daily', '_unknown', 'achievements', 'schemaVersion', 'version', 'format', 'exported_at'];
 
 /** Worked-out fields left out, per top-level collection. */
-export const DERIVED = { meal_logs: ['eaten'] };
+// Heart rate per set is filled in from Health Connect by itself (lib/heartRate.js).
+export const DERIVED = { meal_logs: ['eaten'], workouts: HR_FIELDS };
 
 const isEmpty = (v) => v == null || v === false || v === '' || (Array.isArray(v) && v.length === 0) || (typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0);
 
