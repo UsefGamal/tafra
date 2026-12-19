@@ -1,6 +1,8 @@
 package com.usefgamal.fitnessos.health;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import androidx.health.connect.client.records.ExerciseSessionRecord;
 
@@ -33,5 +35,26 @@ public class HealthPluginTest {
         assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_WALKING, HealthPlugin.exerciseType("walking"));
         assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, HealthPlugin.exerciseType("other"));
         assertEquals(ExerciseSessionRecord.EXERCISE_TYPE_OTHER_WORKOUT, HealthPlugin.exerciseType(""));
+    }
+
+    @Test
+    public void heartRateIsReadForOneWorkoutWindowOnly() {
+        long start = 1_700_000_000_000L;
+        assertTrue(HealthPlugin.validWindow(start, start + 60 * 60 * 1000L));
+        assertTrue(HealthPlugin.validWindow(start, start + HealthPlugin.MAX_WINDOW_MS));
+        assertFalse(HealthPlugin.validWindow(start, start + HealthPlugin.MAX_WINDOW_MS + 1));
+        assertFalse(HealthPlugin.validWindow(start, start));
+        assertFalse(HealthPlugin.validWindow(start, start - 1));
+        assertFalse(HealthPlugin.validWindow(0, 1000));
+    }
+
+    @Test
+    public void onlyHumanHeartRatesAreKept() {
+        assertTrue(HealthPlugin.validBpm(30));
+        assertTrue(HealthPlugin.validBpm(142));
+        assertTrue(HealthPlugin.validBpm(240));
+        assertFalse(HealthPlugin.validBpm(0));
+        assertFalse(HealthPlugin.validBpm(29));
+        assertFalse(HealthPlugin.validBpm(241));
     }
 }

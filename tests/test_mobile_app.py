@@ -57,6 +57,8 @@ def test_health_permissions_are_only_what_the_app_uses():
     assert health == [
         # Optional, each can be refused: daily activity, sleep and recovery.
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        # Optional, its own switch: heart rate for each set of a workout.
+        "android.permission.health.READ_HEART_RATE",
         "android.permission.health.READ_RESTING_HEART_RATE",
         "android.permission.health.READ_SLEEP",
         "android.permission.health.READ_STEPS",

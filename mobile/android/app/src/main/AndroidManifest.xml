@@ -225,6 +225,8 @@
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <!-- Optional, asked only from "Heart rate for each set": a workout's heart rate, split by set. -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
 
     <!-- Lets the app see whether the Health Connect app is installed. -->
     <queries>

@@ -18,6 +18,7 @@ import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf, schemaReadable } f
 import { cleanTests, testItems } from './fitnessTest.js';
 import { cleanSet } from './sets.js';
 import { pantryList } from './pantry.js';
+import { HR_FIELDS } from './heartRate.js';
 
 export const FILE_FORMAT = 'fitness-os-export';
 /** "Share a copy" (P14-14): a file to show someone, never to restore. */
@@ -52,7 +53,7 @@ export const SHARE_KEEPS = new Set([
  * measurements, water, daily health data and photo entries. */
 export const SHARE_OMITS = [...DATA_KEYS].filter((k) => !SHARE_KEEPS.has(k));
 /** Workout fields a shared copy leaves out: how a session hurt. */
-const SHARE_WORKOUT_OMITS = ['pain_note'];
+const SHARE_WORKOUT_OMITS = ['pain_note', ...HR_FIELDS];
 
 /** A photo file the app itself could have written (store/photos.js). */
 export const PHOTO_FILE = /^progress-photos\/[\w-]{1,80}\.jpg$/;
@@ -220,6 +221,14 @@ export function toShareCopy(data, now = new Date()) {
     rest.workouts = rest.workouts.map((w) => {
       const out = { ...w };
       for (const k of SHARE_WORKOUT_OMITS) delete out[k];
+      // Heart rate is health data: it stays out of a shared copy, sets too.
+      if (Array.isArray(out.sets)) {
+        out.sets = out.sets.map((s) => {
+          const set = { ...s };
+          for (const k of HR_FIELDS) delete set[k];
+          return set;
+        });
+      }
       return out;
     });
   }

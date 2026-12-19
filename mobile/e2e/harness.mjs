@@ -126,6 +126,8 @@ const withExtras = (d) => ({
   food_extras: [{ id: 1, log_date: '2026-11-06', meal_slot: 'lunch', name: 'Greek yoghurt', kcal: 150, protein: 15 }, { id: 2, log_date: '2026-11-06', meal_slot: 'extra', name: 'Protein shake', kcal: 160, protein: 30 }],
 });
 const lightTheme = (d) => ({ ...d, settings: { ...d.settings, theme: 'light' } });
+// Heart rate read from a watch for workout 4 (lib/heartRate.js); one set has none.
+const heartData = (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, hr_avg: 128, hr_max: 161, sets: w.sets.map((s, i) => (i === w.sets.length - 1 ? s : { ...s, hr_avg: 120 + i * 4, hr_max: 140 + i * 5 })) } : w)) });
 // Lunch cooked twice today, then something else eaten instead (red-team 3b).
 const cookedThenOther = (d) => ({
   ...d,
@@ -479,6 +481,8 @@ export const STATES = [
   { name: 'home: shortcut add water asks first', route: '/', act: (p) => p.evaluate(() => { window.location.hash = '#/?do=water'; }), check: (p) => p.getByText(en['home.shortcutWaterQ']).waitFor() },
   { name: 'home: shortcut log weight', route: '/', act: (p) => p.evaluate(() => { window.location.hash = '#/?do=weigh'; }), check: (p) => p.locator('.sheet').first().waitFor() },
   // T-44: a session the app closed for you says so.
+  { name: 'history: heart rate per set', route: '/history/4', data: heartData, check: (p) => p.getByText(en['history.hr'].replace('{avg}', '128').replace('{max}', '161')).waitFor() },
+  { name: 'light: history: heart rate per set', route: '/history/4', data: (d) => lightTheme(heartData(d)), check: (p) => p.getByText(en['history.hr'].replace('{avg}', '128').replace('{max}', '161')).waitFor() },
   { name: 'history: closed by the app', route: '/history/4', data: (d) => ({ ...d, workouts: d.workouts.map((w) => (w.id === 4 ? { ...w, auto_closed: true } : w)) }), check: (p) => p.getByText(en['history.autoClosed']).waitFor() },
   // T-38: a recovery week: Plan shows the fewer sets Workout will.
   { name: 'plan: recovery week', route: '/plan', data: (d) => ({ ...d, program: { ...d.program, blocks: d.program.blocks.map((b, i) => (i === 0 ? { ...b, deload_weeks: ['2026-11-01'] } : b)) } }) },

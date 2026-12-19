@@ -113,7 +113,9 @@ function updateWorkout(data, workoutId, fn) {
 
 /** Add a set. A timed hold (`seconds`) keeps its seconds in `reps` too, so
  * progression, records and older readers still see a number they know. */
-export function addSet(data, workoutId, { exerciseId, reps, weightKg, rpe = null, seconds = null, perSide = null }) {
+/** `doneAt`: when the set was done (ms), for heart rate per set
+ * (lib/heartRate.js); now unless given, null when not known. */
+export function addSet(data, workoutId, { exerciseId, reps, weightKg, rpe = null, seconds = null, perSide = null, doneAt = Date.now() }) {
   // The highest set id so far, without copying every set: this
   // runs on each tap of a set, and years of sets made it slow (FEEL-1).
   let maxId = 0;
@@ -127,6 +129,7 @@ export function addSet(data, workoutId, { exerciseId, reps, weightKg, rpe = null
     // last set of this exercise in this workout (sets logged from the shade).
     const sideOf = perSide ?? w.sets.filter((s) => s.exercise_id === exerciseId).pop()?.per_side === true;
     if (sideOf === true && seconds == null) set.per_side = true;
+    if (doneAt != null) set.done_at = doneAt;
     return { ...w, sets: [...w.sets, set] };
   });
 }
