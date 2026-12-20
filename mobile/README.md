@@ -70,10 +70,12 @@ version of the app.
 There are two kinds of build, and they are separate apps on the phone.
 
 - **Releases (the one to use).** Each release is a tag like `v0.4.1`. On
-  GitHub, open Releases > Draft a new release, type the new tag and publish.
-  The **Android APK** workflow builds `tafra-0.4.1.apk`, signs it,
-  checks it and attaches it to that release, so you can download it from the
-  release page on the phone. Each release installs over the last one and
+  GitHub, open Releases > Draft a new release, type the new tag and publish
+  (or push the tag). The **Android APK** workflow builds `tafra-0.4.1.apk`,
+  signs it, checks it and attaches it to that release, which it keeps as a
+  **draft**: the repo is public, so only you see the release and its APK.
+  Download the APK from the draft on your phone and send it to testers
+  yourself. Each release installs over the last one and
   keeps your data. Its versionCode comes from the tag (v0.4.1 is 4001), so a
   later tag is always higher.
 - **Debug builds.** Every PR and push to `main` builds `fitness-os-debug.apk`

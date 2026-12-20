@@ -31,8 +31,9 @@ IMAGE="system-images;android-${API};google_apis;x86_64"
 WORK="${RUNNER_TEMP:-/tmp}/update-test"
 mkdir -p "$WORK/old" "$WORK/new"
 
-# The release before this one.
-PREV=$(gh release list --limit 20 --json tagName,isDraft,createdAt --jq '[.[] | select(.isDraft | not) | .tagName] | .[]' | grep -v -x "$TAG" | head -n 1 || true)
+# The release before this one. Releases are kept as drafts (android.yml),
+# so drafts count too.
+PREV=$(gh release list --limit 20 --json tagName,createdAt --jq '.[] | .tagName' | grep -v -x "$TAG" | head -n 1 || true)
 if [ -z "$PREV" ]; then
   echo "No earlier release to update from; nothing to check."
   exit 0

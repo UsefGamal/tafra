@@ -53,6 +53,31 @@ def test_only_the_release_job_can_write_and_it_needs_approval():
     assert "    environment: release\n" in _job("make-signing-key.yml", "key")
 
 
+def test_the_update_test_writes_only_to_see_drafts():
+    # Releases are drafts, which GitHub hides from a read-only token. The
+    # update test may write so it can list them, but it holds no secrets.
+    update = _job("android.yml", "update-test")
+    assert "      contents: write" in update
+    assert "secrets." not in update
+
+
+def test_releases_stay_drafts():
+    # The repo is public: a published release would let anyone download the
+    # APK, so the release job only ever creates or keeps a draft.
+    release = _job("android.yml", "release")
+    assert "gh release create" in release and "gh release edit" in release
+    for line in release.splitlines():
+        if "gh release create" in line:
+            assert " --draft " in line, line
+        if "gh release edit" in line:
+            assert " --draft=true " in line, line
+    drafts = _job("draft-releases.yml", "drafts")
+    assert "if: github.actor == github.repository_owner" in drafts
+    assert "secrets." not in drafts
+    assert "-F draft=true" in drafts
+    assert "isDraft | not" not in (ROOT / "scripts" / "update-over-install.sh").read_text(encoding="utf-8")
+
+
 def test_the_keystore_artifact_is_encrypted():
     text = (WORKFLOWS / "make-signing-key.yml").read_text(encoding="utf-8")
     assert "openssl enc -aes-256-cbc -pbkdf2 -iter 600000" in text

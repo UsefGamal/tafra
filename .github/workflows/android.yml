@@ -6,7 +6,8 @@ name: Android APK
 # - a tag like v0.4.1 (Releases > Draft a new release > new tag): the only
 #   SIGNED RELEASE APK. Its versionCode comes from the tag, its signing
 #   certificate is checked against the one on Yusuf's phone, and it is
-#   attached to the GitHub release.
+#   attached to the GitHub release, which is kept as a DRAFT: only the
+#   repo owner sees it, and testers get the APK from them directly.
 on:
   push:
     branches: [main]
@@ -181,10 +182,13 @@ jobs:
         run: |
           scripts/release-notes.sh "$APK_VERSION_NAME" "$CERT_SHA256" dist/*.apk > "$RUNNER_TEMP/notes.md"
           cat "$RUNNER_TEMP/notes.md" >> "$GITHUB_STEP_SUMMARY"
+          # Drafts only: the repo is public, so a published release would let
+          # anyone download the APK. A release made by hand (and published)
+          # before the tag is turned back into a draft.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release edit "$GITHUB_REF_NAME" --draft=true --notes-file "$RUNNER_TEMP/notes.md"
           else
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
           fi
           gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
 
@@ -216,6 +220,10 @@ jobs:
     needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Releases are drafts, and GitHub only shows drafts to a token that can
+    # write. This job runs no secrets and only lists and downloads releases.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
