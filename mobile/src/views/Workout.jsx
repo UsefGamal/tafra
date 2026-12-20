@@ -282,7 +282,8 @@ export default function Workout() {
   const planDay = safeDay(data, recovery ? recoveryDay(baseDay) : baseDay, today, content.training.safety_swaps?.swaps);
   // Triple progression's extra set (3×12 -> 4×8) is in today's plan, so
   // nobody has to tap Add set; not in a recovery week or the session back.
-  const setDay = planDay && !recovery && !back && !active?.comeback && !active?.easy ? withTripleSets(planDay, data, active?.id) : planDay;
+  const tripleOn = Boolean(planDay && !recovery && !back && !active?.comeback && !active?.easy);
+  const setDay = tripleOn ? withTripleSets(planDay, data, active?.id) : planDay;
   // Today's changes (extra sets, skips, swaps) live on the workout, not the plan.
   const day = setDay && active ? applyTweaks(setDay, active.tweaks) : setDay;
 
