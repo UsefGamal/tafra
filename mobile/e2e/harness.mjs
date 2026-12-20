@@ -66,6 +66,18 @@ const restWeek = (d) => ({ ...d, program: { ...d.program, blocks: d.program.bloc
 const fasting = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-11-01', to: '2026-11-29', iftar: '17:00', suhoor: '04:30' } } });
 const afterEid = (d) => ({ ...d, diet: { ...d.diet, ramadan: { from: '2026-10-05', to: '2026-11-03', iftar: '17:00', suhoor: '04:30' } } });
 // FIRST-1: set up two days ago, no workout finished, nothing backed up.
+// Bodyweight only: push-ups, pull-ups and planks over 8 weeks, no kg at all.
+const bodyOnly = (d) => {
+  const ex = [{ id: 9501, name: 'Push-up', equipment: 'Bodyweight', muscle_group: 'Chest' }, { id: 9502, name: 'Pull-up', equipment: 'Bodyweight', muscle_group: 'Back' }, { id: 9503, name: 'Plank', equipment: 'Bodyweight', muscle_group: 'Core' }];
+  const days = ['2026-09-20', '2026-09-27', '2026-10-04', '2026-10-11', '2026-10-18', '2026-10-25', '2026-11-01', '2026-11-03', '2026-11-05'];
+  const workouts = days.map((log_date, i) => ({ id: 9500 + i, log_date, workout_type: 'gym', duration_min: 30, notes: 'Home', session_rpe: 7, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse(`${log_date}T08:00:00Z`), checklist_items: [],
+    sets: [1, 2, 3].flatMap((n) => [
+      { id: 950000 + i * 10 + n, exercise_id: 9501, set_number: n, reps: 18 + i * 2 - n, weight_kg: 0 },
+      { id: 950100 + i * 10 + n, exercise_id: 9502, set_number: n, reps: 4 + Math.floor(i / 2), weight_kg: 0 },
+      { id: 950200 + i * 10 + n, exercise_id: 9503, set_number: n, reps: 40 + i * 5, duration_s: 40 + i * 5, track: 'time', weight_kg: 0 },
+    ]) }));
+  return { ...d, exercises: [...d.exercises, ...ex], workouts };
+};
 const firstWeek = (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-04' }, workouts: d.workouts.filter((w) => !w.finished_at), settings: { ...d.settings, last_backup_at: null, last_sent_at: null, auto_backup: undefined, first_week: undefined, tour: { done_on: '2026-11-04' } } });
 // UIUX-2: the biggest text size.
 const bigText = (d) => ({ ...d, settings: { ...d.settings, text_size: 130 } });
@@ -472,6 +484,9 @@ export const STATES = [
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
+  { name: 'stats: strength, bodyweight only', route: '/stats?tab=strength', data: bodyOnly, check: (p) => p.locator('[data-card="body-movers"] .mover-row').first().waitFor() },
+  { name: 'light: strength, bodyweight only', route: '/stats?tab=strength', data: (d) => lightTheme(bodyOnly(d)), check: (p) => p.locator('[data-card="body-chart"] .seg').waitFor() },
+  { name: 'stats: overview, bodyweight week', route: '/stats', data: bodyOnly, check: (p) => p.getByText(en['bento.weekSets']).first().waitFor() },
   { name: 'stats: strength, lift balance and body weight', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100, 'Bench Press': 60, Deadlift: 125, 'Overhead Press': 45, 'Bent-over Row': 55 }), check: (p) => p.locator('[data-card="balance"] .balance-line').first().waitFor() },
   { name: 'light: strength, lift balance', route: '/stats?tab=strength', data: (d) => lightTheme(mainLifts({ 'Back Squat': 100, 'Bench Press': 75, Deadlift: 120 })(d)), check: (p) => p.locator('[data-card="size"]').waitFor() },
   { name: 'stats: strength, lift balance with a sore shoulder', route: '/stats?tab=strength', data: (d) => { const x = mainLifts({ 'Back Squat': 100, 'Bench Press': 60 })(d); return { ...x, safety: { ...x.safety, injury_areas: ['shoulder'] } }; }, check: (p) => p.getByText(en['balance.below']).waitFor() },

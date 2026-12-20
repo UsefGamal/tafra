@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.181',
+    items: [
+      { icon: 'dumbbell', text: 'Training with your body weight only? Stats > Strength now shows your most reps and longest holds, and which moves are going up.' },
+      { icon: 'chart', text: 'The This week tile counts your sets when you lift no weights, instead of saying "No sets yet".' },
+    ],
+  },
+  {
     version: '1.1.180',
     items: [
       { icon: 'dumbbell', text: 'Triple progression adds the extra set for you: after 3×12 you get 4 sets, then back to 3 once the weight goes up.' },
