@@ -30,6 +30,7 @@ import { lastTwoWeeks, THIN_WEEK, weeklyAverages, weightSummary } from '../lib/b
 import { AVG_WEEKS, muscleVolume } from '../lib/muscleVolume.js';
 import { keptWhileCutting, weeklyDays } from '../lib/overview.js';
 import { bento } from '../lib/bento.js';
+import { bodyBests, bodyMovers, bodyRecordSummary, bodySeries, bodyTracked, totalBodyReps } from '../lib/bodyStrength.js';
 import * as D from '../lib/data.js';
 import { monthOf, recapMonths } from '../lib/monthRecap.js';
 import { e1rmSeries, totalVolume, trackedExercises, weekStreaks, weightVs, yearGrid } from '../lib/insights.js';
@@ -80,22 +81,31 @@ const signed = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${formatNumber(Math
 function Bento({ data, update, today, onTab }) {
   const weightOn = D.moduleOn(data, 'weight') && data.safety?.hide_weight !== true;
   const b = useMemo(() => bento(data, today, { weightOn }), [data, today, weightOn]);
-  const max = Math.max(...b.week.perDay, 1);
+  // A week with no kg (bodyweight, holds) counts work sets instead of saying "No sets yet".
+  const bySets = !b.week.total && b.week.sets > 0;
+  const perDay = bySets ? b.week.setsPerDay : b.week.perDay;
+  const max = Math.max(...perDay, 1);
+  const bestOf = b.best || b.bodyBest;
   const ring = b.streak.need ? Math.min(1, b.streak.done / b.streak.need) : 0;
   const C = 2 * Math.PI * 40;
   const quests = questsOn(data);
   const shown = (k) => !tileHidden(data, k);
-  const tall = !customTiles(data) && quests && b.best && b.sleepH != null;
+  const tall = !customTiles(data) && quests && bestOf && b.sleepH != null;
   // A lone half tile would leave a hole: it takes the full row.
-  const halves = [quests && shown('streak'), Boolean(b.best) && shown('best'), b.sleepH != null && shown('sleep')].filter(Boolean).length;
+  const halves = [quests && shown('streak'), Boolean(bestOf) && shown('best'), b.sleepH != null && shown('sleep')].filter(Boolean).length;
   const lone = halves === 1 ? ' wide' : '';
   const tiles = {
     week: (
       <Link to="/history" className="bento-tile wide">
-        <span className="bento-label">{t('bento.week')}</span>
-        <span className="bento-value">{b.week.total ? t('bento.kg', { n: b.week.total.toLocaleString(LOCALE) }) : t('bento.none')}</span>
+        <span className="bento-label">{t(bySets ? 'bento.weekSets' : 'bento.week')}</span>
+        {bySets ? (
+          <>
+            <span className="bento-value">{formatNumber(b.week.sets)}<span className="of"> {t(b.week.sets === 1 ? 'bento.unitSet' : 'bento.unitSets')}</span></span>
+            <span className="bento-label">{b.week.reps ? t(b.week.sessions === 1 ? 'bento.setsRepsOne' : 'bento.setsReps', { n: b.week.sessions, reps: formatNumber(b.week.reps) }) : t(b.week.sessions === 1 ? 'bento.setsSubOne' : 'bento.setsSub', { n: b.week.sessions })}</span>
+          </>
+        ) : <span className="bento-value">{b.week.total ? t('bento.kg', { n: b.week.total.toLocaleString(LOCALE) }) : t('bento.none')}</span>}
         <span className="bento-bars" aria-hidden="true">
-          {b.week.perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
+          {perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
         </span>
       </Link>
     ),
@@ -116,6 +126,12 @@ function Bento({ data, update, today, onTab }) {
           <span className="bento-label">{t('bento.best')}</span>
           <span className="bento-value">{formatNumber(b.best.kg)}<span className="of"> {t('bento.unitKg')}</span></span>
           {b.best.name ? <span className="bento-label">{b.best.name}</span> : null}
+        </div>
+      ) : b.bodyBest ? (
+        <div className={`bento-tile${lone}`}>
+          <span className="bento-label">{t(b.bodyBest.reps ? 'bento.bestReps' : 'bento.bestHold')}</span>
+          <span className="bento-value">{formatNumber(b.bodyBest.reps ?? b.bodyBest.hold)}<span className="of"> {t(b.bodyBest.reps ? 'bento.unitReps' : 'bento.unitS')}</span></span>
+          {b.bodyBest.name ? <span className="bento-label">{b.bodyBest.name}</span> : null}
         </div>
       ) : null,
     sleep: b.sleepH != null ? (
@@ -504,6 +520,8 @@ function Strength({ data, today, weightOn }) {
     .map((b) => ({ ...b, name: data.exercises.find((e) => e.id === b.exercise_id)?.name || 'Exercise' }))
     // Newest first (T-45): what just moved is on top.
     .sort((a, b) => (a.log_date === b.log_date ? a.name.localeCompare(b.name) : a.log_date < b.log_date ? 1 : -1));
+  // Nothing lifted with weight yet: bodyweight reps and holds take its place.
+  if (!tracked.length && bodyTracked(data).length) return <BodyStrength data={data} today={today} />;
   if (!tracked.length) {
     return (
       <EmptyState art="strength" title={t('stats.strEmptyTitle')} note={t('stats.strEmptyNote')}>
@@ -548,6 +566,96 @@ function Strength({ data, today, weightOn }) {
             <button key={b.exercise_id} type="button" className="list-row" onClick={() => setPick(b.exercise_id)}>
               <div className="grow"><div>{b.name}</div><div className="meta">{formatDate(b.log_date)} · est. 1RM {Math.round(b.score)} kg</div></div>
               <strong>{b.weight_kg} × {b.reps}</strong>
+            </button>
+          ))}
+        </div>
+      </details>
+    </>
+  );
+}
+
+/** "32 reps", "1 rep", "75 s". */
+const amountText = (measure, n) => t(measure === 'hold' ? 'bstr.s' : n === 1 ? 'bstr.rep' : 'bstr.reps', { n: formatNumber(n) });
+
+/** The Strength tab with no weighted sets yet: bodyweight reps and holds
+ * (lib/bodyStrength.js) take the place of the one-rep max. */
+function BodyStrength({ data, today }) {
+  const tracks = useMemo(() => bodyTracked(data), [data]);
+  const [kind, setKind] = useViewState('body-measure', 'reps');
+  const [pick, setPick] = useViewState('body-strength', null);
+  const measures = ['reps', 'hold'].filter((m) => tracks.some((x) => x.measure === m));
+  const measure = measures.includes(kind) ? kind : measures[0];
+  const list = tracks.filter((x) => x.measure === measure);
+  const cur = list.find((x) => x.key === pick) ?? list[0];
+  const series = useMemo(() => bodySeries(data, cur.id, cur.measure), [data, cur.id, cur.measure]);
+  const change = seriesChange(series);
+  const rec = useMemo(() => bodyRecordSummary(data, today), [data, today]);
+  const movers = useMemo(() => bodyMovers(data, today), [data, today]);
+  const bests = useMemo(() => bodyBests(data), [data]);
+  const reps = useMemo(() => totalBodyReps(data), [data]);
+  const show = (r) => { setKind(r.measure); setPick(r.key); };
+  const { counts, rows, waiting } = movers;
+  const judged = counts.up + counts.held + counts.down;
+  return (
+    <>
+      <div className="tile-grid">
+        <div className="stat-tile macro"><div className="stat-tile-label">{t('bstr.bests')}</div><div className="macro-value">{rec.total}</div></div>
+        <div className="stat-tile macro"><div className="stat-tile-label">{t('stats.newPrs')}</div><div className="macro-value" style={{ color: rec.recent ? 'var(--accent)' : undefined }}>{rec.recent}</div></div>
+        {reps > 0 ? <div className="stat-tile macro wide"><div className="stat-tile-label">{t('bstr.totalReps')}</div><div className="macro-value">{formatNumber(reps)}</div></div> : null}
+      </div>
+      <section className="card movers" data-card="body-movers">
+        <h2 className="section-title" style={{ margin: 0 }}>{t('movers.title')}</h2>
+        {!judged ? <p className="muted small" style={{ margin: '6px 0 0' }}>{t('bstr.moversEmpty')}</p> : (
+          <>
+            <div className="movers-counts" role="group" aria-label={t('bstr.aria', counts)}>
+              <div className="up"><strong>{counts.up}</strong><span>{t('movers.up')}</span></div>
+              <div><strong>{counts.held}</strong><span>{t('movers.held')}</span></div>
+              <div className="down"><strong>{counts.down}</strong><span>{t('movers.down')}</span></div>
+            </div>
+            <p className="muted small" style={{ margin: '0 0 4px' }}>{[t('bstr.moversNote'), waiting ? t('bstr.waiting', { n: waiting }) : null].filter(Boolean).join(' ')}</p>
+            <div className="movers-list">
+              {rows.slice(0, 5).map((r) => {
+                const d = sparkLine(r.spark);
+                const by = amountText(r.measure, Math.abs(r.change));
+                return (
+                  <button key={r.key} type="button" className="mover-row" onClick={() => show(r)}>
+                    <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('bstr.best', { amount: amountText(r.measure, r.now) })}</span></span>
+                    {d ? <svg className={`mover-spark ${r.outcome}`} width="60" height="20" viewBox="0 0 60 20" aria-hidden="true"><path d={d} fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
+                    <span className={`chip${r.outcome === 'up' ? ' accent' : r.outcome === 'down' ? ' effort' : ''}`}><span aria-hidden="true">{OUTCOME_ICON[r.outcome]} </span>{r.outcome === 'held' ? t('movers.held') : <><span className="sr-only">{t(`bstr.sr.${r.outcome}`)} </span>{by}</>}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
+      <section className="card stack" data-card="body-chart">
+        {change ? (
+          <div>
+            <div className="row between"><strong>{cur.name}</strong>{change.change ? <span className="small" style={{ color: change.change > 0 ? 'var(--accent)' : 'var(--muted)' }}>{t(change.change > 0 ? 'bstr.plus' : 'bstr.minus', { amount: amountText(cur.measure, Math.abs(change.change)) })}</span> : null}</div>
+            <div className="macro-value">{amountText(cur.measure, Math.max(...series.map((p) => p.value)))}</div>
+            <div className="muted small">{t(cur.measure === 'hold' ? 'bstr.chartHold' : 'bstr.chartReps')}</div>
+          </div>
+        ) : null}
+        {measures.length > 1 ? (
+          <div className="seg">
+            {measures.map((m) => <button key={m} type="button" className={measure === m ? 'on' : ''} aria-pressed={measure === m} onClick={() => setKind(m)}>{t(`bstr.mode.${m}`)}</button>)}
+          </div>
+        ) : null}
+        <label className="field"><span>{t('stats.exercise')}</span>
+          <select value={cur.key} onChange={(e) => setPick(e.target.value)}>
+            {list.map((x) => <option key={x.key} value={x.key}>{t('bstr.option', { name: x.name, n: x.sessions })}</option>)}
+          </select>
+        </label>
+        <LineChart points={series} unit={cur.measure === 'hold' ? t('bstr.unitS') : t('bstr.unitReps')} label={t(cur.measure === 'hold' ? 'bstr.chartHold' : 'bstr.chartReps')} />
+      </section>
+      <details className="records-all">
+        <summary><h2 className="section-title" style={{ margin: 0 }}>{t('bstr.allBests', { n: bests.length })}</h2><Icon name="chev" className="icon chev" /></summary>
+        <div className="list">
+          {bests.map((b) => (
+            <button key={b.key} type="button" className="list-row" onClick={() => show(b)}>
+              <div className="grow"><div>{b.name}</div><div className="meta">{t('bstr.meta', { date: formatDate(b.date), kind: t(b.measure === 'hold' ? 'bstr.mode.hold' : 'bstr.mode.reps') })}</div></div>
+              <strong>{amountText(b.measure, b.amount)}</strong>
             </button>
           ))}
         </div>
