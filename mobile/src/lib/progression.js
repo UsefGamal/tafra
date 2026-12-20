@@ -201,6 +201,19 @@ function holdTarget(range, plannedSets, sessions, { addTime = false } = {}) {
   return { weightKg: top, reps, kind: 'repeat', timed: true, reason: `Last time ${was}: aim for ${reps} seconds.` };
 }
 
+/** Triple progression's set count for the next session: the plan's sets,
+ * one more once every set reached the top of the range (3×12 -> 4×8), and
+ * back to the plan's after the weight goes up. Never more than one extra,
+ * so sets added by hand don't keep piling up. Any other rule, a timed hold
+ * or a move done without weight keeps the plan's sets.
+ * @param {string|number} planReps @param {number} plannedSets @param {any[][]} sessions */
+export function tripleSets(planReps, plannedSets, sessions, { bodyweight = null } = {}) {
+  if (!sessions?.[0]?.length || holdRange(planReps)) return plannedSets;
+  const out = progressionTarget(planReps, plannedSets, sessions, { bodyweight, rule: 'triple' });
+  if (out?.rule !== 'triple' || !(out.sets > plannedSets)) return plannedSets;
+  return plannedSets + 1;
+}
+
 /** The next weight up from `top`, on the rack's steps. */
 function upFrom(top, step, bar) {
   if (bar && offGrid(top, step)) return Math.ceil(top / step) * step;
@@ -267,7 +280,7 @@ function otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, 
     return { weightKg: kg, reps: lo, sets: plannedSets, kind: 'add', rule, reason: `Triple: last time ${was}, an extra set at the top of ${lo}-${hi}. Add ${Math.round((kg - top) * 100) / 100} kg and go back to ${plannedSets} sets.` };
   }
   if (allHit(atTop, hi)) {
-    return { weightKg: top, reps: lo, sets: plannedSets + 1, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, tap Add set for ${plannedSets + 1} sets of ${lo} today.` };
+    return { weightKg: top, reps: lo, sets: plannedSets + 1, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, one more set today: ${plannedSets + 1} sets of ${lo}.` };
   }
   const reps = Math.min(hi, Math.max(lo, minReps + 1));
   const sets = atTop.length > plannedSets ? atTop.length : plannedSets;
