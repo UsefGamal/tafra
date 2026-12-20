@@ -71,6 +71,10 @@ def test_releases_stay_drafts():
             assert " --draft " in line, line
         if "gh release edit" in line:
             assert " --draft=true " in line, line
+    drafts = _job("draft-releases.yml", "drafts")
+    assert "if: github.actor == github.repository_owner" in drafts
+    assert "secrets." not in drafts
+    assert "-F draft=true" in drafts
     assert "isDraft | not" not in (ROOT / "scripts" / "update-over-install.sh").read_text(encoding="utf-8")
 
 

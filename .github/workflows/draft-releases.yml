@@ -1,0 +1,40 @@
+name: Turn published releases into drafts
+
+# The repo is public, so a published release lets anyone download the APK.
+# New releases are drafts (android.yml). Run this once by hand (Actions >
+# Turn published releases into drafts > Run workflow) to hide the older ones
+# too. Only the repo owner can run it (the release environment is kept for
+# v* tags, so it isn't used here). It holds no secrets and only changes
+# releases: tags, notes and APKs stay as they are, and a draft can be
+# published again by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.actor == github.repository_owner
+    permissions:
+      contents: write # to turn releases into drafts
+    steps:
+      - name: Turn every published release into a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          n=0
+          for page in 1 2 3 4 5; do
+            ids=$(gh api "repos/$REPO/releases?per_page=100&page=$page" --jq '.[] | select(.draft | not) | "\(.id) \(.tag_name)"')
+            [ -z "$ids" ] && continue
+            while read -r id tag; do
+              gh api -X PATCH "repos/$REPO/releases/$id" -F draft=true --jq .draft >/dev/null
+              echo "$tag is now a draft"
+              n=$((n + 1))
+            done <<< "$ids"
+          done
+          echo "Turned $n releases into drafts." | tee -a "$GITHUB_STEP_SUMMARY"
