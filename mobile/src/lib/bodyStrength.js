@@ -5,8 +5,13 @@
 // reps. Pure, tested in bodyStrength.test.js.
 import { addDays, daysBetween } from './dates.js';
 import { bodyAmount, bodyMeasure } from './data.js';
-import { HELD_SHARE } from './lastTime.js';
 import { MIN_SESSIONS, WINDOW } from './movers.js';
+
+/** Reps are whole numbers and holds are timed by hand, so a small change
+ * is noise, not progress: 1 rep either way, or under 5 s (or 5%) of a hold. */
+export const HELD_REPS = 1;
+export const HELD_SECONDS = 5;
+const held = (measure, diff, share) => (measure === 'reps' ? Math.abs(diff) <= HELD_REPS : Math.abs(diff) < HELD_SECONDS || Math.abs(share) < 0.05);
 
 const keyOf = (id, measure) => `${id}:${measure}`;
 
@@ -92,7 +97,8 @@ export function totalBodyReps(data) {
 }
 
 /**
- * Bodyweight moves going up (as strengthMovers, by reps or hold time):
+ * Bodyweight moves going up (as strengthMovers, by reps or hold time;
+ * held within HELD_REPS / HELD_SECONDS):
  * the best of the last 4 weeks against the 4 before, each needing 2
  * sessions. Recovery-week sessions are left out.
  * { counts: { up, held, down }, waiting, rows }
@@ -119,7 +125,7 @@ export function bodyMovers(data, today) {
     const now = Math.max(...recent.values());
     const before = Math.max(...prior.values());
     const share = (now - before) / before;
-    const outcome = Math.abs(share) < HELD_SHARE ? 'held' : share > 0 ? 'up' : 'down';
+    const outcome = held(tr.measure, now - before, share) ? 'held' : share > 0 ? 'up' : 'down';
     counts[outcome] += 1;
     const spark = [];
     for (let k = 7; k >= 0; k -= 1) {

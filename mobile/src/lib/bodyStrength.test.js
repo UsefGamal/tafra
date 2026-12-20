@@ -63,6 +63,20 @@ test('bodyweight movers: last 4 weeks against the 4 before, deloads left out', (
   assert.equal(push.spark.length, 8);
 });
 
+test('bodyweight movers: 1 rep or a few seconds either way is held', () => {
+  const d = data([
+    w(1, '2026-11-01', [reps(1, 8), hold(2, 60)]),
+    w(2, '2026-11-10', [reps(1, 8), hold(2, 60)]),
+    w(3, '2026-11-30', [reps(1, 9), hold(2, 64)]),
+    w(4, '2026-12-15', [reps(1, 7), hold(2, 50)]),
+  ]);
+  const m = bodyMovers(d, '2026-12-20');
+  assert.equal(m.rows.find((r) => r.key === '1:reps').outcome, 'held');
+  assert.equal(m.rows.find((r) => r.key === '2:hold').outcome, 'held');
+  const d2 = data([...d.workouts, w(5, '2026-12-18', [reps(1, 10), hold(2, 70)])]);
+  assert.deepEqual(bodyMovers(d2, '2026-12-20').counts, { up: 2, held: 0, down: 0 });
+});
+
 test('bodyweight movers: one recent session waits', () => {
   const m = bodyMovers(data([w(1, '2026-12-15', [reps(1, 20)])]), '2026-12-20');
   assert.deepEqual(m.counts, { up: 0, held: 0, down: 0 });

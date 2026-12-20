@@ -90,7 +90,8 @@ function Bento({ data, update, today, onTab }) {
   const C = 2 * Math.PI * 40;
   const quests = questsOn(data);
   const shown = (k) => !tileHidden(data, k);
-  const tall = !customTiles(data) && quests && bestOf && b.sleepH != null;
+  // A reps or hold best is short: only the heaviest set's tile stands tall.
+  const tall = !customTiles(data) && quests && b.best && b.sleepH != null;
   // A lone half tile would leave a hole: it takes the full row.
   const halves = [quests && shown('streak'), Boolean(bestOf) && shown('best'), b.sleepH != null && shown('sleep')].filter(Boolean).length;
   const lone = halves === 1 ? ' wide' : '';
@@ -105,7 +106,7 @@ function Bento({ data, update, today, onTab }) {
           </>
         ) : <span className="bento-value">{b.week.total ? t('bento.kg', { n: b.week.total.toLocaleString(LOCALE) }) : t('bento.none')}</span>}
         <span className="bento-bars" aria-hidden="true">
-          {perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
+          {perDay.map((v, i) => <i key={b.week.days[i]} className={b.week.days[i] === today ? 'today' : undefined} style={{ '--h': `${Math.max(v || b.week.setsPerDay[i] ? 12 : 4, Math.round((v / max) * 100))}%`, '--i': i }} />)}
         </span>
       </Link>
     ),
@@ -612,7 +613,7 @@ function BodyStrength({ data, today }) {
               <div><strong>{counts.held}</strong><span>{t('movers.held')}</span></div>
               <div className="down"><strong>{counts.down}</strong><span>{t('movers.down')}</span></div>
             </div>
-            <p className="muted small" style={{ margin: '0 0 4px' }}>{[t('bstr.moversNote'), waiting ? t('bstr.waiting', { n: waiting }) : null].filter(Boolean).join(' ')}</p>
+            <p className="muted small" style={{ margin: '0 0 4px' }}>{[t('bstr.moversNote'), waiting ? t(waiting === 1 ? 'bstr.waitingOne' : 'bstr.waiting', { n: waiting }) : null].filter(Boolean).join(' ')}</p>
             <div className="movers-list">
               {rows.slice(0, 5).map((r) => {
                 const d = sparkLine(r.spark);
@@ -633,7 +634,7 @@ function BodyStrength({ data, today }) {
         {change ? (
           <div>
             <div className="row between"><strong>{cur.name}</strong>{change.change ? <span className="small" style={{ color: change.change > 0 ? 'var(--accent)' : 'var(--muted)' }}>{t(change.change > 0 ? 'bstr.plus' : 'bstr.minus', { amount: amountText(cur.measure, Math.abs(change.change)) })}</span> : null}</div>
-            <div className="macro-value">{amountText(cur.measure, Math.max(...series.map((p) => p.value)))}</div>
+            <div className="macro-value">{amountText(cur.measure, change.now)}</div>
             <div className="muted small">{t(cur.measure === 'hold' ? 'bstr.chartHold' : 'bstr.chartReps')}</div>
           </div>
         ) : null}
