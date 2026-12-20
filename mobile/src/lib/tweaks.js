@@ -34,8 +34,9 @@ export function applyTweaks(day, tweaks) {
       return {
         ...paired,
         orig: i,
-        sets: ex.sets + (t.extra[i] || 0),
-        ...(swapped ? { name: swapped, swapped_from: ex.name, video: null, note: null, alternative: null, backup: null } : {}),
+        // A swapped-in move doesn't inherit the planned move's triple-progression set.
+        sets: (swapped ? ex.plan_sets ?? ex.sets : ex.sets) + (t.extra[i] || 0),
+        ...(swapped ? { plan_sets: undefined, name: swapped, swapped_from: ex.name, video: null, note: null, alternative: null, backup: null } : {}),
       };
     }),
   };

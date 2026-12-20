@@ -63,3 +63,11 @@ test('a plan superset can be split for today', () => {
   const d = applyTweaks(planned, pairsFrom(null, 2, unpair(run.exercises, 0)));
   assert.ok(d.exercises.every((e) => !e.pair && e.type === 'normal'));
 });
+
+test('a swapped-in move keeps the plan\'s sets, not the triple-progression extra one', () => {
+  const day = { exercises: [{ name: 'Curl', sets: 4, plan_sets: 3, reps: '8-10' }] };
+  const out = applyTweaks(day, { order: [0], extra: { 0: 1 }, swaps: { 0: 'Hammer Curl' }, pairs: {} }).exercises[0];
+  assert.equal(out.sets, 4);
+  assert.equal(out.plan_sets, undefined);
+  assert.equal(applyTweaks(day, null).exercises[0].sets, 4, 'not swapped: the extra set stays');
+});

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { progressionTarget, ruleFor, RULES } from './progression.js';
+import { progressionTarget, ruleFor, RULES, tripleSets } from './progression.js';
 
 const sets = (kg, ...reps) => reps.map((r) => ({ weight_kg: kg, reps: r }));
 const opts = (rule, more = {}) => ({ step: 2.5, bar: true, barKg: 20, bodyweight: false, rule, ...more });
@@ -74,6 +74,21 @@ test('triple: reps, then one more set, then weight', () => {
   assert.equal(load.kind, 'add');
   assert.equal(load.weightKg, 42.5);
   assert.equal(load.sets, 3);
+});
+
+test('triple: the next workout has the extra set, then goes back after the weight goes up', () => {
+  assert.equal(tripleSets('8-10', 3, []), 3, 'first time: the plan\'s sets');
+  assert.equal(tripleSets('8-10', 3, [sets(40, 9, 8, 8)]), 3, 'still building reps');
+  assert.equal(tripleSets('8-10', 3, [sets(40, 10, 10, 10)]), 4, '3×10 at the top: one more set');
+  assert.equal(tripleSets('8-10', 3, [sets(40, 9, 8, 8, 8)]), 4, 'keeps the 4th set while building reps');
+  assert.equal(tripleSets('8-10', 3, [sets(40, 10, 10, 10, 10)]), 3, 'weight goes up: back to 3 sets');
+  assert.equal(tripleSets('8-10', 3, [sets(42.5, 8, 8, 8), sets(40, 10, 10, 10, 10)]), 3, 'the session after the jump stays at 3');
+  assert.equal(tripleSets('8-10', 3, [sets(40, 9, 9, 9, 9, 9)]), 4, 'sets added by hand never pile up past one extra');
+  assert.equal(tripleSets('30-45s', 3, [sets(0, 45, 45, 45)]), 3, 'holds keep the plan\'s sets');
+  assert.equal(tripleSets('8-12', 3, [sets(0, 12, 12, 12)]), 3, 'a move done without weight keeps its own path');
+  const told = progressionTarget('8-10', 3, [sets(40, 10, 10, 10)], opts('triple', { bar: false, barKg: null }));
+  assert.doesNotMatch(told.reason, /Add set/);
+  assert.match(told.reason, /4 sets of 8/);
 });
 
 test('add time: holds keep growing past the range, no harder version', () => {

@@ -37,6 +37,7 @@ import { targetFor, targetText } from '../lib/muscles.js';
 import { swapPicks } from '../lib/similar.js';
 import { pairedWithNext, pairWithNext, roundDone, roundRest, unpair } from '../lib/superset.js';
 import { firstForMuscles, warmupPlan } from '../lib/warmup.js';
+import { withTripleSets } from '../lib/tripleDay.js';
 import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom, setExerciseNote, setTweaks, skipToEnd, swapFor } from '../lib/tweaks.js';
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
 import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, setTraining, targetProgress, trainingSettings } from '../lib/training.js';
@@ -247,6 +248,8 @@ function Picker({ onPick }) {
   );
 }
 
+
+
 export default function Workout() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
@@ -277,8 +280,12 @@ export default function Workout() {
   const baseDay = sessionKey ? effectiveDay(sessionKey, T, data) : null;
   // beginner_only (safety check): every set stops 3 reps short of failure.
   const planDay = safeDay(data, recovery ? recoveryDay(baseDay) : baseDay, today, content.training.safety_swaps?.swaps);
+  // Triple progression's extra set (3×12 -> 4×8) is in today's plan, so
+  // nobody has to tap Add set; not in a recovery week or the session back.
+  const tripleOn = Boolean(planDay && !recovery && !back && !active?.comeback && !active?.easy);
+  const setDay = tripleOn ? withTripleSets(planDay, data, active?.id) : planDay;
   // Today's changes (extra sets, skips, swaps) live on the workout, not the plan.
-  const day = planDay && active ? applyTweaks(planDay, active.tweaks) : planDay;
+  const day = setDay && active ? applyTweaks(setDay, active.tweaks) : setDay;
 
   // Coming back to a workout (tab change, app killed and reopened) opens the
   // first exercise that isn't finished, not exercise 1 (QA-04).
@@ -393,7 +400,7 @@ export default function Workout() {
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
     // Pyramid sets: each set against its own reps; a first time reads set 1's.
     const plain = (isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
-      || progressionTarget(exForSet(ex, 0).reps, ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
+      || progressionTarget(exForSet(ex, 0).reps, ex.plan_sets ?? ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);

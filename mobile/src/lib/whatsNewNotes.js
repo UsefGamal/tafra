@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.180',
+    items: [
+      { icon: 'dumbbell', text: 'Triple progression adds the extra set for you: after 3×12 you get 4 sets, then back to 3 once the weight goes up.' },
+    ],
+  },
+  {
     version: '1.1.179',
     items: [
       { icon: 'book', text: 'In the List workout screen, cardio sets show their distance or minutes, like 2.5 km or 20 min.' },
