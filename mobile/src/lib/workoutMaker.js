@@ -21,6 +21,8 @@ import { targetFor } from './muscles.js';
 import { activeBlock } from './plan.js';
 import { effectiveDay } from './planEdit.js';
 import { plannedDay } from './recovery.js';
+import { restText, STRONG_REPS } from './madeWorkout.js';
+import { savedRoutines } from './savedRoutines.js';
 import { beginnerOnlyOn, gateOn, injuryWithoutSpot, isMinorNow, needsScreening, recentBirth, safeDay, showClearance } from './safety.js';
 import { sessionKeyOn } from './schedule.js';
 import { sessionLoads, WORKED_LOAD } from './sessionLoad.js';
@@ -64,7 +66,7 @@ const FALLBACK = {
 const LEG = ['squat', 'hinge', 'lunge', 'quad_iso', 'ham_iso', 'glute'];
 const PUSH = ['push_h', 'push_v', 'chest_iso'];
 const PULL = ['pull_h', 'pull_v'];
-const PARTS = { full: [LEG, PUSH, PULL], upper: [PUSH, PULL] };
+const PARTS = { full: [LEG, PUSH, PULL], upper: [PUSH, PULL], push: [PUSH], pull: [PULL], lower: [LEG] };
 // The main groups (muscleGroups.js) each picked muscle and focus means.
 const GROUPS_OF = {
   Chest: ['chest'], Back: ['back'], Legs: ['quads', 'hamstrings', 'glutes', 'calves', 'abductors'],
@@ -152,11 +154,11 @@ export function makerContext({ data, training, today, entryOf = () => null, extr
     // A first push-up starts with the hands raised.
     else if (beginner && m.name === 'Push-up' && !knownPushUp) blocked = 'level';
     else blocked = blockedBy(rules, m.name, entryOf(m.name));
-    return { ...m, order, main: target.main, blocked };
+    return { ...m, order, main: target.main, helpers: target.helpers, blocked };
   });
 
   return {
-    data, training, maker, today, rules, limited, beginner, birth, moves, inPlan, lastDone, stats, recovering,
+    data, training, maker, today, rules, level, limited, beginner, birth, moves, inPlan, lastDone, stats, recovering,
     tomorrow, tomorrowNames, tomorrowGroups,
     needsCheck: needsScreening(data),
     askSpot: injuryWithoutSpot(data),
@@ -174,7 +176,8 @@ function levelOf(data, training) {
   if (set) return set;
   const block = activeBlock(data);
   const id = block?.based_on || block?.template_id;
-  return (training.routines || []).find((r) => r.id === id)?.level || 'beginner';
+  return (training.routines || []).find((r) => r.id === id)?.level
+    || savedRoutines(data).find((r) => r.id === id)?.made?.level || 'beginner';
 }
 
 const limits = (ctx) => (ctx.beginner ? CAPS.beginner : CAPS.other);
@@ -213,16 +216,20 @@ function scoreOf(ctx, m, { seed, avoid, quick = false }) {
   return s + (hash(`${seed}|${m.name}`) % 13);
 }
 
+/** The first lifts of a "Get stronger" plan (planMaker.js). */
+export const STRONG = { reps: STRONG_REPS, rest: '3m', rest_sec: 180, rir: '2-3' };
+
 /** Seconds for a hold, a count for everything else. */
 const fitsMove = (name, reps) => /\d\s*s(ec)?\b/.test(reps) === isHoldName(name);
 
 /** Reps, rest and effort for a move, as the plan's rows have them. */
-function rowOf(ctx, m, sets, warm, minutes) {
+function rowOf(ctx, m, sets, warm, minutes, strong = false) {
   const own = ctx.inPlan.get(m.name);
   // A move from the plan keeps the plan's reps, so its progression doesn't
   // jump between two ranges. Not a circuit's seconds for a move that is
-  // counted, though.
-  const planReps = own && /^\d/.test(String(own.reps || '')) && fitsMove(m.name, String(own.reps)) ? String(own.reps) : null;
+  // counted, though, and never the heavy sets: those are only for the plan
+  // that asked for them.
+  const planReps = own && own.reps !== STRONG_REPS && /^\d/.test(String(own.reps || '')) && fitsMove(m.name, String(own.reps)) ? String(own.reps) : null;
   let reps = planReps || (ctx.beginner ? m.reps : m.reps_mid);
   if (ctx.limited && isHoldName(m.name)) reps = reps.replace(/^\d+(-\d+)?\s*s/, ctx.maker.limited_hold);
   const base = ctx.beginner ? m.rest : m.rest_mid;
@@ -230,8 +237,9 @@ function rowOf(ctx, m, sets, warm, minutes) {
   // At 20 minutes, rests over 90 s would cost a whole move.
   const longest = m.heavy || minutes > 20 ? Infinity : 90;
   const restSec = Math.min(Math.max(base, planRest), longest);
+  if (strong) return { ...rowOf(ctx, m, sets, warm, minutes), ...STRONG };
   return {
-    name: m.name, sets, reps, rest: restSec % 60 === 0 ? `${restSec / 60}m` : `${restSec}s`, rest_sec: restSec,
+    name: m.name, sets, reps, rest: restText(restSec), rest_sec: restSec,
     rir: ctx.limited ? '3' : ctx.beginner || m.heavy ? '2-3' : '1-3', type: 'normal', group: m.group,
     ...(m.bodyweight ? { bodyweight: true } : {}), ...(m.note ? { note: m.note } : {}),
     ...(warm ? { warm_up_sets: '2', warm_up_reps: '8', warm_up_rest: '1m', warm_up_pct: '50-80' } : {}),
@@ -240,7 +248,7 @@ function rowOf(ctx, m, sets, warm, minutes) {
 
 /** The rows in order, with warm-up sets on the first loaded leg move and
  * the first loaded upper-body one (only the first of them at 20 min). */
-function rowsOf(ctx, picks, minutes) {
+export function rowsOf(ctx, picks, minutes) {
   const warm = new Set();
   const parts = new Set();
   for (const p of picks) {
@@ -250,7 +258,7 @@ function rowsOf(ctx, picks, minutes) {
     parts.add(part);
     warm.add(p);
   }
-  return picks.map((p) => rowOf(ctx, p.m, p.sets, warm.has(p), minutes));
+  return picks.map((p) => rowOf(ctx, p.m, p.sets, warm.has(p), minutes, p.strong));
 }
 
 /** Enough moves, of the kinds this day can't go without? */
@@ -515,6 +523,19 @@ export function swapsFor(ctx, result, name, { kit = null, n = 5 } = {}) {
     .sort((a, b) => b.s - a.s || a.m.order - b.m.order)
     .slice(0, n)
     .map(({ m }) => ({ name: m.name, group: m.group, isNew: !ctx.lastDone.has(m.name) }));
+}
+
+/** One day of a plan (planMaker.js): the slots filled for a rested person.
+ * `used`: the plan's exercises so far, so a second day brings others where
+ * there are any. The week's sets are planMaker's to even out. */
+export function planDay(ctx, { slots, parts, minutes, kit = null, seed = 0, used = [] }) {
+  const rested = {
+    ...ctx, recovering: new Set(), tomorrow: null, tomorrowGroups: new Set(), tomorrowNames: new Set(used),
+    stats: Object.fromEntries(Object.keys(ctx.stats).map((k) => [k, { sets: 0, last: null, lastSets: 0 }])),
+  };
+  const o = { slots, parts: PARTS[parts] || [], least: 3, only: null, minutes, seed, locked: [], avoid: new Set(), owned: kit, fixed: null, skipRecovering: false, light: null };
+  const picks = fillDay(rested, o);
+  return enoughOf(o, picks) ? { picks, status: 'ok' } : { picks: [], status: whyEmpty(rested, o) };
 }
 
 /** The muscle chips worth showing: the ones this equipment and these limits

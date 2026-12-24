@@ -2540,3 +2540,9 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .make-start { margin-bottom: 14px; }
 .make-quiet { margin-top: 6px; gap: 6px; }
 .make-quiet .btn { flex: 1; min-width: 0; padding-inline: 8px; }
+.build-sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: 10px 20px; margin: 0; }
+.build-sets div { display: flex; justify-content: space-between; gap: 8px; }
+.build-sets dt { color: var(--muted); }
+.build-sets dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.build-day { min-width: 44px; color: var(--muted); }
+.build-title:focus { outline: none; }

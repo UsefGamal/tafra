@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.192',
+    items: [
+      { icon: 'calendar', text: 'New: Build a plan for me. Pick your days, goal, time and equipment, and get a whole week.' },
+      { icon: 'dumbbell', text: 'You see each day and the sets every muscle gets before you switch to it.' },
+      { icon: 'play', text: 'Find it at the end of Plan, Routines. Plans you use stay under Your plans.' },
+    ],
+  },
+  {
     version: '1.1.191',
     items: [
       { icon: 'dumbbell', text: "New: Build a workout for me. Pick your time, muscles and equipment, and today's workout is ready." },

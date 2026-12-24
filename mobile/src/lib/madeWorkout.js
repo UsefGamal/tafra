@@ -32,14 +32,25 @@ export function nextMadeKey(data) {
  * gets the maker's own stricter limits (workoutMaker.js), for answers given
  * after it was made: no barbell and none of the moves ruled out, short
  * holds, 3 reps left. `training` is content.training. */
+/** Reps of the heavy sets in a "Get stronger" plan (planMaker.js). */
+export const STRONG_REPS = '4-6';
+
+/** 90 -> '90s', 180 -> '3m', as the plan's rows write a rest. */
+export const restText = (sec) => (sec % 60 === 0 ? `${sec / 60}m` : `${sec}s`);
+
 export function safeSession(data, day, today, training) {
   const birth = recentBirth(data, today) !== 'no';
   let own = day;
   const out = [];
-  if (day?.made && training.maker && (birth || beginnerOnlyOn(data, today))) {
+  if ((day?.made || day?.maker) && training.maker && (birth || beginnerOnlyOn(data, today))) {
     const M = training.maker;
     const never = new Set([...M.not_when_limited, ...(birth ? M.not_after_birth : []), ...M.pool.filter((m) => m.needs.includes('Barbell')).map((m) => m.name)]);
-    const exercises = day.exercises.filter((x) => !never.has(x.name) || !out.push({ from: x.name, to: null, why: 'gentle' })).map((x) => ({
+    const usual = new Map(M.pool.map((m) => [m.name, m]));
+    const light = (x) => {
+      const m = x.reps === STRONG_REPS ? usual.get(x.name) : null;
+      return m ? { ...x, sets: Math.min(3, x.sets), reps: m.reps, rest_sec: m.rest, rest: restText(m.rest) } : x;
+    };
+    const exercises = day.exercises.filter((x) => !never.has(x.name) || !out.push({ from: x.name, to: null, why: 'gentle' })).map(light).map((x) => ({
       ...x, rir: gentleRir(x.rir), reps: isHoldName(x.name) ? String(x.reps).replace(/^\d+(-\d+)?\s*s/, M.limited_hold) : x.reps,
     }));
     own = { ...day, exercises };

@@ -608,7 +608,7 @@ export default function Workout() {
   const owned = ownedKinds(settings);
   // Straight from the page that made it: that page fitted the equipment and showed the notes.
   const fresh = Boolean(day.made && location.state?.made);
-  const gentleNote = Boolean(day.made) && (gateOn(data, 'pregnancy_safe', today) || gateOn(data, 'needs_clearance', today) || recentBirth(data, today) !== 'no');
+  const gentleNote = Boolean(day.made || day.maker) && (gateOn(data, 'pregnancy_safe', today) || gateOn(data, 'needs_clearance', today) || recentBirth(data, today) !== 'no');
   const build = !active && !fresh && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned, allow: (n, e) => allowedFor(rules, n, e), level: settings.level }) : null;
   const swaps = build && useBuild ? buildSwaps(build) : {};
   // Do this again (UX-14): that time's swaps, when still the same session and safe.
