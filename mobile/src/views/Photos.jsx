@@ -180,7 +180,7 @@ function PhotosBody({ hasLock }) {
           <div className="section-label">Before and after</div>
           <section className="card"><Compare key={`${pair.before.id}-${pair.after.id}`} pair={pair} /><p className="muted small" style={{ margin: '8px 0 0', textAlign: 'center' }}>Drag across the photo to compare.</p></section>
         </>
-      ) : <div className="card muted small" style={{ marginTop: 12 }}>Two {pose} photos on different days and a before/after slider shows up here.</div>}
+      ) : <div className="card muted small" style={{ marginTop: 12 }}>Take {pose} photos on two days. A before/after slider then shows up here.</div>}
 
       {days.length ? <div className="section-label">Timeline</div> : null}
       {days.map((d) => (

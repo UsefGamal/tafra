@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.205',
+    items: [
+      { icon: 'info', text: 'Long sentences are cut on Ramadan, Photos, Snapshots, Challenges and Settings pages.' },
+      { icon: 'check', text: 'Start marks only the sessions you have done this week.' },
+    ],
+  },
+  {
     version: '1.1.204',
     items: [
       { icon: 'user', text: 'Profile shows your protein, carbs and fat as rings, with your details in three groups.' },

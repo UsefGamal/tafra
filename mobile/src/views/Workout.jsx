@@ -249,7 +249,7 @@ function Picker({ onPick }) {
       <div className="list" data-tour="start-pick">
         {plan.program.filter((d) => !hiddenMade(d)).map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
-            <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}<div className="meta">{t(done.has(d.key) ? 'start.doneWeek' : 'start.notDone')}</div></div>
+            <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}{done.has(d.key) ? <div className="meta">{t('start.doneWeek')}</div> : null}</div>
             {done.has(d.key) ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
           </button>
         ))}

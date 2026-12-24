@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { askName, ChallengeRing } from '../components/ChallengeBits.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import { announce } from '../lib/announce.js';
 import { activeChallenge, challengeList, challengeState, PICKS, startChallenge } from '../lib/challenges.js';
@@ -26,8 +27,7 @@ export default function Challenges() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('common.back')}</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>{t('chal.title')}</h1>
-      <p className="muted small" style={{ margin: '-6px 4px 14px' }}>{t('chal.intro')}</p>
+      <div className="row info-head"><h1 className="page-title">{t('chal.title')}</h1><InfoButton title={t('chal.title')}><p>{t('chal.intro')}</p></InfoButton></div>
       {active ? (
         <>
           <div className="section-label">{t('chal.running')}</div>
