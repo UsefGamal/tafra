@@ -765,7 +765,18 @@ button.quick { width: 100%; border: 0; font: inherit; text-align: start; cursor:
 /* Plan */
 .plan-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 4px 4px; }
 .plan-head .page-title { margin: 0; flex: 1; }
-.plan-sub { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); margin: 0 4px 16px; }
+.plan-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); margin: 0 4px 16px; }
+.plan-sub .chip .icon, .hist-tags .chip .icon { width: 14px; height: 14px; }
+.tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hist-tags { margin: 0 4px 16px; }
+.ex-dose { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ex-dose strong { color: var(--text); font-weight: 600; }
+.routine-row .grow { display: grid; gap: 6px; }
+.routine-shelves { margin-bottom: 10px; }
+.routine-days { margin: 0 0 14px; padding-inline-start: 18px; }
+.hist-icon { width: 20px; height: 20px; color: var(--muted); }
+.list-row .chip .icon { width: 14px; height: 14px; }
+.see-more { justify-content: center; color: var(--accent); font-weight: 600; }
 .route-card { display: flex; align-items: center; gap: 16px; color: var(--text); border-radius: var(--r-xl); }
 .route-card:active { transform: scale(0.99); }
 .route-card .session-icon { width: 48px; height: 48px; border-radius: var(--r-md); }
@@ -1539,9 +1550,6 @@ label.field input { transition: box-shadow 300ms ease; }
 .mover-spark { flex: none; stroke: var(--muted); }
 .mover-spark.up { stroke: var(--accent-stroke); }
 .mover-spark.down { stroke: var(--orange); }
-.compare-rows { display: flex; flex-direction: column; margin: 8px 0 4px; }
-.compare-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: var(--hair); }
-.compare-row .grow { min-width: 0; display: flex; flex-direction: column; }
 .mover-row .meta, .compare-row .meta { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
 .mover-name { font-size: calc(var(--fs-sub) * var(--ts)); }
 

@@ -671,6 +671,8 @@ export const STATES = [
   // T-24: this week paused: Home says so and doesn't nag about the session.
   { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
+  // The first run of a session has nothing to compare with: no "new" on every exercise.
+  { name: 'history: first run of a session', route: '/history/9001', data: (d) => { const n = doneBefore(d); return { ...n, workouts: n.workouts.map((w) => (w.id === 9001 ? { ...w, session_key: 'first_ever' } : w)) }; }, check: async (p) => { await p.locator('.set-row').first().waitFor(); if (await p.getByText(en['compare.new'], { exact: true }).count()) throw new Error('a first run is tagged as new'); } },
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   // Trendy pack: muscle map, monthly recap, voice logging, home layout, icon shortcuts.
   { name: 'history: muscle map of what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['history.trained']).first().waitFor() },
@@ -728,8 +730,10 @@ export const STATES = [
       const mine = setDays(addExercise(made.data, made.key, { name: 'Hammer Curl', group: 'Arms' }), made.key, ['saturday']);
       return startRoutine(mine, CONTENT, 'ppl-3', '2026-11-05');
     },
-    act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
+    act: (p) => p.locator('.routine-row').first().click(),
+    check: (p) => p.locator('.sheet .routine-days').waitFor(),
   },
+  { name: 'exercise: records sheet', route: `/library/${SQUAT}`, data: squatDays, act: (p) => p.locator('[data-row="records"]').click(), check: (p) => p.locator('.sheet .records-table').waitFor() },
   { name: 'exercise: records without weight', route: '/library/9301', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9301, name: 'Plank', muscle_group: 'Core', equipment: 'Body Only' }], workouts: [...d.workouts, { id: 9302, log_date: '2026-11-04', workout_type: 'gym', session_key: null, notes: 'Core', started_at: 1, finished_at: Date.parse('2026-11-04T08:00:00Z'), sets: [{ id: 93021, exercise_id: 9301, set_number: 1, weight_kg: 0, reps: 75, track: 'time', duration_s: 75, is_warmup: false }] }] }), check: (p) => p.getByText(en['records.longestHold']).waitFor() },
   // Your own photo or video on an exercise you added (Dec 2026).
   { name: 'exercise: own photo', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },

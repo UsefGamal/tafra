@@ -222,7 +222,7 @@ async function workout(page) {
   const saved = d.workouts.find((w) => w.id === open.id);
   if (!saved?.finished_at || saved.sets.length !== 3 || !(saved.duration_min >= 1)) throw new Error('the finished workout was not saved with 3 sets and its minutes');
   await page.goto(`${URL0}#/history`);
-  await page.getByText(/3 sets/).first().waitFor();
+  await page.locator('.list-row .meta', { hasText: /\d+ min/ }).first().waitFor();
 }
 
 // Bodyweight moves log with no weight typed: the home routine's push-ups
