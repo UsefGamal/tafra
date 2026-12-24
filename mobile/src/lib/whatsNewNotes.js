@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.203',
+    items: [
+      { icon: 'person', text: 'See your muscles in 3D: tap "3D" on the body in Stats > Muscles, then turn it with a finger.' },
+      { icon: 'chart', text: 'Tap a muscle on it for its sets or recovery, and one more tap shows your exercises for it.' },
+    ],
+  },
+  {
     version: '1.1.202',
     items: [
       { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },

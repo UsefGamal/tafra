@@ -39,7 +39,7 @@ test('the update page and the share text are exactly the fixed strings (UPD-1)',
   }
 });
 
-test('no new network code: only the two fetches of files inside the app (UPD-1)', () => {
+test('no new network code: only the three fetches of files inside the app (UPD-1)', () => {
   const root = new URL('../', import.meta.url);
   const hits = [];
   for (const name of readdirSync(root, { recursive: true })) {
@@ -47,7 +47,9 @@ test('no new network code: only the two fetches of files inside the app (UPD-1)'
     if (!/\.(js|jsx)$/.test(file) || /\.test\.js$/.test(file)) continue;
     if (/\bfetch\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource\(/.test(readFileSync(new URL(file, root), 'utf8'))) hits.push(file.replaceAll('\\', '/'));
   }
-  assert.deepEqual(hits.sort(), ['store/catalogue.js', 'store/share.js']);
+  assert.deepEqual(hits.sort(), ['components/Body3DSheet.jsx', 'store/catalogue.js', 'store/share.js']);
+  // The 3D body reads its one file from the app's own folder.
+  assert.deepEqual(readFileSync(new URL('components/Body3DSheet.jsx', root), 'utf8').match(/\bfetch\([^)]*\)/g), ["fetch('body3d/body-v1.bin')"]);
 });
 
 test('a copy from Google Play updates and shares through Play; any other copy through GitHub (PLAY-1)', () => {

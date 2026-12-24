@@ -1582,6 +1582,24 @@ label.field input { transition: box-shadow 300ms ease; }
 .sec-head .section-title, .sec-head ~ .sec-note { margin: 0; }
 .page .sec-note { margin: 0 4px 8px; }
 .muscle-mode { margin: 0 0 12px; }
+.map-card { position: relative; }
+.btn-3d { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; min-width: 48px; min-height: 48px; border: 0; border-radius: var(--r-md); background: var(--surface2); color: var(--text); font: inherit; font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 700; cursor: pointer; }
+.body3d { position: relative; height: clamp(220px, calc(43vh - (var(--ts) - 1) * 260px), 440px); }
+/* Beside the figure, which is narrow, so the whole sheet fits without scrolling. */
+.body3d-views { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); flex-direction: column; }
+.body3d-views button { flex: none; min-width: 60px; padding: 0 10px; }
+.body3d-canvas, .body3d-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Up and down still scrolls the sheet; sideways turns the body. */
+.body3d-canvas canvas { touch-action: pan-y; cursor: grab; }
+.body3d-flat { height: 100%; display: grid; place-items: center; }
+.body3d-flat figure, .body3d-flat svg { height: 100%; }
+.body3d-off { margin: 0 0 8px; text-align: center; }
+.body3d-fact { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 10px; }
+.body3d-fact small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.body3d-fact .grow { min-width: 0; }
+.body3d-fact .btn { flex: none; width: auto; margin: 0; padding-inline: 8px; }
+.body3d-fact .chip { display: inline-block; white-space: nowrap; }
+.body3d-fact .chip::first-letter { text-transform: uppercase; }
 .six-list .list-row { min-height: 52px; }
 .six-name { width: calc(84px * var(--ts)); flex: none; }
 .six-dots { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; }
