@@ -5,7 +5,7 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.191',
+    version: '1.1.193',
     items: [
       { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
       { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
