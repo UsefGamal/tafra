@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { addDays } from './dates.js';
-import { dateTicks, lastTwoWeeks, weeklyAverages, weightFrame, weightSummary } from './bodyStats.js';
+import { dateTicks, weeklyAverages, weightFrame, weightSummary } from './bodyStats.js';
 
 const TODAY = '2026-11-19'; // a Thursday
 const logs = Array.from({ length: 80 }, (_, i) => ({ log_date: addDays('2026-09-01', i), weight_kg: Math.round((103 - i * 0.1) * 10) / 10 }));
@@ -67,10 +67,3 @@ test('weightSummary: current, start, change and kg to the goal range', () => {
   assert.equal(from.change, -2);
 });
 
-test('lastTwoWeeks: oldest first with the change, null under two weeks', () => {
-  assert.equal(lastTwoWeeks([]), null);
-  assert.equal(lastTwoWeeks([{ week: '2026-11-22', avg: 102.3 }]), null);
-  const r = lastTwoWeeks([{ week: '2026-11-22', avg: 102.3 }, { week: '2026-11-15', avg: 103 }, { week: '2026-11-08', avg: 104 }]);
-  assert.deepEqual(r.weeks.map((w) => w.week), ['2026-11-15', '2026-11-22']);
-  assert.equal(r.change, -0.7);
-});

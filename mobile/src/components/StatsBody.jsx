@@ -9,7 +9,7 @@ import WeighInSheet from './WeighInSheet.jsx';
 import WeightChart from './WeightChart.jsx';
 import WeightPace from './WeightPace.jsx';
 import { TREND_DAYS, watchTrends } from '../lib/activity.js';
-import { bodySummary, lastTwoWeeks, THIN_WEEK, weeklyAverages } from '../lib/bodyStats.js';
+import { bodySummary, THIN_WEEK, weeklyAverages } from '../lib/bodyStats.js';
 import { dayMonth, formatDate, formatNumber } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { weightVs } from '../lib/insights.js';
@@ -68,12 +68,12 @@ function BurnBlock({ data, today }) {
   );
 }
 
-/** This week's average against the week before (one number a week, which a
+/** The newest week's average against the week right before it, when that one
+ * has weigh-ins too (one number a week, which a
  * salty day can't swing). Tapped, it lists every week; thin weeks are faint. */
 function ThisWeek({ data, today, good }) {
   const [open, setOpen] = useState(false);
   const weeks = weeklyAverages(data.body_logs, today, data);
-  const pair = lastTwoWeeks(weeks);
   const last = weeks[0];
   if (!last) return null;
   const name = last.current ? t('body.thisWeek') : t('wavg.week', { date: dayMonth(last.week) });
@@ -81,7 +81,7 @@ function ThisWeek({ data, today, good }) {
     <>
       <button type="button" className="card tap-card" onClick={() => setOpen(true)}>
         <span className="grow"><strong>{name}</strong><span className="muted small">{t('body.average', { kg: last.avg.toFixed(1) })}</span></span>
-        {pair ? <span className={`chip wavg-chg${good(pair.change) ? ' accent' : ''}`} role="img" aria-label={changeAria(pair.change)}>{changeText(pair.change)}</span> : null}
+        {last.change != null ? <span className={`chip wavg-chg${good(last.change) ? ' accent' : ''}`} role="img" aria-label={changeAria(last.change)}>{changeText(last.change)}</span> : null}
         <Icon name="chev" className="icon chev" />
       </button>
       {open ? (
@@ -95,7 +95,7 @@ function ThisWeek({ data, today, good }) {
               </div>
             ))}
           </div>
-          {pair ? null : <p className="muted small">{t('body.oneWeek')}</p>}
+          {weeks.length > 1 ? null : <p className="muted small">{t('body.oneWeek')}</p>}
           {weeks.some((w) => w.thin) ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t('body.thinNote', { n: THIN_WEEK })}</p> : null}
         </Sheet>
       ) : null}
@@ -161,13 +161,14 @@ export default function StatsBody({ data, update, today }) {
   const s = bodySummary(data);
   const goal = currentGoal(data);
   const sign = { gain: 1, lose: -1 }[goal?.direction || 'lose'] || 0;
-  const good = (c) => !flat(c) && Math.sign(c) === sign;
   const vs = weightVs(data, today);
   const n = data.body_logs.length;
   const lastWaist = [...data.body_logs].reverse().find((b) => b.waist_cm != null);
   const photos = (data.progress_photos || []).length;
   const prog = goalProgress(data.body_logs, goal, today);
   const pace = prog ? paceStatus(data.body_logs, goal, prog, today) : null;
+  // Losing or gaining too fast is never green (progress.js changeGood).
+  const good = (c) => !flat(c) && Math.sign(c) === sign && pace?.status !== 'fast';
   const paceOk = pace ? statusGood(prog.mode, pace.status) : false;
   // Reached says the same as the "to go" tag, so it adds no third one.
   const paceTag = pace && pace.status !== 'reached';
@@ -204,7 +205,7 @@ export default function StatsBody({ data, update, today }) {
               {s.toGoal != null ? <span className={`chip${s.toGoal === 0 && !s.past ? ' accent' : ''}`}>{t(goalLeftKey({ left_kg: s.toGoal, past: s.past }), { kg: s.toGoal })}</span> : null}
               {paceTag ? <span className={`chip${paceOk ? ' accent' : act ? ' effort' : ''}`}>{t(`goal.tag.${pace.status}`)}</span> : null}
             </div>
-            {act ? <p className="small" style={{ margin: '10px 0 0' }}>{t(adviceKey(prog.mode, pace.status), { n: 1 })}</p> : null}
+            {act ? <p className="small" style={{ margin: '10px 0 0' }}>{pace.range.high != null ? <strong>{t('pace.range', { low: Math.max(0, pace.range.low), high: pace.range.high })}. </strong> : null}{t(adviceKey(prog.mode, pace.status), { n: 1 })}</p> : null}
             <WeightChart logs={data.body_logs} today={today} goalLow={goalLow} goalHigh={goalHigh} marks={milestones(prog, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) })?.marks} />
           </>
         )}

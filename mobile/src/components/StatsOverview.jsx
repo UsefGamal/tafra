@@ -23,6 +23,7 @@ import { monthOf, recapMonths } from '../lib/monthRecap.js';
 import { keptHeadline, keptWhileCutting, weeklyDays } from '../lib/overview.js';
 import { questsOn } from '../lib/quests.js';
 import { customTiles, moveTile, resetTiles, tileHidden, tileOrder, toggleTile, wideTile } from '../lib/statsTiles.js';
+import { celebratesWeightLoss } from '../lib/safety.js';
 import { activeDays } from '../lib/statsView.js';
 import { content } from '../store/useData.js';
 
@@ -40,7 +41,7 @@ function FitnessTestRow({ data, today }) {
 }
 
 /** "▼ 1.8": the arrow is the sign, so the number stays short. */
-const arrowed = (v) => `${v > 0 ? '▲ ' : v < 0 ? '▼ ' : ''}${formatNumber(Math.abs(v))}`;
+const arrowed = (v) => <>{v ? <><span aria-hidden="true">{v > 0 ? '▲ ' : '▼ '}</span><span className="sr-only">{t(v > 0 ? 'bento.up' : 'bento.down')} </span></> : null}{formatNumber(Math.abs(v))}</>;
 
 /** A small number tile: a link, a button or plain text. */
 function Tile({ label, value, unit, sub, tone, wide, to, onClick }) {
@@ -72,7 +73,7 @@ function WeekCard({ s, onOpen }) {
         <span className="week-title">{title}</span>
         <span className="bento-label">{kept || s.paused ? t(s.done === 1 ? 'week.dayOne' : 'week.days', { n: s.done }) : t('week.daysOf', { n: s.done, need: s.need })}</span>
       </span>
-      {s.weeks > 0 ? <span className="chip accent"><Icon name="bolt" className="icon" /> {t(s.weeks === 1 ? 'week.streakOne' : 'week.streak', { n: s.weeks })}</span> : null}
+      {s.weeks > 0 ? <span className="chip accent"><Icon name="bolt" className="icon" /> <span className="sr-only">{t('tiles.streak')} </span>{t(s.weeks === 1 ? 'week.streakOne' : 'week.streak', { n: s.weeks })}</span> : null}
     </button>
   );
 }
@@ -184,6 +185,8 @@ export default function StatsOverview({ data, update, today, tabs, onTab }) {
       {weeksEl}
     </section>
   );
+  // Praise for losing only where losing is the plan and safe (lib/safety.js).
+  const cheer = celebratesWeightLoss(data, today);
   const head = kept ? keptHeadline(kept) : null;
   const empty = [!questsOn(data) && 'streak', b.weight == null && b.sinceStart == null && 'weight', b.sleepH == null && 'sleep', !b.best && !b.bodyBest && 'best'].filter(Boolean);
   return (
@@ -192,7 +195,7 @@ export default function StatsOverview({ data, update, today, tabs, onTab }) {
       <BodyScores data={data} today={today} />
       {kept ? (
         <button type="button" className="card kept-card" onClick={() => setSheet('kept')}>
-          <span className="row between"><strong>{t(`ov.kept.${head.outcome}${head.losing ? '' : 'Only'}`)}</strong><span className={`chip${head.outcome === 'up' ? ' accent' : head.outcome === 'down' ? ' effort' : ''}`}>{keptTag(kept.counts, head.outcome)}</span></span>
+          <span className="row between"><strong>{t(`ov.kept.${head.outcome}${head.losing && cheer ? '' : 'Only'}`)}</strong><span className={`chip${head.outcome === 'up' ? ' accent' : head.outcome === 'down' ? ' effort' : ''}`}>{keptTag(kept.counts, head.outcome)}</span></span>
           <KeptMini kept={kept} outcome={head.outcome} />
         </button>
       ) : weeksCard}

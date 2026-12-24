@@ -60,10 +60,13 @@ test('keptHeadline: up or down only when it wins, and never claims a loss', () =
   assert.equal(h(3, 0, 0, 0.4).losing, false);
 });
 
-test('keptLines: weight as % of its start, beside a lift with that outcome', () => {
-  const kept = { weight: { points: [{ date: 'a', kg: 100 }, { date: 'b', kg: 95 }] }, lifts: [{ name: 'Curl', outcome: 'down' }, { name: 'Bench', outcome: 'up' }] };
+test('keptLines: both lines as % of their start, the lift ending at its own label', () => {
+  const pts = (...v) => v.map((pct, i) => ({ date: `2026-11-0${i + 1}`, pct }));
+  const kept = { weight: { points: [{ date: 'a', kg: 100 }, { date: 'b', kg: 95 }] }, lifts: [{ name: 'Curl', outcome: 'down', points: pts(0, 10, 8, 4) }, { name: 'Bench', outcome: 'up', points: pts(0, 1, 5, 9, 12) }] };
   const l = keptLines(kept, 'up');
   assert.equal(l.lift.name, 'Bench');
   assert.equal(Math.round(l.weight[1].pct), -5);
-  assert.equal(keptLines(kept, 'held').lift.name, 'Curl');
+  const curl = keptLines(kept, 'held').lift; // nothing held: the most-trained lift
+  assert.equal(curl.name, 'Curl');
+  assert.deepEqual(curl.points.map((p) => Math.round(p.pct * 10) / 10), [0, -1.8]);
 });

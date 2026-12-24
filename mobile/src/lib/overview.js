@@ -108,8 +108,16 @@ export function keptHeadline({ counts, weight }) {
  * outcome. */
 export function keptLines(kept, outcome) {
   const w0 = kept.weight.points[0].kg;
+  const lift = kept.lifts.find((l) => l.outcome === outcome) || kept.lifts[0];
+  // The lift's change is the best of its last two sessions against the best
+  // of its first two, so the line starts and ends there: it can't disagree
+  // with its own label.
+  const pts = lift.points;
+  const top = (a, b) => Math.max(a.pct, b.pct);
+  const base = 1 + top(pts[0], pts[1]) / 100;
+  const rel = (pct) => ((1 + pct / 100) / base - 1) * 100;
   return {
     weight: kept.weight.points.map((p) => ({ date: p.date, pct: (p.kg / w0 - 1) * 100 })),
-    lift: kept.lifts.find((l) => l.outcome === outcome) || kept.lifts[0],
+    lift: { ...lift, points: [{ date: pts[0].date, pct: 0 }, ...pts.slice(2, -2).map((p) => ({ date: p.date, pct: rel(p.pct) })), { date: pts[pts.length - 1].date, pct: rel(top(pts[pts.length - 1], pts[pts.length - 2])) }] },
   };
 }
