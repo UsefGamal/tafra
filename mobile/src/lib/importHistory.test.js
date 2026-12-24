@@ -187,7 +187,7 @@ test('holds and cardio are saved as the app logs them, and restore', () => {
   assert.deepEqual([gym.sets[0].track, gym.sets[0].duration_s, gym.sets[0].reps], ['time', 90, 90]);
   assert.deepEqual([cardio.workout_type, cardio.notes, cardio.duration_min, cardio.cardio, cardio.sets], ['cardio', 'Treadmill', 20, { distance_km: 3.22 }, []]);
   assert.equal(d.exercises.at(-1).muscle_group, 'Core');
-  const back = parseDataFile(toDataFile(D.emptyData ? { ...D.emptyData(content), ...d } : d)).data;
+  const back = parseDataFile(toDataFile({ ...D.emptyData(content), ...d }), content);
   assert.deepEqual(back.workouts.at(-1).cardio, { distance_km: 3.22 });
   assert.equal(healthWorkouts(d).filter((w) => w.id !== 1).length, 0);
   const out = removeImport(d, FIT.importId);

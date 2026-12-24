@@ -20,3 +20,7 @@ test('and still says no to what it is not', () => {
   }
   assert.deepEqual(searchWords('Press'), ['press'], 'press keeps its ss');
 });
+
+test('words JavaScript knows are only words', () => {
+  assert.equal(matchesSearch('constructor', 'Bench Press'), false);
+});

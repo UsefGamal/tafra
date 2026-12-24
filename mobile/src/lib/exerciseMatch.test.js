@@ -6,7 +6,7 @@ import { closeNames, libraryOf, matchNames, namesIn, withNames } from './exercis
 import { content } from './testContent.js';
 
 const library = libraryOf(content.training);
-const exercises = content.training.exercise_library.map(([name, muscle_group, equipment], i) => ({ id: i + 1, name, muscle_group, equipment }));
+const exercises = content.training.exercise_library.map(([muscle_group, name, equipment], i) => ({ id: i + 1, name, muscle_group, equipment }));
 const goes = (from, opts = {}) => { const [r] = matchNames([from], { exercises, library, ...opts }); return r.how === 'new' ? null : r.to; };
 
 test('the same move under another name goes to ours', () => {
@@ -18,13 +18,13 @@ test('the same move under another name goes to ours', () => {
     ['Lat Pulldown (Cable)', 'Lat Pulldown'], ['Lat Pull Down', 'Lat Pulldown'], ['Leg Extension Machine', 'Leg Extension'], ['Seated Leg Curl (Machine)', 'Seated Leg Curl'],
     ['Pull Up', 'Pull-up'], ['Push Ups', 'Push-up'], ['Deadlift (Barbell)', 'Deadlift'], ['Bent Over Row (Barbell)', 'Bent-over Row'],
     ['Triceps Pushdown (Cable)', 'Triceps Pushdown'], ['Single Arm Lat Pulldown', '1-Arm Lat Pulldown'], ['Lat Pulldown (Single Arm)', '1-Arm Lat Pulldown'],
-    ['Chin Up', 'Chin-up'],
+    ['Chin Up', 'Chin-up'], ['Romanian Deadlift (Dumbbell)', 'Dumbbell Romanian Deadlift'],
   ]) assert.equal(goes(from), to, from);
 });
 
 test('another equipment, side or kind of the move stays its own exercise', () => {
   for (const from of ['Bench Press (Smith Machine)', 'Smith Machine Squat', 'Deadlift (Trap Bar)', 'Curl', 'Lateral Raise (Machine)', 'Leg Press (Single Leg)', 'Single Leg Extension',
-    'Incline Barbell Bench Press', 'Pull Up (Weighted)', 'Pull Up (Assisted)', 'Leg Curl (Dumbbell)', 'EZ Bar Curl', 'Romanian Deadlift (Dumbbell)', 'Decline Bench Press (Barbell)', 'Hip Thrust (Machine)']) assert.equal(goes(from), null, from);
+    'Incline Barbell Bench Press', 'Pull Up (Weighted)', 'Pull Up (Assisted)', 'Leg Curl (Dumbbell)', 'EZ Bar Curl', 'Decline Bench Press (Barbell)', 'Hip Thrust (Machine)']) assert.equal(goes(from), null, from);
   const noOneArm = { exercises: exercises.filter((e) => e.name !== '1-Arm Lat Pulldown'), library: [] };
   assert.equal(goes('Single Arm Lat Pulldown', noOneArm), null);
 });
@@ -46,7 +46,7 @@ test('what they picked wins, and "keep as new" too', () => {
 test('a new exercise gets its group and equipment', () => {
   const rows = matchNames(['Zercher Thing', 'Goblet Squats', 'Bench Press'], { exercises: exercises.slice(0, 3), library, groups: { 'zercher thing': 'Legs' } });
   assert.deepEqual(rows.map((r) => [r.to, r.how, r.group, r.equipment]), [
-    ['Zercher Thing', 'new', 'Legs', null], ['Goblet Squat', 'match', null, null], ['Bench Press', 'match', 'Chest', 'Barbell'],
+    ['Zercher Thing', 'new', 'Legs', null], ['Goblet Squat', 'match', 'Legs', null], ['Bench Press', 'same', 'Chest', 'Barbell'],
   ]);
 });
 

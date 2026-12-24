@@ -15,7 +15,7 @@ for (const n of ['1', 'one', 'single']) for (const [side, words] of [['arm', ['a
  * it has nothing to compare, or has letters searchWords can't read (Arabic,
  * accents): those only match letter by letter. */
 function signature(name) {
-  if (/[^\P{L}a-z]/iu.test(String(name || ''))) return null;
+  if (/\p{L}/u.test(String(name || '').replace(/[a-z]/gi, ''))) return null;
   const all = searchWords(name);
   const words = [];
   for (let i = 0; i < all.length; i += 1) {
@@ -54,19 +54,19 @@ function same(theirs, ours, equipment) {
 
 /** Where each name of an import goes:
  * [{ from, to, how: 'same' | 'match' | 'picked' | 'new', group, equipment }].
- * `how` is 'same' when the name is one of theirs already.
+ * `how` is 'same' when the name is one of theirs, or one of ours, already.
  * @param {string[]} names
  * @param {{ exercises: any[], library?: any[], picked?: Record<string, string>, groups?: Record<string, string> }} opts
- *   exercises: what the person has; library: [name, group, equipment] of the
- *   app's own moves; picked: what they chose, by lower-case name */
+ *   exercises: what the person has; library: the app's own moves
+ *   (libraryOf); picked: what they chose, by lower-case name */
 export function matchNames(names, { exercises, library = [], picked = {}, groups = {} }) {
   const have = new Map();
   for (const e of exercises) if (!have.has(lower(e.name))) have.set(lower(e.name), e);
   const known = [...have.values()].map((e) => ({ name: e.name, group: e.muscle_group, equipment: e.equipment }));
-  for (const [name, group, equipment] of library) if (!have.has(lower(name))) known.push({ name, group, equipment });
+  known.push(...library.filter((e) => !have.has(lower(e.name))));
   const signed = known.map((e) => ({ e, sig: signature(e.name) }));
   return names.map((from) => {
-    const own = groups[lower(from)] || null;
+    const own = Object.hasOwn(groups, lower(from)) ? groups[lower(from)] : null;
     const to = (e, how) => ({ from, to: e.name, how, group: e.group || e.muscle_group || own, equipment: e.equipment || null });
     const fresh = { from, to: from, how: 'new', group: own, equipment: null };
     const choice = Object.hasOwn(picked, lower(from)) ? lower(picked[lower(from)]) : null;
@@ -74,7 +74,7 @@ export function matchNames(names, { exercises, library = [], picked = {}, groups
     if (have.has(lower(from))) return to(have.get(lower(from)), 'same');
     if (choice === lower(from)) return fresh;
     const exact = known.find((e) => lower(e.name) === lower(from));
-    if (exact) return to(exact, 'match');
+    if (exact) return to(exact, 'same');
     const sig = signature(from);
     const hit = sig && (signed.find((k) => k.sig && same(sig, k.sig, k.e.equipment)) || signed.find((k) => lower(k.e.name) === ALIAS.get(keyOf(sig))));
     return hit ? to(hit.e, 'match') : fresh;
@@ -116,11 +116,14 @@ export function withNames(parsed, rows) {
   };
 }
 
-/** The app's own moves: the seeded library, then every move with
- * hand-checked muscles.
- * @returns {[string, string | null, string | null][]} */
+/** The app's own moves as { name, group, equipment }: the seeded library,
+ * the moves "made for you" workouts pick from, then every other move with
+ * hand-checked muscles (group unknown). */
 export function libraryOf(training) {
-  const lib = training.exercise_library || [];
-  const names = new Set(lib.map((e) => e[0]));
-  return [...lib, ...Object.keys(training.exercise_targets || {}).filter((n) => !names.has(n)).map((n) => /** @type {[string, null, null]} */ ([n, null, null]))];
+  const out = new Map();
+  const put = (name, group, equipment) => { if (!out.has(name)) out.set(name, { name, group, equipment }); };
+  for (const [group, name, equipment] of training.exercise_library || []) put(name, group, equipment);
+  for (const m of training.maker?.pool || []) put(m.name, m.group, m.needs.length ? (m.needs[0].includes('|') ? null : m.needs[0]) : 'Bodyweight');
+  for (const name of Object.keys(training.exercise_targets || {})) put(name, null, null);
+  return [...out.values()];
 }

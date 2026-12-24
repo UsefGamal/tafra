@@ -10,8 +10,8 @@ import { SET_LIMITS } from './dataFile.js';
 import { cleanCardio } from './setPlan.js';
 
 const LB = 0.45359237;
-const KM = { km: 1, kms: 1, kilometers: 1, kilometres: 1, m: 0.001, meters: 0.001, metres: 0.001, mi: 1.609344, mile: 1.609344, miles: 1.609344, ft: 0.0003048, feet: 0.0003048, yd: 0.0009144, yards: 0.0009144 };
-const GROUPS = { chest: 'Chest', back: 'Back', legs: 'Legs', shoulders: 'Shoulders', biceps: 'Arms', triceps: 'Arms', arms: 'Arms', forearms: 'Arms', abs: 'Core', core: 'Core' };
+const KM = { __proto__: null, km: 1, kms: 1, kilometers: 1, kilometres: 1, m: 0.001, meters: 0.001, metres: 0.001, mi: 1.609344, mile: 1.609344, miles: 1.609344, ft: 0.0003048, feet: 0.0003048, yd: 0.0009144, yards: 0.0009144 };
+const GROUPS = { __proto__: null, chest: 'Chest', back: 'Back', legs: 'Legs', shoulders: 'Shoulders', biceps: 'Arms', triceps: 'Arms', arms: 'Arms', forearms: 'Arms', abs: 'Core', core: 'Core' };
 const NEEDS = ['Date', 'Exercise', 'Category', 'Reps'];
 const MAX_MINUTES = 600;
 
