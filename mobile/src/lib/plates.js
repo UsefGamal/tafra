@@ -1,4 +1,5 @@
 // Plate maths and warm-up sets for barbell lifts. Pure helpers.
+import { isBodyKit } from './fixtures.js';
 
 export const BARS = { olympic: { label: 'Olympic bar', kg: 20 }, womens: { label: "Women's bar", kg: 15 }, ez: { label: 'EZ bar', kg: 10 }, smith: { label: 'Smith machine', kg: 15 } };
 export const ALL_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
@@ -76,6 +77,6 @@ export function isDumbbell(name, entry) {
 }
 
 /** Could another app's weight for this lift mean one dumbbell or two? Moves
- * the catalogue calls body only (lunges, split squats) are loaded with
- * dumbbells too. */
-export const maybeDumbbells = (name, entry) => isDumbbell(name, entry) || entry?.equipment === 'body only';
+ * done with your own body (lunges, split squats, pull-ups) are loaded with
+ * dumbbells too, and an app may have logged your body weight. */
+export const maybeDumbbells = (name, entry) => isDumbbell(name, entry) || isBodyKit(entry?.equipment);

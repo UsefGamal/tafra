@@ -27,7 +27,8 @@
 // labelled "Advanced" (levels.js). Pure; exerciseSafety.test.js.
 import { gateOn, recentBirth, swapLimits } from './safety.js';
 
-const JUMP = /jump|\bhops?\b|hopping|\bbound|plyo|burpee|skater|butt kick|skipping|split squat jump|tuck jump|star jump/i;
+// "Split Squats" is the catalogue's own entry, whose steps jump.
+const JUMP = /jump|^split squats$|\bhops?\b|hopping|\bbound|plyo|burpee|skater|butt kick|skipping|split squat jump|tuck jump|star jump/i;
 const BAD_KIND = new Set(['olympic weightlifting', 'strongman']);
 
 const has = (entry, muscle) => (entry?.primary || []).includes(muscle);

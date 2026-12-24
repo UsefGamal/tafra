@@ -5,10 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.198',
+    version: '1.1.199',
     items: [
       { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
       { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
+    ],
+  },
+  {
+    version: '1.1.198',
+    items: [
+      { icon: 'play', text: 'Bodyweight squats and alternating lunges now have a moving clip too.' },
+      { icon: 'check', text: 'No pull-up bar at home? Pull-ups, chin-ups and dips are no longer offered as "body only".' },
+      { icon: 'info', text: 'Some moves had the wrong tag: box jumps are not for beginners, and jumping split squats are not a stretch.' },
     ],
   },
   {
