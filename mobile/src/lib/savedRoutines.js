@@ -4,6 +4,7 @@
 // built is lost and they can switch back to it from Routines. Saving is
 // automatic; there is no save button. Pure; savedRoutines.test.js.
 
+import { hiddenMade } from './madeWorkout.js';
 import { activeBlock, templateSchedule, WEEKDAYS } from './plan.js';
 
 const PREFIX = 'saved_';
@@ -40,7 +41,8 @@ export function madeOwn(block, content) {
 function snapshot(block) {
   return {
     schedule: (block.schedule || []).map((d) => ({ ...d })),
-    sessions: structuredClone(foldedSessions(block)),
+    // A workout made for one day and not saved is not part of the plan.
+    sessions: structuredClone(foldedSessions(block).filter((s) => !hiddenMade(s))),
   };
 }
 

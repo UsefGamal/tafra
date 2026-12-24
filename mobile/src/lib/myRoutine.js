@@ -4,6 +4,7 @@
 // helpers; myRoutine.test.js holds the cases.
 
 import { addCustomExercise, exerciseByName } from './data.js';
+import { hiddenMade } from './madeWorkout.js';
 import { activeBlock, activePlan } from './plan.js';
 import { addExercise as addPlanExercise, effectiveDay } from './planEdit.js';
 import { repsForSwap } from './holds.js';
@@ -78,7 +79,9 @@ function editSession(data, key, fn) {
     // from the Plan page's Edit list folds into it.
     const { [key]: folded, ...overrides } = b.overrides || {};
     const base = folded ? sessions.map((s) => (s.key === key ? { ...s, exercises: folded } : s)) : sessions;
-    return { ...b, overrides, sessions: base.map((s) => (s.key === key ? fn(s) : s)) };
+    // Changing a workout made for one day makes it the person's own.
+    const edit = (s) => { const x = fn(s); return hiddenMade(x) ? { ...x, made: { ...x.made, keep: true } } : x; };
+    return { ...b, overrides, sessions: base.map((s) => (s.key === key ? edit(s) : s)) };
   });
 }
 
@@ -215,7 +218,7 @@ export function addToWorkout(data, content, key, { name, group = 'Other', equipm
 /** The running plan's workouts with whether `name` is in each already. */
 export function workoutsFor(data, content, name) {
   const T = activePlan(data, content);
-  return (T.program || []).map((d) => {
+  return (T.program || []).filter((d) => !hiddenMade(d)).map((d) => {
     const day = effectiveDay(d.key, T, data);
     return { key: d.key, label: d.label, custom: Boolean(d.custom), has: day.exercises.some((x) => x.name === name), days: daysOf(data, d.key) };
   });

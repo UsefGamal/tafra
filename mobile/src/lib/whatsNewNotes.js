@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.191',
+    items: [
+      { icon: 'dumbbell', text: "New: Build a workout for me. Pick your time, muscles and equipment, and today's workout is ready." },
+      { icon: 'check', text: 'It leaves sore muscles alone, follows your safety check, and you can swap any exercise or save the workout.' },
+      { icon: 'play', text: 'Find it behind the arrow next to Start, on rest days, and under Your own workouts.' },
+    ],
+  },
+  {
     version: '1.1.190',
     items: [
       { icon: 'upload', text: 'Import from FitNotes too: sets, timed holds and cardio, in Settings > Data & backups.' },
