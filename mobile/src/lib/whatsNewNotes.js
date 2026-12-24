@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.195',
+    items: [
+      { icon: 'check', text: 'On and off settings now look like switches. The round tick is only for picking from a list.' },
+      { icon: 'info', text: 'Tap the small "i" beside a title in Stats to read how a number is counted.' },
+      { icon: 'trend', text: 'Dates and numbers on the charts are bigger and easier to read.' },
+    ],
+  },
+  {
     version: '1.1.194',
     items: [
       { icon: 'check', text: 'Plain words: "2-3 reps left" says when to stop a set, on the plan, in the workout and when you share your week.' },
