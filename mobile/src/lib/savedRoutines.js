@@ -52,7 +52,19 @@ function nameOf(block, content) {
   return name.replace(/,\s*\d+\s*days?$/i, '');
 }
 
-const sameShape = (a, b) => JSON.stringify(a.sessions) === JSON.stringify(b.sessions) && sameWeek(a.schedule, b.schedule);
+/** What a plan trains, for telling two versions apart: its own workouts and
+ * the ones the person put on a day. A built workout on no day only came
+ * along, so it doesn't make another version (madeOwn has the same rule),
+ * and neither does a built workout's key, which can change on the way. */
+function shapeOf(plan) {
+  const text = (s) => (s.custom ? JSON.stringify({ ...s, key: null }) : JSON.stringify(s));
+  const byKey = new Map(plan.sessions.map((s) => [s.key, s]));
+  const on = (d) => plan.schedule.find((e) => e.day === d)?.session ?? 'rest';
+  const week = WEEKDAYS.map((d) => (byKey.has(on(d)) ? text(byKey.get(on(d))) : on(d)));
+  return JSON.stringify([week, plan.sessions.filter((s) => !s.custom).map(text).sort()]);
+}
+
+const sameShape = (a, b) => shapeOf(a) === shapeOf(b);
 
 /** Keep the running plan in the saved list before leaving it. A plan that
  * came from a saved one updates that entry; an unchanged ready-made plan
@@ -69,7 +81,7 @@ export function saveOnLeave(data, content, today) {
   let next;
   const at = fromSaved ? saved.findIndex((s) => s.id === block.template_id) : saved.findIndex((s) => s.from === block.template_id && sameShape(s, snap));
   if (at >= 0) {
-    next = saved.map((s, i) => (i === at ? { ...s, ...snap, saved_on: today } : s));
+    next = saved.map((s, i) => (i === at ? { ...s, ...snap, sessions: fromSaved ? snap.sessions : withKept(snap.sessions, s.sessions), saved_on: today } : s));
   } else {
     // Never reuse a number an older block still points at.
     const ids = [...saved.map((s) => s.id), ...(data.program.blocks || []).map((b) => b.template_id).filter(isSavedId)];
@@ -105,33 +117,68 @@ export function deleteSaved(data, id) {
   return { ...data, program: { ...data.program, saved: saved.filter((s) => s.id !== id) } };
 }
 
+/** Which of `sessions` each workout in `own` is a version of: a list of
+ * indexes, -1 for none. Names can repeat, so each session is matched at most
+ * once, best match first: same name and key, then same name and exercises,
+ * then the name alone where only one workout on each side has it. An unsure
+ * match is none: an extra copy can be deleted, a replaced workout is gone. */
+function twinsOf(sessions, own) {
+  const taken = new Set();
+  const out = own.map(() => -1);
+  const count = (list, label) => list.filter((p) => p.custom && p.label === label).length;
+  const moves = (s) => JSON.stringify(s.exercises);
+  const rules = [
+    (s, p) => p.key === s.key,
+    (s, p) => moves(p) === moves(s),
+    (s) => count(sessions, s.label) === 1 && count(own, s.label) === 1,
+  ];
+  for (const rule of rules) {
+    own.forEach((s, i) => {
+      if (out[i] >= 0) return;
+      const at = sessions.findIndex((p, j) => p.custom && p.label === s.label && !taken.has(j) && rule(s, p));
+      if (at < 0) return;
+      out[i] = at;
+      taken.add(at);
+    });
+  }
+  return out;
+}
+
+/** Add a built workout, under a new key where its own is taken. Returns the key. */
+function pushOwn(sessions, s) {
+  const used = new Set(sessions.map((p) => p.key));
+  let key = s.key;
+  for (let n = 1; used.has(key); n += 1) key = `my_${n}`;
+  sessions.push({ ...structuredClone(s), key });
+  return key;
+}
+
+/** The newer version of a saved plan, plus any built workout only the older
+ * one still holds. */
+function withKept(sessions, older) {
+  const out = structuredClone(sessions);
+  const own = older.filter((s) => s.custom);
+  const twins = twinsOf(sessions, own);
+  own.forEach((s, i) => { if (twins[i] < 0) pushOwn(out, s); });
+  return out;
+}
+
 /** The new plan's sessions with the workouts the person built on the
  * running block brought along. They come without days (the new plan's week
- * stays as it is). A built workout the new plan already has by name is
+ * stays as it is). A built workout the new plan already has (twinsOf) is
  * replaced by the one being carried (the newer version), keeping its key
  * and days; a key the new plan already uses gets a new one. `keys` maps
  * each carried workout's old key to its key in the new plan. */
 export function withOwn(data, program) {
-  const block = activeBlock(data);
   const sessions = structuredClone(program);
-  const used = new Set(sessions.map((s) => s.key));
+  const own = foldedSessions(activeBlock(data)).filter((x) => x.custom);
+  const twins = twinsOf(program, own);
   const keys = {};
-  for (const s of foldedSessions(block).filter((x) => x.custom)) {
-    const twin = sessions.findIndex((p) => p.custom && p.label === s.label);
-    if (twin >= 0) {
-      keys[s.key] = sessions[twin].key;
-      sessions[twin] = { ...structuredClone(s), key: sessions[twin].key };
-      continue;
-    }
-    let key = s.key;
-    if (used.has(key)) {
-      let n = 1;
-      while (used.has(`my_${n}`)) n += 1;
-      key = `my_${n}`;
-    }
-    used.add(key);
-    keys[s.key] = key;
-    sessions.push({ ...structuredClone(s), key });
-  }
+  own.forEach((s, i) => {
+    if (twins[i] >= 0) {
+      keys[s.key] = sessions[twins[i]].key;
+      sessions[twins[i]] = { ...structuredClone(s), key: keys[s.key] };
+    } else keys[s.key] = pushOwn(sessions, s);
+  });
   return { sessions, keys };
 }

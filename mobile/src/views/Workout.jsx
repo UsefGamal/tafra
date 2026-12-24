@@ -401,7 +401,7 @@ export default function Workout() {
   const target = useMemo(() => {
     if (!active || !ex || !exRow) return null;
     if (recovery) return null; // same loads as last time: no progression in a recovery week
-    const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
+    const history = D.progressionHistory(data, exRow.id, active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     // On a machine with its weights saved, the advice moves along its stack (snapTarget).
     const lastTop = Math.max(0, ...(sessions[0] || []).map((st) => st.weight_kg || 0));

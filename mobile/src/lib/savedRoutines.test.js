@@ -183,3 +183,68 @@ test('a deleted saved id is not given to a new saved plan while a block points a
   const out = startRoutine(d, content, 'ppl-3', '2026-11-25');
   assert.deepEqual(savedRoutines(out).map((s) => s.id), ['saved_2']);
 });
+
+/** Two built workouts with the same name on ppl-3. */
+function twoArms() {
+  let d = startRoutine(emptyData(content), content, 'ppl-3', '2026-11-01');
+  for (const name of ['Hammer Curl', 'Triceps Pushdown']) {
+    const made = M.createSession(d, 'Arms');
+    d = M.addExercise(made.data, made.key, { name, group: 'Arms' });
+  }
+  return d;
+}
+const armsMoves = (d) => M.mySessions(d).filter((s) => s.label === 'Arms').map((s) => s.exercises.map((x) => x.name).join()).sort();
+const BOTH = ['Hammer Curl', 'Triceps Pushdown'];
+
+test('two built workouts with one name both survive a plan switch', () => {
+  const d = twoArms();
+  assert.deepEqual(armsMoves(startRoutine(d, content, 'upper-lower-4', TODAY)), BOTH, 'later');
+  assert.deepEqual(armsMoves(startRoutine(d, content, 'upper-lower-4', '2026-11-01')), BOTH, 'the day the plan started');
+});
+
+test('same-named workouts survive the way back to a saved plan, edited or not', () => {
+  let d = twoArms();
+  d = M.setDays(d, M.mySessions(d)[0].key, ['saturday']);
+  const left = startRoutine(d, content, 'upper-lower-4', TODAY);
+  assert.deepEqual(armsMoves(startRoutine(left, content, 'saved_1', LATER)), BOTH);
+  // One edited on the other plan: the newer version, and the other untouched.
+  const second = M.mySessions(left)[1];
+  const edited = M.addExercise(left, second.key, { name: 'Dumbbell Curl', group: 'Arms' });
+  assert.deepEqual(armsMoves(startRoutine(edited, content, 'saved_1', LATER)), ['Hammer Curl', 'Triceps Pushdown,Dumbbell Curl']);
+});
+
+test('an unsure match keeps both workouts', () => {
+  const left = startRoutine((() => { const d = twoArms(); return M.setDays(d, 'my_1', ['saturday']); })(), content, 'upper-lower-4', TODAY);
+  let d = M.deleteSession(M.deleteSession(left, 'my_1'), 'my_2');
+  d = M.createSession(d, 'Calves').data;
+  d = M.createSession(d, 'Neck').data;
+  const made = M.createSession(d, 'Arms');
+  d = M.addExercise(made.data, made.key, { name: 'Preacher Curl', group: 'Arms' });
+  assert.deepEqual(armsMoves(startRoutine(d, content, 'saved_1', LATER)), ['Hammer Curl', 'Preacher Curl', 'Triceps Pushdown']);
+});
+
+test('leaving the same edited plan again and again keeps one saved plan', () => {
+  let d = withMine();
+  d = P.addExercise(d, 'push', activePlan(d, content), 'Cable Fly');
+  d = M.setDays(d, M.mySessions(d)[0].key, []);
+  for (let i = 1; i <= 5; i += 1) {
+    const day = `2026-12-${String(i * 2).padStart(2, '0')}`;
+    d = startRoutine(d, content, 'upper-lower-4', day);
+    assert.equal(savedRoutines(d).length, 1, `switch ${i}`);
+    // A workout built in between comes along, on no day.
+    d = M.createSession(d, `Extra ${i}`).data;
+    d = startRoutine(d, content, 'ppl-3', `2026-12-${String(i * 2 + 1).padStart(2, '0')}`);
+  }
+});
+
+test('a saved plan updated by a later version keeps the built workouts only it had', () => {
+  let d = withMine();
+  d = P.addExercise(d, 'push', activePlan(d, content), 'Cable Fly');
+  d = M.setDays(d, M.mySessions(d)[0].key, []);
+  d = startRoutine(d, content, 'upper-lower-4', TODAY);
+  d = M.deleteSession(d, M.mySessions(d)[0].key);
+  d = startRoutine(d, content, 'ppl-3', LATER);
+  d = startRoutine(d, content, 'upper-lower-4', '2026-11-25');
+  assert.equal(savedRoutines(d).length, 1);
+  assert.deepEqual(savedRoutines(d)[0].sessions.filter((s) => s.custom).map((s) => s.label), ['Arms']);
+});

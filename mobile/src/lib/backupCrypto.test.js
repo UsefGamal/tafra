@@ -48,7 +48,7 @@ test('passphrase rules: long enough and typed twice the same', () => {
 
 test('encrypted round trip with the key and with the passphrase', async () => {
   const k = await kit();
-  const text = toDataFile(emptyData(content), new Date(2026, 10, 13), { compact: true });
+  const text = toDataFile(emptyData(content), new Date(2026, 10, 13));
   const file = await encryptBackup(text, k.key, k);
   assert.ok(isEncrypted(file));
   assert.ok(!isEncrypted(text));
