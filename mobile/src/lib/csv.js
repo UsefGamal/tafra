@@ -156,7 +156,8 @@ export const CSV_MAX_NAME = 120;
 
 /** Why a file can't be read; the sheet has the words (import.err.<code>). */
 export class CsvError extends Error {
-  /** @param {'big'|'rows'|'empty'|'unknown'|'unit'} code */
+  /** @param {string} code big, rows, empty, unknown, unit; for Apple Health
+   * (zipRead.js, appleHealth.js) also bigZip, broken, read */
   constructor(code) {
     super(code);
     this.code = code;

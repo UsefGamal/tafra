@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { CSV_MAX_BYTES } from '../lib/csv.js';
+import { isAppleFile } from '../lib/appleHealth.js';
 import { choicesOf, libraryOf, matchNames, namesIn, withNames } from '../lib/exerciseMatch.js';
 import { formatNumber, longDate, monthYear, toISO, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { errorKey, readImport } from '../lib/importFile.js';
 import { applyImport, lastImport, previewImport, removeImport, withImportNames } from '../lib/importHistory.js';
+import { readApple } from '../store/readApple.js';
 import { offerUndo } from '../store/undo.js';
 import { content, useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -15,6 +17,12 @@ import Sheet, { useCloseSheet } from './Sheet.jsx';
 
 /** `key` or, for one, `keyOne`. */
 const count = (key, n, vars = {}) => t(n === 1 ? `${key}One` : key, { n: formatNumber(n), ...vars });
+
+/** `key` for an import of workouts, or of workouts and weigh-ins. */
+function removeText(key, last) {
+  const date = longDate(toISO(new Date(last.at)));
+  return last.days ? t(`${key}All`, { n: formatNumber(last.workouts), days: formatNumber(last.days), date }) : count(key, last.workouts, { date });
+}
 
 /** The first line of a view. When the view replaces another one in the sheet
  * (`focus`), it takes the focus, so a screen reader reads on from there. */
@@ -58,6 +66,9 @@ function Pick({ back, onRemove, onClose }) {
   const [busy, setBusy] = useState(false);
   const [found, setFound] = useState(null); // { text, unit, parsed }
   const [picked, setPicked] = useState({}); // names they sent to an exercise, by lower-case name
+  const [reading, setReading] = useState(null); // percent of a big file read
+  const job = useRef(null);
+  useEffect(() => () => job.current?.stop(), []); // the sheet closed while reading
   const [view, setView] = useState('preview'); // or 'names'
   const planned = useMemo(() => (found ? plan(data, found.parsed, picked) : null), [data, found, picked]);
 
@@ -83,6 +94,17 @@ function Pick({ back, onRemove, onClose }) {
     setPicked({});
     setView('preview');
     try {
+      if (isAppleFile(new Uint8Array(await f.slice(0, 64).arrayBuffer()))) {
+        setReading(0);
+        job.current = readApple(f, { today: todayISO(), onPart: (part) => setReading(Math.floor(part * 100)) });
+        try {
+          setFound({ text: null, unit: null, parsed: await job.current.done });
+        } finally {
+          job.current = null;
+          setReading(null);
+        }
+        return;
+      }
       if (f.size > CSV_MAX_BYTES) {
         // A FitNotes backup is called that whatever its size.
         setError((await f.slice(0, 64).text()).startsWith('SQLite') ? 'import.err.fitnotes' : 'import.err.big');
@@ -98,12 +120,14 @@ function Pick({ back, onRemove, onClose }) {
     setBusy(true);
     const importId = `${found.parsed.key}-${Date.now()}`;
     let n = 0;
+    let days = 0;
     const before = data.settings?.import_names;
     let done;
     try {
       done = await change((d) => {
         const { preview } = plan(d, found.parsed, picked);
         n = preview.workouts.length;
+        days = preview.body.length;
         return applyImport(d, preview, { importId, today: todayISO(), picked });
       });
     } finally {
@@ -111,7 +135,7 @@ function Pick({ back, onRemove, onClose }) {
     }
     if (!done) { setError('snap.noRoom'); return; }
     // The names picked just now go too.
-    offerUndo(count('import.added', n), (d) => withImportNames(removeImport(d, importId), before));
+    offerUndo(days ? t('import.addedAll') : count('import.added', n), (d) => withImportNames(removeImport(d, importId), before));
     close();
   };
 
@@ -121,7 +145,13 @@ function Pick({ back, onRemove, onClose }) {
       {/* No `accept`: phones label a CSV in many ways, and the reader says what a file is. */}
       <input ref={file} type="file" hidden data-import onChange={pick} />
       {error ? <div className="warn" role="alert">{t(error)}</div> : null}
-      {found && view === 'names' ? (
+      {reading != null ? (
+        <>
+          <Lead role="status">{t('import.reading', { n: reading })}</Lead>
+          <div className="progress" aria-hidden="true"><span style={{ transform: `scaleX(${reading / 100})` }} /></div>
+          <button type="button" className="btn secondary" onClick={() => { job.current?.stop(); job.current = null; setReading(null); }}>{t('common.cancel')}</button>
+        </>
+      ) : found && view === 'names' ? (
         <ImportNames rows={toCheck(planned)} exercises={choicesOf(data.exercises, LIBRARY)} onPick={(from, to) => setPicked((p) => ({ ...p, [lower(from)]: to }))} onDone={() => setView('preview')} />
       ) : found ? <Preview found={found} planned={planned} busy={busy} onNames={() => setView('names')} onUnit={(u) => read(found.text, u)} onAdd={add} onOther={() => file.current?.click()} /> : (
         <>
@@ -131,12 +161,13 @@ function Pick({ back, onRemove, onClose }) {
             <summary>{t('import.how')}<Icon name="chev" className="icon chev" /></summary>
             <p className="muted small">{t('import.howFitnotes')}</p>
             <p className="muted small">{t('import.howStrong')}</p>
+            <p className="muted small">{t('import.howApple')}</p>
           </details>
           {last ? (
             <div className="list">
               <button type="button" className="list-row" onClick={() => onRemove(last)}>
                 <Icon name="trash" />
-                <div className="grow"><div>{t('import.remove')}</div><div className="meta">{count('import.removeNote', last.workouts, { date: longDate(toISO(new Date(last.at))) })}</div></div>
+                <div className="grow"><div>{t('import.remove')}</div><div className="meta">{removeText('import.removeNote', last)}</div></div>
                 <Icon name="chev" className="icon chev" />
               </button>
             </div>
@@ -158,12 +189,14 @@ function Preview({ found, planned, busy, onNames, onUnit, onAdd, onOther }) {
   const p = planned.preview;
   const names = toCheck(planned).length;
   const n = p.workouts.length;
+  const days = p.body.length;
   const needsUnit = parsed.asksUnit && !unit;
   return (
     <>
       <Lead>
-        <strong><bdi>{n ? count('import.found', n, { app: parsed.source }) : t(p.tooMany ? 'import.noFit' : 'import.nothing')}</bdi></strong>
-        {n ? <div className="muted"><bdi>{t('import.days', { from: monthYear(p.from), to: monthYear(p.to) })}</bdi></div> : null}
+        <strong><bdi>{n ? count('import.found', n, { app: parsed.source }) : days ? t('import.fromApp', { app: parsed.source }) : t(p.tooMany ? 'import.noFit' : 'import.nothing')}</bdi></strong>
+        {days ? <div><bdi>{t('import.bodyDays', { n: formatNumber(days) })}</bdi></div> : null}
+        {n || days ? <div className="muted"><bdi>{t('import.days', { from: monthYear(p.from), to: monthYear(p.to) })}</bdi></div> : null}
         {p.duplicates ? <div className="muted">{t('import.dup', { n: formatNumber(p.duplicates) })}</div> : null}
         {n && p.tooMany ? <div className="warn">{t('import.fit', { date: monthYear(p.from), n: formatNumber(p.tooMany) })}</div> : null}
       </Lead>
@@ -187,13 +220,13 @@ function Preview({ found, planned, busy, onNames, onUnit, onAdd, onOther }) {
         <details className="ex-more">
           <summary>{t('import.details')}<Icon name="chev" className="icon chev" /></summary>
           <div className="muted small stack" style={{ gap: 4 }}>
-            {n ? <div>{t('import.sets', { n: formatNumber(p.sets) })}</div> : null}
+            {p.sets ? <div>{t('import.sets', { n: formatNumber(p.sets) })}</div> : null}
             {p.newExercises.length ? <div>{t('import.newEx', { n: formatNumber(p.newExercises.length) })}<div className="preview-list">{p.newExercises.join(', ')}</div></div> : null}
-            {parsed.skipped ? <div>{t('import.skipped', { n: formatNumber(parsed.skipped) })}</div> : null}
+            {parsed.skipped ? <div>{t(parsed.key === 'apple' ? 'import.skippedApple' : 'import.skipped', { n: formatNumber(parsed.skipped) })}</div> : null}
           </div>
         </details>
       ) : null}
-      {n ? <button type="button" className="btn" disabled={busy || needsUnit} onClick={onAdd}>{count('import.add', n)}</button> : <button type="button" className="btn secondary" onClick={onOther}>{t('import.other')}</button>}
+      {n || days ? <button type="button" className="btn" disabled={busy || needsUnit} onClick={onAdd}>{days ? t('import.addAll') : count('import.add', n)}</button> : <button type="button" className="btn secondary" onClick={onOther}>{t('import.other')}</button>}
     </>
   );
 }
@@ -208,7 +241,7 @@ function Remove({ last, onBack, onClose, onMsg }) {
     setBusy(true);
     try {
       if (await change((d) => removeImport(d, last.id))) {
-        onMsg(count('import.removed', last.workouts));
+        onMsg(last.days ? t('import.removedAll') : count('import.removed', last.workouts));
         close();
       } else setError(true);
     } finally {
@@ -217,7 +250,7 @@ function Remove({ last, onBack, onClose, onMsg }) {
   };
   return (
     <div className="stack">
-      <Lead>{count('import.removeAsk', last.workouts, { date: longDate(toISO(new Date(last.at))) })}</Lead>
+      <Lead>{removeText('import.removeAsk', last)}</Lead>
       {error ? <div className="warn" role="alert">{t('snap.noRoom')}</div> : null}
       <button type="button" className="btn danger-fill" disabled={busy} onClick={go}>{t('import.removeGo')}</button>
       <button type="button" className="btn secondary" onClick={onBack}>{t('common.cancel')}</button>

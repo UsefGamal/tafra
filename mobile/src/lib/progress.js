@@ -76,7 +76,10 @@ export function goalProgress(logs, goal, today) {
   const low = goal?.target_low_kg;
   const high = goal?.target_high_kg;
   const target = low != null && high != null ? (low + high) / 2 : null;
-  const start = goal?.start_weight_kg ?? series[0].weight;
+  // Without a start weight: the first one logged here, not one from years ago
+  // that came in with another app's history.
+  const own = trendSeries((logs || []).filter((l) => l && !Object.values(l.import_fields || {}).some((f) => f?.weight_kg === l.weight_kg)))[0];
+  const start = goal?.start_weight_kg ?? (own || series[0]).weight;
   const sign = mode === 'gain' ? -1 : 1; // pace is "towards the goal"
 
   const recent = series.filter((p) => daysBetween(p.date, last.date) <= PACE_WINDOW_DAYS);
