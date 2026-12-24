@@ -363,6 +363,7 @@ const kitIs = (equipment) => (d) => ({ ...d, settings: { ...d.settings, training
 const safetyIs = (gates, more = {}) => (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, ...gates }, ...more } });
 const allWorked = (d) => ({ ...d, workouts: [...d.workouts, { id: 9900, log_date: '2026-11-05', workout_type: 'gym', notes: 'Everything', session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: d.exercises.filter((x) => ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].includes(x.muscle_group)).slice(0, 40).flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 99000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 8, weight_kg: 30, rpe: 8 }))) }] });
 const skilled = (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), level: 'intermediate' } } });
+const knownLifts = (d) => ({ ...d, workouts: [2, 9, 16, 23, 30].map((n, i) => ({ id: 9800 + i, log_date: new Date(NOW.getTime() - n * 86400000).toISOString().slice(0, 10), workout_type: 'gym', notes: 'Gym', session_key: null, started_at: null, finished_at: '2026-10-01T08:00:00', sets: d.exercises.map((e, k) => ({ id: 980000 + i * 1000 + k, exercise_id: e.id, set_number: 1, reps: 6, weight_kg: 40, rpe: null })), checklist_items: [] })) });
 const buildReady = (p) => p.locator('.build-day').first().waitFor();
 const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').first().click(); await p.locator('.sheet .make-row').first().waitFor(); };
 const makeHead = (p) => p.locator('.make-head').waitFor();
@@ -403,8 +404,10 @@ export const STATES = [
   { name: 'build: a day', route: '/plan/build', act: buildDay },
   { name: 'light: build: a day', route: '/plan/build', data: lightTheme, act: buildDay },
   { name: 'build: short, light on some muscles', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '2')); }, check: (p) => p.getByText(en['build.low'].split('{list}')[1].trim()).waitFor() },
-  { name: 'build: get stronger, nothing logged yet', route: '/plan/build', data: (d) => skilled({ ...d, workouts: [] }), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.noHeavy']).waitFor() },
+  { name: 'build: get stronger, nothing logged yet', route: '/plan/build', data: (d) => skilled({ ...d, workouts: [] }), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.noHeavy']).first().waitFor() },
   { name: 'build: too few exercises for five days', route: '/plan/build', data: (d) => skilled(kitIs([])(d)), act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); }, check: makeNone },
+  { name: 'build: too little time', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); }, check: makeNone },
+  { name: 'build: get stronger, lifts known', route: '/plan/build', data: (d) => skilled(knownLifts(d)), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.heavy'].split('{n}')[0].trim()).first().waitFor() },
   { name: 'build: easier training', route: '/plan/build', data: safetyIs({ needs_clearance: true, beginner_only: true }), act: makeSheet('calendar'), check: (p) => p.getByText(en['build.daysNote']).waitFor() },
   { name: 'build: use this plan', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await p.locator('.sheet').waitFor(); } },
   { name: 'build: in use, under Your plans', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await inSheet(p, en['routines.use']); await p.waitForURL(/#\/plan$/); await p.evaluate(() => { location.hash = '#/plan/routines'; }); }, check: (p) => p.getByText(en['routines.running']).first().waitFor() },
@@ -426,11 +429,11 @@ export const STATES = [
   { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await btnNamed(p, en['supp.edit']).click(); } },
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
   // Food label scan: a made-up reader gives the words, the photo is a stand-in.
-  { name: 'sheet: food label scanned', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).last().inputValue() !== '21') throw new Error('30 g of 69 g carbs per 100 g should fill in 21'); if (await p.getByRole('button', { name: en['other.save'] }).isDisabled()) throw new Error('a full label can be saved'); } },
+  { name: 'sheet: food label scanned', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.getByRole('textbox', { name: en['other.carbs'] }).last().inputValue() !== '21') throw new Error('30 g of 69 g carbs per 100 g should fill in 21'); if (await p.getByRole('button', { name: en['other.save'] }).isDisabled()) throw new Error('a full label can be saved'); } },
   { name: 'light: sheet: food label scanned', route: '/meals', data: lightTheme, act: (p) => scanLabel(p, LABEL_WORDS) },
   { name: 'sheet: food label with a number missing', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.t !== 'Protein')), check: async (p) => { await p.getByText(en['label.gap']).scrollIntoViewIfNeeded(); if (await p.getByRole('button', { name: en['other.save'] }).isEnabled()) throw new Error('saved without the missing protein'); } },
   { name: 'sheet: food label with no heading', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.y0 > 0 && w.x0 < 600)), check: async (p) => { await p.getByText(en['label.which']).waitFor(); const save = p.getByRole('button', { name: en['other.save'] }); if (await save.isEnabled()) throw new Error('saved before the column was chosen'); await p.getByRole('button', { name: en['label.serving'] }).click(); if (await save.isDisabled()) throw new Error('column chosen, still not saveable'); } },
-  { name: 'sheet: food label removed', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByRole('button', { name: en['label.close'] }).click(); if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).inputValue() !== '') throw new Error('scanned carbs left behind'); } },
+  { name: 'sheet: food label removed', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByRole('button', { name: en['label.close'] }).click(); if (await p.getByRole('textbox', { name: en['other.carbs'] }).inputValue() !== '') throw new Error('scanned carbs left behind'); } },
   { name: 'sheet: food label not read', route: '/meals', act: (p) => scanLabel(p, []), check: (p) => p.getByText(en['label.none']).scrollIntoViewIfNeeded() },
   { name: 'sheet: food label, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
@@ -536,6 +539,8 @@ export const STATES = [
   { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: (p) => p.getByText(en['start.notDone'], { exact: false }).first().waitFor() },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
+  { name: 'library: search in Arabic', route: '/library', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'سكوات خلفي', muscle_group: 'Legs', equipment: null, custom: true }] }), act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('سكوات'), check: async (p) => { await p.getByText('سكوات خلفي').first().waitFor(); if (await p.getByText('Back Squat', { exact: true }).count()) throw new Error('an Arabic search lists every exercise'); } },
+  { name: 'profile: Arabic digits', route: '/profile', act: async (p) => { const h = p.getByLabel('Height (cm)'); await h.fill(''); await h.focus(); await p.keyboard.insertText('١٧٨٫٥'); }, check: async (p) => { const h = p.getByLabel('Height (cm)'); if (await h.inputValue() !== '١٧٨٫٥') throw new Error('shows what was typed'); await h.blur(); if (await h.inputValue() !== '178.5') throw new Error(`Arabic digits were not read: ${await h.inputValue()}`); } },
   { name: 'library: search by a short name', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('rdl') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
   {
@@ -744,7 +749,7 @@ export const STATES = [
     act: async (p) => {
       await startSession(p);
       await kgCell(p).first().click();
-      await p.getByRole('dialog').getByRole('spinbutton', { name: /^Weight for set \d+, in kg$/ }).waitFor();
+      await p.getByRole('dialog').getByRole('textbox', { name: /^Weight for set \d+, in kg$/ }).waitFor();
     },
   },
   // Design laws plan #7: the bottom bar and the finish sheet.

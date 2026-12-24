@@ -2545,3 +2545,4 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .build-sets dt { color: var(--muted); }
 .build-sets dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .build-day { min-width: 44px; color: var(--muted); }
+.build-title:focus { outline: none; }

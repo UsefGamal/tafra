@@ -16,7 +16,9 @@ import { kitChoices, timesFor } from '../lib/makeLines.js';
 import { pictureFor } from '../lib/movePicture.js';
 import { GROUP16 } from '../lib/muscleGroups.js';
 import { activeBlock, activePlan } from '../lib/plan.js';
-import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, startPlan } from '../lib/planMaker.js';
+import { SHEET_CLOSE_MS } from '../lib/sheet.js';
+import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, moreMinutes, startPlan } from '../lib/planMaker.js';
+import { startsMonday } from '../lib/dates.js';
 import { daysAWeek } from '../lib/splitFit.js';
 import { storedTraining } from '../lib/training.js';
 import { DEFAULT_MINUTES, makerContext } from '../lib/workoutMaker.js';
@@ -47,16 +49,22 @@ export default function BuildPlan() {
   const asked = useMemo(() => ({ days: draft.days || daysAWeek(data, content), goal: ctx.beginner && draft.goal === 'strong' ? 'muscle' : draft.goal, minutes: draft.minutes, kit: kit.kinds, seed: draft.turn }), [data, ctx, draft, kit]);
   const plan = useMemo(() => makePlan(ctx, asked), [ctx, asked]);
 
-  // Every change is said once.
+  // Every change is said once. The button that was tapped may be gone, so
+  // focus goes to the title.
+  const head = useRef(null);
   const ready = Boolean(catalogue || error);
-  const sig = JSON.stringify([plan.status, plan.days.map((d) => d.exercises)]);
+  const sig = JSON.stringify([plan.status, plan.asked, plan.days.map((d) => d.exercises)]);
   const said = useRef(null);
   const none = plan.status === 'ok' ? null : noneOf(plan);
-  const words = none || t('build.changed', { n: plan.days.length });
+  const goalLine = goalOf(plan);
+  const words = none || [t('build.changed', { n: plan.days.length }), goalLine].filter(Boolean).join(' ');
   useEffect(() => {
-    if (!ready) return;
-    if (said.current !== null && said.current !== sig) announce(words);
+    if (!ready) return undefined;
+    if (said.current === null || said.current === sig) { said.current = sig; return undefined; }
     said.current = sig;
+    announce(words);
+    const id = setTimeout(() => { if (document.activeElement === document.body) head.current?.focus({ preventScroll: true }); }, SHEET_CLOSE_MS + 50);
+    return () => clearTimeout(id);
   }, [ready, sig, words]);
 
   const back = <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('build.back')}</button>;
@@ -81,19 +89,21 @@ export default function BuildPlan() {
   const name = t('build.name', { n });
   const times = timesFor(ctx.limited);
   const allDays = daysFor(ctx);
-  const fewer = plan.status === 'few_kit' || plan.status === 'few_limits' ? fewerDays(ctx, { ...asked, days: n }) : null;
+  const few = plan.status !== 'ok' && plan.status !== 'needs_check';
+  const fewer = few ? fewerDays(ctx, { ...asked, days: n }) : null;
+  const longer = plan.status === 'few_minutes' ? moreMinutes(ctx, { ...asked, minutes: plan.asked.minutes }) : null;
+  const week = startsMonday(data) ? [...plan.days].sort((a, b) => Number(a.weekday === 'sunday') - Number(b.weekday === 'sunday')) : plan.days;
   const open = typeof sheet === 'object' && sheet ? plan.days.find((d) => d.key === sheet.day) : null;
-  const goalLine = plan.asked.goal !== 'strong' ? null : plan.strong === 0 ? t('build.noHeavy') : plan.strong === 1 ? t('build.heavyOne') : t('build.heavy', { n: plan.strong });
-  const lowKey = plan.asked.minutes < times[times.length - 1] ? 'build.low' : n < allDays[allDays.length - 1] ? 'build.lowMax' : 'build.lowKit';
+  const lowKey = !plan.canAdd ? 'build.lowKit' : plan.asked.minutes < times[times.length - 1] ? 'build.low' : n < allDays[allDays.length - 1] ? 'build.lowMax' : 'build.lowKit';
   const use = () => {
-    update((d) => startPlan(d, content, plan, { today, name, labelOf, level: ctx.level, frame: content.training.maker.session }));
+    update((d) => startPlan(d, content, plan, { today, name, labelOf, level: ctx.level, frame: content.training.maker.session, equipmentOf: (x) => entryOf(x)?.equipment || null }));
     navigate('/plan', { replace: true });
   };
 
   return (
     <div className="page">
       {back}
-      <h1 className="page-title">{t('build.title')}</h1>
+      <h1 ref={head} tabIndex={-1} className="page-title build-title">{t('build.title')}</h1>
       <div className="chip-row make-chips">
         <Choice icon="calendar" label={t('build.daysN', { n })} aria={t('build.daysAria', { n })} onClick={() => setSheet('days')} />
         <Choice icon="trend" label={t(`build.goal.${plan.asked.goal}`)} aria={t('build.goalAria', { name: t(`build.goal.${plan.asked.goal}`) })} onClick={() => setSheet('goal')} />
@@ -106,26 +116,28 @@ export default function BuildPlan() {
       {none ? (
         <section className="card stack make-none">
           <strong>{none}</strong>
-          {fewer ? <button type="button" className="btn" onClick={() => change({ days: fewer })}>{t('build.do.days', { n: fewer })}</button> : null}
+          {longer ? <button type="button" className="btn" onClick={() => change({ minutes: longer })}>{t('make.do.longer', { n: longer })}</button> : null}
+          {fewer ? <button type="button" className={`btn${longer ? ' secondary' : ''}`} onClick={() => change({ days: fewer })}>{t('build.do.days', { n: fewer })}</button> : null}
           {plan.status === 'few_kit' ? <button type="button" className={`btn${fewer ? ' secondary' : ''}`} onClick={() => setSheet('kit')}>{t('make.do.equipment')}</button> : null}
-          {plan.status === 'few_minutes' && plan.asked.minutes < DEFAULT_MINUTES ? <button type="button" className="btn" onClick={() => change({ minutes: DEFAULT_MINUTES })}>{t('make.do.longer', { n: DEFAULT_MINUTES })}</button> : null}
+          {few && !fewer && !longer && plan.status !== 'few_kit' ? <Link to="/plan/routines" className="btn">{t('make.pickPlan')}</Link> : null}
         </section>
       ) : (
         <>
           <p className="muted small" style={{ margin: '12px 4px 10px' }}>{goalLine || t('build.fixed')}</p>
           <button type="button" className="btn hero make-start" onClick={() => setSheet('confirm')}>{t('routines.use')}</button>
           <div className="list">
-            {plan.days.map((d) => (
+            {week.map((d) => (
               <button key={d.key} type="button" className="list-row" aria-haspopup="dialog" onClick={() => setSheet({ day: d.key })}>
                 <span className="build-day">{t(SHORT[d.weekday])}</span>
                 <div className="grow">
-                  <div>{labelOf(d.key)}</div>
-                  <div className="meta">{t('build.dayMeta', { n: d.exercises.length, min: d.minutes })}</div>
+                  <div><bdi>{labelOf(d.key)}</bdi> <span className="meta"><bdi>{t('make.min', { n: d.minutes })}</bdi></span></div>
+                  <div className="meta"><bdi>{peek(d.exercises)}</bdi></div>
                 </div>
                 <Icon name="chev" className="icon chev" />
               </button>
             ))}
           </div>
+          <p className="muted small" style={{ margin: '10px 4px 0' }}>{t('build.moveDays')}</p>
           <div className="section-label">{t('build.setsTitle')}</div>
           <section className="card stack">
             <dl className="build-sets">
@@ -177,7 +189,7 @@ export default function BuildPlan() {
       ) : null}
       {sheet === 'confirm' ? (
         <ConfirmSheet
-          title={t('routines.confirmTitle', { name })}
+          title={t('build.confirm')}
           body={t('routines.confirmBody')}
           action={t('routines.use')}
           danger={false}
@@ -187,6 +199,18 @@ export default function BuildPlan() {
       ) : null}
     </div>
   );
+}
+
+/** The first exercises of a day, so a change shows without opening it. */
+function peek(list) {
+  const first = list.slice(0, 2).map((x) => x.name).join(', ');
+  return list.length > 2 ? t('build.dayMeta', { list: first, n: list.length - 2 }) : first;
+}
+
+function goalOf({ status, asked, strong, known }) {
+  if (status !== 'ok' || asked.goal !== 'strong') return null;
+  if (strong) return strong === 1 ? t('build.heavyOne') : t('build.heavy', { n: strong });
+  return t(known ? 'build.heavyTime' : 'build.noHeavy');
 }
 
 function noneOf({ status, asked }) {

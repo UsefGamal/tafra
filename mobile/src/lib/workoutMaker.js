@@ -21,6 +21,7 @@ import { targetFor } from './muscles.js';
 import { activeBlock } from './plan.js';
 import { effectiveDay } from './planEdit.js';
 import { plannedDay } from './recovery.js';
+import { restText, STRONG_REPS } from './madeWorkout.js';
 import { savedRoutines } from './savedRoutines.js';
 import { beginnerOnlyOn, gateOn, injuryWithoutSpot, isMinorNow, needsScreening, recentBirth, safeDay, showClearance } from './safety.js';
 import { sessionKeyOn } from './schedule.js';
@@ -216,7 +217,7 @@ function scoreOf(ctx, m, { seed, avoid, quick = false }) {
 }
 
 /** The first lifts of a "Get stronger" plan (planMaker.js). */
-export const STRONG = { reps: '4-6', rest: '3m', rest_sec: 180, rir: '2-3' };
+export const STRONG = { reps: STRONG_REPS, rest: '3m', rest_sec: 180, rir: '2-3' };
 
 /** Seconds for a hold, a count for everything else. */
 const fitsMove = (name, reps) => /\d\s*s(ec)?\b/.test(reps) === isHoldName(name);
@@ -226,8 +227,9 @@ function rowOf(ctx, m, sets, warm, minutes, strong = false) {
   const own = ctx.inPlan.get(m.name);
   // A move from the plan keeps the plan's reps, so its progression doesn't
   // jump between two ranges. Not a circuit's seconds for a move that is
-  // counted, though.
-  const planReps = own && /^\d/.test(String(own.reps || '')) && fitsMove(m.name, String(own.reps)) ? String(own.reps) : null;
+  // counted, though, and never the heavy sets: those are only for the plan
+  // that asked for them.
+  const planReps = own && own.reps !== STRONG_REPS && /^\d/.test(String(own.reps || '')) && fitsMove(m.name, String(own.reps)) ? String(own.reps) : null;
   let reps = planReps || (ctx.beginner ? m.reps : m.reps_mid);
   if (ctx.limited && isHoldName(m.name)) reps = reps.replace(/^\d+(-\d+)?\s*s/, ctx.maker.limited_hold);
   const base = ctx.beginner ? m.rest : m.rest_mid;
@@ -237,7 +239,7 @@ function rowOf(ctx, m, sets, warm, minutes, strong = false) {
   const restSec = Math.min(Math.max(base, planRest), longest);
   if (strong) return { ...rowOf(ctx, m, sets, warm, minutes), ...STRONG };
   return {
-    name: m.name, sets, reps, rest: restSec % 60 === 0 ? `${restSec / 60}m` : `${restSec}s`, rest_sec: restSec,
+    name: m.name, sets, reps, rest: restText(restSec), rest_sec: restSec,
     rir: ctx.limited ? '3' : ctx.beginner || m.heavy ? '2-3' : '1-3', type: 'normal', group: m.group,
     ...(m.bodyweight ? { bodyweight: true } : {}), ...(m.note ? { note: m.note } : {}),
     ...(warm ? { warm_up_sets: '2', warm_up_reps: '8', warm_up_rest: '1m', warm_up_pct: '50-80' } : {}),

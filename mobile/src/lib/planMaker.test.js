@@ -5,12 +5,13 @@ import { addDays } from './dates.js';
 import { emptyData } from './data.js';
 import { effectiveDay } from './planEdit.js';
 import { activeBlock, activePlan, WEEKDAYS } from './plan.js';
-import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, setsAWeek, startPlan } from './planMaker.js';
+import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, moreMinutes, setsAWeek, startPlan } from './planMaker.js';
 import { deleteSaved, savedRoutines } from './savedRoutines.js';
 import { startRoutine } from './routines.js';
 import { INJURY_AREAS, safeDay } from './safety.js';
 import { content } from './testContent.js';
-import { CAPS, hasGear, makerContext } from './workoutMaker.js';
+import { safeSession } from './madeWorkout.js';
+import { CAPS, hasGear, makerContext, makeWorkout } from './workoutMaker.js';
 
 const TODAY = '2026-12-24';
 const T = content.training;
@@ -56,7 +57,7 @@ test('every mix: fits the time, the equipment, the limits and the week', () => {
         assert.ok(!safeDay(data, { key: d.key, label: 'x', exercises: d.exercises }, TODAY, T.safety_swaps.swaps).safety_changes, `safeDay changed it ${say}`);
         const session = {};
         for (const p of d.picks) {
-          assert.ok(!kit || hasGear(p.m, kit), `${p.m.name} ${say}`);
+          assert.ok(!kit || hasGear(p.m, kit, T.maker), `${p.m.name} ${say}`);
           for (const g of p.m.main) { session[g] = (session[g] || 0) + p.sets; week[g] = (week[g] || 0) + p.sets; }
         }
         for (const [g, n] of Object.entries(session)) assert.ok(n <= cap.session || d.picks.filter((p) => p.m.main.includes(g)).some((p) => p.sets <= 2 || p.strong), `${g} ${n} in one day ${say}`);
@@ -114,6 +115,44 @@ test('Get stronger: heavy sets only on lifts logged here four times lately, neve
   assert.equal(makePlan(ctxOf({ ...person({ level: 'beginner' }), workouts: log(false) }), { goal: 'strong', minutes: 60 }).strong, 0);
 });
 
+const lifts = (data) => [2, 9, 16, 23, 30].map((n, i) => ({ id: 800 + i, log_date: addDays(TODAY, -n), workout_type: 'gym', finished_at: 'x', checklist_items: [], sets: data.exercises.map((e, k) => ({ id: 80000 + i * 1000 + k, exercise_id: e.id, set_number: 1, reps: 6, weight_kg: 40 })) }));
+const start = (data, plan, extra = {}) => startPlan(data, content, plan, { today: TODAY, name: `Made for you, ${plan.days.length} days`, labelOf: (k) => k, level: 'intermediate', frame: T.maker.session, ...extra });
+const running = (data) => startRoutine(data, content, T.routines[0].id, addDays(TODAY, -30));
+
+test('Get stronger makes room for the heavy sets, or says it is the time', () => {
+  const data = person();
+  const ctx = ctxOf({ ...data, workouts: lifts(data) });
+  for (const days of [2, 3, 4, 5]) {
+    const plan = makePlan(ctx, { goal: 'strong', days, minutes: 45 });
+    assert.ok(plan.strong >= 1, `${days} days`);
+    for (const d of plan.days) { assert.ok(d.minutes <= 45); assert.ok(d.exercises.length >= 4); }
+  }
+  const short = makePlan(ctx, { goal: 'strong', days: 2, minutes: 20 });
+  assert.ok(short.known > 0);
+});
+
+test('heavy sets stay in the plan that asked: not in the next one, and gone when a limit is switched on', () => {
+  const data = running(person());
+  const strong = makePlan(ctxOf({ ...data, workouts: lifts(data) }), { goal: 'strong', days: 4, minutes: 60 });
+  assert.ok(strong.strong > 0);
+  const d = start({ ...data, workouts: lifts(data) }, strong);
+  const reps = (p) => p.days.flatMap((x) => x.exercises).map((x) => x.reps);
+  assert.ok(!reps(makePlan(ctxOf(d), { goal: 'general', days: 4, minutes: 60 })).includes('4-6'));
+  assert.ok(!makeWorkout(ctxOf(d), { focus: 'lower', minutes: 60, anyway: true }).day?.exercises.some((x) => x.reps === '4-6'));
+  for (const gates of [{ pregnancy_safe: true, beginner_only: true }, { needs_clearance: true }, { nursing_extra: true }]) {
+    const now = { ...d, safety: { ...d.safety, gates, recent_birth: undefined } };
+    const training = activePlan(now, content, TODAY);
+    const barbell = new Set(T.maker.pool.filter((m) => m.needs.includes('Barbell')).map((m) => m.name));
+    for (const s of activeBlock(now).sessions) {
+      const day = safeSession(now, effectiveDay(s.key, training, now), TODAY, T);
+      for (const x of day.exercises) {
+        assert.ok(x.reps !== '4-6' && !barbell.has(x.name) && Number(x.sets) <= 3, `${JSON.stringify(gates)} ${x.name} ${x.sets}x${x.reps}`);
+        assert.ok(x.rest_sec < 180, x.name);
+      }
+    }
+  }
+});
+
 test('general fitness asks for fewer sets than building muscle', () => {
   const total = (goal) => Object.values(makePlan(ctxOf(person({ level: 'expert' })), { goal, days: 4, minutes: 60 }).sets).reduce((a, b) => a + b, 0);
   assert.ok(total('general') < total('muscle'));
@@ -124,6 +163,49 @@ test('too little equipment for five days: the most days that work are offered', 
   assert.equal(makePlan(ctx, { days: 5, kit: [] }).status, 'few_kit');
   assert.equal(fewerDays(ctx, { days: 5, kit: [] }), 4);
   assert.equal(fewerDays(ctx, { days: 2, kit: [] }), null);
+  const shy = ctxOf(person({ level: 'beginner' }));
+  assert.equal(makePlan(shy, { days: 3, minutes: 20 }).status, 'few_minutes');
+  assert.equal(moreMinutes(shy, { days: 3, minutes: 20 }), 30);
+  assert.equal(moreMinutes(shy, { days: 3, minutes: 60 }), null);
+});
+
+test('a muscle left out is named, and more time is only offered when it helps', () => {
+  const short = makePlan(ctxOf(person({ level: 'beginner' })), { days: 3, minutes: 30 });
+  assert.equal(short.sets.shoulders, 0);
+  assert.ok(short.low.includes('shoulders') && short.canAdd);
+  const none = makePlan(ctxOf(person()), { days: 3, kit: [] });
+  assert.ok(none.low.includes('biceps') && !none.canAdd);
+  const knee = makePlan(ctxOf(person({ areas: ['knee'] })), { days: 3 });
+  assert.ok(knee.low.includes('quads') && !knee.canAdd);
+});
+
+test('kept once: the same week again, or another before the first was used', () => {
+  const data = running(person());
+  const ctx = ctxOf(data);
+  const four = makePlan(ctx, { days: 4 });
+  const three = makePlan(ctx, { days: 3 });
+  const other = makePlan(ctx, { days: 3, minutes: 60 });
+  let d = start(data, four);
+  assert.equal(start(d, four), d);
+  d = start(d, three); // the first was never trained
+  const made = (x) => savedRoutines(x).filter((s) => s.made).map((s) => s.name);
+  assert.deepEqual(made(d), ['Made for you, 3 days']);
+  assert.equal(activeBlock(d).template_id, savedRoutines(d).find((s) => s.made).id);
+  // Trained once: it stays, and the next one gets a number.
+  d = { ...d, workouts: [{ id: 1, block_id: activeBlock(d).id, log_date: TODAY, workout_type: 'gym', sets: [], checklist_items: [] }] };
+  d = start(d, other);
+  assert.deepEqual(made(d), ['Made for you, 3 days', 'Made for you, 3 days (2)']);
+  // The first week again: that one is started, not copied.
+  d = start(d, three);
+  assert.equal(activeBlock(d).name, 'Made for you, 3 days');
+  assert.equal(made(d).length, 2);
+});
+
+test('new exercises reach the Library with their equipment', () => {
+  const data = person();
+  const plan = makePlan(ctxOf(data), { days: 3, kit: ['Dumbbell', 'Kettlebell & bands'] });
+  const d = start(running(data), plan, { equipmentOf: () => 'Dumbbell' });
+  for (const x of plan.days.flatMap((y) => y.exercises)) assert.ok(d.exercises.find((e) => e.name === x.name).equipment, x.name);
 });
 
 test('no safety check yet: no plan', () => {

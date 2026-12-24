@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import en from '../i18n/en.js';
-import { countLiterals } from '../../scripts/i18n-lint.mjs';
+import { countLiterals, countSentences } from '../../scripts/i18n-lint.mjs';
 import { addCatalogue, dirOf, locale, localeOf, setLocale, t } from './i18n.js';
 
 test('t() looks up, fills placeholders, and falls back', () => {
@@ -44,4 +44,11 @@ test('the literal lint counts visible text, not code or comments', () => {
   assert.equal(countLiterals('<p>{a}</p><p>Two words</p>'), 1);
   // An arrow's > before JSX is code, not text (FEEL-1's store selectors).
   assert.equal(countLiterals('const a = useData((s) => s.a);\n  return (<div>{a}</div>);'), 0);
+});
+
+test('the lint counts sentences in lib and store code, not paths, keys or errors', () => {
+  assert.equal(countSentences("const a = 'Rest over';"), 1);
+  assert.equal(countSentences('const a = `Set ${n} of ${m}`;'), 1);
+  assert.equal(countSentences("throw new Error('Not a plan'); // It's a 'Big thing'"), 0);
+  assert.equal(countSentences("const a = 'Chest'; const b = 'exercise-db/A b'; const c = t('shade.goSet');"), 0);
 });

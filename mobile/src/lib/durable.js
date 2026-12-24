@@ -54,19 +54,24 @@ export async function atomicWrite(fs, path, text) {
  * @param {(ok: boolean, ms: number, err?: unknown) => void} [done]
  * @param {() => number} [now] */
 export function serialWriter(fs, path, done = (_ok, _ms, _err) => {}, now = () => Date.now()) {
+  /** @type {Promise<void | boolean>} */
   let chain = Promise.resolve();
   let next = null;
+  let landed = false; // how the last write went
   const run = async () => {
     const text = next;
     next = null;
-    if (text == null) return;
+    if (text == null) return landed; // an earlier turn wrote it, or something newer
     const t0 = now();
     try {
       await atomicWrite(fs, path, text);
+      landed = true;
       done(true, now() - t0);
     } catch (err) {
+      landed = false;
       done(false, now() - t0, err);
     }
+    return landed;
   };
   return {
     write(text) {

@@ -51,6 +51,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_21
         targetCompatibility JavaVersion.VERSION_21
     }
+    testOptions {
+        unitTests.includeAndroidResources = true // Robolectric reads the app's icons and colours
+    }
     buildTypes {
         // Debug builds install beside the real app instead of over it, so a
         // test build can never replace (or be refused over) the release.
@@ -79,6 +82,8 @@ dependencies {
     implementation "com.google.mlkit:text-recognition:$mlkitTextVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    // Runs the real notification service in the unit tests (ShadeLogTest). Tests only, never in the app.
+    testImplementation "org.robolectric:robolectric:$robolectricVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }
