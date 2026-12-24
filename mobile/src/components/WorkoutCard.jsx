@@ -13,7 +13,7 @@ const READY = { good: 'home.ready', easy: 'home.easy', caution: 'home.steady' };
  * action. Today's session with its size and time and the Start button; on a
  * rest day, the next session and "Train today instead". The muscles and
  * the warm-up live on Plan; last time folds away under the session. */
-export default function WorkoutCard({ next, time, todays, changed, ready, readyText, glow, again, onChange, onStart, onStartShort }) {
+export default function WorkoutCard({ next, time, todays, changed, ready, readyText, glow, again, size, still, onChange, onStart, onStartShort }) {
   const [menu, setMenu] = useState(false);
   const navigate = useNavigate();
   const readyChip = ready && READY[ready] ? (
@@ -49,8 +49,7 @@ export default function WorkoutCard({ next, time, todays, changed, ready, readyT
     );
   }
   // Dec 2026 (Home Start card, option A): one row, when and what on the
-  // left, Start and its options on the right. The count, minutes, icon and
-  // last time moved off Home; they're one tap away on Plan.
+  // left, its options on the right, its size as two tags.
   const name = todays?.finished_at && todays.session_key && todays.session_key !== next.key ? todays.notes || next.label : next.label;
   return (
     <section className={`card workout-card today-card${glow ? ' card-glow' : ''}`} data-tour="workout">
@@ -67,10 +66,18 @@ export default function WorkoutCard({ next, time, todays, changed, ready, readyT
             { key: 'short', icon: 'timer', label: t('home.startShortTime'), onClick: onStartShort },
             ...(again ? [{ key: 'again', icon: 'copy', label: t('home.startAgain'), sub: again.label, onClick: again.go }] : []),
             { key: 'change', icon: 'swap', label: t('home.changeWorkout'), onClick: onChange },
+            ...(still ? [{ key: 'skip', icon: 'x', label: t('still.skip'), onClick: still.skip }] : []),
             { key: 'plan', icon: 'calendar', label: t('home.viewPlan'), onClick: () => navigate('/plan') },
           ]} />
         )}
       </div>
+      {/* Size at a glance; well past the session time, one tap moves it on. */}
+      {!todays && !menu && (size || still?.move) ? (
+        <div className="today-tags">
+          {size ? <><span className="chip"><Icon name="dumbbell" className="icon" /> {t('home.moves', { n: size.moves })}</span><span className="chip"><Icon name="timer" className="icon" /> {t('home.mins', { n: size.minutes })}</span></> : null}
+          {still?.move ? <button type="button" className="chip today-move" aria-label={still.move.label} onClick={still.move.go}><Icon name="calendar" className="icon" /> {still.move.short}</button> : null}
+        </div>
+      ) : null}
       {why ? <div className="muted small ready-text">{why}</div> : null}
     </section>
   );
