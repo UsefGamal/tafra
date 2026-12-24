@@ -67,7 +67,8 @@ export default function StatsMuscles({ data, today }) {
   // "Untrained" was its own mode; Recovery marks those groups too.
   const mode = kept === 'recovery' || kept === 'untrained' ? 'recovery' : 'volume';
   // { group, muscle } = the open group sheet; 'plan' = the plan's low muscles.
-  const [sheet, setSheet] = useState(/** @type {any} */ (null));
+  // Kept, so Back from an exercise returns to the open group.
+  const [sheet, setSheet] = useViewState('muscle-sheet', /** @type {any} */ (null));
   const groupsOf = useGroupsOf(data);
   const { catalogue } = useCatalogue();
   // Intervals, home workouts, cardio and padel count as light sets (sessionLoad.js).
@@ -91,7 +92,8 @@ export default function StatsMuscles({ data, today }) {
   const low = rows.flatMap((r) => r.keys).filter((k) => planned[k] < GUIDE.low);
   const hasPlan = Object.values(planned).some(Boolean);
   const open = sheet?.group ? rows.find((r) => r.group === sheet.group) : null;
-  const openMuscles = open ? (sheet.muscle && !open.keys.includes(sheet.muscle) ? [...open.keys, sheet.muscle] : open.keys) : [];
+  // The muscle tapped on the map leads, so its exercises are in view.
+  const openMuscles = open ? [...new Set([sheet.muscle, ...open.keys].filter(Boolean))] : [];
   return (
     <>
       <div className="seg muscle-mode">
@@ -111,7 +113,7 @@ export default function StatsMuscles({ data, today }) {
               <p>{t('mvol.dots')}</p>
               <p>{t('stats.countNote')}</p>
               {vol.skipped ? <p>{t('mvol.skipped', { n: vol.skipped })}</p> : null}
-              {vol.unknown ? <p>{t('wsets.unknown', { n: vol.unknown })}</p> : null}
+              {vol.unknown + vol.unknownNow ? <p>{t('wsets.unknown', { n: vol.unknown + vol.unknownNow })}</p> : null}
             </>
           ) : <p>{t('stats.recoveryInfo')}</p>}
         </InfoButton>
@@ -126,11 +128,16 @@ export default function StatsMuscles({ data, today }) {
             <button key={r.group} type="button" className="list-row" data-group={r.group} onClick={() => setSheet({ group: r.group })}>
               <span className="six-name">{r.group}</span>
               <span className="grow six-dots" aria-hidden="true">
-                {r.keys.map((k) => <i key={k} style={mode === 'volume' ? (vol.groups[k].band === 'good' ? { background: 'var(--accent-stroke)', borderColor: 'transparent' } : undefined) : STATUS_FILL[status[k]] ? { background: STATUS_FILL[status[k]], borderColor: 'transparent' } : undefined} />)}
+                {r.keys.map((k) => <i key={k} className={mode === 'volume' && vol.ready ? `d-${vol.groups[k].band}` : undefined} style={mode === 'recovery' && STATUS_FILL[status[k]] ? { background: STATUS_FILL[status[k]], borderColor: 'transparent' } : undefined} />)}
               </span>
               {mode === 'volume'
-                ? <span className={`chip${r.inRange === r.keys.length ? ' accent' : ''}`}>{vol.ready ? t('mvol.inRange', { n: r.inRange, all: r.keys.length }) : t('wavg.dash')}<span className="sr-only"> {t('mvol.inRangeAria')}</span></span>
-                : <span className={`chip${rest.state === 'ready' ? ' accent' : ''}`}>{rest.state === 'recovering' ? t('mvol.recoveringN', { n: rest.n }) : t(`stats.st.${rest.state}`)}</span>}
+                ? <span className={`chip${r.inRange === r.keys.length ? ' accent' : ''}`}>{vol.ready ? t('mvol.inRange', { n: r.inRange, all: r.keys.length }) : t('wavg.dash')}<span className="sr-only"> {t('mvol.inRangeAria')}. {r.keys.map((k) => `${GROUP16[k].label}: ${t(`mvol.band.${vol.groups[k].band}`)}`).join(', ')}</span></span>
+                : (
+                  <span className={`chip${rest.state === 'ready' ? ' accent' : ''}`}>
+                    {rest.state === 'recovering' ? <><Icon name="timer" className="icon" /> {rest.n}</> : rest.state === 'part' ? t('mvol.inRange', { n: rest.n, all: r.keys.length }) : t(`stats.st.${rest.state}`)}
+                    <span className="sr-only"> {r.keys.map((k) => `${GROUP16[k].label}: ${t(`stats.st.${status[k]}`)}`).join(', ')}</span>
+                  </span>
+                )}
               <Icon name="chev" className="icon chev" />
             </button>
           );

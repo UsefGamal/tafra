@@ -31,12 +31,15 @@ export function volumeRows(vol, planned = {}) {
   });
 }
 
-/** A big group's recovery in one word, from its muscles' statuses:
- * { state, n } with n = how many are still recovering. */
+/** A big group's recovery, from its muscles' statuses: { state, n }.
+ * 'recovering' (n still are), 'ready' (every muscle), 'part' (n ready, the
+ * rest not trained lately), 'untrained' or 'none'. */
 export function recoveryTag(states) {
   const n = states.filter((s) => s === 'recovering').length;
-  const state = n ? 'recovering' : states.includes('ready') ? 'ready' : states.includes('untrained') ? 'untrained' : 'none';
-  return { state, n };
+  if (n) return { state: 'recovering', n };
+  const ready = states.filter((s) => s === 'ready').length;
+  if (ready) return { state: ready === states.length ? 'ready' : 'part', n: ready };
+  return { state: states.includes('untrained') ? 'untrained' : 'none', n: 0 };
 }
 
 /** One group's recovery status for the map and its label:

@@ -860,8 +860,8 @@ details[open].macro-more > summary .chev, details[open].meal-more > summary .che
 .status-dot { width: 28px; height: 28px; border-radius: var(--r-pill); display: grid; place-items: center; flex: none; background: var(--surface3); color: var(--muted); }
 .status-dot .icon { width: 16px; height: 16px; }
 .status-dot.st-ready { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
-.status-dot.st-recovering { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
-.status-dot.st-untrained { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
+.status-dot.st-recovering { background: color-mix(in srgb, var(--blue) 18%, transparent); color: var(--blue); }
+.status-dot.st-untrained { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
 .empty-cta { text-align: center; padding: 24px 20px; }
 .big-icon { width: 40px; height: 40px; color: var(--accent); }
 .stat-grid.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1577,9 +1577,13 @@ label.field input { transition: box-shadow 300ms ease; }
 .page .sec-note { margin: 0 4px 8px; }
 .muscle-mode { margin: 0 0 12px; }
 .six-list .list-row { min-height: 52px; }
-.six-name { width: 84px; flex: none; }
-.six-dots { display: flex; gap: 7px; }
-.six-dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.six-name { width: calc(84px * var(--ts)); flex: none; }
+.six-dots { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; }
+.six-dots i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.six-dots .d-low { border-color: var(--accent-stroke); background: linear-gradient(to top, var(--accent-stroke) 50%, transparent 50%); }
+.six-dots .d-good, .six-dots .d-high { border-color: transparent; background: var(--accent-stroke); background-clip: border-box; }
+.six-dots .d-high { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent-stroke); margin-inline: 3px; }
+.six-list .chip .icon { width: 14px; height: 14px; }
 .next-badge { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .next-badge .grow { display: grid; gap: 1px; min-width: 0; }
 .balance + .balance { margin-top: 20px; }

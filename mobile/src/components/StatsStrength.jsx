@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { swapLimits } from '../lib/safety.js';
@@ -25,11 +25,12 @@ export default function StatsStrength({ data, today, weightOn }) {
   const [pick, setPick] = useViewState('strength', null);
   const id = (tracked.some((x) => x.id === pick) ? pick : null) ?? tracked[0]?.id;
   const [sheet, setSheet] = useState(/** @type {string | null} */ (null));
+  const chart = useRef(/** @type {HTMLElement | null} */ (null));
   const balance = useMemo(() => liftBalance(data, swapLimits(data, today)), [data, today]);
   const size = useMemo(() => (weightOn ? liftsForSize(data, today) : null), [data, today, weightOn]);
   const behind = new Set(balance.pairs.filter((p) => p.advise).map((p) => p.behind)).size;
   const series = id ? e1rmSeries(data, id) : [];
-  const bests = [...D.personalBests(data).values()]
+  const bests = [...D.personalBests(data).values()].filter((b) => b.weight_kg > 0)
     .map((b) => ({ ...b, name: data.exercises.find((e) => e.id === b.exercise_id)?.name || 'Exercise' }))
     // Newest first (T-45): what just moved is on top.
     .sort((a, b) => (a.log_date === b.log_date ? a.name.localeCompare(b.name) : a.log_date < b.log_date ? 1 : -1));
@@ -42,15 +43,16 @@ export default function StatsStrength({ data, today, weightOn }) {
       </EmptyState>
     );
   }
+  const noWeight = bodyBests(data);
   const rec = recordSummary(D.personalBests(data).values(), today, 30, firstLoadDates(data.workouts));
   const change = seriesChange(series);
   const movers = strengthMovers(data, today);
   const lifted = Math.round(totalVolume(data));
-  const lift = (n) => { setPick(n); setSheet(null); };
+  const lift = (n) => { setPick(n); setSheet(null); requestAnimationFrame(() => chart.current?.scrollIntoView({ block: 'center' })); };
   return (
     <>
-      <Movers movers={movers} onPick={setPick} lifting={['gain', 'recomp'].includes(currentGoal(data)?.direction)} />
-      <section className="card stack">
+      <Movers movers={movers} onPick={lift} lifting={['gain', 'recomp'].includes(currentGoal(data)?.direction)} />
+      <section className="card stack" ref={chart}>
         <label className="field"><span className="sr-only">{t('stats.exercise')}</span>
           <select value={id} onChange={(e) => setPick(Number(e.target.value))}>
             {tracked.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.sessions})</option>)}
@@ -74,7 +76,7 @@ export default function StatsStrength({ data, today, weightOn }) {
         ) : null}
         <button type="button" className="list-row" data-row="records" onClick={() => setSheet('records')}>
           <Icon name="star" /><span className="grow">{t('stats.prs')}</span>
-          <span className="meta">{rec.total}</span>{rec.recent ? <span className="chip accent">{t('str.new', { n: rec.recent })}</span> : null}
+          <span className="meta">{bests.length + noWeight.length}</span>{rec.recent ? <span className="chip accent">{t('str.new', { n: rec.recent })}</span> : null}
           <Icon name="chev" className="icon chev" />
         </button>
       </div>
@@ -86,13 +88,20 @@ export default function StatsStrength({ data, today, weightOn }) {
       ) : null}
       {sheet === 'records' ? (
         <Sheet title={t('stats.prs')} onClose={() => setSheet(null)} focusBody>
-          {lifted > 0 ? <p className="small" style={{ margin: '0 0 8px' }}>{t('str.lifted', { kg: formatNumber(lifted) })}</p> : null}
+          <p className="small" style={{ margin: '0 0 8px' }}>{[lifted > 0 ? t('str.lifted', { kg: formatNumber(lifted) }) : null, rec.recent ? t('str.newMeans') : null].filter(Boolean).join(' ')}</p>
           <div className="list inset">
             {bests.map((b) => (
               <button key={b.exercise_id} type="button" className="list-row" onClick={() => lift(b.exercise_id)}>
                 <div className="grow"><div>{b.name}</div><div className="meta">{t('str.recMeta', { date: formatDate(b.log_date), kg: D.oneRm(b.score) })}</div></div>
                 <strong>{b.weight_kg} × {b.reps}</strong>
               </button>
+            ))}
+            {/* No-weight moves have no one-rep max to chart here, so they open their own page. */}
+            {noWeight.map((b) => (
+              <Link key={b.key} to={`/library/${b.id}`} className="list-row">
+                <div className="grow"><div>{b.name}</div><div className="meta">{formatDate(b.date)}</div></div>
+                <strong>{amountText(b.measure, b.amount)}</strong>
+              </Link>
             ))}
           </div>
         </Sheet>
@@ -182,7 +191,7 @@ function BodyStrength({ data, today }) {
       </div>
       {open ? (
         <Sheet title={t('bstr.bests')} onClose={() => setOpen(false)} focusBody>
-          {reps > 0 ? <p className="small" style={{ margin: '0 0 8px' }}>{t('str.repsTotal', { n: formatNumber(reps) })}</p> : null}
+          <p className="small" style={{ margin: '0 0 8px' }}>{[reps > 0 ? t('str.repsTotal', { n: formatNumber(reps) }) : null, rec.recent ? t('str.newMeans') : null].filter(Boolean).join(' ')}</p>
           <div className="list inset">
             {bests.map((b) => (
               <button key={b.key} type="button" className="list-row" onClick={() => show(b)}>

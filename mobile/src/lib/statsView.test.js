@@ -19,7 +19,8 @@ test('six groups hold every one of the 16 once, and count muscles in range', () 
 
 test('a big group is recovering while any of its muscles is', () => {
   assert.deepEqual(recoveryTag(['ready', 'recovering', 'recovering']), { state: 'recovering', n: 2 });
-  assert.deepEqual(recoveryTag(['untrained', 'ready']), { state: 'ready', n: 0 });
+  assert.deepEqual(recoveryTag(['ready', 'ready']), { state: 'ready', n: 2 });
+  assert.deepEqual(recoveryTag(['untrained', 'ready']), { state: 'part', n: 1 });
   assert.deepEqual(recoveryTag(['untrained', 'none']), { state: 'untrained', n: 0 });
   assert.deepEqual(recoveryTag(['none']), { state: 'none', n: 0 });
 });
