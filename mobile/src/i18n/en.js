@@ -338,7 +338,7 @@ export default {
   'import.nameKeep': 'Keep as a new exercise',
   'import.nameSearch': 'Search exercises',
   'import.nameClose': 'Looks like',
-  'import.nameAll': 'Your exercises',
+  'import.nameAll': 'Exercises',
   'import.nameNone': 'No exercise with that name.',
   'import.details': 'Details',
   'import.sets': 'Sets: {n}',

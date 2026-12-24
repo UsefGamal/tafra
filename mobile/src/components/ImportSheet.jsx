@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { CSV_MAX_BYTES } from '../lib/csv.js';
-import { libraryOf, matchNames, namesIn, withNames } from '../lib/exerciseMatch.js';
+import { choicesOf, libraryOf, matchNames, namesIn, withNames } from '../lib/exerciseMatch.js';
 import { formatNumber, longDate, monthYear, toISO, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { errorKey, readImport } from '../lib/importFile.js';
-import { applyImport, lastImport, previewImport, removeImport } from '../lib/importHistory.js';
+import { applyImport, lastImport, previewImport, removeImport, withImportNames } from '../lib/importHistory.js';
 import { offerUndo } from '../store/undo.js';
 import { content, useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -98,6 +98,7 @@ function Pick({ back, onRemove, onClose }) {
     setBusy(true);
     const importId = `${found.parsed.key}-${Date.now()}`;
     let n = 0;
+    const before = data.settings?.import_names;
     let done;
     try {
       done = await change((d) => {
@@ -109,7 +110,8 @@ function Pick({ back, onRemove, onClose }) {
       setBusy(false);
     }
     if (!done) { setError('snap.noRoom'); return; }
-    offerUndo(count('import.added', n), (d) => removeImport(d, importId));
+    // The names picked just now go too.
+    offerUndo(count('import.added', n), (d) => withImportNames(removeImport(d, importId), before));
     close();
   };
 
@@ -120,7 +122,7 @@ function Pick({ back, onRemove, onClose }) {
       <input ref={file} type="file" hidden data-import onChange={pick} />
       {error ? <div className="warn" role="alert">{t(error)}</div> : null}
       {found && view === 'names' ? (
-        <ImportNames rows={toCheck(planned)} exercises={data.exercises} onPick={(from, to) => setPicked((p) => ({ ...p, [lower(from)]: to }))} onDone={() => setView('preview')} />
+        <ImportNames rows={toCheck(planned)} exercises={choicesOf(data.exercises, LIBRARY)} onPick={(from, to) => setPicked((p) => ({ ...p, [lower(from)]: to }))} onDone={() => setView('preview')} />
       ) : found ? <Preview found={found} planned={planned} busy={busy} onNames={() => setView('names')} onUnit={(u) => read(found.text, u)} onAdd={add} onOther={() => file.current?.click()} /> : (
         <>
           <Lead focus={back}>{t('import.intro')}</Lead>
@@ -160,7 +162,7 @@ function Preview({ found, planned, busy, onNames, onUnit, onAdd, onOther }) {
   return (
     <>
       <Lead>
-        <strong>{n ? count('import.found', n, { app: parsed.source }) : t(p.tooMany ? 'import.noFit' : 'import.nothing')}</strong>
+        <strong><bdi>{n ? count('import.found', n, { app: parsed.source }) : t(p.tooMany ? 'import.noFit' : 'import.nothing')}</bdi></strong>
         {n ? <div className="muted"><bdi>{t('import.days', { from: monthYear(p.from), to: monthYear(p.to) })}</bdi></div> : null}
         {p.duplicates ? <div className="muted">{t('import.dup', { n: formatNumber(p.duplicates) })}</div> : null}
         {n && p.tooMany ? <div className="warn">{t('import.fit', { date: monthYear(p.from), n: formatNumber(p.tooMany) })}</div> : null}

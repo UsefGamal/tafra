@@ -5,7 +5,7 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.187',
+    version: '1.1.188',
     items: [
       { icon: 'upload', text: 'Import from FitNotes too: sets, timed holds and cardio, in Settings > Data & backups.' },
       { icon: 'dumbbell', text: 'Exercises another app calls something else now join yours, so "Barbell Squat" goes to Back Squat. Check the names before you add.' },
@@ -13,12 +13,18 @@ export const WHATS_NEW = [
     ],
   },
   {
-    version: '1.1.186',
+    version: '1.1.187',
     items: [
       { icon: 'upload', text: 'Import from another app: a new, clearer sheet for Strong and Hevy files, in Settings > Data & backups.' },
       { icon: 'undo', text: 'An import can be undone at once, or taken out later with "Remove last import". Workouts you changed stay.' },
       { icon: 'check', text: 'Pounds are read from the file, or you are asked, so 100 lb never becomes 100 kg.' },
       { icon: 'dumbbell', text: 'After an import, no weight is added until you have lifted it here.' },
+    ],
+  },
+  {
+    version: '1.1.186',
+    items: [
+      { icon: 'dumbbell', text: 'More groundwork for workouts made for you. The screen for it comes next.' },
     ],
   },
   {

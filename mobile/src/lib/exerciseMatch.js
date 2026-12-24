@@ -70,7 +70,8 @@ export function matchNames(names, { exercises, library = [], picked = {}, groups
     const to = (e, how) => ({ from, to: e.name, how, group: e.group || e.muscle_group || own, equipment: e.equipment || null });
     const fresh = { from, to: from, how: 'new', group: own, equipment: null };
     const choice = Object.hasOwn(picked, lower(from)) ? lower(picked[lower(from)]) : null;
-    if (choice && choice !== lower(from) && have.has(choice)) return to(have.get(choice), 'picked');
+    const chosen = choice && choice !== lower(from) && known.find((e) => lower(e.name) === choice);
+    if (chosen) return to(chosen, 'picked');
     if (have.has(lower(from))) return to(have.get(lower(from)), 'same');
     if (choice === lower(from)) return fresh;
     const exact = known.find((e) => lower(e.name) === lower(from));
@@ -98,6 +99,13 @@ export function closeNames(name, exercises, max = 4) {
     .map((x) => x.e);
 }
 
+/** Every exercise a name can go to: the person's, then our own moves they
+ * don't have yet (one is added when it's used). */
+export function choicesOf(exercises, library) {
+  const have = new Set(exercises.map((e) => lower(e.name)));
+  return [...exercises, ...library.filter((e) => e.group && !have.has(lower(e.name)))];
+}
+
 /** The names of a read file, each once (whatever its case), as first seen. */
 export function namesIn(parsed) {
   const seen = new Map();
@@ -123,7 +131,7 @@ export function libraryOf(training) {
   const out = new Map();
   const put = (name, group, equipment) => { if (!out.has(name)) out.set(name, { name, group, equipment }); };
   for (const [group, name, equipment] of training.exercise_library || []) put(name, group, equipment);
-  for (const m of training.maker?.pool || []) put(m.name, m.group, m.needs.length ? (m.needs[0].includes('|') ? null : m.needs[0]) : 'Bodyweight');
+  for (const m of training.maker?.pool || []) put(m.name, m.group, m.bodyweight ? 'Bodyweight' : KIT.has(lower(m.needs[0])) ? m.needs[0] : null);
   for (const name of Object.keys(training.exercise_targets || {})) put(name, null, null);
   return [...out.values()];
 }

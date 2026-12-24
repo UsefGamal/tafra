@@ -266,7 +266,7 @@ function sayingLoad(workouts, today, ownOnly) {
  * weight to lift, not for "last time" text. */
 export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null, ownOnly = false) {
   const workouts = data.workouts
-    .filter((w) => w.id !== beforeWorkoutId && w.sets.some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
+    .filter((w) => w.id !== beforeWorkoutId && (w.sets || []).some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1));
   const last = (today ? sayingLoad(workouts, today, ownOnly) : workouts)[0];
   return last ? last.sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s)) : [];
@@ -418,8 +418,10 @@ export function isPersonalBest(data, workoutId, set) {
   return setKind(data, workoutId, set) === 'best';
 }
 
-/** The weight to suggest for the next set of an exercise in a workout. */
-export function suggestSet(data, workoutId, exerciseId, targetReps, { ownOnly = false } = {}) {
+/** The weight to suggest for the next set of an exercise in a workout.
+ * `hold`: the plan counts seconds; when it counts reps, a timed set from
+ * last time says nothing. */
+export function suggestSet(data, workoutId, exerciseId, targetReps, { ownOnly = false, hold = true } = {}) {
   const workout = data.workouts.find((w) => w.id === workoutId);
   // Warm-ups and drop sets are lighter on purpose, so the next set starts
   // from the last full set, not from them.
@@ -428,7 +430,7 @@ export function suggestSet(data, workoutId, exerciseId, targetReps, { ownOnly = 
     const last = done[done.length - 1];
     return { weightKg: last.weight_kg, reps: last.reps };
   }
-  const prev = lastSets(data, exerciseId, workoutId, workout?.log_date ?? null, ownOnly);
+  const prev = lastSets(data, exerciseId, workoutId, workout?.log_date ?? null, ownOnly).filter((s) => hold || s.track !== 'time');
   if (prev.length) return { weightKg: prev[0].weight_kg, reps: prev[0].reps };
   return { weightKg: 0, reps: targetReps };
 }

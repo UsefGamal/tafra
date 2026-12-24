@@ -69,7 +69,8 @@ export function readFitnotes(text, { unit = null, today = null } = {}) {
       cardio.set(key, { ...c, secs: c.secs + secs, km: c.km + km, rows: c.rows + 1 });
       continue;
     }
-    const timed = !(reps > 0) && secs > 0;
+    // Some log a hold as 1 rep with a time.
+    const timed = secs > 0 && (!(reps > 0) || (reps === 1 && !(kg > 0)));
     const amount = timed ? secs : reps;
     if (!(amount > 0) || amount > SET_LIMITS.reps[1] || !(kg >= 0 && kg <= SET_LIMITS.weight_kg[1]) || (kg > 0 && said === 'other')) {
       skipped += 1;

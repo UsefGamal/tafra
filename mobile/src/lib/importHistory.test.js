@@ -7,7 +7,7 @@ import { guessGroup, readWorkoutCsv, toCsv } from './csv.js';
 import * as D from './data.js';
 import { parseDataFile, toDataFile } from './dataFile.js';
 import { healthWorkouts } from './health.js';
-import { applyImport, lastImport, MAX_DATA_CHARS, previewImport, removeImport } from './importHistory.js';
+import { applyImport, lastImport, MAX_DATA_CHARS, previewImport, removeImport, withImportNames } from './importHistory.js';
 import * as M from './myRoutine.js';
 import { content } from './testContent.js';
 
@@ -170,13 +170,14 @@ test('a day exported from Hevy too is skipped', () => {
 });
 
 test('cardio is here by its name, or within two minutes; each only once', () => {
-  const d = applyImport(base(), previewImport(base(), fit(run('2024-03-05', 'Run', 31))), FIT);
+  const d = D.logSession(base(), { date: '2024-03-05', type: 'cardio', label: 'Run', durationMin: 31 });
   const left = (...w) => previewImport(d, fit(...w)).workouts.map((x) => x.label);
   assert.deepEqual(left(run('2024-03-05', 'Walk', 30), run('2024-03-05', 'Run', 31)), ['Walk']);
   assert.deepEqual(left(run('2024-03-05', 'Treadmill', 33)), []);
   assert.deepEqual(left(run('2024-03-05', 'Treadmill', 34)), ['Treadmill']);
   assert.deepEqual(left(run('2024-03-06', 'Run', 31)), ['Run']);
   assert.deepEqual(left(run('2024-03-05', 'Hike', null, 5)), ['Hike']);
+  assert.deepEqual(left(run('2024-03-05', 'Run', 60)), ['Run'], 'a second, longer run');
 });
 
 test('holds and cardio are saved as the app logs them, and restore', () => {
@@ -199,4 +200,37 @@ test('picked names are remembered, and keep no exercise alive', () => {
   const d = applyImport(base(), p, { ...FIT, picked: { odd: 'Odd' } });
   assert.deepEqual(d.settings.import_names, { odd: 'Odd' });
   assert.equal(removeImport(d, FIT.importId).exercises.length, 1);
+});
+
+test('cardio from the same app that grew, or came later, is added', () => {
+  const fn = (...w) => ({ key: 'fitnotes', ...fit(...w) });
+  const d = applyImport(base(), previewImport(base(), fn(run('2024-03-05', 'Treadmill', 20, 3))), FIT);
+  const next = previewImport(d, fn(run('2024-03-05', 'Treadmill', 50, 8), run('2024-03-05', 'Rowing', 20)));
+  assert.deepEqual(next.workouts.map((w) => [w.label, w.minutes, w.cardio]), [['Treadmill', 30, { distance_km: 5 }], ['Rowing', 20, null]]);
+  const all = applyImport(d, next, { ...FIT, importId: 'fitnotes-1766563300000' });
+  assert.equal(previewImport(all, fn(run('2024-03-05', 'Treadmill', 50, 8), run('2024-03-05', 'Rowing', 20))).workouts.length, 0);
+  const edited = { ...d, workouts: d.workouts.map(({ import_id: _i, ...w }) => (w.workout_type === 'cardio' ? { ...w, duration_min: 10 } : w)) };
+  assert.equal(previewImport(edited, fn(run('2024-03-05', 'Treadmill', 50))).workouts.length, 0, 'changed here since');
+});
+
+test('a set deleted here does not come back', () => {
+  const file = fit(fitDay('2024-03-05', set('Row'), set('Curl', 10), set('Dip', 0)));
+  const d = applyImport(base(), previewImport(base(), file), FIT);
+  const w = d.workouts.at(-1);
+  assert.equal(previewImport(D.deleteSet(d, w.id, w.sets[1].id), file).workouts.length, 0);
+});
+
+test('one day from two apps under two names is one day; a day logged here is not guessed at', () => {
+  const file = fit(fitDay('2024-03-05', set('Bench Press', 60, 8), set('Bench Press', 60, 7), set('Row', 40, 9)));
+  const old = [day('2024-03-05', set('Bench Press (Barbell)', 60, 8), set('Bench Press (Barbell)', 60, 7), set('Rows', 40, 9))];
+  const d = add(base(), old);
+  assert.equal(previewImport(d, file).workouts.length, 0);
+  const own = { ...d, workouts: d.workouts.map((w) => ({ ...w, imported: undefined, import_id: undefined })) };
+  assert.equal(previewImport(own, file).workouts.length, 1);
+});
+
+test('undo puts the remembered names back', () => {
+  const d = applyImport(base(), previewImport(base(), fit(fitDay('2024-03-05', set('Odd')))), { ...FIT, picked: { odd: 'Odd' } });
+  assert.deepEqual(withImportNames(d, undefined).settings, {});
+  assert.deepEqual(withImportNames(d, { a: 'B' }).settings.import_names, { a: 'B' });
 });

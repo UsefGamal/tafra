@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { closeNames } from '../lib/exerciseMatch.js';
 import { t } from '../lib/i18n.js';
+import { pushOverlay } from '../lib/overlays.js';
 import { matchesSearch } from '../lib/searchKey.js';
 import Icon from './Icon.jsx';
 
@@ -11,6 +12,8 @@ import Icon from './Icon.jsx';
 export default function ImportNames({ rows, exercises, onPick, onDone }) {
   const [open, setOpen] = useState(null); // the name being changed
   const [last, setLast] = useState(null);
+  const done = useRef(onDone);
+  useEffect(() => pushOverlay(() => done.current()), []); // Android back: to the preview
   const row = open && rows.find((r) => r.from === open);
   if (row) return <PickOne row={row} exercises={exercises} onBack={() => setOpen(null)} onPick={(to) => { onPick(row.from, to); setOpen(null); }} />;
   const sorted = [...rows.filter((r) => r.how === 'new'), ...rows.filter((r) => r.how !== 'new')];
@@ -50,13 +53,15 @@ function NameRow({ row, focus, onClick }) {
 
 function PickOne({ row, exercises, onBack, onPick }) {
   const [q, setQ] = useState('');
+  const back = useRef(onBack);
+  useEffect(() => pushOverlay(() => back.current()), []); // Android back: to the names
   const asked = q.trim() !== '';
   const now = row.how === 'new' ? null : exercises.find((e) => e.name === row.to);
   const shown = asked
     ? exercises.filter((e) => matchesSearch(q, e.name)).sort((x, y) => x.name.localeCompare(y.name))
     : [...(now ? [now] : []), ...closeNames(row.from, exercises).filter((e) => e !== now)];
   const option = (e) => (
-    <button key={e.id} type="button" className="list-row" aria-pressed={row.how !== 'new' && row.to === e.name} onClick={() => onPick(e.name)}>
+    <button key={e.name} type="button" className="list-row" aria-pressed={row.how !== 'new' && row.to === e.name} onClick={() => onPick(e.name)}>
       <div className="grow"><bdi>{e.name}</bdi></div>
       {row.how !== 'new' && row.to === e.name ? <Icon name="check" className="icon tone-accent" /> : null}
     </button>

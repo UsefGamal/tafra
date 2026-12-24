@@ -23,26 +23,27 @@ const setKeys = (list) => list.map(([name, reps, kg]) => `${lower(name)}|${reps}
  * apps), or one of the same name that has all of its sets (two sessions once
  * read as one) or was changed since. Two of one name need two here. With
  * `daily` (an app with one workout a day) a day that has grown since gives
- * only its extra sets. Cardio is cardioHere. */
-function notHereYet(data, workouts, daily) {
+ * only its extra sets. A day changed here since is left alone. Cardio is cardioNew.
+ * @param {any} data @param {{ workouts: any[], key?: string, daily?: boolean }} parsed */
+function notHereYet(data, { workouts, daily, key }) {
   const nameOf = new Map(data.exercises.map((e) => [e.id, e.name]));
   const days = new Map();
   for (const w of data.workouts) {
     if (!w.sets?.length) continue;
     if (!days.has(w.log_date)) days.set(w.log_date, []);
-    days.get(w.log_date).push({ label: labelOf(w), sets: setKeys(w.sets.map((s) => [nameOf.get(s.exercise_id), s.reps, s.weight_kg])), taken: false });
+    days.get(w.log_date).push({ label: labelOf(w), sets: setKeys(w.sets.map((s) => [nameOf.get(s.exercise_id), s.reps, s.weight_kg])), asImported: Boolean(w.import_id), imported: Boolean(w.imported), taken: false });
   }
   const holds = (all, some) => {
     const left = [...all];
     return some.every((k) => { const i = left.indexOf(k); if (i >= 0) left.splice(i, 1); return i >= 0; });
   };
-  const cardio = cardioHere(data, workouts);
-  const rows = workouts.map((w) => (w.type === 'cardio' ? { w, here: cardio.has(w) } : { w, label: lower(w.label), sets: setKeys(w.sets.map((s) => [s.exercise, s.reps, s.weightKg])), here: false }));
+  const cardio = cardioNew(data, workouts, key);
+  const rows = workouts.map((w) => (w.type === 'cardio' ? { w: cardio.get(w), here: !cardio.has(w) } : { w, label: lower(w.label), sets: setKeys(w.sets.map((s) => [s.exercise, s.reps, s.weightKg])), here: false }));
   const lifting = rows.filter((r) => r.sets);
   for (const r of lifting) {
     for (const h of days.get(r.w.date) || []) {
       const same = h.sets.length === r.sets.length && h.sets.every((k, i) => k === r.sets[i]);
-      if (!same && !(h.label === r.label && holds(h.sets, r.sets))) continue;
+      if (!same && !(h.label === r.label && holds(h.sets, r.sets)) && !(h.imported && h.label !== r.label && sameNumbers(h.sets, r.sets))) continue;
       h.taken = true;
       r.here = true;
       break;
@@ -53,7 +54,7 @@ function notHereYet(data, workouts, daily) {
     const h = (days.get(r.w.date) || []).filter((x) => !x.taken && x.label === r.label);
     if (!h.length) continue;
     const had = h.flatMap((x) => x.sets);
-    const extra = daily && holds(r.sets, had) ? withoutSets(r.w, had) : [];
+    const extra = daily && h.every((x) => x.asImported) && holds(r.sets, had) ? withoutSets(r.w, had) : [];
     if (extra.length) { r.w = { ...r.w, sets: extra }; continue; }
     h[0].taken = true;
     r.here = true;
@@ -71,24 +72,45 @@ function withoutSets(w, had) {
   });
 }
 
-/** The cardio sessions of the file that are here: that day has one of the
- * same name, or else one within two minutes of it. */
-function cardioHere(data, workouts) {
-  const free = new Map();
-  for (const w of data.workouts) if (w.workout_type === 'cardio') free.set(w.log_date, [...(free.get(w.log_date) || []), w]);
-  const near = (w, h) => w.minutes != null && h.duration_min != null && Math.abs(w.minutes - h.duration_min) <= 2;
-  const found = new Set();
-  for (const same of [(w, h) => labelOf(h) === lower(w.label), near]) {
-    for (const w of workouts) {
-      if (w.type !== 'cardio' || found.has(w)) continue;
-      const day = free.get(w.date) || [];
-      const i = day.findIndex((h) => same(w, h));
-      if (i < 0) continue;
-      day.splice(i, 1);
-      found.add(w);
-    }
+/** The same day from another app, under other exercise names: as many moves
+ * and the very same reps and weights, over at least three sets. */
+function sameNumbers(a, b) {
+  const parts = (keys) => keys.map((k) => k.split('|')).map((p) => [p.slice(0, -2).join('|'), p.slice(-2).join('|')]);
+  const [x, y] = [parts(a), parts(b)];
+  const moves = (p) => new Set(p.map(([name]) => name)).size;
+  const numbers = (p) => p.map(([, n]) => n).sort().join();
+  return a.length > 2 && moves(x) === moves(y) && numbers(x) === numbers(y);
+}
+
+/** The cardio sessions of the file to add, each by the read one. A session
+ * is here when that day has one of the same name and length, or one from
+ * elsewhere within two minutes of it. One from this app (`key`) that has
+ * grown since adds only what is new; one changed here since is left alone. */
+function cardioNew(data, workouts, key) {
+  const days = new Map();
+  for (const w of data.workouts) if (w.workout_type === 'cardio') days.set(w.log_date, [...(days.get(w.log_date) || []), w]);
+  const out = new Map();
+  const others = [];
+  for (const w of workouts) {
+    if (w.type !== 'cardio') continue;
+    const day = days.get(w.date) || [];
+    const named = day.filter((h) => labelOf(h) === lower(w.label));
+    const had = named.reduce((n, h) => n + (h.duration_min || 0), 0);
+    const more = (w.minutes || 0) - had;
+    const timed = named.every((h) => h.duration_min != null);
+    if (!named.length || (more > 2 && timed && named.every((h) => !h.imported))) { others.push(w); continue; }
+    days.set(w.date, day.filter((h) => !named.includes(h)));
+    if (more <= 2 || !timed || !named.every((h) => h.import_id)) continue;
+    const km = (w.cardio?.distance_km || 0) - named.reduce((n, h) => n + (h.cardio?.distance_km || 0), 0);
+    out.set(w, { ...w, minutes: more, cardio: km > 0.05 ? { distance_km: Math.round(km * 100) / 100 } : null });
   }
-  return found;
+  for (const w of others) {
+    const day = days.get(w.date) || [];
+    const i = day.findIndex((h) => !(key && String(h.import_id || '').startsWith(`${key}-`)) && w.minutes != null && h.duration_min != null && Math.abs(w.minutes - h.duration_min) <= 2);
+    if (i >= 0) day.splice(i, 1);
+    else out.set(w, w);
+  }
+  return out;
 }
 
 /** What an import would do:
@@ -97,10 +119,10 @@ function cardioHere(data, workouts) {
  * all of it fits (MAX_DATA_CHARS), the newest that do; `tooMany` is how many
  * were left out.
  * `details` (exerciseMatch.js withNames) goes with the new exercises.
- * @param {any} data @param {{ workouts: any[], daily?: boolean, details?: Record<string, any> }} parsed
+ * @param {any} data @param {{ workouts: any[], key?: string, daily?: boolean, details?: Record<string, any> }} parsed
  * @param {{ maxChars?: number }} [opts] */
 export function previewImport(data, parsed, { maxChars = MAX_DATA_CHARS } = {}) {
-  const fresh = notHereYet(data, parsed.workouts, parsed.daily);
+  const fresh = notHereYet(data, parsed);
   const workouts = newestThatFit(data, fresh, maxChars);
   const known = new Set(data.exercises.map((e) => lower(e.name)));
   // Names that differ only in case are one exercise, called as first seen.
@@ -180,6 +202,12 @@ export function applyImport(data, preview, { importId, today, picked = {} }) {
   const out = { ...data, exercises, workouts: [...data.workouts, ...added] };
   if (Object.keys(picked).length) out.settings = { ...data.settings, import_names: { ...data.settings?.import_names, ...picked } };
   return recordBadges({ ...out, achievements: out.achievements || {} }, newBadges(out, today).map((b) => b.id), today);
+}
+
+/** `data` with the remembered name picks set back to `names`. */
+export function withImportNames(data, names) {
+  const { import_names: _n, ...settings } = data.settings || {};
+  return { ...data, settings: names ? { ...settings, import_names: names } : settings };
 }
 
 /** Take an import out again: its workouts, and the exercises it added that

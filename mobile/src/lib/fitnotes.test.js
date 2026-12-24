@@ -41,6 +41,11 @@ test('time without reps is a hold, with its weight', () => {
   assert.deepEqual([b.reps, b.timed, b.weightKg], [45, true, 30]);
 });
 
+test('1 rep with a time and no weight is a hold', () => {
+  const [a, b] = read(['2024-03-05,Plank,Abs,0,1,,,0:01:00', '2024-03-05,Squat,Legs,100,1,,,0:00:20']).workouts[0].sets;
+  assert.deepEqual([a.reps, a.timed, b.reps, b.timed], [60, true, 1, undefined]);
+});
+
 test('cardio: laps of a day are one session, distance in km', () => {
   const p = read([
     '2024-03-05,Treadmill,Cardio,,,1.0,mi,0:10:00', '2024-03-05,Treadmill,Cardio,,,1.0,mi,0:10:00',

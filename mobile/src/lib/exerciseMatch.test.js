@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { closeNames, libraryOf, matchNames, namesIn, withNames } from './exerciseMatch.js';
+import { choicesOf, closeNames, libraryOf, matchNames, namesIn, withNames } from './exerciseMatch.js';
 import { content } from './testContent.js';
 
 const library = libraryOf(content.training);
@@ -66,4 +66,13 @@ test('names once each, and the file put under ours', () => {
   assert.equal(out.daily, true);
   assert.equal(out.details['back squat'].group, 'Legs');
   assert.equal(parsed.workouts[0].sets[0].exercise, 'Barbell Squat', 'the read file is unchanged');
+});
+
+test('our own moves can be picked before they are in the Library, and bodyweight ones need no weight', () => {
+  assert.equal(goes('Dumbbell Row', { picked: { 'dumbbell row': 'One-Arm Dumbbell Row' } }), 'One-Arm Dumbbell Row');
+  const all = choicesOf(exercises, library).map((e) => e.name);
+  assert.ok(all.includes('One-Arm Dumbbell Row') && !all.includes('Lower Body Warm-up'));
+  assert.equal(new Set(all).size, all.length);
+  const kit = Object.fromEntries(library.map((e) => [e.name, e.equipment]));
+  assert.deepEqual(['Chin-up', 'Inverted Row', 'Hanging Knee Raise', 'Band Pull-apart', 'Machine Chest Press'].map((n) => kit[n]), ['Bodyweight', 'Bodyweight', 'Bodyweight', null, 'Machine']);
 });

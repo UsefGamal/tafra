@@ -42,7 +42,7 @@ function SetEditor({ set, onSave, onCancel, onDelete }) {
     <div className="stack" style={{ padding: '8px 0' }}>
       <div className="row">
         <div className="grow"><Stepper label="kg" value={w} onChange={setW} step={2.5} max={500} decimals={2} /></div>
-        <div className="grow"><Stepper label="reps" value={r} onChange={setR} min={1} max={100} /></div>
+        <div className="grow"><Stepper label={set.track === 'time' ? t('workout.secsLabel') : 'reps'} value={r} onChange={setR} min={1} max={set.track === 'time' ? 3600 : 100} /></div>
       </div>
       <div className="row">
         <button type="button" className="btn small grow" onClick={() => onSave({ weight_kg: w, reps: r })}>{t('history.saveSet')}</button>
