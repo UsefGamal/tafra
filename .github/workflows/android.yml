@@ -61,6 +61,13 @@ jobs:
           APK_VERSION_NAME: 0.4.${{ github.run_number }}
         run: scripts/build-apk.sh debug
 
+      # Robolectric runs the notification service in these tests on a real
+      # Android jar (about 150 MB), which it fetches itself into ~/.m2.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('mobile/android/variables.gradle') }}
+
       # QA-5: the native code's plain helpers (mobile/android/app/src/test).
       - name: Native unit tests
         working-directory: mobile/android

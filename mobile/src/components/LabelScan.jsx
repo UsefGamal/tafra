@@ -4,6 +4,7 @@ import { eatenFrom, labelAddsUp, LABEL_KEYS } from '../lib/foodLabel.js';
 import { t } from '../lib/i18n.js';
 import { labelScanAvailable, readLabel } from '../store/labelScan.js';
 import Icon from './Icon.jsx';
+import NumField from './NumField.jsx';
 
 const text = (v) => (v === null || v === undefined ? '' : String(v));
 const BASES = ['per100', 'serving'];
@@ -97,7 +98,7 @@ export default function LabelScan({ hideKcal, busy, onBusy, onChange }) {
                 {keys.map((k) => (
                   <label key={k} className="field">
                     <span>{t(`other.${k}`)}</span>
-                    <input type="number" inputMode="decimal" min="0" step="any" disabled={busy} value={form.values[k]} placeholder={t('label.missing')} onChange={(e) => edit({ values: { ...form.values, [k]: e.target.value } })} />
+                    <NumField disabled={busy} value={form.values[k]} placeholder={t('label.missing')} onChange={(e) => edit({ values: { ...form.values, [k]: e.target.value } })} />
                   </label>
                 ))}
               </div>
@@ -105,7 +106,7 @@ export default function LabelScan({ hideKcal, busy, onBusy, onChange }) {
               {label.odd || !labelAddsUp(form.values) ? <div className="small label-warn" role="note">{t('label.odd')}</div> : null}
               <label className="field">
                 <span>{basis === 'per100' ? t('label.ate', { unit: label.unit }) : t(label.servingSize ? 'label.ateServingsOf' : 'label.ateServings', { size: label.servingSize, unit: label.unit })}</span>
-                <input type="number" inputMode="decimal" min="0" step="any" disabled={busy} value={form.amount} onChange={(e) => edit({ amount: e.target.value })} />
+                <NumField disabled={busy} value={form.amount} onChange={(e) => edit({ amount: e.target.value })} />
               </label>
               {ate ? null : <div className="small label-warn" role="note">{t('label.needAmount')}</div>}
             </>

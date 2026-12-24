@@ -5,11 +5,26 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.188',
+    version: '1.1.190',
     items: [
       { icon: 'upload', text: 'Import from FitNotes too: sets, timed holds and cardio, in Settings > Data & backups.' },
       { icon: 'dumbbell', text: 'Exercises another app calls something else now join yours, so "Barbell Squat" goes to Back Squat. Check the names before you add.' },
       { icon: 'check', text: 'Import the same app again later: only the new workouts and sets are added.' },
+    ],
+  },
+  {
+    version: '1.1.189',
+    items: [
+      { icon: 'search', text: 'Searching exercises in Arabic now finds your own Arabic names. Before, it listed every exercise.' },
+      { icon: 'check', text: 'You can type numbers with Arabic digits (٦٢٫٥), and 62,5 is read as 62.5.' },
+    ],
+  },
+  {
+    version: '1.1.188',
+    items: [
+      { icon: 'bell', text: 'Tapping Log set twice in the workout notification now logs one set, not two.' },
+      { icon: 'check', text: 'A set logged from the notification is kept even if your phone closes Tafra right after.' },
+      { icon: 'lock', text: 'Your own exercise photos no longer show in the notification, so nobody sees them on your lock screen.' },
     ],
   },
   {

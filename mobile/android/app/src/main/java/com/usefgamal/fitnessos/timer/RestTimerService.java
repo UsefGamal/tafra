@@ -77,6 +77,7 @@ public class RestTimerService extends Service {
     static final int ID_RUNNING = 9101;
     static final int ID_DONE = 9102;
     private static final String PREFS = "rest_timer";
+    static final long MIN_SET_MS = 1000L;
     private static final long MAX_REST_MS = 60L * 60L * 1000L;
 
     /** Tells the app (RestTimerPlugin) when the shade buttons change the timer. */
@@ -84,7 +85,7 @@ public class RestTimerService extends Service {
         /** pausedLeft is 0 while running. */
         void onChanged(long endsAt, long pausedLeft, String label);
         void onStopped(boolean finished);
-        /** A set was logged with "Log set & rest": the app takes it with takeLogs(). */
+        /** A set was logged with "Log set & rest": the app reads it with pendingLogs(). */
         void onLogged();
         /** The weight or reps of the next set were changed in the shade: the set as JSON. */
         void onAdjusted(String setJson);
@@ -241,6 +242,7 @@ public class RestTimerService extends Service {
             changed();
         } else if (ACTION_MORE_REST.equals(action)) {
             // "+30s rest" on the Rest done notification: a short new rest.
+            if (!active()) restoreLast(this); // a new process: its name and sets are on disk
             endsAt = now + 30_000L;
             pausedLeft = 0;
             totalMs = 30_000L;
@@ -250,8 +252,26 @@ public class RestTimerService extends Service {
             show(true);
             changed();
         } else if (ACTION_LOG_SET.equals(action) || ACTION_DONE_SET.equals(action)) {
-            setStartedAt = 0;
-            logFromShade(now);
+            // A button counts only while what it belongs to is showing: a
+            // second fast tap, before the notification redraws, comes while
+            // the rest after the first one runs. After a kill, what was
+            // going is read back from disk first.
+            boolean back = !active() && setStartedAt == 0 && (restoreSet(this) || restore(this));
+            boolean setOn = setStartedAt > 0;
+            // Done set takes Start set's place: the second of two fast taps is not a set.
+            boolean tooSoon = setOn && now - setStartedAt < MIN_SET_MS;
+            if (active() || tooSoon || setOn != ACTION_DONE_SET.equals(action)) {
+                if (back) {
+                    WorkoutCard.hide(this);
+                    if (setOn) showSet(true);
+                    else show(true);
+                } else if (!active() && !setOn) {
+                    stopSelf(startId);
+                }
+            } else {
+                setStartedAt = 0;
+                logFromShade(now);
+            }
         } else if (WorkoutCard.ACTION_PAUSE.equals(action) || WorkoutCard.ACTION_RESUME.equals(action)) {
             // Pause or Resume on the workout card: the card changes now, the
             // app applies it to the workout (now if it runs, else on return).
@@ -288,7 +308,7 @@ public class RestTimerService extends Service {
 
     /**
      * "Log set & rest": queue the set Rest done showed for the app (it adds
-     * it with takeLogs, now if it is running, else when it next opens), then
+     * it with pendingLogs, now if it is running, else when it next opens), then
      * start the rest before the next one with that set's lines.
      */
     private void logFromShade(long now) {
@@ -367,9 +387,8 @@ public class RestTimerService extends Service {
     private static String cachedPath = "";
     private static android.graphics.Bitmap cachedBitmap;
 
-    /** A bundled photo from the web assets, or your own from the app's files (exercise-media/). */
     private static java.io.InputStream openPhoto(Context c, String path) throws java.io.IOException {
-        return path.startsWith("exercise-media/") ? new java.io.FileInputStream(new java.io.File(c.getFilesDir(), path)) : c.getAssets().open("public/" + path);
+        return c.getAssets().open("public/" + path);
     }
 
     /** A small copy (about 320 px wide) of an exercise photo, or null. */
@@ -391,17 +410,18 @@ public class RestTimerService extends Service {
                 out = android.graphics.BitmapFactory.decodeStream(in, null, o);
             }
         } catch (java.io.IOException | RuntimeException e) {
-            out = null; // not bundled, or your own was removed: no picture
+            out = null; // not bundled: no picture
         }
         cachedPath = path;
         cachedBitmap = out;
         return out;
     }
 
-    /** Only a bundled photo under exercise-db/ or your own under exercise-media/, never a web address or a path going up. */
+    /** Only a bundled photo under exercise-db/, never a web address or a path
+     * going up. Your own photos never show here: the notification is on the
+     * lock screen, for anyone to see. */
     static String safePhoto(String p) {
         if (p == null || p.length() > 200 || p.contains("..") || p.contains("//")) return "";
-        if (p.matches("exercise-media/[A-Za-z0-9_\\-]{1,80}\\.jpg")) return p;
         return p.matches("exercise-db/[A-Za-z0-9_\\-./]+\\.(?i)(jpe?g|png|webp)") ? p : "";
     }
 
@@ -424,18 +444,27 @@ public class RestTimerService extends Service {
         }
     }
 
-    /** The sets logged in the shade since the last call, as JSON strings, and forget them. */
-    static synchronized java.util.List<String> takePending(Context c) {
+    /** The sets logged in the shade that the app hasn't saved yet, as JSON strings. They stay until forgetPending. */
+    static synchronized java.util.List<String> pending(Context c) {
         java.util.List<String> out = new java.util.ArrayList<>();
         try {
-            SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            org.json.JSONArray a = parse(p.getString(PENDING_LOGS, "[]"));
+            org.json.JSONArray a = parse(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PENDING_LOGS, "[]"));
             for (int i = 0; i < a.length(); i++) out.add(a.optString(i, ""));
-            if (a.length() > 0) p.edit().remove(PENDING_LOGS).commit();
         } catch (RuntimeException ignored) {
             // No storage: nothing was kept.
         }
         return out;
+    }
+
+    /** The app has these sets safely in its file: drop them, and only them (another may have been logged since). */
+    static synchronized void forgetPending(Context c, java.util.List<String> saved) {
+        try {
+            java.util.List<String> left = pending(c);
+            for (String s : saved) left.remove(s);
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(PENDING_LOGS, new org.json.JSONArray(left).toString()).commit();
+        } catch (RuntimeException ignored) {
+            // No storage: the app skips a set it already has.
+        }
     }
 
     private static String orEmpty(String s) {
@@ -659,8 +688,9 @@ public class RestTimerService extends Service {
             long now = System.currentTimeMillis();
             if (at <= 0 || at > now || now - at > 30 * 60 * 1000L) return false;
             restoreLast(c);
+            if (parse(logs).optJSONObject(0) == null) return false;
             setStartedAt = at;
-            return parse(logs).optJSONObject(0) != null;
+            return true;
         } catch (RuntimeException e) {
             return false;
         }
