@@ -54,6 +54,7 @@ export async function atomicWrite(fs, path, text) {
  * @param {(ok: boolean, ms: number, err?: unknown) => void} [done]
  * @param {() => number} [now] */
 export function serialWriter(fs, path, done = (_ok, _ms, _err) => {}, now = () => Date.now()) {
+  /** @type {Promise<void | boolean>} */
   let chain = Promise.resolve();
   let next = null;
   let landed = false; // how the last write went
