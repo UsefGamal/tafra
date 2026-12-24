@@ -7,7 +7,8 @@ description: Use when writing or reviewing anything training-related in Tafra: r
 
 ## Routines
 
-- **Ready-made routines only** (no plan generator, PRODUCT.md). They live in `content/routines.py`, `content/starter_plan.json` (beginner full body) and `content/trainer_plan.json` (Upper / Lower / Push / Pull / Leg), built into sessions by `content/gym_program.build_program()`. People pick one on Plan > Routines, edit days, or build their own (`myRoutine.js`, `planEdit.js`); the original stays as the starting point and "Reset" puts a day back.
+- **Ready-made routines first.** They live in `content/routines.py`, `content/starter_plan.json` (beginner full body) and `content/trainer_plan.json` (Upper / Lower / Push / Pull / Leg), built into sessions by `content/gym_program.build_program()`. People pick one on Plan > Routines, edit days, or build their own (`myRoutine.js`, `planEdit.js`); the original stays as the starting point and "Reset" puts a day back.
+- **The workout generator** (decided 24 Dec 2026, PRODUCT.md) picks only from `content/generator_pool.py`, never from the 873-move catalogue. A new pool move needs muscles, a photo and a verdict for every limit in `content/safety_swaps.py`; no jumps, Olympic lifts or expert moves.
 - **Coaching rules:** beginners at RIR 2-3 in sessions of about 45 minutes; intermediates at RIR 1-3; nothing to failure. Every day has a warm-up, focus and exercises with sets, reps, rest and RIR.
 - **Exercise names must match `content/gym_exercises.py`** exactly; the home routine uses bodyweight moves only (`tests/test_content_contract.py`, `tests/test_routines.py`).
 - Each exercise has a level (beginner, intermediate, expert). Moves above the person's level are labelled "Advanced", never hidden (`levels.js`); swap lists put same-level, same-muscle options first.

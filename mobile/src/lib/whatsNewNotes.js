@@ -14,6 +14,14 @@ export const WHATS_NEW = [
     ],
   },
   {
+    version: '1.1.185',
+    items: [
+      { icon: 'camera', text: 'Step-up and Side-lying Leg Raise now have a photo on their Library page.' },
+      { icon: 'dumbbell', text: 'Groundwork for workouts made for you: 72 checked moves, each with its safety limits.' },
+      { icon: 'check', text: 'Sore lower back, hip, shoulder, wrist or ankle? A few more moves are now swapped for gentler ones.' },
+    ],
+  },
+  {
     version: '1.1.184',
     items: [
       { icon: 'check', text: 'Two workouts of your own with the same name both stay when you switch plan.' },
