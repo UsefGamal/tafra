@@ -577,7 +577,7 @@ export const STATES = [
   // S-JRN-6: done this week / not done yet on Start's list.
   { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).waitFor() },
   { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); await p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).click(); } },
-  { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: async (p) => { if (await p.getByText(en['start.doneWeek'], { exact: true }).count() !== 1) throw new Error('only the session done this week says so'); } },
+  { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: async (p) => { const done = p.getByText(en['start.doneWeek'], { exact: true }); await done.first().waitFor(); if (await done.count() !== 1) throw new Error('only the session done this week says so'); } },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   { name: 'library: search in Arabic', route: '/library', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'سكوات خلفي', muscle_group: 'Legs', equipment: null, custom: true }] }), act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('سكوات'), check: async (p) => { await p.getByText('سكوات خلفي').first().waitFor(); if (await p.getByText('Back Squat', { exact: true }).count()) throw new Error('an Arabic search lists every exercise'); } },
@@ -1443,13 +1443,13 @@ export async function run({ shots = false } = {}) {
           // the direction itself, so the layout is tested both ways now.
           if (dir === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar'; });
           const key = `${route} ${width} ${dir}`;
-          // Text is the same at every width, so it is counted once.
-          const limits = { wordsMax: WORDS_MAX, lineMax: LINE_MAX };
-          const text = width === 360 && dir === 'ltr' && !READING.includes(route) ? await page.evaluate(wordCounts, limits) : { words: 0, long: 0 };
-          rows[key] = { ...await measure(page, errors, key, shots && `${route.replace(/\W+/g, '_') || 'home'}-${width}-${dir}`), ...text };
-          if (text.words || text.long) {
-            const d = await page.evaluate(wordCounts, { ...limits, detail: true });
-            Object.assign(rows[key].where, { words: [`${d.first} words`], long: d.long });
+          rows[key] = await measure(page, errors, key, shots && `${route.replace(/\W+/g, '_') || 'home'}-${width}-${dir}`);
+          // Text is the same at every width, so it is counted once, after
+          // measure(): the page has long settled and is back at the top.
+          if (width === 360 && dir === 'ltr' && !READING.includes(route)) {
+            const { first, long } = await page.evaluate(wordCounts, { lineMax: LINE_MAX });
+            Object.assign(rows[key], { words: Math.max(0, first - WORDS_MAX), long: long.length });
+            Object.assign(rows[key].where, { words: [`${first} words`], long });
           }
         }
         await ctx.close();
@@ -1524,14 +1524,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const report = await run({ shots: process.argv.includes('--shots') });
   const totals = Object.fromEntries(CHECKS.map((c) => [c, Object.values(report).reduce((n, r) => n + (r[c] ?? 0), 0)]));
   console.log(`Phone harness: ${Object.keys(report).length} screens.`, totals);
+  let base = {};
+  try { base = JSON.parse(readFileSync(BASELINE, 'utf8')); } catch { /* none yet */ }
+  const worse = compare(report, base);
+  for (const w of worse) console.log(`WORSE ${w}`);
   if (process.argv.includes('--update')) {
+    // The counts only go down: a part run would drop the other rows, and a
+    // worse count needs a decision, not a new record.
+    if (process.env.E2E_ONLY || process.env.E2E_STATES_ONLY || (worse.length && !process.argv.includes('--allow-worse'))) {
+      console.log('Baseline not updated: run every screen, and fix what got worse (or pass --allow-worse).');
+      process.exit(1);
+    }
     writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.filter((c) => r[c] || (c !== 'words' && c !== 'long')).map((c) => [c, r[c]]))])), null, 1)}\n`);
     console.log('Baseline updated.');
   } else {
-    let base = {};
-    try { base = JSON.parse(readFileSync(BASELINE, 'utf8')); } catch { /* none yet */ }
-    const worse = compare(report, base);
-    for (const w of worse) console.log(`WORSE ${w}`);
     if (worse.length) process.exit(1);
     console.log('No screen got worse.');
   }

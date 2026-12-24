@@ -113,7 +113,7 @@ export default {
   'ramadan.suhoorNote': 'Fajr: fasting starts',
   'ramadan.iftar': 'Iftar',
   'ramadan.iftarNote': 'Maghrib: fasting ends',
-  'ramadan.explain': 'Meals move to suhoor, iftar and after taraweeh. They are eaten together or an hour apart. Your session moves to about 2 hours after iftar. That is an hour after your main iftar meal. Nothing reminds you while you fast. The calorie deficit is kept small, 15% at most. Check the dates against your local calendar.',
+  'ramadan.explain': 'On fasting days, meals move to suhoor, iftar and after taraweeh. Meals are at least an hour apart, or eaten together. Your session moves to about 2 hours after iftar. That is an hour after your main iftar meal. Nothing reminds you while you fast. The calorie deficit is kept small, 15% at most. Check the dates against your local calendar.',
   'ramadan.health.chip': 'Before you fast',
   'ramadan.health.doctor': 'One of your health answers (such as pregnancy, diabetes, your heart or kidneys) means fasting may need extra care. Please check with your doctor before you fast. Break your fast if you feel faint, dizzy, shaky or confused. General information, not medical advice.',
   'ramadan.health.doctor_no_deficit': 'One of your health answers (such as pregnancy, diabetes, your heart or kidneys) means fasting may need extra care. Please check with your doctor before you fast. While you fast, Tafra keeps no calorie deficit. Break your fast if you feel faint, dizzy, shaky or confused. General information, not medical advice.',
