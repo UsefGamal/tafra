@@ -96,13 +96,13 @@ test('256 limit mixes x people x equipment x muscles x times', () => {
       for (const kit of KITS) {
         for (const [focus, muscles] of FOCUSES) {
           for (const minutes of TIMES) {
-            const r = makeWorkout(ctx, { focus, muscles, minutes, kit, seed: 7 });
+            const r = makeWorkout(ctx, { focus, muscles, minutes, kit });
             check(ctx, data, limits, kind, kit, focus, muscles, minutes, r, rules);
             runs += 1;
-            // One in ten again: other seeds, "Try another", the swaps, and the same answer twice.
+            // One in ten again: "Try another", the swaps, and the same answer twice.
             if (runs % 10 || !r.day) continue;
-            for (const seed of [1, 2]) check(ctx, data, limits, kind, kit, focus, muscles, minutes, makeWorkout(ctx, { focus, muscles, minutes, kit, seed, avoid: r.picks.map((p) => p.name), locked: [r.picks[0].name] }), rules);
-            assert.deepEqual(makeWorkout(ctx, { focus, muscles, minutes, kit, seed: 7 }), r);
+            for (const option of [2, 3]) check(ctx, data, limits, kind, kit, focus, muscles, minutes, makeWorkout(ctx, { focus, muscles, minutes, kit, option, locked: [r.picks[0].name] }), rules);
+            assert.deepEqual(makeWorkout(ctx, { focus, muscles, minutes, kit }), r);
             for (const s of swapsFor(ctx, r, r.picks[1].name, { kit })) must(allowedFor(rules, s.name) && hasGear(POOL.get(s.name), kit, T.maker), () => `swap ${s.name} for ${limits}`);
           }
         }
@@ -146,7 +146,7 @@ test('a sample of the same mixes with a plan and a training history', () => {
     const minutes = TIMES[(i >> 3) % TIMES.length];
     const locked = [T.maker.pool[(i * 11) % T.maker.pool.length].name];
     for (const [focus, muscles] of [['best'], FOCUSES[i % FOCUSES.length]]) {
-      const r = makeWorkout(ctx, { focus, muscles, minutes, kit, seed: i, locked });
+      const r = makeWorkout(ctx, { focus, muscles, minutes, kit, option: 1 + (i % 4), locked });
       const limited = kind !== 'none' || limits.includes('pregnancy');
       const say = (what) => () => `${what}: ${JSON.stringify({ i, limits, kind, routine, focus, muscles, minutes, kit, status: r.status, got: r.picks.map((p) => p.name) })}`;
       if (!r.day) { must(!['ok', 'short'].includes(r.status) && (r.status !== 'few_limits' || limits.length), say('no reason')); continue; }
@@ -161,7 +161,7 @@ test('a sample of the same mixes with a plan and a training history', () => {
       }
       const old = r.picks[i % r.picks.length].name;
       for (const s of swapsFor(ctx, r, old, { kit })) {
-        const next = makeWorkout(ctx, { focus, muscles, minutes, kit, seed: i, fixed: r.picks.map((p) => (p.name === old ? s.name : p.name)) });
+        const next = makeWorkout(ctx, { focus, muscles, minutes, kit, fixed: r.picks.map((p) => (p.name === old ? s.name : p.name)) });
         must(next.picks.length === r.picks.length && next.minutes <= next.asked && allowedFor(rules, s.name), say(`swap ${old} for ${s.name}`));
       }
     }
