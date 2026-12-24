@@ -18,7 +18,7 @@ function Body({ pick, line, note, picture, swaps, picOf, canRemove, onKeep, onSw
   const then = (fn) => () => { fn(); close(); };
   return (
     <div className="stack">
-      {picture ? <MovePicture picture={picture} /> : null}
+      {picture ? <MovePicture picture={picture} name={pick.name} /> : null}
       <p className="muted small" style={{ margin: '10px 4px 0' }}>{line}{note ? `. ${note}` : ''}</p>
       <button type="button" className={`chip-btn${pick.locked ? ' on' : ''}`} aria-pressed={pick.locked} onClick={onKeep}><Icon name="lock" /> {t('make.keep')}</button>
       {swaps.length ? (

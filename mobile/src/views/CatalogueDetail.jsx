@@ -3,10 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router';
 import AddToWorkout from '../components/AddToWorkout.jsx';
 import Alternatives from '../components/Alternatives.jsx';
 import BodyMap from '../components/BodyMap.jsx';
-import ExercisePhotos from '../components/ExercisePhotos.jsx';
+import ExercisePicture from '../components/ExercisePicture.jsx';
 import Icon from '../components/Icon.jsx';
 import { capitalize, groupOf, isStretch } from '../lib/catalogue.js';
 import { t } from '../lib/i18n.js';
+import { exercisePicture } from '../lib/movePicture.js';
 import { ANGLES, MUSCLE, angleOf, helpersOf, musclesOf } from '../lib/muscles.js';
 
 export const labels = (keys) => keys.map((m) => MUSCLE[m]?.label || capitalize(m)).join(', ');
@@ -14,7 +15,7 @@ import * as D from '../lib/data.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { isAdvanced } from '../lib/levels.js';
 import { trainingSettings } from '../lib/training.js';
-import { useData } from '../store/useData.js';
+import { content, useData } from '../store/useData.js';
 import useViewState from '../components/useViewState.js';
 
 const TABS = ['target', 'howto', 'equipment'];
@@ -86,7 +87,7 @@ export default function CatalogueDetail() {
     <div className="page">
       {back}
       <h1 className="page-title" style={{ marginTop: 4 }}>{entry.name}</h1>
-      <ExercisePhotos entry={entry} />
+      <ExercisePicture picture={exercisePicture({ name: entry.name, entry, training: content.training })} name={entry.name} />
       <ExerciseTabs
         entry={entry}
         map={<BodyMap primary={musclesOf(entry)} secondary={helpersOf(entry)} focus={angleOf(entry)} label={t('muscles.mapLabel', { muscles: labels(musclesOf(entry)) })} />}

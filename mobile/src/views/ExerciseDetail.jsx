@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import AddToWorkout from '../components/AddToWorkout.jsx';
 import Alternatives from '../components/Alternatives.jsx';
 import BodyMap from '../components/BodyMap.jsx';
-import ExercisePhotos from '../components/ExercisePhotos.jsx';
+import ExercisePicture from '../components/ExercisePicture.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
 import Ladder from '../components/Ladder.jsx';
@@ -11,9 +11,7 @@ import LineChart from '../components/LineChart.jsx';
 import { formatDate } from '../lib/dates.js';
 import { safeVideo } from '../lib/links.js';
 import { entryFor } from '../lib/catalogue.js';
-import { pictureFor } from '../lib/movePicture.js';
-import MovePicture from '../components/MovePicture.jsx';
-import OwnMedia from '../components/OwnMedia.jsx';
+import { exercisePicture } from '../lib/movePicture.js';
 import OwnMediaEditor from '../components/OwnMediaEditor.jsx';
 import { hasFiles } from '../lib/exerciseMedia.js';
 import { useMediaFiles } from '../store/exerciseMedia.js';
@@ -50,24 +48,17 @@ export default function ExerciseDetail() {
     .filter((r) => r.x);
   const photo = ex && catalogue ? entryFor(ex.name, content.training, catalogue.byId) : null;
   const target = targetFor(ex.name, plan, photo);
-  // No catalogue photo: the move's own photo (content/move_photos.py), if any.
-  const drawn = ex && !photo ? pictureFor(ex.name, content.training, catalogue?.byId) : null;
   const video = inPlan.map((r) => safeVideo(r.x.video)).find(Boolean);
 
   const here = Boolean(ex.media) && hasFiles(ex.media, files);
-  const stock = photo ? (
-    <>
-      <ExercisePhotos entry={photo} />
-      {photo.name.toLowerCase() !== ex.name.toLowerCase() ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>Photos show {photo.name}, the closest match.</p> : null}
-    </>
-  ) : drawn ? <div style={{ margin: '0 0 12px' }}><MovePicture picture={drawn} /></div> : null;
+  const picture = exercisePicture({ name: ex.name, entry: photo, media: here ? ex.media : null, training: content.training });
 
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>{ex.name}</h1>
       <p className="page-sub">{ex.muscle_group}{ex.equipment ? ` · ${ex.equipment}` : ''}</p>
-      {here ? <OwnMedia media={ex.media} name={ex.name} fallback={stock} /> : stock}
+      <ExercisePicture picture={picture} name={ex.name} />
       {ex.custom || ex.media ? <OwnMediaEditor key={ex.id} ex={ex} missing={read && Boolean(ex.media) && !here} /> : null}
       <ExerciseTabs
         entry={photo}

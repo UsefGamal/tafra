@@ -211,7 +211,7 @@ export default function FollowAlong() {
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
-        {pic ? <MovePicture key={step.name} picture={pic} /> : null}
+        {pic ? <MovePicture key={step.name} picture={pic} name={step.name} /> : null}
         <div className="follow-name">{step.name}</div>
         {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
         {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}

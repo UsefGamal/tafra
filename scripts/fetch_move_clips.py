@@ -3,16 +3,17 @@
     python scripts/fetch_move_clips.py mobile/public/move-clips
 
 For each clip: downloads the small Pexels video, cuts its few seconds at
-10 frames a second, sets each frame in the app's 3:2 frame (a tall video
+15 frames a second, sets each frame in the app's 3:2 frame (a tall video
 sits on a blurred, darker copy of itself) and writes:
 
-    <out>/<key>.webp     the loop (forward, then back), 480x320
+    <out>/<key>.webm     the loop (forward, then back), 600x400, VP9, no sound
     <out>/<key>-s.webp   one still frame, for Reduce motion
     <out>/<key>-t.webp   a 112 px thumbnail for list rows
     <out>/NOTICE.txt     where the clips come from
 
 Needs Pillow and ffmpeg (on PATH, or the imageio-ffmpeg package). The output
-is gitignored; the APK build runs this and skips clips already made.
+is gitignored; the APK build runs this and skips clips already made. It fails
+when a clip or the whole set is too big (check-apk.sh checks the same limits).
 """
 
 import shutil
@@ -27,8 +28,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from content.move_clips import MOVE_CLIPS, VIDEO  # noqa: E402
 
-W, H = 480, 320
-FPS = 10
+W, H = 600, 400
+FPS = 15
+CRF = 38  # VP9 quality: higher is smaller
+MAX_CLIP_KB = 250
+MAX_ALL_MB = 12
 THUMB_WIDTH = 112
 
 
@@ -77,6 +81,30 @@ def _frame(im):
     return out
 
 
+def _encode(frames, dest: Path, ffmpeg: str) -> None:
+    """Frames to a silent VP9 WebM; written aside first, so a stopped run
+    never leaves half a clip that the next run would skip."""
+    part = dest.with_suffix(".part")
+    subprocess.run(
+        [ffmpeg, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+         "-an", "-c:v", "libvpx-vp9", "-crf", str(CRF), "-b:v", "0", "-pix_fmt", "yuv420p",
+         "-row-mt", "1", "-deadline", "good", "-cpu-used", "2", "-f", "webm", str(part)],
+        input=b"".join(f.tobytes() for f in frames),
+        check=True,
+    )
+    part.replace(dest)
+
+
+def too_big(out: Path) -> list[str]:
+    """What is over the size limits, in words; empty when all is well."""
+    clips = sorted(out.glob("*.webm"))
+    over = [f"{p.name} is {p.stat().st_size // 1024} KB, over {MAX_CLIP_KB} KB" for p in clips if p.stat().st_size > MAX_CLIP_KB * 1024]
+    total = sum(p.stat().st_size for p in clips)
+    if total > MAX_ALL_MB * 1024 * 1024:
+        over.append(f"the clips are {total / 1024 / 1024:.1f} MB in all, over {MAX_ALL_MB} MB")
+    return over
+
+
 def make(clip, out: Path, ffmpeg: str, work: Path) -> None:
     from PIL import Image
 
@@ -95,8 +123,7 @@ def make(clip, out: Path, ffmpeg: str, work: Path) -> None:
     if len(frames) < 4:
         raise SystemExit(f"{key}: only {len(frames)} frames")
     loop = frames + frames[-2:0:-1]  # forward, then back: no jump when it starts again
-    loop[0].save(out / f"{key}.webp", save_all=True, append_images=loop[1:],
-                 duration=1000 // FPS, loop=0, quality=55, method=4)
+    _encode(loop, out / f"{key}.webm", ffmpeg)
     still = frames[len(frames) * 2 // 3]
     still.save(out / f"{key}-s.webp", quality=70, method=4)
     still.resize((THUMB_WIDTH, THUMB_WIDTH * H // W), Image.LANCZOS).save(out / f"{key}-t.webp", quality=70)
@@ -105,7 +132,7 @@ def make(clip, out: Path, ffmpeg: str, work: Path) -> None:
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "move-clips")
     out.mkdir(parents=True, exist_ok=True)
-    todo = [c for c in MOVE_CLIPS if not all((out / f"{c[0]}{s}.webp").is_file() for s in ("", "-s", "-t"))]
+    todo = [c for c in MOVE_CLIPS if not all((out / f"{c[0]}{s}").is_file() for s in (".webm", "-s.webp", "-t.webp"))]
     if todo:
         ffmpeg = _ffmpeg()
         with tempfile.TemporaryDirectory() as tmp:
@@ -114,7 +141,10 @@ def main() -> None:
     notice = ["Move clips from Pexels (https://www.pexels.com/license/): free to use, no credit needed.", ""]
     notice += [f"{c[0]}: video {c[1]} by {c[3]}, {c[4]}" for c in MOVE_CLIPS]
     (out / "NOTICE.txt").write_text("\n".join(notice) + "\n")
-    size = sum(p.stat().st_size for p in out.glob("*.webp"))
+    over = too_big(out)
+    if over:
+        raise SystemExit("Move clips too big: " + "; ".join(over))
+    size = sum(p.stat().st_size for p in out.glob("*.web[mp]"))
     print(f"Wrote {len(todo)} of {len(MOVE_CLIPS)} clips to {out} ({size // 1024} KB in all)")
 
 
