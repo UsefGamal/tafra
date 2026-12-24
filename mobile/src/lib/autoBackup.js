@@ -102,10 +102,10 @@ export function backupHealthy(state, now = Date.now()) {
   return Boolean(state?.on && !state.last_error && state.last_checked_at && now - state.last_checked_at < STALE_DAYS * 86400000);
 }
 
-/** The backup's text: the manual export's content on one line. Photos
+/** The backup's text, the same as the manual export. Photos
  * are files and are never part of it. */
 export function backupText(data, now = new Date()) {
-  return toDataFile(data, now, { compact: true });
+  return toDataFile(data, now);
 }
 
 /** Does this text restore to the same data? Counts and the data check

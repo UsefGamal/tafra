@@ -5,11 +5,20 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.184',
+    version: '1.1.185',
     items: [
       { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
       { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
       { icon: 'dumbbell', text: 'Muscle names match everywhere: Upper back, Traps, Inner thighs, Outer thighs.' },
+    ],
+  },
+  {
+    version: '1.1.184',
+    items: [
+      { icon: 'check', text: 'Two workouts of your own with the same name both stay when you switch plan.' },
+      { icon: 'check', text: 'Switching plans back and forth no longer fills "Your plans" with copies.' },
+      { icon: 'dumbbell', text: 'Old workouts brought in from another app no longer fill in a heavy weight after a long break.' },
+      { icon: 'check', text: 'Backup files are smaller, and bigger ones can be restored.' },
     ],
   },
   {

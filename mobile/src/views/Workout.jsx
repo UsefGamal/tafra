@@ -32,7 +32,7 @@ import { activePlan, planRule } from '../lib/plan.js';
 import { backupFor } from '../lib/backup.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
 import { gearStep, gymList, isMachine, setStack, snapTarget, snapToStack, stackFor, stackMove, stackStep, stackSummary } from '../lib/gyms.js';
-import { bodyweightFor, fixedStep, holdRange, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
+import { bodyweightFor, fixedStep, holdRange, notFirstTime, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -290,7 +290,7 @@ export default function Workout() {
   // Triple progression's extra set (3×12 -> 4×8) is in today's plan, so
   // nobody has to tap Add set; not in a recovery week or the session back.
   const tripleOn = Boolean(planDay && !recovery && !back && !active?.comeback && !active?.easy);
-  const setDay = tripleOn ? withTripleSets(planDay, data, active?.id) : planDay;
+  const setDay = tripleOn ? withTripleSets(planDay, data, today, active?.id) : planDay;
   // Today's changes (extra sets, skips, swaps) live on the workout, not the plan.
   const day = setDay && active ? applyTweaks(setDay, active.tweaks) : setDay;
 
@@ -401,7 +401,7 @@ export default function Workout() {
   const target = useMemo(() => {
     if (!active || !ex || !exRow) return null;
     if (recovery) return null; // same loads as last time: no progression in a recovery week
-    const history = D.exerciseHistory(data, exRow.id).filter((h) => h.workoutId !== active.id);
+    const history = D.progressionHistory(data, exRow.id, active.log_date, active.id);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     // On a machine with its weights saved, the advice moves along its stack (snapTarget).
     const lastTop = Math.max(0, ...(sessions[0] || []).map((st) => st.weight_kg || 0));
@@ -409,8 +409,8 @@ export default function Workout() {
     // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
     // Pyramid sets: each set against its own reps; a first time reads set 1's.
-    const plain = (isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
-      || progressionTarget(exForSet(ex, 0).reps, ex.plan_sets ?? ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
+    const plain = notFirstTime((isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
+      || progressionTarget(exForSet(ex, 0).reps, ex.plan_sets ?? ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule }), !sessions.length && D.lastSets(data, exRow.id, active.id).length > 0);
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
