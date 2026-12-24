@@ -95,7 +95,7 @@ function ThisWeek({ data, today, good }) {
               </div>
             ))}
           </div>
-          {weeks.length > 1 ? null : <p className="muted small">{t('body.oneWeek')}</p>}
+          {weeks.length < 2 ? <p className="muted small">{t('body.oneWeek')}</p> : null}
           {weeks.some((w) => w.thin) ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t('body.thinNote', { n: THIN_WEEK })}</p> : null}
         </Sheet>
       ) : null}
