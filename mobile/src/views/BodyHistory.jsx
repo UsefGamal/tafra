@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 import LineChart from '../components/LineChart.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
 import { MEASURES } from '../lib/bodyStats.js';
-import { formatDate } from '../lib/dates.js';
+import { formatDate, longDate, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { useToday } from '../store/today.js';
 import { useData } from '../store/useData.js';
@@ -25,7 +25,7 @@ function Measurements({ data, onLog }) {
           <section key={k} className="card">
             <div className="row between"><strong>{t(`body.name.${k}`)}</strong><strong className="wavg-kg">{t('body.cm', { cm: now })}</strong></div>
             <div className="muted small">
-              {logs.length > 1 ? t('body.since', { diff: `${diff > 0 ? '+' : ''}${diff}`, date: formatDate(logs[0].log_date) }) : t('body.onlyOne', { date: formatDate(logs[0].log_date) })}
+              {logs.length > 1 ? t('body.since', { diff: `${diff > 0 ? '+' : ''}${diff}`, date: dayText(logs[0].log_date) }) : t('body.onlyOne', { date: dayText(logs[0].log_date) })}
             </div>
             {logs.length > 1 ? <LineChart points={logs.map((b) => ({ date: b.log_date, value: b[k] }))} unit="cm" label={t(`body.name.${k}`)} summary={t('body.nTimes', { n: logs.length })} /> : null}
           </section>
@@ -37,6 +37,9 @@ function Measurements({ data, onLog }) {
 
 /** Stats > Body > Weigh-in history: every weigh-in, newest first; tap one
  * to change or delete it (UX-23). */
+/** The day, with its year when it isn't this year's. */
+const dayText = (iso) => (iso.slice(0, 4) === todayISO().slice(0, 4) ? formatDate(iso) : longDate(iso));
+
 function WeighIns({ data, onEdit }) {
   if (!data.body_logs.length) return <EmptyState art="history" title={t('body.histEmptyTitle')} note={t('body.histEmpty')} />;
   return (
@@ -49,7 +52,7 @@ function WeighIns({ data, onEdit }) {
               <div><span className="sr-only">{t('body.edit')} </span>{t('wchart.kg', { kg: b.weight_kg })}</div>
               {cms.length ? <div className="meta">{cms.join(' · ')} cm</div> : null}
             </div>
-            <span className="meta">{formatDate(b.log_date)}</span>
+            <span className="meta">{dayText(b.log_date)}</span>
             <Icon name="chev" className="icon chev" />
           </button>
         );

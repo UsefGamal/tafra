@@ -7,6 +7,7 @@
 
 import { e1rm, isLoadSet } from './data.js';
 import { addDays } from './dates.js';
+import { firstLogged } from './weighIns.js';
 
 export const LEVELS = ['starting', 'novice', 'intermediate', 'advanced', 'elite'];
 export const WINDOW_DAYS = 84;
@@ -52,7 +53,7 @@ export function strengthLevel(data, ex, today) {
   if (!lift || !STANDARDS[sex] || data?.safety?.hide_weight) return null;
   const weighed = (data.body_logs || []).filter((b) => b.weight_kg > 0);
   if (!weighed.length) return null;
-  const bw = Math.max(weighed[0].weight_kg, weighed[weighed.length - 1].weight_kg);
+  const bw = Math.max(firstLogged(weighed).weight_kg, weighed[weighed.length - 1].weight_kg);
   const from = addDays(today, -WINDOW_DAYS);
   let best = 0;
   for (const w of data.workouts || []) {

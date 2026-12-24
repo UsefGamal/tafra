@@ -68,7 +68,8 @@ function Pick({ back, onRemove, onClose }) {
   const [picked, setPicked] = useState({}); // names they sent to an exercise, by lower-case name
   const [reading, setReading] = useState(null); // percent of a big file read
   const job = useRef(null);
-  useEffect(() => () => job.current?.stop(), []); // the sheet closed while reading
+  const gone = useRef(false);
+  useEffect(() => { gone.current = false; return () => { gone.current = true; job.current?.stop(); }; }, []); // the sheet closed while reading
   const [view, setView] = useState('preview'); // or 'names'
   const planned = useMemo(() => (found ? plan(data, found.parsed, picked) : null), [data, found, picked]);
 
@@ -95,6 +96,7 @@ function Pick({ back, onRemove, onClose }) {
     setView('preview');
     try {
       if (isAppleFile(new Uint8Array(await f.slice(0, 64).arrayBuffer()))) {
+        if (gone.current) return;
         setReading(0);
         job.current = readApple(f, { today: todayISO(), onPart: (part) => setReading(Math.floor(part * 100)) });
         try {

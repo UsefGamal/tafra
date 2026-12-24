@@ -47,6 +47,8 @@ const openImport = async (p) => { await p.getByRole('button', { name: new RegExp
 const pickImport = (p, text) => p.locator('input[type=file][data-import]').setInputFiles({ name: 'export.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
 const FITNOTES_CSV = ['Date,Exercise,Category,Weight (kgs),Reps,Distance,Distance Unit,Time', '2024-03-05,Flat Barbell Bench Press,Chest,60,8,,,', '2024-03-05,Barbell Squat,Legs,100,5,,,', '2024-03-05,Incline Hammer Strength Chest Press Machine,Chest,40,10,,,', '2024-03-05,Treadmill,Cardio,,,3.2,km,0:20:00', '2024-03-07,Plank,Abs,0,,,,0:01:30'].join('\n');
 const openNames = async (p) => { await openImport(p); await pickImport(p, FITNOTES_CSV); await p.getByRole('button', { name: 'Check 3 exercise names' }).click(); };
+// A weigh-in a month from 2018 to 2024, as an Apple Health import leaves them.
+const oldWeights = (d) => ({ ...d, body_logs: [...Array.from({ length: 80 }, (_, i) => ({ id: 9000 + i, log_date: `${2018 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}-05`, weight_kg: 95 - i / 10, import_fields: { 'apple-1766563200000': { weight_kg: 95 - i / 10 } } })), ...d.body_logs] });
 const APPLE_ZIP = { name: 'export.zip', mimeType: 'application/zip', buffer: readFileSync(new URL('./fixtures/apple-export.zip', import.meta.url)) };
 const pickApple = async (p) => { await openImport(p); await p.locator('input[type=file][data-import]').setInputFiles(APPLE_ZIP); await p.getByRole('button', { name: en['import.addAll'] }).waitFor(); };
 const importedBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9700, log_date: '2024-03-05', workout_type: 'gym', notes: 'Push', session_key: null, started_at: null, finished_at: null, imported: true, import_id: `strong-${NOW.getTime() - 86400000}`, sets: [{ id: 97001, exercise_id: d.exercises[0].id, set_number: 1, reps: 8, weight_kg: 60, rpe: null }], checklist_items: [] }] });
@@ -586,6 +588,8 @@ export const STATES = [
     },
   },
   { name: 'routine: padel player, plan', route: '/plan', data: onRoutine('padel-2') },
+  { name: 'stats: weight over years', route: '/stats?tab=body', data: oldWeights, act: (p) => p.getByRole('button', { name: en['wchart.all'], exact: true }).first().click(), check: (p) => p.locator('.weight-chart text', { hasText: '2020' }).waitFor() },
+  { name: 'stats: weigh-ins from years ago', route: '/stats/body/weigh-ins', data: oldWeights, act: (p) => p.locator('.list-row').last().scrollIntoViewIfNeeded(), check: (p) => p.getByText('5 Jan 2018').waitFor() },
   { name: 'stats: weigh-in history', route: '/stats/body/weigh-ins' },
   { name: 'stats: quests off, no badges tab', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings.modules, quests: false } } }) },
   { name: 'undo: weigh-in deleted', route: '/stats/body/weigh-ins', act: async (p) => { await p.locator('.list-row').first().click(); await btnNamed(p, en['weighIn.delete']).click(); await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.locator('.undo-toast').waitFor(); } },

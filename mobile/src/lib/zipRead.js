@@ -95,17 +95,21 @@ export async function* readBlob(blob, onRead = () => {}) {
   }
 }
 
+/** Bad packed data is a damaged file; anything else is one that can't be read
+ * any more (a Drive file that went away). */
+const failure = (err) => (err instanceof CsvError ? err : err instanceof TypeError ? new CsvError('broken') : err);
+
 async function* inflate(packed, onRead) {
   const stream = new DecompressionStream('deflate-raw');
   const writer = stream.writable.getWriter();
   const reader = stream.readable.getReader();
-  let failed = false;
+  let failed = null;
   // Fed by hand, one piece at a time, so a file that unpacks to far more
   // than its size never piles up.
   (async () => {
     for await (const piece of readBlob(packed, onRead)) { await writer.ready; await writer.write(piece); }
     await writer.close();
-  })().catch(() => { failed = true; });
+  })().catch((err) => { failed = err; writer.abort(err).catch(() => {}); });
   try {
     for (;;) {
       const { value, done } = await reader.read();
@@ -113,9 +117,9 @@ async function* inflate(packed, onRead) {
       yield value;
     }
   } catch (err) {
-    throw err instanceof CsvError ? err : new CsvError('broken');
+    throw failure(failed || err);
   } finally {
     reader.cancel().catch(() => {});
   }
-  if (failed) throw new CsvError('broken');
+  if (failed) throw failure(failed);
 }

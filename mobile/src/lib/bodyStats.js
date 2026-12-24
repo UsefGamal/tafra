@@ -2,6 +2,7 @@
 // weekly averages. Pure, tested in bodyStats.test.js.
 import { addDays, daysBetween } from './dates.js';
 import { trendSeries } from './progress.js';
+import { firstLogged } from './weighIns.js';
 import { weekStart } from './dates.js';
 
 /** Days shown for each range of the chart. */
@@ -76,7 +77,8 @@ export function weeklyAverages(logs, today, data, n = 6) {
 /**
  * Where the date labels go under a chart from `from` to `to`: each Monday
  * a week apart counting back from `to` for a month or less, the first of
- * each month for longer. [{ date, kind: 'week' | 'month' }]
+ * each month for longer, every third month past a year, and past three years
+ * the start of a year. [{ date, kind: 'week' | 'month' | 'year' }]
  */
 export function dateTicks(from, to) {
   if (!from || !to || from > to) return [];
@@ -85,13 +87,15 @@ export function dateTicks(from, to) {
     for (let d = to; d >= from; d = addDays(d, -7)) out.unshift({ date: d, kind: 'week' });
     return out;
   }
+  const days = daysBetween(from, to);
+  const step = days <= 400 ? 1 : days <= 1100 ? 3 : 12 * Math.ceil(days / 2920);
   let [y, m] = from.split('-').map(Number);
   for (;;) {
     m += 1;
     if (m > 12) { m = 1; y += 1; }
     const d = `${y}-${String(m).padStart(2, '0')}-01`;
     if (d > to) break;
-    out.push({ date: d, kind: 'month' });
+    if (((step > 12 ? y * 12 : 0) + m - 1) % step === 0) out.push({ date: d, kind: step > 1 && m === 1 ? 'year' : 'month' });
   }
   return out;
 }
@@ -105,11 +109,11 @@ export function dateTicks(from, to) {
  * goal range. `goal` is { low, high } or null.
  * @param {import('../types').BodyLog[]} logs */
 export function weightSummary(logs, goal = null) {
-  const first = logs[0] || null;
+  const first = firstLogged(logs);
   const last = logs.length ? logs[logs.length - 1] : null;
   const current = last ? last.weight_kg : null;
   const start = first ? first.weight_kg : null;
-  const change = last && logs.length > 1 ? Math.round((current - start) * 10) / 10 : null;
+  const change = last && first !== last ? Math.round((current - start) * 10) / 10 : null;
   let toGoal = null;
   if (current != null && goal && goal.low != null && goal.high != null) {
     toGoal = current > goal.high ? current - goal.high : current < goal.low ? goal.low - current : 0;

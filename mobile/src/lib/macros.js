@@ -23,6 +23,7 @@ import { deficitShare, ramadanActive } from './ramadan.js';
 import { NURSING_KCAL, capProtein, gateOn, isMinorNow, safeMode } from './safety.js';
 import { reverseStatus } from './maintenance.js';
 import { adjustTotal } from './targetCheck.js';
+import { firstLogged } from './weighIns.js';
 
 export const ACTIVITY = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
 const KCAL_PER_KG_FAT = 7700;
@@ -240,7 +241,7 @@ export function macroTargets(data, nutrition, today) {
   const p = profileOf(data);
   const logs = data.body_logs;
   const current = logs.length ? logs[logs.length - 1].weight_kg : null;
-  const start = p.start_weight_kg || (logs.length ? logs[0].weight_kg : null);
+  const start = p.start_weight_kg || (firstLogged(logs)?.weight_kg ?? null);
   const weight = current ?? start;
   const age = p.date_of_birth ? daysBetween(p.date_of_birth, today) / 365.25 : NaN;
   if (weight == null || !p.height_cm || !p.gender || !(age >= 10 && age <= 100)) {

@@ -47,6 +47,9 @@ test('dateTicks: weekly for a month, month starts for longer', () => {
   assert.deepEqual(dateTicks('2026-08-21', TODAY).map((x) => x.date), ['2026-09-01', '2026-10-01', '2026-11-01']);
   assert.deepEqual(dateTicks('2026-12-20', '2027-02-10').map((x) => x.date), ['2027-01-01', '2027-02-01']);
   assert.deepEqual(dateTicks(TODAY, '2026-11-01'), []);
+  assert.deepEqual(dateTicks('2024-11-10', '2026-02-10').map((x) => [x.date, x.kind]), [['2025-01-01', 'year'], ['2025-04-01', 'month'], ['2025-07-01', 'month'], ['2025-10-01', 'month'], ['2026-01-01', 'year']]);
+  assert.equal(dateTicks('2018-05-01', TODAY).length, 4);
+  assert.ok(dateTicks('1990-05-01', TODAY).length <= 9);
 });
 
 test('weightSummary: current, start, change and kg to the goal range', () => {

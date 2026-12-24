@@ -7,6 +7,7 @@
 import { newBadges, recordBadges } from './achievements.js';
 import { CSV_MAX_NAME, guessGroup } from './csv.js';
 import { nextId, nextWorkoutId } from './data.js';
+import { AEROBIC_TYPES } from './guidedSessions.js';
 
 /** The most the data may hold after an import, in characters of JSON. The
  * phone's web storage takes 5,242,880 and keeps the old copy past that, so
@@ -83,13 +84,14 @@ function sameNumbers(a, b) {
 }
 
 /** The sessions without sets (cardio, yoga, sport) of the file to add, each
- * by the read one. One is here when that day has one of its type with the
+ * by the read one. One is here when that day has one of its kind with the
  * same name and length, or one from elsewhere within two minutes of it. With
  * `daily`, a day's session that has grown since adds only what is new. One
  * changed here since is left alone. */
 function sessionsNew(data, workouts, { key, daily }) {
   const days = new Map();
-  const dayOf = (type, date) => `${type}|${date}`;
+  // The app logs a ride as sport and a guided skip as rope; elsewhere it's cardio.
+  const dayOf = (type, date) => `${AEROBIC_TYPES.includes(type) ? 'aerobic' : type}|${date}`;
   for (const w of data.workouts) {
     const k = dayOf(w.workout_type, w.log_date);
     if (w.workout_type && w.workout_type !== 'gym') days.set(k, [...(days.get(k) || []), w]);
@@ -134,13 +136,14 @@ function sessionsNew(data, workouts, { key, daily }) {
 
 const BODY_FIELDS = ['weight_kg', 'waist_cm'];
 
-/** The read days of weight and waist, with only what that day lacks here. */
+/** The read days of weight and waist, with only what that day lacks here. A
+ * waist alone is left out: every day of the body log has a weight. */
 function bodyNew(data, body) {
   const here = new Map(data.body_logs.map((b) => [b.log_date, b]));
   return (body || []).flatMap(({ date, ...values }) => {
     const row = here.get(date);
     const left = BODY_FIELDS.filter((k) => values[k] != null && row?.[k] == null);
-    return left.length ? [{ date, ...Object.fromEntries(left.map((k) => [k, values[k]])) }] : [];
+    return left.length && (row?.weight_kg > 0 || values.weight_kg != null) ? [{ date, ...Object.fromEntries(left.map((k) => [k, values[k]])) }] : [];
   });
 }
 
@@ -164,7 +167,7 @@ function removeBody(rows, importId) {
     if (!row.import_fields || !Object.hasOwn(row.import_fields, importId)) return [row];
     const { [importId]: mine, ...others } = row.import_fields;
     const { import_fields: _f, ...out } = row;
-    for (const [k, v] of Object.entries(mine)) if (out[k] === v) out[k] = null;
+    for (const [k, v] of Object.entries(mine || {})) if (out[k] === v) out[k] = null;
     if (Object.keys(others).length) return [{ ...out, import_fields: others }];
     return Object.entries(out).some(([k, v]) => k !== 'id' && k !== 'log_date' && v != null && v !== '') ? [out] : [];
   });
@@ -180,9 +183,11 @@ function removeBody(rows, importId) {
  * @param {{ maxChars?: number }} [opts] */
 export function previewImport(data, parsed, { maxChars = MAX_DATA_CHARS } = {}) {
   const fresh = notHereYet(data, parsed);
-  const body = bodyNew(data, parsed.body);
-  // Each day of weight takes about 120 characters.
-  const workouts = newestThatFit(data, fresh, maxChars - body.length * 120);
+  // Days of weight are small (150 characters at most) and go in first.
+  const days = bodyNew(data, parsed.body);
+  const fits = Math.max(0, Math.floor((maxChars - JSON.stringify(data).length - 5000) / 150));
+  const body = days.slice(Math.max(0, days.length - fits));
+  const workouts = newestThatFit(data, fresh, maxChars - body.length * 150);
   const dates = [...workouts, ...body].map((w) => w.date).sort();
   const known = new Set(data.exercises.map((e) => lower(e.name)));
   // Names that differ only in case are one exercise, called as first seen.
@@ -197,7 +202,7 @@ export function previewImport(data, parsed, { maxChars = MAX_DATA_CHARS } = {}) 
     body,
     from: dates[0] || null,
     to: dates[dates.length - 1] || null,
-    tooMany: fresh.length - workouts.length,
+    tooMany: fresh.length - workouts.length + days.length - body.length,
   };
 }
 

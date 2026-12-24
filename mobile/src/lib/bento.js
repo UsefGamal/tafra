@@ -4,6 +4,7 @@ import { bodyAmount, bodyMeasure, isWorkSet } from './data.js';
 import { addDays, weekStart } from './dates.js';
 import { weekStreaks } from './insights.js';
 import { setSides } from './setPlan.js';
+import { firstLogged } from './weighIns.js';
 
 /** Nights a sleep average needs before it shows (as the Sunday wrap-up). */
 const MIN_NIGHTS = 3;
@@ -77,7 +78,8 @@ export function bento(data, today, { weightOn = true } = {}) {
     // Since the first weigh-in ever, when that is older than the 30 days (else it says the same).
     const all = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
-    if (all.length >= 2 && all[0].log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - all[0].weight_kg) * 10) / 10;
+    const first = firstLogged(all);
+    if (all.length >= 2 && first.log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - first.weight_kg) * 10) / 10;
     const logs = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date >= from30 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
     if (logs.length >= 2) weight = Math.round((logs[logs.length - 1].weight_kg - logs[0].weight_kg) * 10) / 10;

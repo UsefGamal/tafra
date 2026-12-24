@@ -553,6 +553,8 @@ export function logBody(data, entry) {
   const others = data.body_logs.filter((b) => b.log_date !== entry.log_date);
   const existing = data.body_logs.find((b) => b.log_date === entry.log_date);
   const row = { waist_cm: null, notes: null, sleep_hours: null, chest_cm: null, arm_cm: null, hips_cm: null, thigh_cm: null, ...existing, ...entry, id: existing ? existing.id : nextId(data.body_logs) };
+  // What the person saves is theirs: taking out an import leaves it.
+  if (row.import_fields) row.import_fields = Object.fromEntries(Object.entries(row.import_fields).map(([k, f]) => [k, Object.fromEntries(Object.entries(f || {}).filter(([field]) => entry[field] == null))]));
   const body_logs = [...others, row].sort((a, b) => (a.log_date < b.log_date ? -1 : 1));
   return { ...data, body_logs };
 }

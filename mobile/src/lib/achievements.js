@@ -5,6 +5,7 @@
 import { GROUPS, totalVolume, weekStreaks } from './insights.js';
 import { e1rm, isLoadSet, isWorkSet } from './data.js';
 import { weekStart } from './dates.js';
+import { firstLogged } from './weighIns.js';
 import { goalDirection } from './macros.js';
 import { celebratesWeightLoss, rewardsWeightLoss } from './safety.js';
 
@@ -89,7 +90,7 @@ const LIFTS = {
 export function liftRatios(data) {
   const out = { bench: 0, squat: 0, deadlift: 0 };
   const weighed = data.body_logs.filter((b) => b.weight_kg > 0);
-  const bw = weighed.length ? Math.max(weighed[0].weight_kg, weighed[weighed.length - 1].weight_kg) : null;
+  const bw = weighed.length ? Math.max(firstLogged(weighed).weight_kg, weighed[weighed.length - 1].weight_kg) : null;
   if (!bw) return out;
   const names = new Map(data.exercises.map((e) => [e.id, e.name]));
   for (const w of data.workouts) {
@@ -107,7 +108,7 @@ export function liftRatios(data) {
 function drop(logs, field) {
   const rows = logs.filter((b) => b[field] != null);
   if (rows.length < 2) return 0;
-  return Math.max(0, Math.round((rows[0][field] - rows[rows.length - 1][field]) * 10) / 10);
+  return Math.max(0, Math.round((firstLogged(rows, field)[field] - rows[rows.length - 1][field]) * 10) / 10);
 }
 
 /** Weeks (by the person's week start) in which every meal slot was ticked on

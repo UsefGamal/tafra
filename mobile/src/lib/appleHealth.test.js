@@ -148,3 +148,11 @@ test('known by its first bytes', () => {
   assert.equal(isAppleFile(b(DTD.slice(0, 64))), true);
   assert.equal(isAppleFile(b('Date,Exercise,Category')), false);
 });
+
+test('a file that goes away while it is read ends with an error', async () => {
+  const whole = zip([['a/export.xml', FULL + ' '.repeat(100), {}]]);
+  let reads = 0;
+  const lost = { size: whole.size, slice: (...a) => { const part = whole.slice(...a); return { size: part.size, arrayBuffer: () => part.arrayBuffer(), slice: () => ({ arrayBuffer: () => { reads += 1; return Promise.reject(new Error('NotReadableError')); } }) }; } };
+  await assert.rejects(readAppleHealth(/** @type {any} */ (lost), { today }), /NotReadable/);
+  assert.equal(reads, 1);
+});
