@@ -11,11 +11,11 @@ import { create } from 'zustand';
 import { t } from '../lib/i18n.js';
 import { chainAdjusted, shadeAdjust, shadePhoto, shadeLogsToAdd, syncFromShade, timerToRestore, timerToSave } from '../lib/restTimer.js';
 import { addSet } from '../lib/data.js';
-import { trainingSettings } from '../lib/training.js';
+import { endAfterSet, trainingSettings } from '../lib/training.js';
 import { recordError } from './errors.js';
 import { feedback } from './feedback.js';
 import { isNative, RestTimer } from './native.js';
-import { useData } from './useData.js';
+import { saveNow, useData } from './useData.js';
 
 let asked = false;
 const KEY = 'fitness-os-rest-timer';
@@ -110,22 +110,30 @@ async function checkShade() {
   }
 }
 
-/** Add the sets logged with "Log set & rest" in the shade (each once), and
- * drop them from what the shade can still log. The shade has already
+const taken = new Set(); // shade logs handled since the app opened, so one still waiting for its save isn't added again
+
+/** Add the sets logged with "Log set & rest" in the shade (each once). The
+ * shade keeps them until the file on the phone has them, so a killed app or
+ * a failed save loses none; a set already there is skipped by its number.
+ * Then drop them from what the shade can still log. The shade has already
  * started the rest after them; sync() then picks that up. */
 async function takeShadeLogs() {
-  if (!useData.getState().ready) return; // still loading: they wait in the shade
+  const { ready, startError, loadError } = useData.getState();
+  if (!ready || startError || loadError) return; // still loading, or nothing can be saved: they wait in the shade
   let got;
   try {
-    got = await RestTimer.takeLogs();
+    got = await RestTimer.pendingLogs();
   } catch {
     return; // Older APK without the button.
   }
-  const adds = shadeLogsToAdd(useData.getState().data, got?.logs);
+  const waiting = Array.isArray(got?.logs) ? got.logs : [];
+  const adds = shadeLogsToAdd(useData.getState().data, waiting.filter((l) => !taken.has(l)));
+  for (const l of waiting) taken.add(l);
   if (adds.length) {
-    useData.getState().update((d) => adds.reduce((acc, a) => addSet(acc, a.workoutId, a), d));
+    useData.getState().update((d) => adds.reduce((acc, a) => endAfterSet(addSet(acc, a.workoutId, a), a.workoutId, a.doneAt), d));
     feedback('set');
   }
+  if (waiting.length) saveNow().then((ok) => ok && RestTimer.forgetLogs({ logs: waiting })).catch(() => {});
   const { logs } = useTimer.getState();
   if (!logs) return;
   const { data } = useData.getState();

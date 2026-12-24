@@ -73,13 +73,15 @@ export function cancelMirror() {
 }
 
 /** Coalesces bursts (tapping + on a stepper) into one write. `now`: write
- * at once (the app is going to the background and may be killed, TL-09). */
+ * at once (the app is going to the background and may be killed, TL-09),
+ * and resolve to whether the file has it. */
 export function writeMirror(data, now = false) {
-  if (!privateFs || held) return;
+  if (!privateFs || held) return Promise.resolve(false);
   pending = data;
   clearTimeout(timer);
-  if (now) flush();
-  else timer = setTimeout(flush, 300);
+  if (now) return flush();
+  timer = setTimeout(flush, 300);
+  return Promise.resolve(false);
 }
 
 // Writes run one at a time (audit DATA-1).
@@ -92,7 +94,7 @@ const writer = privateFs ? serialWriter(privateFs, PATH, (ok, ms, err) => {
 function flush() {
   const data = pending;
   pending = null;
-  if (!data || !writer) return Promise.resolve();
+  if (!data || !writer) return Promise.resolve(false);
   return writer.write(JSON.stringify(data));
 }
 
