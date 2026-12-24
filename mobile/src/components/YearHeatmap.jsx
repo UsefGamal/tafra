@@ -11,7 +11,7 @@ export default function YearHeatmap({ grid, onPick }) {
   const H = 7 * C + 16;
   const months = monthLabels(grid);
   return (
-    <div className="heatmap" ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }}>
+    <div className="heatmap" tabIndex={0} ref={(el) => { if (el) el.scrollLeft = el.scrollWidth; }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('aria.yearHeatmap')}>
         {months.map((m) => <text key={m.col} x={20 + m.col * C} y={9} fontSize="12" fill="var(--chart-label)">{m.label}</text>)}
         {['M', 'W', 'F'].map((l, i) => <text key={l} x={0} y={16 + (i * 2 + 1) * C + 9} fontSize="12" fill="var(--chart-label)">{l}</text>)}

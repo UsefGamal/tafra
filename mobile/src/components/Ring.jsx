@@ -10,7 +10,7 @@ export default function Ring({ value, size, stroke = 10, tone = 'accent', classN
     <svg className={`p-ring tone-${tone}${className ? ` ${className}` : ''}`} viewBox={`0 0 ${BOX} ${BOX}`} width={size} height={size} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       <circle cx="50" cy="50" r={r} strokeWidth={stroke} className="p-ring-track" />
       {part ? <circle cx="50" cy="50" r={r} strokeWidth={stroke} className="p-ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - part)} transform="rotate(-90 50 50)" /> : null}
-      {children ? <text x="50" y="57" textAnchor="middle" className="p-ring-t">{children}</text> : null}
+      {children != null ? <text x="50" y="57" textAnchor="middle" className="p-ring-t">{children}</text> : null}
     </svg>
   );
 }

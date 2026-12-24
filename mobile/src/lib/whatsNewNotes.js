@@ -5,10 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.199',
+    version: '1.1.200',
     items: [
       { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
       { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
+    ],
+  },
+  {
+    version: '1.1.199',
+    items: [
+      { icon: 'chart', text: 'Stats opens on your week, four numbers, four score rings and one chart. Tap any of them for the detail.' },
+      { icon: 'calendar', text: 'History, the fitness test, your recaps and the training calendar are under More.' },
+      { icon: 'scale', text: 'Stats > Body starts with your weight, three short tags and the chart. The "i" explains your pace.' },
+      { icon: 'steps', text: 'Steps, sleep and resting heart rate are three tiles. Tap one for its 30 days.' },
     ],
   },
   {

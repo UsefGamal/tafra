@@ -3,7 +3,7 @@
 // layout (homeLayout.js). Stored as settings.stats_tiles = { order, hidden };
 // old phones have none, so nothing needs upgrading. Pure; statsTiles.test.js.
 
-export const STATS_TILES = ['week', 'streak', 'best', 'sleep', 'weight'];
+export const STATS_TILES = ['streak', 'week', 'weight', 'sleep', 'best'];
 
 const clean = (list) => [...new Set((Array.isArray(list) ? list : []).filter((k) => STATS_TILES.includes(k)))];
 const own = (data) => data?.settings?.stats_tiles || {};
@@ -44,4 +44,11 @@ export function resetTiles(data) {
   const settings = { ...data.settings };
   delete settings.stats_tiles;
   return { ...data, settings };
+}
+
+/** The number tiles sit two in a row (the week card takes its own), so with
+ * an odd count the last one is wide and no hole is left. */
+export function wideTile(keys) {
+  const halves = keys.filter((k) => k !== 'streak');
+  return halves.length % 2 ? halves[halves.length - 1] : null;
 }

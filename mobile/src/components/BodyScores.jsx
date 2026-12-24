@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import Icon from './Icon.jsx';
+import InfoButton from './InfoButton.jsx';
+import Ring from './Ring.jsx';
 import Sheet from './Sheet.jsx';
 import { hm } from '../lib/activity.js';
 import { bodyScores, SCORE_KEYS } from '../lib/bodyScores.js';
@@ -99,6 +100,7 @@ function RankPart({ k, s, rank }) {
 }
 
 function ScoreSheet({ k, s, rank, showRanks = true, onClose }) {
+  const side = sideOf(k, s);
   const b = s.value != null ? s.basis || {} : {};
   let rows = [];
   if (b.kind === 'lifts') rows = b.parts.map((p) => ({ key: p.key, label: t('scores.part.lift', { lift: t(`scores.liftName.${p.key}`), ratio: p.ratio }), meta: t('scores.part.liftMeta'), pts: t('scores.now', { n: p.value }) }));
@@ -111,6 +113,7 @@ function ScoreSheet({ k, s, rank, showRanks = true, onClose }) {
         <strong>{t(`scores.${k}`)}</strong>
         <span className={s.value == null ? 'muted' : 'score-num'}>{s.value == null ? t('scores.notEnough') : <bdi>{t('scores.now', { n: s.value })}</bdi>}</span>
       </div>
+      {s.value == null ? null : <p className="muted small">{side ? <>{side}<br /></> : null}{metaOf(k, s)}</p>}
       {s.value == null ? <p className="muted small">{t('scores.notEnoughSheet', { do: t(`scores.do.${s.missing}`) })}</p> : null}
       {showRanks ? <RankPart k={k} s={s} rank={rank} /> : null}
       {rows.length ? (
@@ -160,26 +163,18 @@ export default function BodyScores({ data, today }) {
     <>
       <div className="section-head score-head">
         <h2 className="section-title">{t('scores.title')}</h2>
-        <span className="muted small">{t('scores.sub')}</span>
+        <InfoButton title={t('scores.title')}><p>{t('scores.info')}</p></InfoButton>
       </div>
-      <div className="list" data-scores="">
+      <div className="card score-rings" data-scores="">
         {SCORE_KEYS.map((k) => {
           const s = scores[k];
           const name = t(`scores.${k}`);
-          const side = sideOf(k, s);
-          const meta = metaOf(k, s);
+          const rank = ranks[k] ? `, ${t('rank.letter', { letter: ranks[k].letter })}` : '';
           return (
-            <button key={k} type="button" className="list-row score-row" data-score={k} onClick={() => setOpen(k)}>
-              <div className="grow">
-                <div className="score-line">
-                  <span>{name}</span>
-                  {s.value == null ? <span className="muted">{t('scores.notEnough')}</span> : <strong className="score-num"><bdi>{s.value}</bdi><span className="sr-only"> {t('scores.of100')}</span></strong>}
-                  {ranks[k] ? <><span className="score-rank" data-rank={ranks[k].letter} aria-hidden="true">· {ranks[k].letter}</span><span className="sr-only">{t('rank.letter', { letter: ranks[k].letter })}</span></> : null}
-                  {side ? <span className="muted small">{side}</span> : null}
-                </div>
-                <div className="meta">{meta}</div>
-              </div>
-              <Icon name="chev" className="icon chev" />
+            <button key={k} type="button" className="score-ring" data-score={k} onClick={() => setOpen(k)}>
+              <Ring value={(s.value ?? 0) / 100} size={58} stroke={11} tone={k === 'recovery' ? 'nile' : 'accent'}>{s.value ?? t('wavg.dash')}</Ring>
+              <span className="bento-label">{name}</span>
+              <span className="sr-only">{s.value == null ? t('scores.notEnough') : `${t('scores.of100', { n: s.value })}${rank}`}</span>
             </button>
           );
         })}

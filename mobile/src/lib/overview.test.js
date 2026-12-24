@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { addDays } from './dates.js';
-import { keptWhileCutting, weeklyDays } from './overview.js';
+import { keptHeadline, keptLines, keptWhileCutting, weeklyDays } from './overview.js';
 
 const TODAY = '2026-11-19'; // Thursday; this week started Sunday 15 Nov
 const base = { profile: { week_start: 'sun' }, program: { blocks: [] }, exercises: [{ id: 1, name: 'Bench' }, { id: 2, name: 'Squat' }, { id: 3, name: 'Curl' }], body_logs: [], goals: [{ direction: 'lose' }] };
@@ -48,4 +48,25 @@ test('keptWhileCutting is null for other goals or thin data', () => {
   assert.equal(keptWhileCutting({ ...base, body_logs, workouts, goals: [{ direction: 'gain' }] }, TODAY), null);
   assert.equal(keptWhileCutting({ ...base, body_logs, workouts: workouts.slice(1) }, TODAY), null);
   assert.equal(keptWhileCutting({ ...base, body_logs: body_logs.slice(1), workouts }, TODAY), null);
+});
+
+test('keptHeadline: up or down only when it wins, and never claims a loss', () => {
+  const h = (up, held, down, change = -2) => keptHeadline({ counts: { up, held, down }, weight: { change } });
+  assert.deepEqual(h(3, 0, 0), { outcome: 'up', losing: true });
+  assert.equal(h(1, 1, 0).outcome, 'up');
+  assert.equal(h(1, 1, 1).outcome, 'held');
+  assert.equal(h(1, 0, 1).outcome, 'held');
+  assert.equal(h(0, 1, 2).outcome, 'down');
+  assert.equal(h(3, 0, 0, 0.4).losing, false);
+});
+
+test('keptLines: both lines as % of their start, the lift ending at its own label', () => {
+  const pts = (...v) => v.map((pct, i) => ({ date: `2026-11-0${i + 1}`, pct }));
+  const kept = { weight: { points: [{ date: 'a', kg: 100 }, { date: 'b', kg: 95 }] }, lifts: [{ name: 'Curl', outcome: 'down', points: pts(0, 10, 8, 4) }, { name: 'Bench', outcome: 'up', points: pts(0, 1, 5, 9, 12) }] };
+  const l = keptLines(kept, 'up');
+  assert.equal(l.lift.name, 'Bench');
+  assert.equal(Math.round(l.weight[1].pct), -5);
+  const curl = keptLines(kept, 'held').lift; // nothing held: the most-trained lift
+  assert.equal(curl.name, 'Curl');
+  assert.deepEqual(curl.points.map((p) => Math.round(p.pct * 10) / 10), [0, -1.8]);
 });
