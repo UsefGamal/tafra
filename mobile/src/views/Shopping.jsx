@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import Fold from '../components/Fold.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
@@ -42,6 +44,10 @@ export default function Shopping() {
   const atHome = staples ? [] : split.atHome;
   const toBuy = split.groups;
   const checked = D.shoppingChecked(data, week);
+  // Groups already finished when the page opens are folded. One finished now
+  // stays put, so the rows never move under the thumb.
+  const [doneAtOpen] = useState(() => new Set(split.groups.filter((g) => g.items.every((i) => checked.has(i.key))).map((g) => g.name)));
+  const [opened, setOpened] = useState(null);
   const text = listText(toBuy, checked, t('shop.shareTitle', { from: formatDate(week), to: formatDate(addDays(week, 6)) }));
   const total = toBuy.reduce((n, g) => n + g.items.length, 0);
   const got = toBuy.reduce((n, g) => n + g.items.filter((i) => checked.has(i.key)).length, 0);
@@ -49,7 +55,7 @@ export default function Shopping() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>{t('shop.title')}</h1>
+      <div className="row info-head"><h1 className="page-title">{t('shop.title')}</h1><InfoButton title={t('shop.title')}><p>{t('shop.picks')}</p><p>{t('shop.resetNote')}</p></InfoButton></div>
       <p className="page-sub">{t('shop.range', { from: formatDate(week), to: formatDate(addDays(week, 6)) })} <Link to="/meals" style={{ textDecoration: 'underline' }}>{t('shop.change')}</Link></p>
       <section className="card">
         <div className="row between" style={{ marginBottom: 10 }}>
@@ -63,9 +69,8 @@ export default function Shopping() {
         </div>
         {staples ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t(pantryFull(data) ? 'shop.staplesFull' : 'shop.staplesNote')}</p> : null}
       </section>
-      {groups.map((g) => (
-        <div key={g.name}>
-          <div className="section-label">{g.name}</div>
+      {groups.map((g) => {
+        const list = (
           <div className="list">
             {g.items.map((i) => {
               const on = checked.has(i.key);
@@ -86,8 +91,17 @@ export default function Shopping() {
               );
             })}
           </div>
-        </div>
-      ))}
+        );
+        const done = g.items.every((i) => checked.has(i.key));
+        return !staples && done && doneAtOpen.has(g.name) ? (
+          <Fold key={g.name} id={`shop-${g.name}`} title={g.name} tag={t('shop.groupDone', { n: g.items.length })} open={opened === g.name} onToggle={() => setOpened(opened === g.name ? null : g.name)}>{list}</Fold>
+        ) : (
+          <div key={g.name}>
+            <div className="section-label">{g.name}</div>
+            {list}
+          </div>
+        );
+      })}
       {atHome.length ? (
         <div>
           <div className="section-label">{t('shop.atHome')}</div>
@@ -102,7 +116,6 @@ export default function Shopping() {
           </div>
         </div>
       ) : null}
-      <p className="muted small" style={{ margin: '0 16px' }}>{t('shop.resetNote')}</p>
     </div>
   );
 }

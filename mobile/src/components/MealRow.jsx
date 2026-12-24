@@ -41,7 +41,11 @@ export default function MealRow({ meal, fit, hideKcal, to, reasons, vs }) {
       <MealThumb photo={meal.photo} />
       <div className="grow">
         <div>{meal.name}</div>
-        <div className="meta">{t(hideKcal ? 'lib.metaNoKcal' : 'lib.meta', { kcal: Math.round(shown.kcal), protein: Math.round(shown.protein), min: meal.minutes })}</div>
+        <div className="tag-row meal-tags">
+          {hideKcal ? null : <span className="meta">{Math.round(shown.kcal)} kcal</span>}
+          <span className="chip">{t('lib.tagProtein', { n: Math.round(shown.protein) })}</span>
+          <span className="chip">{t('lib.tagMin', { n: meal.minutes })}</span>
+        </div>
         {diff ? <div className="meta" dir="auto">{diff}</div> : null}
         {why ? <div className="meta accent-line">{why}</div> : null}
       </div>

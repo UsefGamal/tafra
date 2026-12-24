@@ -42,7 +42,7 @@ export function HabitsSection({ data, today, training, quests, update }) {
   return (
     <>
       <div className="section-label">{t('habit.section')}</div>
-      <p className="muted small" style={{ margin: '-2px 16px 10px' }}>{t('habit.intro')}</p>
+      {picked.length ? null : <p className="muted small" style={{ margin: '-2px 16px 10px' }}>{t('habit.intro')}</p>}
       <div className="list habits">
         <div className="list-row habit-row" role="group" aria-label={t('habit.trainingAria', { state: trState, week: trSub })}>
           <div className="grow">

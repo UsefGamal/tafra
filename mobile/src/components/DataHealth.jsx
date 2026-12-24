@@ -1,19 +1,23 @@
+import { useState } from 'react';
+
+import Fold from './Fold.jsx';
 import Icon from './Icon.jsx';
 import { dataHealth, healthReady, readiness } from '../lib/dataHealth.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { content } from '../store/useData.js';
 
-/** Settings > Data (BI-29): what keeps the numbers honest, as a plain
- * checklist with an icon for OK or worth a look. */
+/** Settings > Data (BI-29): what keeps the numbers honest. Only what
+ * needs a look is on the page; the rest is one folded row. */
 export function DataHealth({ data, today }) {
+  const [open, setOpen] = useState(false);
   if (!healthReady(data, today)) return null;
   const rows = dataHealth(data, activePlan(data, content), content.nutrition.meal_slots, today);
-  return (
-    <>
-      <div className="section-label">{t('dh.title')}</div>
+  const bad = rows.filter((r) => !r.ok);
+  const good = rows.filter((r) => r.ok);
+  const list = (some) => (
       <div className="list">
-        {rows.map((r) => (
+        {some.map((r) => (
           <div key={r.key} className="list-row">
             <span className={`status-dot ${r.ok ? 'st-ready' : 'st-recovering'}`}><Icon name={r.ok ? 'check' : 'alert'} className="icon" /></span>
             <div className="grow">
@@ -24,6 +28,12 @@ export function DataHealth({ data, today }) {
           </div>
         ))}
       </div>
+  );
+  return (
+    <>
+      <div className="section-label">{t('dh.title')}</div>
+      {bad.length ? list(bad) : null}
+      {good.length ? <div className="dh-ok"><Fold id="dh-ok" title={t('dh.good')} tag={t('dh.goodOf', { n: good.length, of: rows.length })} open={open} onToggle={() => setOpen(!open)}>{list(good)}</Fold></div> : null}
     </>
   );
 }

@@ -2573,3 +2573,10 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .build-sets dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .build-day { min-width: 44px; color: var(--muted); }
 .build-title:focus { outline: none; }
+
+/* Profile: the target as three rings, each filled to its share of the calories. */
+.macro-rings { display: flex; justify-content: space-around; gap: 12px; margin: 8px 0; text-align: center; }
+.macro-rings .p-ring { display: block; margin: 0 auto 4px; }
+.macro-rings .p-ring-t { font-size: var(--fs-t2); }
+.meal-tags { margin-top: 4px; }
+.dh-ok { margin-bottom: 12px; }

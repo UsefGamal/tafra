@@ -14,6 +14,7 @@ export const SETTINGS_PAGES = [
   // Reached from Help & about (and from setup).
   { key: 'install', icon: 'download', title: 'settings.install', note: 'settings.installNote', root: false },
   { key: 'help', icon: 'info', title: 'settings.help', note: 'settings.helpNote', root: false },
+  { key: 'credits', icon: 'camera', title: 'settings.credits', note: 'settings.creditsNote', root: false },
   { key: 'privacy', icon: 'lock', title: 'settings.privacy', note: 'settings.privacyNote', root: false },
 ];
 
@@ -84,6 +85,7 @@ export const SETTINGS_INDEX = [
   { label: 'settings.help', to: '/settings/help', words: 'help questions faq' },
   { label: 'settings.privacy', to: '/settings/privacy', words: 'privacy delete everything' },
   { label: 'about.update', to: '/settings/about', words: 'update version download' },
+  { label: 'settings.credits', to: '/settings/credits', words: 'photo picture clip video licence license author pexels' },
   { label: 'about.report', to: '/settings/about', words: 'bug report problem' },
   { label: 'whatsNew.title', to: '/settings/about', words: "what's new changes" },
   { label: 'settings.share', to: '/settings/about', words: 'share app friends link' },

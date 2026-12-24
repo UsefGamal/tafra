@@ -16,6 +16,7 @@ import HelpPage from '../components/HelpPage.jsx';
 import PrivacyPage from '../components/PrivacyPage.jsx';
 import AutoBackup from '../components/AutoBackup.jsx';
 import { DataHealth } from '../components/DataHealth.jsx';
+import Fold from '../components/Fold.jsx';
 import { dateRange } from '../lib/autoBackup.js';
 import { recordKeyFor } from '../lib/health.js';
 import { longDate, todayISO } from '../lib/dates.js';
@@ -576,7 +577,12 @@ export default function Settings() {
         <button type="button" className="list-row" onClick={() => setReport(true)}><Icon name="upload" /><div className="grow"><div>{t('about.report')}</div><div className="meta">{t('about.reportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={shareApp}><Icon name="upload" /><div className="grow"><div>{t('settings.share')}</div><div className="meta">{t('settings.shareNote')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>
-      <div className="section-label">{t('about.pictures')}</div>
+      <div className="list">
+        <button type="button" className="list-row" onClick={() => navigate('/settings/credits')}><Icon name="camera" /><div className="grow">{t('settings.credits')}</div><Icon name="chev" className="icon chev" /></button>
+      </div>
+      </>) : null}
+
+      {show('credits') ? (<>
       <div className="list">
         <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
         <button type="button" className="list-row" onClick={() => setCredits(true)}><div className="grow"><div>{t('about.clips')}</div><div className="meta">{t('about.clipsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
@@ -673,19 +679,6 @@ function CsvSheet({ onClose, onExport }) {
 }
 
 /** A section that folds open and shut, with its state for TalkBack. */
-function Fold({ id, title, open, onToggle, children }) {
-  return (
-    <section className="fold">
-      <h2 className="fold-head">
-        <button type="button" className="list-row" aria-expanded={open} aria-controls={`fold-${id}`} onClick={onToggle}>
-          <div className="grow">{title}</div><Icon name="chev" className={`icon chev${open ? ' open' : ''}`} />
-        </button>
-      </h2>
-      {open ? <div id={`fold-${id}`}>{children}</div> : null}
-    </section>
-  );
-}
-
 /** A value row that opens a sheet to pick from a list (rest times). */
 function PickRow({ label, value, options, onChange }) {
   const [open, setOpen] = useState(false);

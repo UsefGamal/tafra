@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import { useMealPhoto } from '../components/useMealPhoto.js';
 import MealRow from '../components/MealRow.jsx';
 import { formatDate } from '../lib/dates.js';
@@ -67,7 +68,7 @@ export default function MealDetail() {
         {hideKcal ? null : <div className="stat-tile macro"><div className="stat-tile-label">{t('lib.kcal')}</div><div className="macro-value">{Math.round(shown.kcal)}</div></div>}
         <div className="stat-tile macro"><div className="stat-tile-label">{t('lib.proteinLabel')}</div><div className="macro-value">{Math.round(shown.protein)}<span className="unit">g</span></div></div>
       </div>
-      <p className="muted small" style={{ margin: '4px 4px 0' }}>{t('lib.carbsFat', { carbs: Math.round(shown.carbs), fat: Math.round(shown.fat), fiber: Math.round(shown.fiber) })}{scaled ? ` · ${t('lib.scaledNote')}` : ''}</p>
+      <div className="row info-head"><p className="muted small" style={{ margin: '0 4px' }}>{t('lib.carbsFat', { carbs: Math.round(shown.carbs), fat: Math.round(shown.fat), fiber: Math.round(shown.fiber) })}</p><InfoButton title={t('lib.numbers')}>{scaled ? <p>{t('lib.scaledNote')}</p> : null}<p>{t('lib.source', { source: N.nutrition_source })}</p></InfoButton></div>
       {goalFit(meal, goal) >= 0.7 ? <p className="small accent-line" style={{ margin: '8px 4px 0' }}><Icon name="check" className="icon inline" /> {t('lib.goalGood')}: {t(`lib.why.goal.${goal}`).toLowerCase()}</p> : null}
 
       {slots.length ? (
@@ -101,7 +102,6 @@ export default function MealDetail() {
           </div>
         </>
       ) : null}
-      <p className="muted small" style={{ margin: '16px 4px 0' }}>{t('lib.source', { source: N.nutrition_source })}</p>
       {photo.shown ? <p className="muted small" style={{ margin: '4px 4px 0' }}>{t('lib.photoCredit', { author: photo.shown.author, license: photo.shown.license })}</p> : null}
     </div>
   );
