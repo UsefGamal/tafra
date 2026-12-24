@@ -14,17 +14,17 @@ let playingNow = null; // one plays at a time, whichever screen it is on
 export default function LoopVideo({ src, poster, name, own = false, className, style, onError }) {
   const ref = useRef(/** @type {HTMLVideoElement | null} */ (null));
   const [still] = useState(stillPictures);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(!still); // about to, until it's known to wait
+  const resume = useRef(false); // stopped because the app was hidden
   useEffect(() => {
-    let resume = false;
     const onHide = () => {
       const v = ref.current;
       if (!v) return;
       if (document.hidden) {
-        resume = !v.paused;
+        if (!v.paused) resume.current = true;
         v.pause();
-      } else if (resume) {
-        resume = false;
+      } else if (resume.current) {
+        resume.current = false;
         v.play().catch(() => {});
       }
     };
@@ -32,6 +32,12 @@ export default function LoopVideo({ src, poster, name, own = false, className, s
     return () => document.removeEventListener('visibilitychange', onHide);
   }, []);
   const started = (v) => {
+    // Follow along can move on while the phone is locked: wait for it to come back.
+    if (document.hidden) {
+      resume.current = true;
+      v.pause();
+      return;
+    }
     if (playingNow !== v) playingNow?.pause();
     playingNow = v;
     setPlaying(true);
@@ -57,7 +63,7 @@ export default function LoopVideo({ src, poster, name, own = false, className, s
     <button type="button" className={className} style={style} onClick={toggle} aria-label={t(label, { name })} aria-live="off">
       {src ? (
         <video ref={ref} src={src} poster={poster || undefined} muted loop playsInline autoPlay={!still} preload="metadata"
-          onPlay={(e) => started(e.currentTarget)} onPause={() => setPlaying(false)} onError={onError} />
+          onPlay={(e) => started(e.currentTarget)} onPause={() => setPlaying(false)} onCanPlayThrough={(e) => { if (e.currentTarget.paused) setPlaying(false); }} onError={onError} />
       ) : null}
       {src && !playing ? <span className="play-mark" aria-hidden="true"><Icon name="play" /></span> : null}
     </button>

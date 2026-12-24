@@ -172,6 +172,16 @@ export function ghostOut(node, kind) {
   wrap.setAttribute('aria-hidden', 'true');
   wrap.inert = true;
   const copy = node.cloneNode(true);
+  // A copied video would start again, with its sound: show the frame it's on.
+  const videos = node.querySelectorAll('video');
+  copy.querySelectorAll('video').forEach((v, i) => {
+    const live = videos[i];
+    const frame = document.createElement('canvas');
+    frame.width = live.videoWidth || 3;
+    frame.height = live.videoHeight || 2;
+    if (live.videoWidth) frame.getContext('2d').drawImage(live, 0, 0);
+    v.replaceWith(frame);
+  });
   // Not a .route any more, so nothing looking for the live page finds it.
   copy.className = [...node.classList].filter((c) => c === 'with-timer' || c === 'with-pill').concat('route-ghost-page').join(' ');
   copy.removeAttribute('style');

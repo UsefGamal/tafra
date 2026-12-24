@@ -9,7 +9,7 @@ export const WHATS_NEW = [
     items: [
       { icon: 'play', text: 'Moves with a moving clip now play it everywhere: on the exercise page, in All exercises and in your workout.' },
       { icon: 'timer', text: 'One clip plays at a time, and it stops when you lock the phone.' },
-      { icon: 'check', text: 'With Reduce motion or a low battery, pictures stay still until you tap them.' },
+      { icon: 'check', text: 'With Reduce motion or a low battery, exercise pictures stay still until you tap them.' },
     ],
   },
   {
