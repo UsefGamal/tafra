@@ -242,7 +242,7 @@ export function isOldImport(workout, today) {
  * for "last time" text. */
 export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null) {
   const workouts = data.workouts
-    .filter((w) => w.id !== beforeWorkoutId && w.sets.some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
+    .filter((w) => w.id !== beforeWorkoutId && (w.sets || []).some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1));
   if (!workouts.length || (today && isOldImport(workouts[0], today))) return [];
   return workouts[0].sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s));
