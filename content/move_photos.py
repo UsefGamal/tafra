@@ -157,6 +157,12 @@ MOVE_PHOTO_GROUPS = [
     (13965339, 'Amar Preciado', 'calf raise', [
         'Calf raises', 'Heel raises', 'Single-leg Calf Raise', 'Squat to calf raise', 'Tibia Wall',
     ]),
+    (13896897, 'Jonathan Borba', 'step-up on a box', [
+        'Step-up',
+    ]),
+    (6443475, 'Pavel Danilyuk', 'side-lying leg raise', [
+        'Side-lying Leg Raise',
+    ]),
     (30246184, 'Andrea Musto', 'burpee', [
         'Burpees', 'Step-back burpees',
     ]),

@@ -1,6 +1,7 @@
 """Safety swaps only name exercises the app knows (SAFE-2)."""
 
 from content.exercise_targets import EXERCISE_TARGETS
+from content.generator_pool import GENERATOR_POOL
 from content.interval_program import INTERVAL_MOVES, PRESET_MOVES
 from content.routines import ROUTINES
 from content.safety_swaps import AREAS, FINE, JUMPS, SWAPS
@@ -46,10 +47,11 @@ def test_hiit_and_tabata_presets_keep_moves_with_no_jumping():
 
 
 def _every_move():
-    """Every move a person can be given: the routines, the Intervals list
-    and every swap (from and to)."""
+    """Every move a person can be given: the routines, the Intervals
+    list, the workout generator's pool and every swap (from and to)."""
     names = {ex["name"] for r in ROUTINES for day in r["program"] for ex in day["exercises"]}
     names |= set(INTERVAL_MOVES)
+    names |= {m["name"] for m in GENERATOR_POOL}
     for table in SWAPS.values():
         for name, options in table.items():
             names |= {name, *options}
@@ -109,3 +111,25 @@ def test_review_panel_swaps():
         for name, first in pairs.items():
             assert SWAPS[limit][name][0] == first, f"{limit}: {name}"
             assert name not in FINE[limit]
+
+
+def test_generator_pool_verdicts():
+    """The coach review of the generator's new moves (24 Dec 2026)."""
+    want = {
+        "pregnancy": {"Hip Thrust", "Lying Leg Curl"},
+        "shoulder": {"Machine Shoulder Press", "Seated Dumbbell Press", "Dumbbell Triceps Extension", "Diamond Push-up"},
+        "elbow_wrist": {"Dumbbell Triceps Extension", "Diamond Push-up"},
+        "lower_back": {"Dumbbell Romanian Deadlift", "Hip Thrust"},
+        "hip": {"Dumbbell Romanian Deadlift", "Hip Thrust"},
+        "knee": set(),
+        "ankle": set(),
+        "impact": set(),
+    }
+    new = {
+        "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press", "Dumbbell Triceps Extension",
+        "Diamond Push-up", "Hip Thrust", "Lying Leg Curl", "Machine Chest Press", "One-Arm Dumbbell Row",
+        "Band Pull-apart", "Incline Push-up",
+    }
+    for limit, names in want.items():
+        assert new & set(SWAPS[limit]) == names, limit
+        assert new - names <= set(FINE[limit]), limit

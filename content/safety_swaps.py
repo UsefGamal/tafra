@@ -67,6 +67,8 @@ SWAPS = {
         "Chin-up": ["Lat Pulldown", "NG Lat Pulldown"],
         "Inverted Row": ["Seated Cable Row"],
         "Copenhagen Plank": ["Side Plank"],
+        "Hip Thrust": ["Hip Abduction", "Bodyweight Squat"],
+        "Lying Leg Curl": ["Seated Leg Curl"],
     },
     "shoulder": {
         "Overhead Press": ["Lateral Raise in Scapula Plane"],
@@ -85,6 +87,10 @@ SWAPS = {
         "Hanging Knee Raise": ["Dead Bug", "Cable Crunch"],
         "Battle Ropes": ["Bodyweight Squat", "Glute Bridge"],
         "1-Arm Overhead Cable Extension": ["Triceps Pushdown"],
+        "Machine Shoulder Press": ["Lateral Raise in Scapula Plane"],
+        "Seated Dumbbell Press": ["Lateral Raise in Scapula Plane"],
+        "Dumbbell Triceps Extension": ["Triceps Pushdown"],
+        "Diamond Push-up": ["Push-up"],
     },
     "elbow_wrist": {
         "Bench Press": ["DB Chest Press", "Fly Machine"],
@@ -99,6 +105,8 @@ SWAPS = {
         "Incline Cable Curl": ["Hammer Curl"],
         "Hanging Knee Raise": ["Dead Bug", "Cable Crunch"],
         "Battle Ropes": ["Bodyweight Squat", "Glute Bridge"],
+        "Dumbbell Triceps Extension": ["Triceps Pushdown"],
+        "Diamond Push-up": ["Triceps Pushdown"],
     },
     "lower_back": {
         "Deadlift": ["Leg Curl", "Seated Leg Curl", "Glute Bridge"],
@@ -110,6 +118,8 @@ SWAPS = {
         "Superman Row": ["Wall Slide"],
         "45° Hip Extension": ["Glute Bridge", "Hip Abduction"],
         "Kettlebell Swing": ["Glute Bridge", "Battle Ropes"],
+        "Dumbbell Romanian Deadlift": ["Leg Curl", "Seated Leg Curl", "Glute Bridge"],
+        "Hip Thrust": ["Glute Bridge"],
     },
     "hip": {
         "Bulgarian Split Squat": ["Leg Extension", "Leg Press"],
@@ -132,6 +142,8 @@ SWAPS = {
         "Box Jump": ["Glute Bridge", "Leg Extension"],
         "Jump Rope": ["Easy Bike", "Battle Ropes"],
         "Butt Kicks": ["Easy Bike", "Battle Ropes"],
+        "Dumbbell Romanian Deadlift": ["Leg Curl", "Seated Leg Curl"],
+        "Hip Thrust": ["Glute Bridge"],
     },
     "knee": {
         "Back Squat": ["Romanian Deadlift", "Glute Bridge"],
@@ -203,6 +215,10 @@ JUMPS = list(SWAPS["impact"])
 # - knee: Copenhagen Plank's long lever loads the inside of the knee.
 # - elbow_wrist: push-ups stay (they can be done on fists or handles);
 #   pulling from a bar, dips and supinated curls go.
+# - the generator's pool (Dec 2026): a one-arm row with a hand on the bench
+#   stays for a lower back; a dumbbell held behind the head goes for a
+#   shoulder and an elbow. Diamond push-ups bend the wrist more than
+#   push-ups, so they go for an elbow or wrist.
 # - impact: running, bike sprints and swings are not jumps; only jumps and
 #   hops go.
 # - The catalogue (the Library, Build a session, the swap sheets) is
@@ -221,6 +237,10 @@ FINE = {
         "Romanian Deadlift", "Seated Cable Row", "Seated Calf Raise", "Seated Leg Curl",
         "Side Plank", "Side-lying Leg Raise", "Standing Calf Raise", "Step-up", "Tibia Wall",
         "Triceps Pushdown", "Upper Back Pulldown", "Wall Slide", "Y Cable Lateral Raise",
+        # The workout generator's pool (content/generator_pool.py).
+        "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press",
+        "Dumbbell Triceps Extension", "Diamond Push-up", "Machine Chest Press",
+        "One-Arm Dumbbell Row", "Band Pull-apart", "Incline Push-up",
     ],
     "shoulder": [
         "1-Arm Lat Pulldown", "1-Arm Row Machine", "1-Leg Standing Calf Raise",
@@ -241,6 +261,9 @@ FINE = {
         "Split Jump", "Standing Calf Raise", "Star Jump", "Step-up", "Superman Row", "TVA",
         "Tibia Wall", "Triceps Pushdown", "Tuck Jump", "Upper Back Pulldown", "Walking Lunge",
         "Wall Slide",
+        # The workout generator's pool (content/generator_pool.py).
+        "Dumbbell Romanian Deadlift", "Hip Thrust", "Lying Leg Curl", "Machine Chest Press",
+        "One-Arm Dumbbell Row", "Band Pull-apart", "Incline Push-up",
     ],
     "elbow_wrist": [
         "1-Arm Lat Pulldown", "1-Arm Row Machine", "1-Leg Standing Calf Raise",
@@ -261,6 +284,10 @@ FINE = {
         "Split Jump", "Standing Calf Raise", "Star Jump", "Step-up", "Superman Row", "TVA",
         "Tibia Wall", "Triceps Pushdown", "Tuck Jump", "Upper Back Pulldown", "Walking Lunge",
         "Wall Slide", "Y Cable Lateral Raise", "Y-Bench",
+        # The workout generator's pool (content/generator_pool.py).
+        "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press",
+        "Hip Thrust", "Lying Leg Curl", "Machine Chest Press", "One-Arm Dumbbell Row",
+        "Band Pull-apart", "Incline Push-up",
     ],
     "lower_back": [
         "1-Arm Lat Pulldown", "1-Arm Overhead Cable Extension", "1-Arm Row Machine",
@@ -281,6 +308,10 @@ FINE = {
         "Side-lying Leg Raise", "Single-leg Glute Bridge", "Split Jump", "Standing Calf Raise",
         "Star Jump", "Step-up", "TVA", "Tibia Wall", "Triceps Pushdown", "Tuck Jump",
         "Upper Back Pulldown", "Walking Lunge", "Wall Slide", "Y Cable Lateral Raise", "Y-Bench",
+        # The workout generator's pool (content/generator_pool.py).
+        "Machine Shoulder Press", "Seated Dumbbell Press", "Dumbbell Triceps Extension",
+        "Diamond Push-up", "Lying Leg Curl", "Machine Chest Press", "One-Arm Dumbbell Row",
+        "Band Pull-apart", "Incline Push-up",
     ],
     "hip": [
         "1-Arm Lat Pulldown", "1-Arm Overhead Cable Extension", "1-Arm Row Machine",
@@ -299,6 +330,10 @@ FINE = {
         "Reverse Snow Angel", "SA Pullover", "Seated Cable Row", "Seated Calf Raise",
         "Seated Leg Curl", "Side Plank", "Standing Calf Raise", "Superman Row", "TVA", "Tibia Wall",
         "Triceps Pushdown", "Upper Back Pulldown", "Wall Slide", "Y Cable Lateral Raise", "Y-Bench",
+        # The workout generator's pool (content/generator_pool.py).
+        "Machine Shoulder Press", "Seated Dumbbell Press", "Dumbbell Triceps Extension",
+        "Diamond Push-up", "Lying Leg Curl", "Machine Chest Press", "One-Arm Dumbbell Row",
+        "Band Pull-apart", "Incline Push-up",
     ],
     "knee": [
         "1-Arm Lat Pulldown", "1-Arm Overhead Cable Extension", "1-Arm Row Machine",
@@ -319,6 +354,10 @@ FINE = {
         "Single-leg Romanian Deadlift", "Standing Calf Raise", "Superman Row", "TVA",
         "Tibia Wall", "Triceps Pushdown", "Upper Back Pulldown", "Wall Slide",
         "Y Cable Lateral Raise", "Y-Bench",
+        # The workout generator's pool (content/generator_pool.py).
+        "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press",
+        "Dumbbell Triceps Extension", "Diamond Push-up", "Hip Thrust", "Lying Leg Curl",
+        "Machine Chest Press", "One-Arm Dumbbell Row", "Band Pull-apart", "Incline Push-up",
     ],
     "ankle": [
         "1-Arm Lat Pulldown", "1-Arm Overhead Cable Extension", "1-Arm Row Machine",
@@ -339,6 +378,10 @@ FINE = {
         "Seated Leg Curl", "Side Plank", "Side-lying Leg Raise", "Single-leg Glute Bridge",
         "Single-leg Romanian Deadlift", "Superman Row", "TVA", "Triceps Pushdown",
         "Upper Back Pulldown", "Wall Slide", "Y Cable Lateral Raise", "Y-Bench",
+        # The workout generator's pool (content/generator_pool.py).
+        "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press",
+        "Dumbbell Triceps Extension", "Diamond Push-up", "Hip Thrust", "Lying Leg Curl",
+        "Machine Chest Press", "One-Arm Dumbbell Row", "Band Pull-apart", "Incline Push-up",
     ],
     "impact": [
         "1-Arm Lat Pulldown", "1-Arm Overhead Cable Extension", "1-Arm Row Machine",
@@ -361,5 +404,9 @@ FINE = {
         "Single-leg Glute Bridge", "Single-leg Romanian Deadlift", "Standing Calf Raise", "Step-up",
         "Superman Row", "TVA", "Tibia Wall", "Triceps Pushdown", "Upper Back Pulldown",
         "Walking Lunge", "Wall Slide", "Y Cable Lateral Raise", "Y-Bench",
+        # The workout generator's pool (content/generator_pool.py).
+        "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press",
+        "Dumbbell Triceps Extension", "Diamond Push-up", "Hip Thrust", "Lying Leg Curl",
+        "Machine Chest Press", "One-Arm Dumbbell Row", "Band Pull-apart", "Incline Push-up",
     ],
 }
