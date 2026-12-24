@@ -46,7 +46,7 @@ test('a normal day: one checked file, compact, restores to the same data', async
   assert.deepEqual(Object.keys(folder.files).sort(), [backupName(TODAY), 'holiday.jpg']);
   const text = folder.files[backupName(TODAY)];
   assert.ok(!text.includes('\n'));
-  assert.ok(text.length < toDataFile(data, NOW).length);
+  assert.equal(text, toDataFile(data, NOW));
   assert.deepEqual(summarize(parseDataFile(text, content)), summarize(data));
   assert.ok(!/progress-photos\/.*base64|data:image/.test(text));
 });

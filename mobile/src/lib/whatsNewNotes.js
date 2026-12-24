@@ -5,18 +5,35 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.185',
+    version: '1.1.187',
     items: [
       { icon: 'search', text: 'Searching exercises in Arabic now finds your own Arabic names. Before, it listed every exercise.' },
       { icon: 'check', text: 'You can type numbers with Arabic digits (٦٢٫٥), and 62,5 is read as 62.5.' },
     ],
   },
   {
-    version: '1.1.184',
+    version: '1.1.186',
     items: [
       { icon: 'bell', text: 'Tapping Log set twice in the workout notification now logs one set, not two.' },
       { icon: 'check', text: 'A set logged from the notification is kept even if your phone closes Tafra right after.' },
       { icon: 'lock', text: 'Your own exercise photos no longer show in the notification, so nobody sees them on your lock screen.' },
+    ],
+  },
+  {
+    version: '1.1.185',
+    items: [
+      { icon: 'camera', text: 'Step-up and Side-lying Leg Raise now have a photo on their Library page.' },
+      { icon: 'dumbbell', text: 'Groundwork for workouts made for you: 72 checked moves, each with its safety limits.' },
+      { icon: 'check', text: 'Sore lower back, hip, shoulder, wrist or ankle? A few more moves are now swapped for gentler ones.' },
+    ],
+  },
+  {
+    version: '1.1.184',
+    items: [
+      { icon: 'check', text: 'Two workouts of your own with the same name both stay when you switch plan.' },
+      { icon: 'check', text: 'Switching plans back and forth no longer fills "Your plans" with copies.' },
+      { icon: 'dumbbell', text: 'Old workouts brought in from another app no longer fill in a heavy weight after a long break.' },
+      { icon: 'check', text: 'Backup files are smaller, and bigger ones can be restored.' },
     ],
   },
   {

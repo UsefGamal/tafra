@@ -1,5 +1,5 @@
 {
-  "total": 307,
+  "total": 308,
   "files": {
     "src/views/BodyHistory.jsx": 0,
     "src/views/Catalogue.jsx": 2,
@@ -142,7 +142,7 @@
     "src/lib/cues.js": 1,
     "src/lib/data.js": 5,
     "src/lib/dataCheck.js": 1,
-    "src/lib/dataFile.js": 1,
+    "src/lib/dataFile.js": 2,
     "src/lib/durable.js": 5,
     "src/lib/equipment.js": 3,
     "src/lib/errors.js": 10,
