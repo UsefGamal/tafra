@@ -248,3 +248,47 @@ test('a saved plan updated by a later version keeps the built workouts only it h
   assert.equal(savedRoutines(d).length, 1);
   assert.deepEqual(savedRoutines(d)[0].sessions.filter((s) => s.custom).map((s) => s.label), ['Arms']);
 });
+
+const movesOf = (list) => list.filter((s) => s.custom).map((s) => s.exercises.map((x) => x.name).join()).sort();
+const build = (d, label, name, days = []) => {
+  const made = M.createSession(d, label);
+  return M.setDays(M.addExercise(made.data, made.key, { name, group: 'Arms' }), made.key, days);
+};
+
+test("an older block's edit to a built workout does not hide the one that has its key now", () => {
+  let d = build(startRoutine(emptyData(content), content, 'ppl-3', '2026-11-01'), 'Arms', 'Hammer Curl');
+  d = P.addExercise(d, 'my_1', activePlan(d, content), 'Cable Fly');
+  d = P.addExercise(d, 'push', activePlan(d, content), 'Cable Fly');
+  d = startRoutine(d, content, 'upper-lower-4', TODAY);
+  d = build(M.deleteSession(d, 'my_1'), 'Legs mine', 'Leg Press');
+  d = startRoutine(d, content, 'ppl-3', LATER);
+  assert.deepEqual(movesOf(M.mySessions(d)), ['Leg Press']);
+  assert.ok(P.effectiveDay('push', activePlan(d, content), d).exercises.some((x) => x.name === 'Cable Fly'), "the plan's own edits still come back");
+});
+
+test('switching between two saved plans with same-named workouts adds no copies', () => {
+  let d = startRoutine(emptyData(content), content, 'ppl-3', '2026-11-01');
+  d = build(build(d, 'Arms', 'Hammer Curl', ['saturday']), 'Arms', 'Triceps Pushdown', ['sunday']);
+  d = startRoutine(d, content, 'upper-lower-4', '2026-11-02');
+  d = M.deleteSession(M.deleteSession(d, 'my_1'), 'my_2');
+  d = build(d, 'Calves', 'Calf Raise', ['saturday']);
+  for (let i = 3; i < 15; i += 1) {
+    d = startRoutine(d, content, i % 2 ? 'saved_1' : 'saved_2', `2026-11-${String(i).padStart(2, '0')}`);
+    assert.deepEqual(movesOf(M.mySessions(d)), ['Calf Raise', 'Hammer Curl', 'Triceps Pushdown']);
+    assert.equal(savedRoutines(d).length, 2);
+  }
+  d = startRoutine(d, content, 'saved_1', '2026-11-20');
+  const sunday = activeBlock(d).schedule.find((e) => e.day === 'sunday').session;
+  assert.deepEqual(M.mySession(d, sunday).exercises.map((x) => x.name), ['Triceps Pushdown']);
+});
+
+test('a new workout with an old name and key never replaces the saved one', () => {
+  for (const back of ['ppl-3', 'saved_1']) {
+    let d = build(startRoutine(emptyData(content), content, 'ppl-3', '2026-11-01'), 'Arms', 'Hammer Curl');
+    d = P.addExercise(d, 'push', activePlan(d, content), 'Cable Fly');
+    d = startRoutine(d, content, 'upper-lower-4', TODAY);
+    d = build(M.deleteSession(d, 'my_1'), 'Arms', 'Preacher Curl');
+    d = startRoutine(startRoutine(d, content, back, LATER), content, 'upper-lower-4', '2026-11-25');
+    assert.deepEqual(movesOf(savedRoutines(d).find((s) => s.id === 'saved_1').sessions), ['Hammer Curl', 'Preacher Curl'], back);
+  }
+});

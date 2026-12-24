@@ -238,14 +238,13 @@ export function isOldImport(workout, today) {
 }
 
 /** Sets of this exercise from the most recent earlier workout. With
- * `today`, old imported workouts are passed over: for a weight to lift, not
+ * `today`, an old imported workout gives none: for a weight to lift, not
  * for "last time" text. */
 export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null) {
   const workouts = data.workouts
-    .filter((w) => !today || !isOldImport(w, today))
     .filter((w) => w.id !== beforeWorkoutId && w.sets.some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1));
-  if (!workouts.length) return [];
+  if (!workouts.length || (today && isOldImport(workouts[0], today))) return [];
   return workouts[0].sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s));
 }
 
@@ -415,12 +414,14 @@ export function exerciseHistory(data, exerciseId) {
 }
 
 /** The earlier workouts the next weight may be worked out from: the
- * history without the workout in progress (`activeId`) and without old
- * imported ones, counted from the day being trained. */
-export function progressionHistory(data, exerciseId, activeId = null) {
+ * history without the workout in progress (`activeId`), newest first, up to
+ * the first old imported one. What came before that is older still, so it
+ * is left out too. */
+export function progressionHistory(data, exerciseId, today, activeId = null) {
   const byId = new Map(data.workouts.map((w) => [w.id, w]));
-  const day = byId.get(activeId)?.log_date;
-  return exerciseHistory(data, exerciseId).filter((h) => h.workoutId !== activeId && !(day && isOldImport(byId.get(h.workoutId), day)));
+  const past = exerciseHistory(data, exerciseId).filter((h) => h.workoutId !== activeId);
+  const cut = past.findIndex((h) => isOldImport(byId.get(h.workoutId), today));
+  return cut < 0 ? past : past.slice(0, cut);
 }
 
 export function addCustomExercise(data, { name, muscle_group, equipment = null }) {

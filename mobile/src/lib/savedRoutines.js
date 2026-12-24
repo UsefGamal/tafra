@@ -55,9 +55,9 @@ function nameOf(block, content) {
 /** What a plan trains, for telling two versions apart: its own workouts and
  * the ones the person put on a day. A built workout on no day only came
  * along, so it doesn't make another version (madeOwn has the same rule),
- * and neither does a built workout's key, which can change on the way. */
+ * and neither do a built workout's key and uid. */
 function shapeOf(plan) {
-  const text = (s) => (s.custom ? JSON.stringify({ ...s, key: null }) : JSON.stringify(s));
+  const text = (s) => (s.custom ? JSON.stringify({ ...s, key: null, uid: null }) : JSON.stringify(s));
   const byKey = new Map(plan.sessions.map((s) => [s.key, s]));
   const on = (d) => plan.schedule.find((e) => e.day === d)?.session ?? 'rest';
   const week = WEEKDAYS.map((d) => (byKey.has(on(d)) ? text(byKey.get(on(d))) : on(d)));
@@ -117,25 +117,40 @@ export function deleteSaved(data, id) {
   return { ...data, program: { ...data.program, saved: saved.filter((s) => s.id !== id) } };
 }
 
+/** The running plan with a lasting id (`uid`) on each built workout that has
+ * none, so its copies in saved plans can be told from another workout that
+ * later gets the same name or key. */
+export function withUids(data) {
+  const block = activeBlock(data);
+  if (!block?.sessions?.some((s) => s.custom && !s.uid)) return data;
+  const sessions = block.sessions.map((s) => (s.custom && !s.uid ? { ...s, uid: crypto.randomUUID() } : s));
+  return { ...data, program: { ...data.program, blocks: data.program.blocks.map((b) => (b === block ? { ...b, sessions } : b)) } };
+}
+
 /** Which of `sessions` each workout in `own` is a version of: a list of
- * indexes, -1 for none. Names can repeat, so each session is matched at most
- * once, best match first: same name and key, then same name and exercises,
- * then the name alone where only one workout on each side has it. An unsure
- * match is none: an extra copy can be deleted, a replaced workout is gone. */
+ * indexes, -1 for none. Each session is matched at most once, best match
+ * first: the same uid, then the same name and exercises (nothing to lose).
+ * Plans saved before uids fall back to name and key, then to a name only
+ * one workout on each side has. An unsure match is none: an extra copy can
+ * be deleted, a replaced workout is gone. */
 function twinsOf(sessions, own) {
   const taken = new Set();
   const out = own.map(() => -1);
   const count = (list, label) => list.filter((p) => p.custom && p.label === label).length;
-  const moves = (s) => JSON.stringify(s.exercises);
+  const named = (s, p) => p.label === s.label;
+  const same = (s, p) => named(s, p) && JSON.stringify(p.exercises) === JSON.stringify(s.exercises);
+  const old = (s, p) => named(s, p) && !(s.uid && p.uid);
   const rules = [
-    (s, p) => p.key === s.key,
-    (s, p) => moves(p) === moves(s),
-    (s) => count(sessions, s.label) === 1 && count(own, s.label) === 1,
+    (s, p) => Boolean(s.uid) && p.uid === s.uid,
+    (s, p) => same(s, p) && p.key === s.key,
+    same,
+    (s, p) => old(s, p) && p.key === s.key,
+    (s, p) => old(s, p) && count(sessions, s.label) === 1 && count(own, s.label) === 1,
   ];
   for (const rule of rules) {
     own.forEach((s, i) => {
       if (out[i] >= 0) return;
-      const at = sessions.findIndex((p, j) => p.custom && p.label === s.label && !taken.has(j) && rule(s, p));
+      const at = sessions.findIndex((p, j) => p.custom && !taken.has(j) && rule(s, p));
       if (at < 0) return;
       out[i] = at;
       taken.add(at);

@@ -31,8 +31,8 @@ const FILE_KEYS = ['format', 'exported_at', 'saved_at'];
 
 export class ImportError extends Error {}
 
-/** Storage holds about 5 million characters, so a one-line backup stays well
- * under this, encrypted or not, and so does an old indented one. The
+/** Room for a one-line backup of all that localStorage holds (about 5
+ * million characters), encrypted or not, and for an old indented one. The
  * folder plugin's MAX_READ (BackupFolderPlugin.java) must not be lower. */
 export const MAX_FILE_MB = 20;
 export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;

@@ -75,10 +75,11 @@ test('one-off day changes from today on are dropped, older ones kept', () => {
 test('going back to an earlier plan brings its exercise edits back', () => {
   const own = content.training.trainer_plan.id;
   let d = emptyData(content);
-  d = { ...d, program: { ...d.program, blocks: d.program.blocks.map((b) => ({ ...b, started_on: '2026-11-01', overrides: { x: [{ name: 'Hack Squat' }] } })) } };
+  const key = activeBlock(d).sessions[0].key;
+  d = { ...d, program: { ...d.program, blocks: d.program.blocks.map((b) => ({ ...b, started_on: '2026-11-01', overrides: { [key]: [{ name: 'Hack Squat' }] } })) } };
   d = startRoutine(d, content, 'ppl-3', '2026-11-05');
   d = startRoutine(d, content, own, TODAY);
-  assert.deepEqual(activeBlock(d).overrides, { x: [{ name: 'Hack Squat' }] });
+  assert.deepEqual(activeBlock(d).overrides, { [key]: [{ name: 'Hack Squat' }] });
 });
 
 test('an unknown routine changes nothing', () => {
