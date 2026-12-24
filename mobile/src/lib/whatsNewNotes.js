@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.195',
+    items: [
+      { icon: 'play', text: 'Moves with a moving clip now play it everywhere: on the exercise page, in All exercises and in your workout.' },
+      { icon: 'timer', text: 'One clip plays at a time, and it stops when you lock the phone.' },
+      { icon: 'check', text: 'With Reduce motion or a low battery, pictures stay still until you tap them.' },
+    ],
+  },
+  {
     version: '1.1.194',
     items: [
       { icon: 'check', text: 'Plain words: "2-3 reps left" says when to stop a set, on the plan, in the workout and when you share your week.' },

@@ -17,6 +17,9 @@ const MORPH = '.ex-row, .ex-card, .list-row, .stat-tile, .quick, .meal-card';
 export const reducedMotion = () => globalThis.document?.documentElement?.dataset?.motion === 'reduce'
   || Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
+/** Moving pictures wait for a tap: Reduce motion, or a low battery (lib/lowPower.js). */
+export const stillPictures = () => reducedMotion() || Boolean(globalThis.document?.documentElement?.classList.contains('low-power'));
+
 let last = { x: innerWidth / 2, y: innerHeight / 2 };
 
 function pressGlow(e) {

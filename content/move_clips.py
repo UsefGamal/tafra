@@ -3,10 +3,11 @@
 Each clip is a few seconds of a free Pexels video (Pexels licence: free to
 use in apps, no credit needed; we credit the videographers in Settings >
 About). scripts/fetch_move_clips.py downloads the small SD file at build
-time and turns the segment into a looping animated WebP (forward, then
-back, so the loop has no jump) plus a still frame, into
-mobile/public/move-clips/. A clip wins over the move's photo
-(content/move_photos.py); under Reduce motion the still frame shows.
+time and turns the segment into a silent looping WebM (forward, then back,
+so the loop has no jump) plus a still frame, into mobile/public/move-clips/.
+A clip wins over the move's photo (content/move_photos.py) and over the
+exercise catalogue's photos of the same name; under Reduce motion the still
+frame shows until it is tapped.
 
 Clips are only for moves a clip really shows: a low-impact version (step
 jacks, a slow march), a hold shown by a moving clip, or a punch the clip

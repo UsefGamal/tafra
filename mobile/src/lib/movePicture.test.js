@@ -4,7 +4,7 @@ import test from 'node:test';
 import content from '../content.json' with { type: 'json' };
 import { followSteps } from './followAlong.js';
 import { GUIDED_KEYS, guidedPlan, isRest } from './guidedSessions.js';
-import { moveClipSrc, movePhotoSrc, pictureFor } from './movePicture.js';
+import { exercisePicture, moveClipSrc, movePhotoSrc, pictureFor } from './movePicture.js';
 
 const T = content.training;
 // A stand-in catalogue: every id the photo table names, with two photos.
@@ -25,10 +25,14 @@ test('line spellings find the same photo', () => {
   assert.equal(pictureFor('Decline Push-up (harder)', T, byId).entry.id, 'Decline_Push-Up');
 });
 
-test('a move with its own clip plays it over a still frame, even before the catalogue loads', () => {
+test('a move with its own clip plays it, even before the catalogue loads', () => {
   const p = pictureFor('Jab', T, null);
-  assert.deepEqual(p, { kind: 'clip', srcs: ['move-clips/straight-s.webp', moveClipSrc('straight')], thumb: 'move-clips/straight-t.webp' });
-  assert.equal(pictureFor('Seated forward fold', T, byId).srcs[1], moveClipSrc('seated-fold'));
+  assert.equal(p.kind, 'clip');
+  assert.equal(p.src, 'move-clips/straight.webm');
+  assert.equal(p.still, 'move-clips/straight-s.webp');
+  assert.equal(p.thumb, 'move-clips/straight-t.webp');
+  assert.equal(p.next.kind, 'photo'); // shown when the clip can't play
+  assert.equal(pictureFor('Seated forward fold', T, byId).src, moveClipSrc('seated-fold'));
 });
 
 test('a move with its own photo shows it, even before the catalogue loads', () => {
@@ -48,7 +52,7 @@ test('timed lines get a photo of the activity', () => {
   assert.equal(pictureFor('5 min easy walk on the treadmill', T, byId).entry.id, 'Walking_Treadmill');
   assert.equal(pictureFor('3 min jog in place', T, byId).entry.id, 'Jogging_Treadmill');
   // Recovery lines lose their minutes in Follow along, so they match by name.
-  assert.equal(pictureFor('Slow breathing', T, byId).srcs[1], moveClipSrc('easy-seat'));
+  assert.equal(pictureFor('Slow breathing', T, byId).src, moveClipSrc('easy-seat'));
   assert.equal(pictureFor('Foam roll quads and calves', T, byId).entry.id, 'Quadriceps-SMR');
   assert.equal(pictureFor('Easy walk', T, byId).entry.id, 'Trail_Running_Walking');
 });
@@ -84,4 +88,23 @@ function allLines() {
 test('every Follow along line and step, home move, ladder step and session move has a photo', () => {
   const missing = allLines().filter((l) => !isRest(l) && !/^rest\b/i.test(l) && !pictureFor(l, T, byId));
   assert.deepEqual(missing, []);
+});
+
+const kinds = (p) => (p ? [p.kind, ...kinds(p.next)] : []);
+const entry = { id: 'Squat', name: 'Squat', photos: ['Squat/0.webp', 'Squat/1.webp'] };
+const media = { kind: 'photo', file: 'exercise-media/1-1.jpg', thumb: 'exercise-media/1-1-t.jpg' };
+const small = { move_clips: { 'Back Squat': 'squat' }, move_photos: { 'Back Squat': 7, 'Half moon': 8 } };
+
+test('an exercise shows your own picture, then a clip, then the catalogue photos, then its own photo', () => {
+  assert.deepEqual(kinds(exercisePicture({ name: 'Back Squat', entry, media, training: small })), ['own', 'clip', 'photo']);
+  assert.deepEqual(kinds(exercisePicture({ name: 'Back Squat', entry, training: small })), ['clip', 'photo']);
+  assert.deepEqual(exercisePicture({ name: 'Back Squat', entry, training: small }).next.srcs, ['exercise-db/Squat/0.webp', 'exercise-db/Squat/1.webp']);
+  assert.deepEqual(kinds(exercisePicture({ name: 'Front Squat', entry, training: small })), ['photo']);
+  assert.deepEqual(exercisePicture({ name: 'Half moon', training: small }).srcs, [movePhotoSrc(8)]);
+  assert.equal(exercisePicture({ name: 'Juggling', training: small }), null);
+  assert.deepEqual(kinds(exercisePicture({ name: 'Juggling', media, training: small })), ['own']);
+});
+
+test('a clip never stands in for a move with a similar name', () => {
+  for (const name of ['Squat', 'Back Squat (pause)', 'Box Back Squat', 'Back Squats']) assert.equal(exercisePicture({ name, entry, training: small }).kind, 'photo', name);
 });
