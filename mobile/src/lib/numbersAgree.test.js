@@ -14,11 +14,12 @@ import { trainingHabit } from './habits.js';
 import { e1rmSeries, strengthMove } from './insights.js';
 import { liftsForSize } from './liftBalance.js';
 import { currentGoal } from './macros.js';
+import { canStartMaintenance } from './maintenance.js';
 import { milestones } from './milestones.js';
 import { strengthMovers } from './movers.js';
 import { GROUPS16 } from './muscleGroups.js';
 import { MUSCLES } from './muscles.js';
-import { goalLeftKey, goalProgress } from './progress.js';
+import { atGoal, goalLeftKey, goalProgress } from './progress.js';
 import { dailyCount, questList } from './quests.js';
 import { records } from './records.js';
 import { strengthLevel } from './strengthLevel.js';
@@ -68,6 +69,26 @@ test('the goal bar is full exactly when nothing is left to go', () => {
   assert.equal(home(person({ start_weight_kg: 80 }, 81)).share_done, null, 'no road to show from inside the range');
 });
 
+test('at the goal, no next stop or pace pushes on, even while the trend lags', () => {
+  const h = home(person({}, 79.5));
+  assert.ok(h.trend > 80);
+  assert.equal(atGoal(h), true);
+  assert.equal(atGoal(home(person())), false);
+  assert.equal(atGoal(home(person({ direction: 'maintain' }, 79))), false);
+});
+
+test('"goal reached" never shows beside "kg to go"', () => {
+  const d = person({ target_high_kg: 95 }, 95.4);
+  assert.equal(canStartMaintenance(d, home(d)), false);
+});
+
+test('starting maintenance keeps the total change', () => {
+  const d = person({}, 79.8);
+  const next = { ...d, goals: [{ ...d.goals[0], ended_on: TODAY }, { id: 'g2', direction: 'maintain', set_on: TODAY, start_weight_kg: 79.8, target_low_kg: 78.8, target_high_kg: 80.8 }] };
+  assert.equal(bodySummary(next).change, -14.2);
+  assert.equal(bento(next, TODAY).sinceStart, -14.2);
+});
+
 test('next stop on Home counts from the same weigh-in as "to go"', () => {
   const d = person();
   const ms = milestones(home(d), TODAY, { since: '2026-09-01' });
@@ -107,6 +128,24 @@ test('one-rep max: Strength chart = movers = records = exercise page = Home', ()
   assert.equal(strengthMove(d, TODAY).now, kg);
   const m = strengthMovers(d, TODAY).rows[0];
   assert.equal(m.kg, m.now - m.before, 'the change is the gap between the two numbers shown');
+});
+
+test('a set of 15 reps gives one estimate everywhere, and a tiny rise is "held"', () => {
+  const d = person();
+  d.workouts = [day(1, '2026-09-20', 8), day(2, '2026-09-27', 8), day(3, '2026-10-29', 8), { ...day(4, '2026-11-08', 8), sets: [{ id: 1, exercise_id: 1, weight_kg: 8, reps: 6 }] }];
+  assert.equal(strengthMovers(d, TODAY).rows[0].outcome, 'held');
+  d.workouts.push({ ...day(5, '2026-11-10'), sets: [{ id: 2, exercise_id: 1, weight_kg: 100, reps: 15 }] });
+  assert.equal(oneRm(records(d, 1).e1rm.kg), 140);
+  assert.equal(e1rmSeries(d, 1).at(-1).value, 140);
+  assert.equal(strengthLevel(d, SQUAT, TODAY).ratio, liftsForSize(d, TODAY).rows[0].times);
+});
+
+test('a session only opened is not a day trained, on any screen', () => {
+  const d = person();
+  d.workouts.push({ id: 9, log_date: '2026-11-11', workout_type: 'gym', started_at: 1, finished_at: null, sets: [] });
+  assert.equal(weekGlance(d, TODAY).days, 3);
+  assert.equal(trainingHabit(d, TODAY, content.training).done, 3);
+  assert.equal(workoutSummary(d, 7).weekDays, 3);
 });
 
 test('days trained this week: Home strip = Habits = the finish card', () => {

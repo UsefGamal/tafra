@@ -2,7 +2,7 @@
 // exercise page. Worked out from the logs every time, never stored. Work sets
 // only (isWorkSet, F-00), so warm-ups can never set a record. Pure, tested
 // in records.test.js.
-import { bodyAmount, bodyMeasure, e1rm, E1RM_MAX_REPS, isLoadSet } from './data.js';
+import { bodyAmount, bodyMeasure, e1rm, isLoadSet } from './data.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -30,7 +30,7 @@ export const SIZE_DAYS = 84;
 /** Every record for this exercise, or null when it has no weighted work set.
  * {
  *   heaviest:   { kg, reps, date }      the most weight lifted for any reps
- *   e1rm:       { kg, from: {kg, reps}, date }  best estimated one-rep max (sets of 12 reps or fewer)
+ *   e1rm:       { kg, from: {kg, reps}, date }  best estimated one-rep max (reps counted up to 12)
  *   setVolume:  { kg, from: {kg, reps}, date }  best single set, weight x reps
  *   session:    { kg, date }            best total weight x reps in one workout
  *   repMax:     [{ reps: 1..10, actual: {kg, date} | null, estimated: kg | null }]
@@ -52,10 +52,9 @@ export function records(data, exerciseId, from = null) {
       const kg = s.weight_kg;
       total += kg * s.reps;
       if (!heaviest || kg > heaviest.kg || (kg === heaviest.kg && s.reps > heaviest.reps)) heaviest = { kg, reps: s.reps, date: w.log_date };
-      if (s.reps <= E1RM_MAX_REPS) {
-        const est = e1rm(kg, s.reps);
-        if (!best || est > best.kg) best = { kg: round1(est), from: { kg, reps: s.reps }, date: w.log_date };
-      }
+      // Over 12 reps counts as 12 (e1rm), as in the charts and personalBests.
+      const est = e1rm(kg, s.reps);
+      if (!best || est > best.kg) best = { kg: round1(est), from: { kg, reps: s.reps }, date: w.log_date };
       const vol = kg * s.reps;
       if (!setVolume || vol > setVolume.kg) setVolume = { kg: round1(vol), from: { kg, reps: s.reps }, date: w.log_date };
       for (let r = 1; r <= Math.min(10, s.reps); r += 1) {

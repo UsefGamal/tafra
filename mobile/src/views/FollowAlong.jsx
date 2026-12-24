@@ -104,6 +104,7 @@ export default function FollowAlong() {
   useEffect(() => { if (run?.pausedAt) stopSpeaking(); }, [run?.pausedAt]);
   useEffect(() => () => stopSpeaking(), []);
 
+  const moves = src ? src.lines.filter((l) => !isRest(l)).length : 0;
   const total = totalSeconds(steps);
   const elapsedMs = run ? (run.pausedAt || now) - run.startedAt - run.pausedMs : 0;
   const at = run ? stepAt(steps, Math.floor(elapsedMs / 1000)) : null;
@@ -198,7 +199,7 @@ export default function FollowAlong() {
         <div className="timer-full" role="timer" aria-live="polite">
           <div className="muted">{src.title}</div>
           <div className="interval-phase work">Done</div>
-          <div className="big-next">{clock(total)} · {t(src.lines.length === 1 ? 'follow.moveOne' : 'follow.moves', { n: src.lines.length })}</div>
+          <div className="big-next">{clock(total)} · {t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })}</div>
           {src.log ? (saved ? <div className="muted">Saved to History.</div> : <button type="button" className="btn" style={{ width: 240 }} onClick={save}><Icon name="check" /> Save to History</button>) : null}
           <button type="button" className="btn ghost" style={{ width: 240 }} onClick={() => navigate(-1)}>Close</button>
         </div>
@@ -231,7 +232,7 @@ export default function FollowAlong() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>{src.title}</h1>
-      <p className="page-sub">{t(src.lines.length === 1 ? 'follow.moveOne' : 'follow.moves', { n: src.lines.length })} · {clock(total)}. Each one plays with a chime and moves on by itself; sounds follow Settings → Training.</p>
+      <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}. Each one plays with a chime and moves on by itself; sounds follow Settings → Training.</p>
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">

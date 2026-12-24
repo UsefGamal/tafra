@@ -79,6 +79,12 @@ export function goalLeft(weight, { low, high, mode }) {
   return { kg: past ? 0 : Math.round(gap * 10) / 10, past };
 }
 
+/** Nothing left to go on a goal with a direction: no pace, date or next stop
+ * to push past it, even while the trend still catches up. */
+export function atGoal(p) {
+  return p.mode !== 'maintain' && p.left_kg === 0;
+}
+
 /** The words for it: "2.2 kg to go", "In your goal range" or past it. */
 export function goalLeftKey({ left_kg, past }) {
   return past ? 'body.pastGoal' : left_kg === 0 ? 'body.inGoal' : 'body.toGo';

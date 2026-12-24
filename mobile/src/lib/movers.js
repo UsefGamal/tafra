@@ -45,7 +45,7 @@ export function strengthMovers(data, today) {
     const now = Math.max(...recent.values());
     const before = Math.max(...prior.values());
     const share = (now - before) / before;
-    const outcome = Math.abs(share) < HELD_SHARE ? 'held' : share > 0 ? 'up' : 'down';
+    const outcome = Math.abs(share) < HELD_SHARE || oneRm(now) === oneRm(before) ? 'held' : share > 0 ? 'up' : 'down';
     counts[outcome] += 1;
     const spark = [];
     for (let k = 7; k >= 0; k -= 1) {

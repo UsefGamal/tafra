@@ -3,7 +3,7 @@
 // days, week streaks and estimated-1RM history. Pure helpers, tested in
 // insights.test.js.
 import { addDays, daysBetween, fromISO, LOCALE, weekStart } from './dates.js';
-import { e1rm, isLoadSet, isWorkSet, oneRm } from './data.js';
+import { e1rm, isLoadSet, isWorkSet, oneRm, trained } from './data.js';
 import { pausedWeeks } from './streakPause.js';
 import { setSides } from './setPlan.js';
 
@@ -129,15 +129,18 @@ export function weekPlanned(data) {
  * widget, the streak badges). */
 export function weekStreaks(data, today, min) {
   const need = typeof min === 'number' ? () => min : weekNeed(data);
+  const thisWeek = weekStart(today, data);
   const days = new Map(); // week -> Set of training days
   for (const w of data.workouts) {
     if (w.log_date > today) continue;
     const k = weekStart(w.log_date, data);
+    // This week counts trained days only, as Home's strip does. Past weeks
+    // keep every logged day, so a kept streak never shrinks.
+    if (k === thisWeek && !trained(w)) continue;
     if (!days.has(k)) days.set(k, new Set());
     days.get(k).add(w.log_date);
   }
   const done = (k) => days.get(k)?.size || 0;
-  const thisWeek = weekStart(today, data);
   const week = { done: done(thisWeek), need: need(thisWeek), planned: weekPlanned(data)(thisWeek) };
   const paused = pausedWeeks(data);
   if (paused.has(thisWeek)) week.paused = true;

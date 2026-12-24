@@ -76,7 +76,7 @@ export default function ExerciseDetail() {
       <AddToWorkout name={ex.name} group={ex.muscle_group} equipment={ex.equipment} />
       <div className="stat-grid">
         <div className="stat"><div className="label">Best set</div><div className="value">{best ? `${best.weight_kg}×${best.reps}` : '–'}</div></div>
-        <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? Math.round(best.score) : '–'}<span className="unit">kg</span></div></div>
+        <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? D.oneRm(best.score) : '–'}<span className="unit">kg</span></div></div>
       </div>
       <StrengthLevel level={strengthLevel(data, ex, today)} />
       <Records rec={records(data, ex.id)} />

@@ -23,11 +23,11 @@ test('records come from work sets only, each with its date', () => {
   assert.deepEqual(r.session, { kg: 1100, date: '2026-11-05' }); // 350 + 750 vs 960
 });
 
-test('a 15-rep set counts for volume and rep bests but not the 1RM estimate', () => {
+test('a 15-rep set counts as 12 reps for the 1RM estimate, as in the charts', () => {
   const r = records(data([{ id: 1, log_date: '2026-11-01', sets: [set(1, 50, 15)] }]), 1);
-  assert.equal(r.e1rm, null);
+  assert.equal(r.e1rm.kg, 70);
   assert.equal(r.repMax[9].actual.kg, 50); // 10 reps done at 50
-  assert.equal(r.repMax[0].estimated, null);
+  assert.equal(r.repMax[0].estimated, 70);
 });
 
 test('the rep-max table: actual is the heaviest done for at least that many reps', () => {

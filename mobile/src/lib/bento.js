@@ -1,10 +1,10 @@
 // Bento Stats (Dec 2026, trendy round 2): the numbers behind the tile grid
 // at the top of Stats > Overview. Pure; bento.test.js.
 import { weekAverage } from './activity.js';
+import { startWeight } from './bodyStats.js';
 import { bodyAmount, bodyMeasure, isWorkSet } from './data.js';
 import { addDays, weekStart } from './dates.js';
 import { weekStreaks } from './insights.js';
-import { currentGoal } from './macros.js';
 import { setSides } from './setPlan.js';
 
 const setKg = (s) => (isWorkSet(s) && s.weight_kg > 0 && s.reps > 0 ? s.weight_kg * s.reps * setSides(s) : 0);
@@ -72,11 +72,11 @@ export function bento(data, today, { weightOn = true } = {}) {
   let weight = null;
   let sinceStart = null;
   if (weightOn) {
-    // Since the start (the goal's start weight, else the first weigh-in, as Stats > Body), when the
+    // Since the start (the first goal's start weight, else the first weigh-in, as Stats > Body), when the
     // first weigh-in is older than the 30 days (else it says the same).
     const all = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
-    if (all.length >= 2 && all[0].log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - (currentGoal(data)?.start_weight_kg ?? all[0].weight_kg)) * 10) / 10;
+    if (all.length >= 2 && all[0].log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - (startWeight(data) ?? all[0].weight_kg)) * 10) / 10;
     const logs = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date >= from30 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
     if (logs.length >= 2) weight = Math.round((logs[logs.length - 1].weight_kg - logs[0].weight_kg) * 10) / 10;

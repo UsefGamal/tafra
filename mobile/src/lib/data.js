@@ -544,10 +544,11 @@ export function latestWeight(data) {
   return data.body_logs.length ? data.body_logs[data.body_logs.length - 1] : null;
 }
 
-/** Does this session make its day a trained day? Finished, or with at least
- * one work set done; a session only opened doesn't. */
+/** Does this session make its day a trained day? Finished, logged afterwards
+ * (no start time), or with at least one work set done. A session that was
+ * only opened doesn't. */
 export function trained(workout) {
-  return Boolean(workout.finished_at) || (workout.sets || []).some(isWorkSet);
+  return Boolean(workout.finished_at) || !workout.started_at || (workout.sets || []).some(isWorkSet);
 }
 
 /** Days in a row, ending today or yesterday, with any workout logged. */

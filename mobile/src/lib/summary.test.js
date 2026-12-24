@@ -42,7 +42,7 @@ test('week days count trained days from Sunday to Saturday', () => {
     { id: 2, log_date: '2026-11-08', finished_at: 2, sets: [] }, // Sunday
     { id: 3, log_date: '2026-11-10', finished_at: 3, sets: [] },
     { id: 4, log_date: '2026-11-10', finished_at: 4, sets: [] }, // same day counts once
-    { id: 5, log_date: '2026-11-11', finished_at: null, sets: [] }, // not finished
+    { id: 5, log_date: '2026-11-11', started_at: 5, finished_at: null, sets: [] }, // not finished
   ]), 3);
   assert.equal(s.weekDays, 2);
 });
