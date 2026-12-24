@@ -23,7 +23,7 @@ test('paceRange measures kg a week from the weigh-ins, salty day and all', () =>
 
 test('paceRange waits for 8 weigh-ins over 14 days, and skips the first 2 weeks of a goal', () => {
   assert.deepEqual(paceRange(logs(5), LOSE, TODAY), { ready: false, need: 3, reason: 'logs' });
-  assert.equal(paceRange(logs(10, 1), LOSE, TODAY).reason, 'logs'); // 10 logs but only 9 days
+  assert.equal(paceRange(logs(10, 1), LOSE, TODAY).reason, 'span'); // 10 logs but only 9 days
   assert.deepEqual(paceRange(logs(14), { direction: 'lose', set_on: addDays(TODAY, -10) }, TODAY), { ready: false, need: 0, reason: 'water' });
 });
 

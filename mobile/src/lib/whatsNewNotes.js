@@ -5,6 +5,16 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.201',
+    items: [
+      { icon: 'home', text: 'Home is shorter: your week as seven circles, and rings for water, meals and habits.' },
+      { icon: 'dumbbell', text: 'The workout card shows how many moves and minutes. Later in the day it offers to move the workout to tomorrow.' },
+      { icon: 'steps', text: 'Steps, sleep and calories burned sit in one row.' },
+      { icon: 'scale', text: 'The weight card shows how far to your goal. Tap + to log, or the card to see more.' },
+      { icon: 'play', text: 'On training days, other sessions wait below your weight. On rest days they stay on top.' },
+    ],
+  },
+  {
     version: '1.1.200',
     items: [
       { icon: 'chart', text: 'Stats > Muscles is one list: six groups with a dot for each muscle. Tap a group for its muscles, and a muscle for its exercises.' },

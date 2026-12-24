@@ -741,9 +741,7 @@ details.explain > div:first-of-type { margin-top: 0 !important; }
 .stat-tile, .quick { display: block; background: var(--surface); border-radius: var(--r-lg); padding: 16px 12px 16px 16px; color: var(--text); min-width: 0; }
 a.stat-tile:active, .quick:active { transform: scale(0.98); background: var(--surface2); }
 .stat-tile.wide { grid-column: 1 / -1; }
-.stat-tile.wide .mini-btn { min-width: 56px; }
 /* The water number stays whole; at big text the buttons go under it. */
-.stat-tile.wide .grow { min-width: calc(118px * var(--ts)); }
 .stat-icon { width: 26px; height: 26px; }
 .stat-tile-value { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat-tile-value .of { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--muted); font-weight: 600; }
@@ -1621,11 +1619,39 @@ label.field input { transition: box-shadow 300ms ease; }
 .ready-list li.done .icon { color: var(--accent); }
 .ready-list li.done .grow { color: var(--muted); }
 .ready-list .meta { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
-.home-week { margin: 8px 0 24px; }
-.home-week .card-head { padding: 0 4px; }
-/* Outside a card, like Plan's: -8 px each side keeps every day 44 px+ wide at 360 px. */
-.home-week .week { margin: 8px -8px 0; gap: 4px; }
-.home-week .week .week-day { min-height: 56px; }
+/* Home (Dec 2026 clean-up): the week as circles, rings for today, one row for the watch. */
+.home-week { margin: 12px 0 20px; }
+.week-dots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 -4px; }
+.wdot { display: grid; justify-items: center; gap: 6px; min-height: 64px; padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: calc(var(--fs-foot) * var(--ts)); cursor: pointer; }
+.wdot-c { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1.5px solid transparent; }
+.wdot-c .icon { width: 18px; height: 18px; }
+.wdot-c i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.wdot.done .wdot-c { background: var(--accent-dim); color: var(--accent); }
+.wdot.today { color: var(--text); font-weight: 700; }
+.wdot.today .wdot-c { border-color: var(--accent); }
+.wdot.today .wdot-c i { background: var(--accent-stroke); }
+.home-ring { position: relative; flex: none; display: grid; place-items: center; }
+.home-ring .p-ring { width: calc(52px * min(var(--ts), 1.25)); height: calc(52px * min(var(--ts), 1.25)); }
+.home-ring .p-ring-t { font-size: var(--fs-t1); }
+.home-ring .long .p-ring-t { font-size: var(--fs-t2); }
+.home-ring > .icon { position: absolute; }
+.water-tile, .count-tile { display: flex; align-items: center; gap: 10px; padding: 14px 12px; }
+.water-tile { flex-wrap: wrap; }
+.water-tile .grow { min-width: calc(64px * var(--ts)); }
+.water-btns { display: flex; gap: 4px; margin-inline-start: auto; }
+.water-btns .mini-btn { border-radius: var(--r-pill); min-width: 48px; padding: 0 5px; }
+.count-tile .grow { min-width: 0; }
+.count-name { display: block; font-size: calc(var(--fs-body) * var(--ts)); font-weight: 700; }
+.watch-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; margin: 0 0 12px; padding: 8px 16px; border-radius: var(--r-lg); background: var(--surface); color: var(--text); font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 600; font-variant-numeric: tabular-nums; }
+.watch-item { display: inline-flex; align-items: center; gap: 6px; }
+.watch-item .icon { width: 18px; height: 18px; }
+.today-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.today-tags .chip .icon { width: 14px; height: 14px; }
+.today-move { position: relative; z-index: 1; margin-inline-start: auto; color: var(--text); }
+.weight-head .icon-btn { width: 44px; height: 44px; }
+.weight-card > span { display: flex; }
+.weight-card > .progress { display: block; margin: 14px 0 8px; }
+.weight-card .milestone-line, .weight-card .weight-note { margin-top: 10px; }
 .day-times summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
 /* Stats > Body (Body review, 22 Nov): one weight summary, compact weekly
@@ -1733,13 +1759,6 @@ details.last-time > summary::-webkit-details-marker { display: none; }
 details.last-time > summary .chev { flex: none; width: 16px; height: 16px; color: var(--faint); transform: rotate(90deg); transition: transform 0.15s ease; }
 details.last-time[open] > summary .chev { transform: rotate(-90deg); }
 details.last-time[open] { padding-bottom: 8px; }
-.hero-change { margin-top: 8px; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 600; }
-.hero-change.good { color: var(--accent); }
-.hero-card .hero-top { margin-top: 8px; }
-.btn.hero-log { margin-top: 16px; min-height: 48px; }
-.split-log .split-more { display: grid; place-items: center; }
-.watch-line { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 12px; padding: 0 16px; border-radius: var(--r-lg); background: var(--surface); color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); }
-.watch-line .chev { width: 16px; height: 16px; color: var(--faint); flex: none; }
 .hero-card .hero-value .num { font-size: calc(var(--fs-display) * var(--ts)); }
 .hero-card .hero-value .unit { font-size: calc(var(--fs-sub) * var(--ts)); }
 /* Plan: the warm-up as one row that opens; muscle shapes beside the names. */
@@ -1762,7 +1781,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .mtags.shapes .mtag { padding: 0; background: none; }
 .plan-links { margin: 8px 0 8px; }
 .card-link .icon { width: 18px; height: 18px; margin-inline-end: 6px; }
-.hero-note { margin-top: 8px; }
 .back-line { padding-block: 4px; }
 .back-text { font-size: calc(var(--fs-sub) * var(--ts)); }
 .nowrap { white-space: nowrap; }

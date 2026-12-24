@@ -30,7 +30,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
  * towards it: losing on a cut, gaining on a gain goal).
  *   { ready: true, mid, low, high, pct, n, status }  status as goalProgress
  *   { ready: false, need, reason }  need = weigh-ins still to log;
- *     reason 'logs' (too few or too short a span) or 'water' (the goal's
+ *     reason 'logs' (too few), 'span' (enough, over too few days) or 'water' (the goal's
  *     first 14 days)
  * @param {import('../types').BodyLog[]} logs
  * @param {{ direction?: string, set_on?: string } | null} goal
@@ -44,7 +44,7 @@ export function paceRange(logs, goal, today) {
   const span = pts.length ? daysBetween(pts[0].date, pts[pts.length - 1].date) : 0;
   if (goal?.set_on && daysBetween(goal.set_on, today) < WATER_DAYS) return { ready: false, need: 0, reason: 'water' };
   if (pts.length < RANGE_MIN_LOGS || span < RANGE_MIN_SPAN) {
-    return { ready: false, need: Math.max(1, RANGE_MIN_LOGS - pts.length), reason: 'logs' };
+    return { ready: false, need: Math.max(1, RANGE_MIN_LOGS - pts.length), reason: pts.length < RANGE_MIN_LOGS ? 'logs' : 'span' };
   }
   const slopes = [];
   for (let i = 0; i < pts.length; i += 1) {
