@@ -30,7 +30,7 @@ import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
 import { unlockBackup } from '../store/autoBackup.js';
 import { SendPassphraseSheet, UnlockSheet } from '../components/PassphraseSheets.jsx';
-import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize } from '../lib/dataFile.js';
+import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, TOO_BIG } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { exportBackup, sendBackup } from '../store/sendBackup.js';
 import { exportOffer, exportWithFallback, offPhoneDays, onceAtATime } from '../lib/sendBackup.js';
@@ -216,7 +216,7 @@ export default function Settings() {
     e.target.value = '';
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) {
-      setMsg('That file is too big to be a Tafra backup (over 10 MB), so nothing was changed.');
+      setMsg(TOO_BIG);
       return;
     }
     let text;

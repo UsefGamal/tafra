@@ -172,3 +172,10 @@ test('calm day 0: set up after the session time, no "Still time today?" (T-08)',
   // The next day is a normal day.
   assert.deepEqual(stillTime({ ...base, today: addDays(TODAY, 1), nowMinutes: 10 * 60 }), { moveTo: addDays(TODAY, 1) });
 });
+
+test('an imported gym workout counts as finished; an imported walk or yoga does not end the gap', () => {
+  const old = { workouts: [gym(addDays(TODAY, -70), { finished_at: null, imported: true })], settings: {} };
+  assert.deepEqual(comeback(old, TODAY), { days: 70, level: 'fresh' });
+  const walked = { ...old, workouts: [...old.workouts, { id: 9, log_date: addDays(TODAY, -2), workout_type: 'cardio', imported: true, sets: [] }, { id: 10, log_date: addDays(TODAY, -1), workout_type: 'yoga', imported: true, sets: [] }] };
+  assert.equal(awayDays(walked, TODAY), 70);
+});

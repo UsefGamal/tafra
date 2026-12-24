@@ -34,7 +34,6 @@ This page is the one place for product decisions. Decisions from reviews are cop
 
 These stay out of v1. They are "not now", not "never": each can be reopened later with a reason. Each one either needs a server, puts health data at risk, or costs more than it gives for a few friends.
 
-- A plan generator. Plans come from a few vetted templates.
 - Food search or a food database. (Scanning a barcode to find a food you saved before shipped in 1.1.83 (#272); it looks only in your own foods, never online. Scanning a nutrition label, 1.1.182, reads the numbers off a photo on the phone.)
 - Accounts, sync between phones, or any server.
 - Several profiles on one phone.
@@ -46,6 +45,10 @@ These stay out of v1. They are "not now", not "never": each can be reopened late
 ## Could, after v1
 
 Graduation from the app, a co-op challenge, one points currency, accessory refreshes, a HIIT limit, refeed copy, vegetarian plans, a session-count rotation, a biometric lock, an APK size guard, and Health Connect IDs.
+
+## Decided 24 Dec 2026
+
+- A workout generator is in, moved out of "Won't now": "Build a workout for me" (one session for today), then "Build a plan for me" (a repeating week). The reason: 20 ready routines answer "which week should I follow", but nothing answered a rest day, a borrowed gym or "only 25 minutes". It is a rules engine over a hand-reviewed pool (`content/generator_pool.py`), not AI, and it goes through the same safety limits as the plan. The ready routines stay the main offer.
 
 ## Decided 10 Dec 2026
 

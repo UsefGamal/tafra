@@ -6,6 +6,7 @@
 // ("fitness-os-export" v1, snake_case fields). lib/migrate.js upgrades any
 // older copy to the current schema; this is what a new install starts with.
 import { blockFromContent, CURRENT_SCHEMA, defaultDiet, defaultSafety } from './migrate.js';
+import { daysBetween } from './dates.js';
 import { finishedMinutes } from './training.js';
 
 /** @returns {import('../types').Data} */
@@ -226,12 +227,24 @@ export function workoutOn(data, date, type = 'gym') {
   return data.workouts.find((w) => w.log_date === date && w.workout_type === type) || null;
 }
 
-/** Sets of this exercise from the most recent earlier workout, for prefill. */
-export function lastSets(data, exerciseId, beforeWorkoutId = null) {
+/** An imported workout stops saying what someone can lift today after this
+ * many days. */
+export const OLD_IMPORT_DAYS = 28;
+
+/** Imported from another app and over 28 days old: it stays in history and
+ * records, but never fills in a weight or drives progression. */
+export function isOldImport(workout, today) {
+  return Boolean(workout?.imported) && daysBetween(workout.log_date, today) > OLD_IMPORT_DAYS;
+}
+
+/** Sets of this exercise from the most recent earlier workout. With
+ * `today`, an old imported workout gives none: for a weight to lift, not
+ * for "last time" text. */
+export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null) {
   const workouts = data.workouts
     .filter((w) => w.id !== beforeWorkoutId && w.sets.some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1));
-  if (!workouts.length) return [];
+  if (!workouts.length || (today && isOldImport(workouts[0], today))) return [];
   return workouts[0].sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s));
 }
 
@@ -387,7 +400,7 @@ export function suggestSet(data, workoutId, exerciseId, targetReps) {
     const last = done[done.length - 1];
     return { weightKg: last.weight_kg, reps: last.reps };
   }
-  const prev = lastSets(data, exerciseId, workoutId);
+  const prev = lastSets(data, exerciseId, workoutId, workout?.log_date ?? null);
   if (prev.length) return { weightKg: prev[0].weight_kg, reps: prev[0].reps };
   return { weightKg: 0, reps: targetReps };
 }
@@ -398,6 +411,17 @@ export function exerciseHistory(data, exerciseId) {
     .map((w) => ({ workoutId: w.id, log_date: w.log_date, label: w.notes, sets: w.sets.filter((s) => s.exercise_id === exerciseId) }))
     .filter((h) => h.sets.length)
     .sort((a, b) => (a.log_date === b.log_date ? b.workoutId - a.workoutId : a.log_date < b.log_date ? 1 : -1));
+}
+
+/** The earlier workouts the next weight may be worked out from: the
+ * history without the workout in progress (`activeId`), newest first, up to
+ * the first old imported one. What came before that is older still, so it
+ * is left out too. */
+export function progressionHistory(data, exerciseId, today, activeId = null) {
+  const byId = new Map(data.workouts.map((w) => [w.id, w]));
+  const past = exerciseHistory(data, exerciseId).filter((h) => h.workoutId !== activeId);
+  const cut = past.findIndex((h) => isOldImport(byId.get(h.workoutId), today));
+  return cut < 0 ? past : past.slice(0, cut);
 }
 
 export function addCustomExercise(data, { name, muscle_group, equipment = null }) {

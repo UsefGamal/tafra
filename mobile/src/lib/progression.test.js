@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { bodyweightFor, fixedStep, holdRange, isBodyweight, jumpFor, planBodyweight, progressionTarget, repRange, stepFor } from './progression.js';
+import { bodyweightFor, fixedStep, holdRange, isBodyweight, jumpFor, notFirstTime, planBodyweight, progressionTarget, repRange, stepFor } from './progression.js';
 import { entryFor } from './catalogue.js';
 import { content } from './testContent.js';
 
@@ -252,4 +252,10 @@ test('red-team F7: a deload never goes under the empty bar', () => {
   assert.equal(progressionTarget('8-10', 1, [miss, miss], { bar: true }).weightKg, 17.5, 'no bar given: as before');
   const ez = [{ weight_kg: 10, reps: 6 }];
   assert.equal(progressionTarget('8-10', 1, [ez, ez], { bar: true, barKg: 20 }).weightKg, 7.5, 'under the bar already (not a barbell load): unchanged');
+});
+
+test('a lift done long ago is not called a first time', () => {
+  const start = progressionTarget('8-12', 3, []);
+  assert.match(notFirstTime(start, true).reason, /^It’s been a while: pick a weight/);
+  assert.equal(notFirstTime(start, false), start);
 });

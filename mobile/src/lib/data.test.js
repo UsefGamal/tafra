@@ -343,3 +343,20 @@ test('a cardio session keeps its speed and distance', () => {
   const plain = D.logSession({ workouts: [], settings: {} }, { date: '2026-12-19', type: 'padel', label: 'Padel' });
   assert.equal('cardio' in plain.workouts[0], false);
 });
+
+test('an imported workout over 28 days old stays "last time" text but never fills in a weight', () => {
+  const set = (id, kg) => ({ id, exercise_id: 1, set_number: 1, reps: 8, weight_kg: kg });
+  const w = (id, log_date, kg, extra = {}) => ({ id, log_date, workout_type: 'gym', notes: 'Push', finished_at: null, sets: kg ? [set(id, kg)] : [], checklist_items: [], ...extra });
+  const data = { ...fresh(), workouts: [w(1, '2024-11-20', 60, { finished_at: 'x' }), w(2, '2024-11-25', 100, { imported: true }), w(3, '2026-12-24', null)] };
+  assert.equal(D.suggestSet(data, 3, 1, 10).weightKg, 0, 'nor does the even older workout before it');
+  assert.deepEqual(D.progressionHistory(data, 1, '2026-12-24', 3), []);
+  assert.equal(D.lastTopKg(data, 1, 3), 100, 'the text still says it');
+  assert.equal(D.exerciseHistory(data, 1).length, 2);
+  const recent = { ...data, workouts: data.workouts.map((x) => (x.id === 2 ? { ...x, log_date: '2026-11-26' } : x)) };
+  assert.equal(D.isOldImport(recent.workouts[1], '2026-12-24'), false, '28 days is not over 28');
+  assert.deepEqual(D.progressionHistory(recent, 1, '2026-12-24', 3).map((h) => h.workoutId), [2, 1]);
+  assert.equal(D.suggestSet(recent, 3, 1, 10).weightKg, 100);
+  assert.equal(D.isOldImport(data.workouts[0], '2026-12-24'), false, 'logged in the app');
+  const only = { ...data, workouts: data.workouts.slice(1) };
+  assert.deepEqual(D.suggestSet(only, 3, 1, 10), { weightKg: 0, reps: 10 });
+});
