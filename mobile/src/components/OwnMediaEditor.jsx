@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { announce } from '../lib/announce.js';
-import { MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, megabytes, setMedia } from '../lib/exerciseMedia.js';
+import { addCustomExercise, exerciseByName } from '../lib/data.js';
+import { MAX_ALL_BYTES, MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, mediaUse, megabytes, setMedia } from '../lib/exerciseMedia.js';
 import { t } from '../lib/i18n.js';
-import { deleteOldMedia, storeMedia } from '../store/exerciseMedia.js';
+import { deleteOldMedia, MediaError, storeMedia, useMediaFiles } from '../store/exerciseMedia.js';
 import { useData } from '../store/useData.js';
 import ConfirmSheet from './ConfirmSheet.jsx';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 
-/** Add, change or remove your own photo or video on an exercise you added,
- * picked from the phone's own picker. Add opens the picker straight away.
+/** Add, change or remove your own photo or video on an exercise, picked from the phone's own picker. Add opens the picker straight away.
  * No camera button: the WebView's camera leaves a second copy, with its
  * location, outside the app's private storage. The file input lives here,
  * not in the sheet, so it is still on the page when the picker comes back.
- * `missing`: the record is here, the files aren't. */
-export default function OwnMediaEditor({ ex, missing = false }) {
+ * `missing`: the record is here, the files aren't. `add` stands in for `ex`
+ * on a catalogue exercise you don't have yet ({ name, muscle_group,
+ * equipment }): saving a picture adds it to your Library.
+ * @param {{ ex?: any, add?: any, missing?: boolean }} props */
+export default function OwnMediaEditor({ ex = null, add = null, missing = false }) {
   const update = useData((s) => s.update);
   const [sheet, setSheet] = useState(null); // 'change' | 'remove'
   const [busy, setBusy] = useState(false);
@@ -24,6 +27,7 @@ export default function OwnMediaEditor({ ex, missing = false }) {
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
+  const used = () => mediaUse(useData.getState().data, useMediaFiles.getState().files, ex?.id);
   const pick = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -32,13 +36,24 @@ export default function OwnMediaEditor({ ex, missing = false }) {
     setMsg('');
     announce(t('own.saving'));
     try {
-      const media = await storeMedia(file, ex.id);
+      const media = await storeMedia(file, ex?.id ?? 'new', used().bytes);
       let old = null;
-      update((d) => { old = d.exercises.find((x) => x.id === ex.id)?.media || null; return setMedia(d, ex.id, media); });
+      let kept = false;
+      update((d) => {
+        const next = ex ? d : addCustomExercise(d, add);
+        const row = ex ? next.exercises.find((x) => x.id === ex.id && x.name === ex.name) : exerciseByName(next, add.name);
+        old = row?.media || null;
+        kept = Boolean(row);
+        return row ? setMedia(next, row.id, media) : d;
+      });
+      // A backup was opened meanwhile and this exercise isn't in it.
+      if (!kept) { await deleteOldMedia(media); throw new MediaError('save'); }
       announce(t('own.saved'));
       if (old) await deleteOldMedia(old);
     } catch (err) {
-      const why = t(`own.err.${err?.reason || 'save'}`, { seconds: MAX_VIDEO_SECONDS, mb: megabytes(MAX_VIDEO_BYTES) });
+      const reason = err?.reason || 'save';
+      const use = used();
+      const why = t(`own.err.${reason}`, { seconds: MAX_VIDEO_SECONDS, mb: megabytes(reason === 'full' ? MAX_ALL_BYTES : MAX_VIDEO_BYTES), used: megabytes(use.bytes), name: use.biggest || '' });
       if (live.current) setMsg(why); else announce(why);
     }
     if (live.current) setBusy(false);
@@ -48,7 +63,7 @@ export default function OwnMediaEditor({ ex, missing = false }) {
     update((d) => setMedia(d, ex.id, null));
     deleteOldMedia(old);
   };
-  const has = Boolean(ex.media) && !missing;
+  const has = Boolean(ex?.media) && !missing;
   const open = () => { setMsg(''); if (has) setSheet('change'); else input.current?.click(); };
   return (
     <div className="own-edit">
@@ -57,7 +72,7 @@ export default function OwnMediaEditor({ ex, missing = false }) {
         <Icon name="camera" /> {t(busy ? 'own.saving' : has ? 'own.change' : 'own.add')}
       </button>
       {msg ? <p className="small own-error" role="alert">{msg}</p> : null}
-      {has ? null : <p className="muted small">{t('own.note', { seconds: MAX_VIDEO_SECONDS })}</p>}
+      {has ? null : <p className="muted small">{t('own.note', { seconds: MAX_VIDEO_SECONDS })}{ex ? '' : ` ${t('own.noteAdds')}`}</p>}
       <input ref={input} type="file" accept="image/*,video/*" hidden onChange={pick} />
       {sheet === 'change' ? (
         <Sheet title={t('own.change')} onClose={() => setSheet((s) => (s === 'change' ? null : s))}>

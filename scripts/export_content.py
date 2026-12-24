@@ -105,6 +105,7 @@ def build_content() -> dict:
                 # Looping clips that win over the photo (content/move_clips.py).
                 "move_clips": move_clips.MOVE_CLIP_KEYS,
                 "move_videographers": move_clips.VIDEOGRAPHERS,
+                "clip_credits": move_clips.WGER_CREDITS,
                 "cooldown": {
                     "max": cooldown_stretches.COOLDOWN_MAX,
                     "stretches": [

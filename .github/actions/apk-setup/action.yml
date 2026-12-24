@@ -47,8 +47,8 @@ runs:
         path: mobile/public/move-photos
         key: move-photos-${{ hashFiles('content/move_photos.py', 'scripts/fetch_move_photos.py') }}
 
-    # Looping move clips (25 silent WebM files with stills, ~3 MB), made from
-    # Pexels videos; they change only when content/move_clips.py changes.
+    # Looping move clips (silent WebM files with stills, ~6 MB), made from
+    # Pexels and wger videos; they change only when content/move_clips.py changes.
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: mobile/public/move-clips
