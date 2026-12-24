@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
 import { GymSettings } from '../components/GymPicker.jsx';
@@ -759,8 +759,8 @@ function PickRow({ label, value, options, onChange }) {
   );
 }
 
-/** Settings → Training, in four sections that fold: Rest & workout (open),
- * Equipment & experience, Sounds & vibration, Advanced. */
+/** Settings → Training, in five sections that fold: Rest & workout (open),
+ * Training times, Equipment & experience, Sounds & vibration, Advanced. */
 function TrainingSettings({ data, update }) {
   const navigate = useNavigate();
   const t = trainingSettings(data);
@@ -784,6 +784,8 @@ function TrainingSettings({ data, update }) {
         <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{tr('set.restNote')}</p>
         <LiveUpdateRow />
       </Fold>
+
+      <Fold title={tr('set.trainingTimes')} {...fold('times')}><SessionTimes data={data} update={update} /></Fold>
 
       <Fold title={tr('set.equipExp')} {...fold('equip')}>
         <div className="section-label">{tr('levels.title')}</div>
@@ -889,7 +891,25 @@ function DayTimes({ t, update }) {
   );
 }
 
-/** Settings → Times and reminders: when you train and eat, and how early
+/** Settings → Training → Training times: the week's first day and when you
+ * train. Reminders reschedule themselves after a change. */
+function SessionTimes({ data, update }) {
+  const t = timesOf(data, content);
+  const set = (changes) => update((d) => setTimes(d, changes));
+  return (
+    <>
+      <div className="list">
+        <Choice label={tr('week.startsOn')} value={data.profile?.week_start === 'mon' ? 'mon' : 'sun'} onChange={(v) => update((d) => ({ ...d, profile: { ...d.profile, week_start: v } }))} options={[['sun', tr('week.sunday')], ['mon', tr('week.monday')]]} />
+        <Toggle on={t.session_varies} onClick={() => set({ session_varies: !t.session_varies })} title={tr('times.varies')} note={tr(t.session_varies ? 'times.variesOn' : 'times.variesOff')} />
+        {t.session_varies ? null : <TimeRow label={tr('times.morning')} note={tr('times.morningNote')} value={t.session_time} onChange={(v) => set({ session_time: v })} />}
+        <TimeRow label={tr('times.evening')} note={tr('times.eveningNote')} value={t.evening_time} onChange={(v) => set({ evening_time: v })} />
+      </div>
+      <DayTimes t={t} update={update} />
+    </>
+  );
+}
+
+/** Settings → Meals & reminders: when you eat, and how early
  * the reminders come. Reminders reschedule themselves after a change. */
 function TimesSettings({ data, update, toggleReminders }) {
   const t = timesOf(data, content);
@@ -901,15 +921,6 @@ function TimesSettings({ data, update, toggleReminders }) {
       <div className="list">
         {Object.entries(t.meal_times).map(([slot, v]) => <TimeRow key={slot} label={slotLabel(slot)} value={v} onChange={(x) => set({ meal_times: { [slot]: x } })} />)}
       </div>
-      <div className="section-label">Training times</div>
-      <div className="list">
-        <Choice label={tr('week.startsOn')} value={data.profile?.week_start === 'mon' ? 'mon' : 'sun'} onChange={(v) => update((d) => ({ ...d, profile: { ...d.profile, week_start: v } }))} options={[['sun', tr('week.sunday')], ['mon', tr('week.monday')]]} />
-        <Toggle on={t.session_varies} onClick={() => set({ session_varies: !t.session_varies })} title={tr('times.varies')} note={tr(t.session_varies ? 'times.variesOn' : 'times.variesOff')} />
-        {t.session_varies ? null : <TimeRow label="Morning session" note="Every training day in the plan" value={t.session_time} onChange={(v) => set({ session_time: v })} />}
-        <TimeRow label="Evening session" note="The optional slot you fill on Plan" value={t.evening_time} onChange={(v) => set({ evening_time: v })} />
-      </div>
-      <DayTimes t={t} update={update} />
-
       <div className="section-label">Reminders</div>
       <div className="list">
         <Toggle icon="bell" on={on} onClick={toggleReminders} title="Reminders" note={on ? 'On for the next two weeks, kept up to date' : 'Off: nothing is scheduled'} />
@@ -919,11 +930,12 @@ function TimesSettings({ data, update, toggleReminders }) {
             {t.session_varies && !Object.values(t.day_times).some(isTime) ? null : <Toggle on={t.remind_workouts !== false} onClick={() => set({ remind_workouts: t.remind_workouts === false })} title="Morning session" note={Object.keys(t.day_times).length ? tr('times.remindPerDay', { lead: leadText(t.remind_before) }) : `${leadText(t.remind_before)} ${t.session_time} on training days`} />}
             <Toggle on={t.remind_evening !== false} onClick={() => set({ remind_evening: t.remind_evening === false })} title="Evening session" note={`${leadText(t.remind_before)} ${t.evening_time} when one is planned`} />
             <Toggle on={t.remind_bedtime === true} onClick={() => set({ remind_bedtime: t.remind_bedtime !== true })} title={tr('times.bedtime')} note={t.session_varies || Object.keys(t.day_times).length ? tr('times.bedtimeNoteDays') : tr('times.bedtimeNote', { at: shiftTime(t.session_time, -BEDTIME_LEAD).time, time: t.session_time })} />
-            <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time below" />
+            <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time above" />
             <ReminderCheck />
           </>
         ) : null}
       </div>
+      <Link to="/settings/training" className="muted small" style={{ display: 'flex', alignItems: 'center', minHeight: 44, margin: '0 16px' }}>{tr('settings.timesLink')}</Link>
 
     </>
   );

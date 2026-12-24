@@ -232,7 +232,7 @@ export default function FollowAlong() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>{src.title}</h1>
-      <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}. Each one plays with a chime and moves on by itself; sounds follow Settings → Training.</p>
+      <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}. {t('follow.note')}</p>
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">

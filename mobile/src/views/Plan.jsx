@@ -424,7 +424,7 @@ export default function Plan() {
         <Sheet title={t('plan.opt.terms')} onClose={() => setOpt(null)}>
           <div className="stack small">
             {T.trainer_plan.tempo ? <div><strong>{t('plan.tempo', { tempo: T.trainer_plan.tempo })}:</strong> <span className="muted">{t('plan.tempoNote')}</span></div> : null}
-            {Object.entries(T.trainer_plan.glossary).map(([k, v]) => <div key={k}><strong>{k.replace(/_/g, ' ')}:</strong> <span className="muted">{v}</span></div>)}
+            {Object.entries(T.trainer_plan.glossary).map(([k, v]) => <div key={k}><strong>{k.toLowerCase() === 'rir' ? t('terms.repsLeft') : k.replace(/_/g, ' ')}:</strong> <span className="muted">{v}</span></div>)}
             <div className="muted">{T.progression_note}</div>
           </div>
         </Sheet>

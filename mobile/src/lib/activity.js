@@ -96,7 +96,7 @@ export function recoveryExtraDays(ready) {
 
 export const READINESS_TEXT = {
   good: 'Well recovered. Train as planned.',
-  caution: 'A bit under-recovered. Train, but leave an extra rep in the tank.',
+  caution: 'A bit under-recovered. Train, but stop each set one rep earlier.',
   easy: 'Poorly recovered. Go lighter today, or swap to recovery.',
   unknown: '',
 };

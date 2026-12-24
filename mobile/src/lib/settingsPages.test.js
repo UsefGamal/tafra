@@ -61,3 +61,8 @@ test('label matches come before other-word matches', () => {
   const sounds = searchSettings('sound', tr).map((x) => x.label);
   assert.equal(sounds[0], 'set.sounds');
 });
+
+test('search finds the training times on the Training page, and meal times under "meals"', () => {
+  for (const q of ['training times', 'time varies', 'times', 'morning']) assert.ok(searchSettings(q, (k) => en[k]).some((h) => h.label === 'set.trainingTimes' && h.to === '/settings/training'), q);
+  assert.ok(searchSettings('meals', (k) => en[k]).some((h) => h.label === 'set.mealTimes'));
+});

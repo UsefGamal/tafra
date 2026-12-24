@@ -29,6 +29,7 @@ import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
 import { targetFor } from '../lib/muscles.js';
+import { repsLeft } from '../lib/repsLeft.js';
 import { ExerciseTabs, labels } from './CatalogueDetail.jsx';
 
 export default function ExerciseDetail() {
@@ -85,7 +86,7 @@ export default function ExerciseDetail() {
       {inPlan.length ? (
         <div className="card small">
           <div className="muted">In your plan</div>
-          {inPlan.map(({ d, x }) => <div key={d.key}>{d.label}: {x.sets} × {x.reps}{x.rir ? `, RIR ${x.rir}` : ''}</div>)}
+          {inPlan.map(({ d, x }) => <div key={d.key}>{d.label}: {x.sets} × {x.reps}{x.rir ? `, ${repsLeft(x.rir)}` : ''}</div>)}
           {video ? <a href={video} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8 }}><Icon name="video" className="icon" /> Form video</a> : null}
         </div>
       ) : null}

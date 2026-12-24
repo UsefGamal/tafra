@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.187',
+    items: [
+      { icon: 'check', text: 'Plain words: "2-3 reps left" says when to stop a set, on the plan, in the workout and when you share your week.' },
+      { icon: 'star', text: 'Quests is now called Habits. Your points and badges are the same.' },
+      { icon: 'timer', text: 'Training times moved to Settings > Training. Meal times and reminders have their own page.' },
+    ],
+  },
+  {
     version: '1.1.186',
     items: [
       { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },

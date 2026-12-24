@@ -68,7 +68,7 @@ def routine(rid, name, about, level, place, labels, focus, plan, sessions, rir_n
         "tempo": "2010",
         "tempo_note": "Every exercise: 2 s down, no pause, 1 s up, no pause at the top.",
         "glossary": {
-            "RIR": "Reps in reserve: how many more good reps you could have done. " + rir_note,
+            "RIR": "How many more good reps you could still do when you stop a set. " + rir_note,
             "tempo": "Seconds for each part of a rep: down, pause, up, pause.",
         },
         "general_notes": ["Warm up with light weights first.", "Add weight when every set reaches the top of the rep range."],
@@ -120,7 +120,7 @@ UPPER_LOWER = routine(
             ex("Cable Crunch", 2, "12-15", "1m", "Core", "1-2"),
         ]),
     },
-    "RIR 1-3 means stop with 1-3 left.",
+    "Stop each set with 1-3 left.",
 )
 
 PPL = routine(
@@ -153,7 +153,7 @@ PPL = routine(
             ex("Standing Calf Raise", 3, "12-15", "1m", "Legs"),
         ]),
     },
-    "RIR 2-3 means stop with 2-3 left.",
+    "Stop each set with 2-3 left.",
 )
 
 BODY_PART = routine(
@@ -200,7 +200,7 @@ BODY_PART = routine(
             ex("Preacher Curl Machine", 2, "12-15", "1m", "Arms", "1-2"),
         ]),
     },
-    "RIR 1-3 means stop with 1-3 left.",
+    "Stop each set with 1-3 left.",
 )
 
 FULL_BODY_3 = routine(
@@ -237,7 +237,7 @@ FULL_BODY_3 = routine(
             ex("Standing Calf Raise", 3, "12-15", "1m", "Legs", "1-2"),
         ]),
     },
-    "RIR 1-3 means stop with 1-3 left.",
+    "Stop each set with 1-3 left.",
 )
 
 FULL_BODY_2 = {
@@ -266,7 +266,7 @@ UL_PPL = routine(
         "pull": PPL["sessions"]["pull"],
         "legs": PPL["sessions"]["legs"],
     },
-    "RIR 1-3 means stop with 1-3 left.",
+    "Stop each set with 1-3 left.",
 )
 
 HOME = routine(
@@ -299,7 +299,7 @@ HOME = routine(
             body("Dead Bug", 2, "8 per side", "Core"),
         ], HOME_WARM_UP, "5 min brisk walk or jog in place"),
     },
-    "RIR 2-3 means stop with 2-3 left.",
+    "Stop each set with 2-3 left.",
 )
 
 _STARTER = json.loads(Path(__file__).with_name("starter_plan.json").read_text(encoding="utf-8"))
@@ -475,7 +475,7 @@ BAR_AND_FLOOR = routine(
             body("Side Plank", 2, "20-30s per side", "Core", rest="30s"),
         ], HOME_WARM_UP, "5 min brisk walk or jog in place"),
     },
-    "RIR 2-3 means stop with 2-3 left.",
+    "Stop each set with 2-3 left.",
 )
 
 CIRCUIT_20 = routine(
@@ -626,7 +626,7 @@ RUNNER_STRENGTH = routine(
             body("Dead Bug", 2, "8 per side", "Core", rest="45s"),
         ], HOME_WARM_UP, "5 min brisk walk"),
     },
-    "RIR 2-3 means stop with 2-3 left.",
+    "Stop each set with 2-3 left.",
 )
 
 
