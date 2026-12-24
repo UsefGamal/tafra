@@ -325,13 +325,12 @@ const ownMissing = (d) => ({ ...ownMove(d), exercises: ownMove(d).exercises.map(
 // The first lift of the session Start offers, as one you added yourself.
 export const SQUAT = FIXTURE.exercises.find((e) => e.name === 'Back Squat').id;
 export const ownToday = (d) => ({ ...d, exercises: d.exercises.map((e) => (e.id === SQUAT ? { ...e, custom: true } : e)) });
-/** Through the sheet's own button, so the file picker is really opened by the tap. */
+/** Through the button, so the file picker is really opened by the tap. */
 export const pickOwn = async (p, file) => {
-  await btnNamed(p, en['own.add']).click();
-  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), btnNamed(p, en['own.choose']).click()]);
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), btnNamed(p, en['own.add']).click()]);
   await chooser.setFiles(file);
 };
-export const addOwn = async (p, file) => { await pickOwn(p, file); await p.locator('.own-media').waitFor(); await p.getByRole('dialog').waitFor({ state: 'detached' }); };
+export const addOwn = async (p, file) => { await pickOwn(p, file); await p.locator('.own-media').waitFor(); };
 
 /** TEST-1 part B: sheets and states a route alone never shows. Each runs
  * at 360 and 412 px, left to right, with the same checks as the routes.
@@ -579,6 +578,8 @@ export const STATES = [
   { name: 'exercise: own picture not on this phone', route: '/library/9401', data: ownMissing, check: (p) => p.getByText(en['own.missing']).waitFor() },
   { name: 'exercise: own file not a photo', route: '/library/9401', data: ownMove, act: (p) => pickOwn(p, { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }), check: (p) => p.getByText(en['own.err.type']).waitFor() },
   { name: 'sheet: own photo or video', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_VIDEO); await btnNamed(p, en['own.change']).click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'exercise: own video changed to a photo', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_VIDEO); await btnNamed(p, en['own.change']).click(); const [chooser] = await Promise.all([p.waitForEvent('filechooser'), btnNamed(p, en['own.choose']).click()]); await chooser.setFiles(OWN_PHOTO); await p.getByRole('dialog').waitFor({ state: 'detached' }); }, check: (p) => p.locator('.own-media img').waitFor() },
+  { name: 'exercise: own picture removed', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_PHOTO); await btnNamed(p, en['own.change']).click(); await p.getByRole('button', { name: en['own.remove'] }).click(); await p.getByRole('dialog', { name: en['own.removeTitle'] }).getByRole('button', { name: en['own.remove'], exact: true }).click(); }, check: async (p) => { await btnNamed(p, en['own.add']).waitFor(); await p.locator('.own-media').waitFor({ state: 'detached' }); } },
   { name: 'sheet: remove own picture', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_PHOTO); await btnNamed(p, en['own.change']).click(); await p.getByRole('button', { name: en['own.remove'] }).click(); await p.getByRole('dialog', { name: en['own.removeTitle'] }).waitFor(); } },
   { name: 'library: own picture in the list', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_PHOTO); await p.waitForTimeout(1200); await p.goto(p.url().replace('/library/9401', '/library')); await p.getByRole('textbox', { name: 'Search exercises' }).fill('cable y'); }, check: (p) => p.locator('img.thumb').first().waitFor() },
   { name: 'workout: own video open', route: `/library/${SQUAT}`, data: ownToday, act: async (p) => { await addOwn(p, OWN_VIDEO); await p.waitForTimeout(1200); await p.goto(p.url().replace(/#.*/, '#/workout')); await startSession(p); await btnNamed(p, en['workout.showPhoto']).first().click(); }, check: (p) => p.locator('.own-media.compact video').waitFor() },

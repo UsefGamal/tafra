@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
-import { boxRatio } from '../lib/exerciseMedia.js';
+import { boxRatio, cardRatio } from '../lib/exerciseMedia.js';
 import { t } from '../lib/i18n.js';
 import { useMediaUrl } from '../store/exerciseMedia.js';
 import { reducedMotion } from '../store/motionFx.js';
@@ -8,18 +8,14 @@ import Icon from './Icon.jsx';
 
 /** Your own photo or video of an exercise, big. A video loops with no sound;
  * tap to pause. With Reduce motion or a low battery it waits for a tap.
- * `fallback` shows when the file isn't on this phone (a backup from another
- * phone), and `onMissing` says so once. */
-export default function OwnMedia({ media, name, compact = false, fallback = null, onMissing = undefined }) {
+ * Callers check the files are here (mediaOf); `fallback` is for one that
+ * can't be read. */
+export default function OwnMedia({ media, name, compact = false, fallback = null }) {
   const src = useMediaUrl(media.file);
   const poster = useMediaUrl(media.kind === 'video' ? media.thumb : null);
   const [broken, setBroken] = useState(null);
-  const missing = src === null || broken === media.file;
-  const tell = useRef(onMissing);
-  tell.current = onMissing;
-  useEffect(() => { if (missing) tell.current?.(media.file); }, [missing, media.file]);
-  if (missing) return fallback;
-  const style = compact ? undefined : { aspectRatio: String(boxRatio(media)) };
+  if (src === null || broken === media.file) return fallback;
+  const style = { aspectRatio: String(compact ? cardRatio(media) : boxRatio(media)) };
   const cls = `own-media${compact ? ' compact' : ''}`;
   if (media.kind === 'photo') {
     return <div className={cls} style={style}>{src ? <img src={src} alt={t('own.photoAlt', { name })} decoding="async" onError={() => setBroken(media.file)} /> : null}</div>;

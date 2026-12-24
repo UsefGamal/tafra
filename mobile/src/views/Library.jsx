@@ -7,6 +7,8 @@ import MuscleTags from '../components/MuscleTags.jsx';
 import { capitalize, entryFor, thumbOf } from '../lib/catalogue.js';
 import { exerciseGroups, GROUPS16 } from '../lib/muscleGroups.js';
 import { OwnThumb } from '../components/OwnMedia.jsx';
+import { hasFiles } from '../lib/exerciseMedia.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { TAG_GROUPS } from '../lib/muscles.js';
@@ -34,6 +36,7 @@ export default function Library() {
   const query = useDeferredValue(q); // typing stays instant while the list catches up
   const [showMap, setShowMap] = useViewState('map', false);
   const { catalogue } = useCatalogue();
+  const files = useMediaFiles((s) => s.files);
   // The picked group's chip scrolls into sight (picked from By muscle or the map).
   const chips = useRef(null);
   useEffect(() => {
@@ -70,11 +73,12 @@ export default function Library() {
 
   // Your own picture first, then the catalogue's.
   const rowThumb = (e) => {
+    const own = e.media && hasFiles(e.media, files);
     const c = catalogue ? thumbOf(entryFor(e.name, content.training, catalogue.byId)) : null;
     let stock = null;
     if (c) stock = <img className="thumb" src={`exercise-db/${c}`} alt="" loading="lazy" decoding="async" />;
-    else if (catalogue || e.media) stock = <span className="thumb blank" />;
-    return e.media ? <OwnThumb media={e.media} className="thumb" fallback={stock} /> : stock;
+    else if (catalogue || own) stock = <span className="thumb blank" />;
+    return own ? <OwnThumb media={e.media} className="thumb" fallback={stock} /> : stock;
   };
 
   const add = (e) => {

@@ -5,15 +5,27 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
+import { create } from 'zustand';
 
-import { isMediaFile, kindOfFile, MEDIA_DIR, videoProblem } from '../lib/exerciseMedia.js';
+import { filesToDelete, isMediaFile, kindOfFile, MEDIA_DIR, videoProblem } from '../lib/exerciseMedia.js';
 import { cacheGet, cachePut, fitSize } from '../lib/photos.js';
 import { isNative } from './native.js';
+import { mirrorIdle } from './mirror.js';
 import { decode } from './photos.js';
+import { flushSave, useData } from './useData.js';
 
 const D = Directory.Data;
 const THUMB = 480; // the poster and the notification's picture too
 const PIECE = 3 * 512 * 1024; // a multiple of 3, so base64 pieces join cleanly
+
+const nameOf = (path) => path.slice(MEDIA_DIR.length + 1);
+
+/** The names in the folder, read once at start (empty until then). */
+export const useMediaFiles = create(() => ({ files: new Set(), read: false }));
+const setFiles = (change) => useMediaFiles.setState((s) => { const files = new Set(s.files); change(files); return { files }; });
+Filesystem.readdir({ path: MEDIA_DIR, directory: D })
+  .then((r) => r.files.map((f) => (typeof f === 'string' ? f : f.name)), () => []) // no folder: none added yet
+  .then((names) => { setFiles((files) => names.forEach((n) => files.add(n))); useMediaFiles.setState({ read: true }); });
 
 /** A reason the person can act on: 'type' | 'tooBig' | 'tooLong' | 'cantPlay' | 'save'. */
 export class MediaError extends Error {
@@ -113,19 +125,29 @@ export async function storeMedia(file, exerciseId) {
     else await writeInPieces(path, file);
     await Filesystem.writeFile({ path: thumb, directory: D, data: small, recursive: true });
   } catch {
-    await deleteMedia({ file: path, thumb });
+    await deleteFiles([path, thumb]);
     throw new MediaError('save'); // most often a full phone
   }
+  setFiles((files) => { files.add(nameOf(path)); files.add(nameOf(thumb)); });
   return { kind, file: path, thumb, w: shape.w, h: shape.h, bytes: main ? Math.round(main.data.length * 0.75) : file.size };
 }
 
-/** Remove a record's files, and only ever files in the media folder. */
-export async function deleteMedia(media) {
-  for (const path of [media?.file, media?.thumb]) {
-    if (!isMediaFile(path)) continue;
+async function deleteFiles(paths) {
+  for (const path of paths) {
     cache.delete(path);
     await Filesystem.deleteFile({ path, directory: D }).catch(() => {});
   }
+  setFiles((files) => paths.forEach((p) => files.delete(nameOf(p))));
+}
+
+/** Remove the files of a picture that was replaced or taken off, once the
+ * data that no longer names it is written. If that write failed they stay:
+ * the copy on the phone may still point at them. */
+export async function deleteOldMedia(media) {
+  flushSave(true);
+  await mirrorIdle();
+  if (useData.getState().saveFailing) return;
+  await deleteFiles(filesToDelete(useData.getState().data, media));
 }
 
 const cache = new Map();
@@ -137,7 +159,12 @@ async function mediaUrl(path) {
   if (!isMediaFile(path)) throw new Error('Not a media file');
   if (isNative()) {
     folder ??= Filesystem.getUri({ path: MEDIA_DIR, directory: D }).then((r) => Capacitor.convertFileSrc(r.uri).replace(/\/$/, ''));
-    return `${await folder}/${path.slice(MEDIA_DIR.length + 1)}`;
+    try {
+      return `${await folder}/${nameOf(path)}`;
+    } catch (err) {
+      folder = null; // ask again next time
+      throw err;
+    }
   }
   const hit = cacheGet(cache, path);
   if (hit) return hit;

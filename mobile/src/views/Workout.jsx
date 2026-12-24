@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
 import OwnMedia, { OwnThumb } from '../components/OwnMedia.jsx';
 import { mediaOf } from '../lib/exerciseMedia.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import Sheet from '../components/Sheet.jsx';
 import SplitStart from '../components/SplitStart.jsx';
 import { painBefore } from '../lib/painNote.js';
@@ -323,6 +324,7 @@ export default function Workout() {
   const [swapGroup, setSwapGroup] = useState(null); // one of the 16 groups, or null for the closest matches
   const [typing, setTyping] = useState(null); // the logged set being edited (kg, reps, kind)
   const [dropFor, setDropFor] = useState(null); // { name, backKg }: the next set of this exercise is a drop set
+  const files = useMediaFiles((st) => st.files); // your own pictures on this phone
   const [showPhoto, setShowPhoto] = useState(false); // the big moving photo, opened from the thumbnail
   const openSwap = () => { setSwapGroup(null); setSheet('swap'); };
   // The rulers for the next set's weight and reps (SetPicker).
@@ -375,7 +377,7 @@ export default function Workout() {
     return look;
   }, [catalogue, names]);
   // The notification's picture: your own first, then the catalogue's.
-  const shadePic = (name, e) => mediaOf(data, name)?.thumb || photoSrc(e?.photos?.[0]);
+  const shadePic = (name, e) => mediaOf(data, name, files)?.thumb || photoSrc(e?.photos?.[0]);
   // Each exercise's muscles in today's order, to tell the first lift of a
   // muscle (it gets warm-up sets) from the ones after it.
   const targets = useMemo(() => names.split('\n').filter(Boolean).map((n) => targetFor(n, content.training, entryOf(n))), [names, entryOf]);
@@ -972,7 +974,7 @@ export default function Workout() {
         // "3 × 6-8" once: the status line already says it before the first set.
         const meta = [sets.length ? repsLine(x, t) : null, isPyramid(x) ? t('pyramid.restEach') : restText, x.rir ? t('workout.rir', { rir: x.rir }) : null].filter(Boolean).join(' · ');
         const xEntry = entryOf(x.name);
-        const xMedia = mediaOf(data, x.name);
+        const xMedia = mediaOf(data, x.name, files);
         // "1/4 logged · 10 kg" once a set is in, else the plan and last time (B2).
         const lastSet = sets[sets.length - 1];
         const status = sets.length

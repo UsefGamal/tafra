@@ -26,12 +26,10 @@ await Promise.all([['dark', 360], ['light', 360], ['dark', 412], ['light', 412]]
   const go = async (to) => { await page.goto(at + to); await page.addStyleTag({ content: CSS }); await page.waitForTimeout(900); };
   await go('/library/9401');
   await shot('1-add');
-  await page.getByRole('button', { name: en['own.add'] }).click();
-  await shot('2-sheet');
-  await page.getByRole('dialog').getByRole('button', { name: en['common.close'] || 'Close' }).first().click();
-  await page.getByRole('dialog').waitFor({ state: 'detached' });
   await addOwn(page, photo);
   await shot('3-photo');
+  await page.getByRole('button', { name: en['own.change'] }).click();
+  await shot('2-sheet');
   await go(`/library/${SQUAT}`);
   await addOwn(page, video);
   await page.waitForTimeout(1200);

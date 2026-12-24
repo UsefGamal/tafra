@@ -41,9 +41,24 @@ export function withoutMedia(exercises) {
   return exercises.map(({ media: _m, ...rest }) => rest);
 }
 
-/** Your own picture for the exercise called `name`, or null. */
-export function mediaOf(data, name) {
-  return (data?.exercises || []).find((e) => e.name === name)?.media || null;
+/** Your own picture for the exercise called `name`, or null. `files` (a Set
+ * of the names in the folder) leaves out one whose files aren't on this
+ * phone, so the usual picture shows instead. */
+export function mediaOf(data, name, files) {
+  const m = (data?.exercises || []).find((e) => e.name === name)?.media;
+  return m && hasFiles(m, files) ? m : null;
+}
+
+/** Are both of a record's files in the folder? */
+export function hasFiles(m, files) {
+  return [m.file, m.thumb].every((p) => files.has(p.slice(MEDIA_DIR.length + 1)));
+}
+
+/** The files of a picture that was replaced or removed, less any that an
+ * exercise still uses (an edited backup could point two at one file). */
+export function filesToDelete(data, media) {
+  const used = new Set((data?.exercises || []).flatMap((e) => (e.media ? [e.media.file, e.media.thumb] : [])));
+  return [media?.file, media?.thumb].filter((p) => isMediaFile(p) && !used.has(p));
 }
 
 /** Set (or with null, take off) an exercise's picture. */
@@ -94,4 +109,9 @@ export function megabytes(bytes) {
 export function boxRatio(media) {
   if (!media?.w || !media?.h) return 4 / 3;
   return Math.min(2, Math.max(3 / 4, media.w / media.h));
+}
+
+/** The same in the workout card, never taller than wide. */
+export function cardRatio(media) {
+  return Math.max(1, boxRatio(media));
 }

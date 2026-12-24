@@ -24,10 +24,21 @@ test('only files the app wrote pass, and photo and video match their file', () =
 });
 
 test('set, read and take off an exercise picture', () => {
-  assert.equal(X.mediaOf(data, 'Bench Press'), null);
-  assert.deepEqual(X.mediaOf(X.setMedia(data, 1, video), 'Bench Press'), video);
+  const files = new Set(['7-1.jpg', '7-1-t.jpg', '7-2.mp4']);
+  assert.equal(X.mediaOf(data, 'Bench Press', files), null);
+  assert.deepEqual(X.mediaOf(X.setMedia(data, 1, video), 'Bench Press', files), video);
+  // A backup opened on another phone: the record is there, the file isn't.
+  assert.equal(X.mediaOf(data, 'Cable Y raise', new Set()), null);
+  assert.equal(X.mediaOf(data, 'Cable Y raise', new Set(['7-1.jpg'])), null);
   assert.ok(!('media' in X.setMedia(data, 7, null).exercises[1]));
   assert.ok(!('media' in X.withoutMedia(data.exercises)[1]));
+});
+
+test('files another exercise still uses are never deleted', () => {
+  assert.deepEqual(X.filesToDelete(X.setMedia(data, 7, null), photo), [photo.file, photo.thumb]);
+  assert.deepEqual(X.filesToDelete(data, photo), []);
+  assert.deepEqual(X.filesToDelete(data, { file: 'fitness-os-data.json', thumb: 'progress-photos/a.jpg' }), []);
+  assert.deepEqual(X.filesToDelete(data, null), []);
 });
 
 test('a restored backup keeps the pictures already on this phone', () => {
@@ -53,5 +64,6 @@ test('size words and the box shape', () => {
   assert.equal(X.megabytes(31.6 * 1048576), '32');
   assert.equal(X.boxRatio(null), 4 / 3);
   assert.equal(X.boxRatio({ w: 1080, h: 1920 }), 3 / 4);
+  assert.equal(X.cardRatio({ w: 1080, h: 1920 }), 1);
   assert.equal(X.boxRatio({ w: 1600, h: 900 }), 16 / 9);
 });
