@@ -1,15 +1,14 @@
 import { formatDate } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
-import { arrivalWindow, paceRange } from '../lib/pace.js';
-import { adviceKey, atGoal, statusGood } from '../lib/progress.js';
+import { arrivalWindow, paceStatus } from '../lib/pace.js';
+import { adviceKey, statusGood } from '../lib/progress.js';
 import Icon from './Icon.jsx';
 
 /** The weight pace in words (moved from Home's weight card to Stats > Body
  * in the Home simplify): the measured weekly range, when the goal could
  * arrive and the one next step. Never says "behind". */
 export default function WeightPace({ data, goal, p, today }) {
-  const pr = paceRange(data.body_logs, goal, today);
-  const status = atGoal(p) ? 'reached' : pr.ready ? pr.status : 'early';
+  const { range: pr, status } = paceStatus(data.body_logs, goal, p, today);
   // The date is for the near edge of the goal range, where "to go" reaches 0.
   const edge = p.mode === 'gain' ? p.low : p.high;
   const arrive = pr.ready && edge != null && p.mode !== 'maintain' && status !== 'reached' ? arrivalWindow(p.trend, edge, pr, today) : null;

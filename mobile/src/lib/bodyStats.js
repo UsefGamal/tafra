@@ -129,14 +129,3 @@ export function bodySummary(data) {
   const g = currentGoal(data);
   return weightSummary(data.body_logs, { low: g?.target_low_kg, high: g?.target_high_kg, mode: g?.direction || 'lose', start: startWeight(data) });
 }
-
-/**
- * The two newest weeks with weigh-ins, oldest first, for a side-by-side
- * comparison: { weeks: [prev, cur], change } or null with fewer than two.
- * `weeks` is weeklyAverages()' output (newest first).
- */
-export function lastTwoWeeks(weeks) {
-  if (!weeks || weeks.length < 2) return null;
-  const [cur, prev] = weeks;
-  return { weeks: [prev, cur], change: Math.round((cur.avg - prev.avg) * 10) / 10 };
-}

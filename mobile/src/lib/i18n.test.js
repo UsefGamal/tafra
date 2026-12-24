@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import en from '../i18n/en.js';
@@ -51,4 +52,16 @@ test('the lint counts sentences in lib and store code, not paths, keys or errors
   assert.equal(countSentences('const a = `Set ${n} of ${m}`;'), 1);
   assert.equal(countSentences("throw new Error('Not a plan'); // It's a 'Big thing'"), 0);
   assert.equal(countSentences("const a = 'Chest'; const b = 'exercise-db/A b'; const c = t('shade.goSet');"), 0);
+});
+
+test('every key the screens ask for by name exists', () => {
+  const missing = [];
+  for (const dir of ['views', 'components', 'lib', 'store']) {
+    const at = new URL(`../${dir}/`, import.meta.url);
+    for (const f of readdirSync(at).filter((x) => /\.jsx?$/.test(x) && !x.endsWith('.test.js'))) {
+      const code = readFileSync(new URL(f, at), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+      for (const m of code.matchAll(/\b(?:t|tr)\('([\w.-]+)'/g)) if (!(m[1] in en)) missing.push(`${f}: ${m[1]}`);
+    }
+  }
+  assert.deepEqual(missing, []);
 });

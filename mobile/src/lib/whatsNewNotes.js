@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.199',
+    items: [
+      { icon: 'chart', text: 'Stats opens on your week, four numbers, four score rings and one chart. Tap any of them for the detail.' },
+      { icon: 'calendar', text: 'History, the fitness test, your recaps and the training calendar are under More.' },
+      { icon: 'scale', text: 'Stats > Body starts with your weight, three short tags and the chart. The "i" explains your pace.' },
+      { icon: 'steps', text: 'Steps, sleep and resting heart rate are three tiles. Tap one for its 30 days.' },
+    ],
+  },
+  {
     version: '1.1.198',
     items: [
       { icon: 'play', text: 'Bodyweight squats and alternating lunges now have a moving clip too.' },

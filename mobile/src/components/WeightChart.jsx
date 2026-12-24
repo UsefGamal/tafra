@@ -35,7 +35,7 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
       ))}
     </div>
   );
-  if (pts.length < 2) return <>{seg}<div className="empty small">{t('wchart.empty')}</div></>;
+  if (pts.length < 2) return <>{seg}<div className="empty small">{goal ? <>{t('body.goal', { low: goalLow, high: goalHigh })}<br /></> : null}{t('wchart.empty')}</div></>;
 
   const first = pts[0].date;
   const last = pts[pts.length - 1].date;
@@ -74,7 +74,7 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
       <div className="chart-key">
         <span><i className="key-line" aria-hidden="true" />{t('wchart.trend')}</span>
         <span><i className="key-dot" aria-hidden="true" />{t('wchart.weighIn')}</span>
-        {band ? <span><i className="key-band" aria-hidden="true" />{t('wchart.goal')}</span> : null}
+        {band ? <span><i className="key-band" aria-hidden="true" />{t('body.goal', { low: goalLow, high: goalHigh })}</span> : null}
         {marks?.length ? <span><i className="key-milestone" aria-hidden="true" />{t('wchart.milestones', { n: marks.filter((m) => m.date).length, all: marks.length })}</span> : null}
         {f.goal === 'below' || f.goal === 'above' ? <span className="muted">{t(f.goal === 'below' ? 'wchart.goalBelow' : 'wchart.goalAbove', { low: goalLow, high: goalHigh })}</span> : null}
       </div>

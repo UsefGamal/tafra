@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { customTiles, moveTile, resetTiles, STATS_TILES, tileHidden, tileOrder, toggleTile } from './statsTiles.js';
+import { customTiles, moveTile, resetTiles, STATS_TILES, tileHidden, tileOrder, toggleTile, wideTile } from './statsTiles.js';
 
 const base = { settings: {} };
 
@@ -13,8 +13,8 @@ test('no choice yet: every tile in the usual order', () => {
 
 test('move, hide and reset', () => {
   let d = moveTile(base, 'weight', -1);
-  assert.deepEqual(tileOrder(d), ['week', 'streak', 'best', 'weight', 'sleep']);
-  assert.equal(moveTile(d, 'week', -1), d);
+  assert.deepEqual(tileOrder(d), ['streak', 'weight', 'week', 'sleep', 'best']);
+  assert.equal(moveTile(d, 'streak', -1), d);
   d = toggleTile(d, 'sleep');
   assert.equal(tileHidden(d, 'sleep'), true);
   assert.equal(customTiles(d), true);
@@ -25,6 +25,12 @@ test('move, hide and reset', () => {
 
 test('junk in storage is ignored', () => {
   const d = { settings: { stats_tiles: { order: ['x', 'best', 'best'], hidden: 'sleep' } } };
-  assert.deepEqual(tileOrder(d), ['best', 'week', 'streak', 'sleep', 'weight']);
+  assert.deepEqual(tileOrder(d), ['best', 'streak', 'week', 'weight', 'sleep']);
   assert.equal(tileHidden(d, 'sleep'), false);
+});
+
+test('an odd number tile is wide, the week card is not counted', () => {
+  assert.equal(wideTile(STATS_TILES), null);
+  assert.equal(wideTile(['streak', 'week', 'weight', 'best']), 'best');
+  assert.equal(wideTile(['streak']), null);
 });

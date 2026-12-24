@@ -677,9 +677,6 @@ details.explain > div:first-of-type { margin-top: 0 !important; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 24px 4px 12px; }
 .section-head .section-title { margin: 0; }
 /* Body scores (Stats > Overview): one list, the number in plain text. */
-.score-head { margin-top: 4px; flex-wrap: wrap; }
-.score-row { min-height: 60px; }
-.score-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; }
 .score-num { font-weight: 700; font-variant-numeric: tabular-nums; }
 .score-parts .list-row { padding-inline: 0; }
 .score-sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
@@ -871,10 +868,6 @@ details[open].macro-more > summary .chev, details[open].meal-more > summary .che
 .meal-items { border-top: var(--hair); padding-top: 8px; display: grid; gap: 6px; }
 
 /* Stats (Nov 2026): a short shared header, then one tab's dashboard. */
-details.consistency > summary { list-style: none; cursor: pointer; display: flex; }
-details.consistency > summary::-webkit-details-marker { display: none; }
-details[open].consistency .chev { transform: rotate(-90deg); }
-details.consistency .chev { transform: rotate(90deg); width: 14px; height: 14px; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin-top: 10px; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
 .legend-item i { width: 12px; height: 12px; border-radius: var(--r-xs); }
@@ -1584,7 +1577,7 @@ label.field input { transition: box-shadow 300ms ease; }
 .wavg-row { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: var(--hair); }
 .wavg-row:last-child { border-bottom: 0; }
 .wavg-row .meta { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
-.wavg-row.thin .grow, .wavg-row.thin .wavg-kg { opacity: 0.55; }
+.wavg-row.thin .grow, .wavg-row.thin .wavg-kg { color: var(--muted); }
 .wavg-kg { font-variant-numeric: tabular-nums; }
 .wavg-chg { min-width: 64px; justify-content: center; font-variant-numeric: tabular-nums; }
 .key-tick { width: 2px; height: 12px; border-radius: var(--r-pill); background: var(--text); }
@@ -1642,25 +1635,33 @@ label.field input { transition: box-shadow 300ms ease; }
 /* Stats > Body (Body review, 22 Nov): one weight summary, compact weekly
    comparison, one activity chart behind a metric picker. */
 .log-btn { width: auto; min-height: 44px; padding: 0 14px; }
-.body-sum { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; margin-top: 12px; }
-.body-sum .label { font-size: calc(var(--fs-caption) * var(--ts)); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.body-sum .meta { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
-.body-num { font-size: calc(var(--fs-display) * var(--ts)); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.body-num.sm { font-size: calc(var(--fs-t2) * var(--ts)); line-height: 1.6; }
-.body-num.good { color: var(--accent); }
+.body-num { font-size: var(--fs-hero); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .body-num .unit { font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 600; color: var(--muted); margin-inline-start: 3px; }
-.body-goal { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.wk-pair { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 10px; margin-top: 10px; }
-.wk .meta { font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
-.wk-kg { display: block; font-size: calc(var(--fs-t3) * var(--ts)); font-variant-numeric: tabular-nums; }
-.wk.thin .wk-kg { opacity: 0.6; }
+.body-goal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+/* Stats > Body and Overview (Dec 2026 clean-up): cards that open a sheet. */
+.tap-card, .kept-card { width: 100%; border: 0; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.tap-card { display: flex; align-items: center; gap: 10px; }
+.tap-card .grow { display: grid; gap: 2px; }
+.tap-card:active, .kept-card:active { background: var(--surface2); }
+.tap-card .chev { color: var(--faint); }
+.kept-card { display: block; }
+.chart.kept-mini { height: auto; }
+.kept-card .row { margin-bottom: 8px; }
+.metric-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.metric-tiles .bento-tile { padding: 12px; gap: 4px; }
+.metric-v { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tone-heart { color: var(--guava); }
+.score-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 12px 8px; }
+.score-ring { display: grid; justify-items: center; gap: 6px; padding: 4px 0; border: 0; border-radius: var(--r-md); background: none; font: inherit; cursor: pointer; min-width: 0; }
+.score-ring:active { background: var(--surface2); }
+.score-ring .p-ring-t { font-size: calc(var(--fs-t1) * min(var(--ts), 1.2)); }
+.bento-tile.week-card { flex-direction: row; align-items: center; gap: 14px; }
+.week-ring { position: relative; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.week-ring > :last-child { position: absolute; }
+.week-card .chip .icon { width: 14px; height: 14px; }
+.week-title { display: block; font-size: calc(var(--fs-body) * var(--ts)); font-weight: 700; }
+.more-row { width: 100%; margin-bottom: 12px; border: 0; border-radius: var(--r-lg); background: var(--surface); color: var(--text); font: inherit; text-align: start; }
 .sub-block { border-top: var(--hair); margin-top: 12px; padding-top: 12px; }
-.metric-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-.metric-pick button { border: 0; border-radius: var(--r-md); background: var(--surface2); color: var(--text); padding: 8px 6px; min-height: 64px; display: grid; gap: 1px; text-align: start; font: inherit; }
-.metric-pick button.on { background: var(--seg-on); box-shadow: inset 0 0 0 1.5px var(--nile); }
-.metric-pick .label { font-size: calc(var(--fs-caption) * var(--ts)); font-weight: 600; color: var(--muted); }
-.metric-pick .v { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.metric-pick .meta { font-size: calc(var(--fs-caption) * var(--ts)); font-weight: 600; color: var(--muted); }
 /* TAG-1: muscle-group tags on exercise rows (Plan, Library, workout). */
 .mtags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 3px; }
 .mtag { --c: var(--muted); display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; padding-inline-start: 6px; border-radius: var(--r-pill); font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; line-height: 1.35; color: var(--c); background: color-mix(in srgb, var(--c) var(--tag-mix), transparent); }
@@ -1960,7 +1961,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 }
 
 /* Ranks (lib/ranks.js): the letter beside a score, and the band table in its sheet. */
-.score-rank { font-weight: 700; }
 .rank-part { margin: 0 0 12px; }
 .rank-head { font-weight: 600; }
 .rank-bands-label { margin: 12px 0 6px; }
@@ -2102,7 +2102,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .voice-heard { margin: 2px 6px 4px; }
 
 /* Muscle map card + monthly recap (trendy pack). */
-.recap-links { background: var(--surface); border-radius: var(--r-lg); margin: 0 0 12px; }
 .recap-link .icon { color: var(--gold); }
 .recap-link .chev { color: var(--faint); }
 .recap { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column;
@@ -2257,17 +2256,11 @@ details.warm-more[open] { padding-bottom: 16px; }
 .bento { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 12px; grid-auto-flow: row dense; }
 .bento-tile { display: flex; flex-direction: column; gap: 2px; min-height: 92px; padding: 14px; border: 0; border-radius: var(--r-xl); background: var(--surface); color: var(--text); font: inherit; text-align: start; text-decoration: none; }
 .bento-tile.wide { grid-column: 1 / -1; }
-.bento-tile.tall { grid-row: span 2; }
 .bento-label { color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bento-value { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .bento-value .of { font-size: calc(var(--fs-sub) * var(--ts)); color: var(--muted); font-weight: 600; }
 .bento-value.sleep { color: var(--nile); }
-.bento-bars { display: flex; align-items: flex-end; gap: 5px; height: 48px; margin-top: 8px; }
-.bento-bars i { flex: 1; height: var(--h); background: var(--accent-stroke); border-radius: var(--r-xs); opacity: 0.55; transform-origin: 50% 100%; animation: bar-grow 520ms var(--spring) both; animation-delay: calc(var(--i, 0) * 40ms); }
-.bento-bars i.today { opacity: 1; }
-.bento-ring { width: 100%; max-width: 112px; margin: auto auto 0; display: block; }
 .bento-tile.paused .p-ring-fill { stroke: var(--faint); }
-.bento-tile.paused .p-ring-t { font-size: calc(var(--fs-foot) * var(--ts)); fill: var(--muted); }
 a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 
 .r-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px var(--gutter) 12px; margin: 0 calc(-1 * var(--gutter)) 8px; scroll-padding-inline: var(--gutter); }
@@ -2276,7 +2269,6 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
   background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 58%, var(--surface)), var(--surface) 80%); color: var(--text); font: inherit; text-align: start; }
 .r-card .chip { margin-bottom: auto; }
 .r-card .r-best { background: var(--accent-dim); color: var(--accent); }
-.bento-edit { width: auto; margin: -4px 0 8px auto; display: flex; }
 .muscle-cards .m-card-item { flex: none; width: 46%; display: flex; scroll-snap-align: start; }
 .muscle-cards .m-card { width: 100%; min-height: 0; justify-content: flex-start; scroll-snap-align: none; color: var(--deck-ink);
   background: radial-gradient(90% 70% at 20% 10%, color-mix(in srgb, var(--accent-stroke) var(--deck-m1), transparent), transparent 70%),
@@ -2315,11 +2307,11 @@ a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 .holo-share .btn { width: auto; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bento-bars i, .r-card { animation: none; }
+  .r-card { animation: none; }
   .holo { transition: none; }
 }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
-:root[data-motion="reduce"] .bento-bars i, :root[data-motion="reduce"] .r-card { animation: none; }
+:root[data-motion="reduce"] .r-card { animation: none; }
 :root.low-power .r-card { animation: none; }
 
 /* Night look and aurora moods (Dec 2026, trendy round 2 features).
