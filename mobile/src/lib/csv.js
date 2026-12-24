@@ -1,5 +1,5 @@
 // Workout CSV: export every set as one row, and read a Strong or Hevy
-// export (or our own). What an import adds, and taking it out again, is in
+// export (or our own; FitNotes is fitnotes.js). What an import adds, and taking it out again, is in
 // importHistory.js. Pure helpers, tested in csv.test.js.
 import { allExtras } from './foodExtras.js';
 import { SET_LIMITS } from './dataFile.js';
@@ -105,7 +105,7 @@ export function csvDate(s) {
 
 /** A cell's number: "102.5", "102,5", "1,102.5". Null when it isn't one
  * through and through: half a number is worse than none. */
-const num = (s) => {
+export const num = (s) => {
   let t = String(s ?? '').trim();
   if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
   else if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
@@ -129,7 +129,7 @@ const SOURCES = [
   { key: 'strong', label: 'Strong', needs: ['Date', 'Exercise Name', 'Reps'], date: 'Date', workout: 'Workout Name', exercise: 'Exercise Name', reps: 'Reps', rpe: 'RPE', order: 'Set Order' },
 ];
 
-const unitOf = (s) => {
+export const unitOf = (s) => {
   const u = String(s ?? '').trim().toLowerCase();
   return /^kgs?$/.test(u) ? 'kg' : /^lbs?$/.test(u) ? 'lb' : u ? 'other' : null;
 };
@@ -137,7 +137,7 @@ const unitOf = (s) => {
 /** The weight columns of a header: [{ at, unit }], the unit null when the
  * name doesn't say it. Kg first, for a file with both. A weight column in a
  * unit we don't know is an error, never a silent 0 kg. */
-function weightColumns(head) {
+export function weightColumns(head) {
   const cols = head.flatMap((h, at) => {
     const m = /^weight(?:[ _]?\(?([a-z]+)\)?)?$/i.exec(h);
     if (!m || /^weight[ _]unit$/i.test(h)) return [];
@@ -164,7 +164,7 @@ export class CsvError extends Error {
 }
 
 /** A real calendar day from 1970 to today. */
-function okDate(iso, today) {
+export function okDate(iso, today) {
   if (!iso || iso < '1970-01-01' || (today && iso > today)) return false;
   const d = new Date(`${iso}T12:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === iso;

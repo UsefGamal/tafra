@@ -71,7 +71,7 @@ export function sessionLoads(w, training, entryOf = () => null) {
     return out;
   }
   const target = sessionMuscles(w, training);
-  const sets = sportSets(w.duration_min ?? DEFAULT_MINUTES[w.workout_type] ?? 0);
+  const sets = sportSets(w.duration_min ?? (w.imported ? 0 : DEFAULT_MINUTES[w.workout_type]) ?? 0);
   return target && sets ? [{ target, sets }] : [];
 }
 
