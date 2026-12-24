@@ -5,7 +5,7 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.189',
+    version: '1.1.191',
     items: [
       { icon: 'check', text: 'Plain words: "2-3 reps left" says when to stop a set, on the plan, in the workout and when you share your week.' },
       { icon: 'star', text: 'Quests is now called Habits. Your points and badges are the same.' },
@@ -13,11 +13,26 @@ export const WHATS_NEW = [
     ],
   },
   {
-    version: '1.1.188',
+    version: '1.1.190',
     items: [
       { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
       { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
       { icon: 'dumbbell', text: 'Muscle names match everywhere: Upper back, Traps, Inner thighs, Outer thighs.' },
+    ],
+  },
+  {
+    version: '1.1.189',
+    items: [
+      { icon: 'search', text: 'Searching exercises in Arabic now finds your own Arabic names. Before, it listed every exercise.' },
+      { icon: 'check', text: 'You can type numbers with Arabic digits (٦٢٫٥), and 62,5 is read as 62.5.' },
+    ],
+  },
+  {
+    version: '1.1.188',
+    items: [
+      { icon: 'bell', text: 'Tapping Log set twice in the workout notification now logs one set, not two.' },
+      { icon: 'check', text: 'A set logged from the notification is kept even if your phone closes Tafra right after.' },
+      { icon: 'lock', text: 'Your own exercise photos no longer show in the notification, so nobody sees them on your lock screen.' },
     ],
   },
   {

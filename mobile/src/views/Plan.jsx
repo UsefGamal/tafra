@@ -46,6 +46,8 @@ import { trainingSettings } from '../lib/training.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
+import { westernDigits } from '../lib/digits.js';
+import NumField from '../components/NumField.jsx';
 
 function EditList({ day, sessionKey }) {
   const [resetting, setResetting] = useState(false);
@@ -105,9 +107,9 @@ function EditList({ day, sessionKey }) {
             <button type="button" className="icon-btn" aria-label={t('my.remove', { name: ex.name })} onClick={() => remove(i, ex.name)}><Icon name="trash" /></button>
           </div>
           <div className="row">
-            <label className="field" style={{ width: 80 }}><span>Sets</span><input type="number" inputMode="numeric" min="1" max="10" value={ex.sets} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 10) update((d) => P.editExercise(d, sessionKey, T, i, { sets: v })); }} /></label>
-            {stepsOf(ex) ? null : <label className="field grow"><span>Reps</span><input type="text" value={ex.reps} onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { reps: e.target.value }))} /></label>}
-            {stepsOf(ex) ? null : <label className="field grow"><span>Rest</span><input type="text" value={ex.rest || ''} placeholder="2m" onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { rest: e.target.value }))} /></label>}
+            <label className="field" style={{ width: 80 }}><span>Sets</span><NumField inputMode="numeric" value={ex.sets} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 10) update((d) => P.editExercise(d, sessionKey, T, i, { sets: v })); }} /></label>
+            {stepsOf(ex) ? null : <label className="field grow"><span>Reps</span><input type="text" value={ex.reps} onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { reps: westernDigits(e.target.value) }))} /></label>}
+            {stepsOf(ex) ? null : <label className="field grow"><span>Rest</span><input type="text" value={ex.rest || ''} placeholder="2m" onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { rest: westernDigits(e.target.value) }))} /></label>}
           </div>
           <PlanToggle on={Boolean(stepsOf(ex))} title={t('pyramid.toggle')} note={stepsOf(ex) ? (stepsDiffer(ex) ? t('pyramid.onNote') : t('pyramid.sameNote')) : t('pyramid.offNote')}
             onClick={() => update((d) => P.setPyramid(d, sessionKey, T, i, !stepsOf(ex)))} />
@@ -117,8 +119,8 @@ function EditList({ day, sessionKey }) {
               {stepsOf(ex).map((st, k) => (
                 <div key={k} className="row" style={{ alignItems: 'center', gap: 12 }}>
                   <span className="muted small" style={{ width: 52, flex: 'none' }}>{t('picker.title', { n: k + 1 })}</span>
-                  <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: e.target.value }))} />
-                  <input className="grow" style={{ minWidth: 0 }} type="text" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].rest ?? '' : st.rest || ''} placeholder="1.5m" aria-label={t('pyramid.restAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { rest: e.target.value }))} />
+                  <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: westernDigits(e.target.value) }))} />
+                  <input className="grow" style={{ minWidth: 0 }} type="text" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].rest ?? '' : st.rest || ''} placeholder="1.5m" aria-label={t('pyramid.restAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { rest: westernDigits(e.target.value) }))} />
                 </div>
               ))}
             </div>

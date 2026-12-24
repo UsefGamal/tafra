@@ -99,14 +99,24 @@ public class RestTimerPlugin extends Plugin {
         return Double.isNaN(d) || Double.isInfinite(d) ? null : (Number) v;
     }
 
-    /** { logs: [json...] }: the sets logged with "Log set & rest" since the last call (each given once). */
+    /** { logs: [json...] }: the sets logged in the shade. They stay here until forgetLogs, so a kill before the app saved them loses nothing. */
     @PluginMethod
-    public void takeLogs(PluginCall call) {
+    public void pendingLogs(PluginCall call) {
         com.getcapacitor.JSArray a = new com.getcapacitor.JSArray();
-        for (String s : RestTimerService.takePending(getContext())) a.put(s);
+        for (String s : RestTimerService.pending(getContext())) a.put(s);
         JSObject o = new JSObject();
         o.put("logs", a);
         call.resolve(o);
+    }
+
+    /** { logs }: the ones from pendingLogs that are now in the app's saved file. */
+    @PluginMethod
+    public void forgetLogs(PluginCall call) {
+        java.util.List<String> saved = new java.util.ArrayList<>();
+        com.getcapacitor.JSArray a = call.getArray("logs");
+        for (int i = 0; a != null && i < a.length(); i++) saved.add(a.optString(i, ""));
+        RestTimerService.forgetPending(getContext(), saved);
+        call.resolve();
     }
 
     /**

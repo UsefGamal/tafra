@@ -2,7 +2,6 @@
 // the shade timer's state when it comes back to the front, and how the timer
 // is kept across the app being closed or killed in the background.
 
-import { isMediaFile } from './exerciseMedia.js';
 
 /** How long after a rest ended a reopened app still shows "Rest done". */
 export const DONE_GRACE_MS = 60 * 1000;
@@ -157,13 +156,18 @@ export function chainAdjusted(chain, adj) {
   });
 }
 
+/** How long after a workout started a set tapped in the shade still belongs to it once it is closed. */
+export const LATE_LOG_MS = 6 * 3600000;
+
 /**
  * The sets to add for what was logged from the shade, in order, as addSet
  * arguments with the workout id. A set is only taken while its workout is
- * still under way and it is the very next set of its exercise (n is one past
+ * still under way, or when it was tapped within LATE_LOG_MS of the start of
+ * one closed since (the app was killed, and closed the workout before it
+ * read the set). It must be the very next set of its exercise (n is one past
  * the sets already there), so a log that arrives twice, or after the set
  * was logged in the app, is dropped.
- * @param {{ workouts?: { id: number, finished_at?: number | null, sets?: { exercise_id: number }[] }[] }} data
+ * @param {{ workouts?: { id: number, started_at?: number | null, finished_at?: number | null, sets?: { exercise_id: number }[] }[] }} data
  * @param {unknown} logs
  * @returns {{ workoutId: number, exerciseId: number, reps: number, weightKg: number, seconds: number | null }[]}
  */
@@ -183,8 +187,8 @@ export function shadeLogsToAdd(data, logs) {
     if (!l || typeof l !== 'object') continue;
     const { w, e, n, r, kg, s, t } = /** @type {Record<string, unknown>} */ (l);
     if (![w, e, n, r].every((v) => Number.isInteger(v) && Number(v) > 0) || Number(r) > 1000) continue;
-    const wk = (data?.workouts || []).find((x) => x.id === w && !x.finished_at);
-    if (!wk) continue;
+    const wk = (data?.workouts || []).find((x) => x.id === w);
+    if (!wk || (wk.finished_at && !(Number(t) >= Number(wk.started_at) && Number(t) - Number(wk.started_at) <= LATE_LOG_MS))) continue;
     const key = `${w}:${e}`;
     const have = count.has(key) ? count.get(key) : (wk.sets || []).filter((x) => x.exercise_id === e).length;
     if (n !== have + 1) continue;
@@ -200,15 +204,13 @@ export function shadeLogsToAdd(data, logs) {
 
 /**
  * The exercise photo the notification may show: a bundled file under
- * exercise-db/ (catalogue photoSrc), or the small picture of your own photo
- * or video (exercise-media/, lib/exerciseMedia.js), else ''. Anything else (a web address,
- * a path going up a folder) is dropped, since the phone reads it from the
- * app's own files.
+ * exercise-db/ (catalogue photoSrc), else ''. Your own photo or video never
+ * shows there (the notification is on the lock screen, for anyone to see),
+ * and a web address or a path going up a folder is dropped.
  * @param {unknown} path
  */
 export function shadePhoto(path) {
   if (typeof path !== 'string' || path.length > 200) return '';
-  if (isMediaFile(path)) return path.endsWith('.jpg') ? path : '';
   if (!/^exercise-db\/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp)$/i.test(path) || path.includes('..') || path.includes('//')) return '';
   return path;
 }
