@@ -1186,7 +1186,8 @@ export const STATES = [
       for (let i = 0; i < n; i += 1) await rows.nth(i).click();
     }
     await p.evaluate(() => { window.location.hash = '#/meals'; });
-    await p.locator('.meal-row, .list-row').first().waitFor();
+    // Really off the page first: both pages have rows.
+    await p.locator('.page-title', { hasText: en['shop.title'] }).waitFor({ state: 'detached' });
     await p.evaluate(() => { window.location.hash = '#/shopping'; });
   }, check: (p) => p.locator('.fold .chip').nth(1).waitFor() },
   { name: 'shopping: marking staples', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.locator('.list .list-row[aria-pressed="true"]').first().waitFor(); } },
