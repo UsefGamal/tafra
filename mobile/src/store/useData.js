@@ -15,6 +15,7 @@ import { startLine, stampVersion, versionChanged } from '../lib/dataCheck.js';
 import { loadNewest, parseCopy, stamp, unreadable } from '../lib/durable.js';
 import { backfillEaten } from '../lib/meals.js';
 import { migrate, NewerSchemaError } from '../lib/migrate.js';
+import { keepMedia } from '../lib/exerciseMedia.js';
 import { keepPhotoLock } from '../lib/photoLock.js';
 import { todayISO } from '../lib/dates.js';
 import { closeStaleWorkouts } from '../lib/training.js';
@@ -244,7 +245,7 @@ export const useData = create((set, get) => ({
     if (blocked) return false;
     const kept = await snapshot(JSON.stringify(stamp(get().data)), reason);
     if (hasMirror && !kept) return false;
-    data = backfillEaten(keepPhotoLock(get().data, data), content.nutrition);
+    data = backfillEaten(keepMedia(get().data, keepPhotoLock(get().data, data)), content.nutrition);
     set({ data, activeWorkoutId: null });
     pending = data;
     flushSave();

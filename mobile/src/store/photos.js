@@ -28,7 +28,7 @@ function loadImage(file) {
 
 // Decode straight to about 1080 px wide where the WebView can (FEEL-1), so
 // a 12-megapixel photo is never held full size in memory; else the old way.
-async function decode(file) {
+export async function decode(file) {
   if (typeof globalThis.createImageBitmap === 'function') {
     try {
       const bmp = await createImageBitmap(file, { resizeWidth: 1080, resizeQuality: 'high' });

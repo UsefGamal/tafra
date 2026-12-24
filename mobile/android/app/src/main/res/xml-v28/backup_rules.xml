@@ -12,6 +12,7 @@
     <include domain="sharedpref" path="." requireFlags="clientSideEncryption" />
     <include domain="sharedpref" path="." requireFlags="deviceToDeviceTransfer" />
     <exclude domain="file" path="progress-photos/" />
+    <exclude domain="file" path="exercise-media/" />
     <!-- Crash lines (CrashPlugin) stay on this phone. -->
     <exclude domain="sharedpref" path="fitness-os-crash.xml" />
     <!-- The automatic backup's folder grant (BackupFolderPlugin) too. -->

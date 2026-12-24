@@ -8,7 +8,7 @@ Tafra (طفرة) is a free training and meal plan app for Android, made by one i
 
 Tafra has no server, no account, no ads, no analytics and no tracking. It contains no code that sends your data over the internet.
 
-Everything you enter stays in the app's own storage on your phone: your profile (age, height, weight, goal and safety answers), your plan, workouts, meals, weigh-ins, body measurements, progress photos and settings. Uninstalling the app, or **Settings > Privacy and your data > Delete everything**, removes it.
+Everything you enter stays in the app's own storage on your phone: your profile (age, height, weight, goal and safety answers), your plan, workouts, meals, weigh-ins, body measurements, progress photos, your own exercise photos and videos, and settings. Uninstalling the app, or **Settings > Privacy and your data > Delete everything**, removes it.
 
 ## Health Connect
 

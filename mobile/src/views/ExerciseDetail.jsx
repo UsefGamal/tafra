@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import AddToWorkout from '../components/AddToWorkout.jsx';
@@ -13,6 +14,8 @@ import { safeVideo } from '../lib/links.js';
 import { entryFor } from '../lib/catalogue.js';
 import { pictureFor } from '../lib/movePicture.js';
 import MovePicture from '../components/MovePicture.jsx';
+import OwnMedia from '../components/OwnMedia.jsx';
+import OwnMediaEditor from '../components/OwnMediaEditor.jsx';
 import * as D from '../lib/data.js';
 import { CHART_METRICS, CHART_RANGES, exerciseSeries, inRange } from '../lib/insights.js';
 import { useToday } from '../store/today.js';
@@ -33,6 +36,7 @@ export default function ExerciseDetail() {
   const data = useData((s) => s.data);
   const { catalogue } = useCatalogue();
   const today = useToday();
+  const [missing, setMissing] = useState(null); // the picture's file, when it isn't on this phone
   const ex = data.exercises.find((e) => e.id === Number(id));
   if (!ex) return <div className="page"><div className="card empty">Exercise not found.</div></div>;
   const history = D.exerciseHistory(data, ex.id);
@@ -47,17 +51,20 @@ export default function ExerciseDetail() {
   const drawn = ex && !photo ? pictureFor(ex.name, content.training, catalogue?.byId) : null;
   const video = inPlan.map((r) => safeVideo(r.x.video)).find(Boolean);
 
+  const stock = photo ? (
+    <>
+      <ExercisePhotos entry={photo} />
+      {photo.name.toLowerCase() !== ex.name.toLowerCase() ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>Photos show {photo.name}, the closest match.</p> : null}
+    </>
+  ) : drawn ? <div style={{ margin: '0 0 12px' }}><MovePicture picture={drawn} /></div> : null;
+
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>{ex.name}</h1>
       <p className="page-sub">{ex.muscle_group}{ex.equipment ? ` · ${ex.equipment}` : ''}</p>
-      {photo ? (
-        <>
-          <ExercisePhotos entry={photo} />
-          {photo.name.toLowerCase() !== ex.name.toLowerCase() ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>Photos show {photo.name}, the closest match.</p> : null}
-        </>
-      ) : drawn ? <div style={{ margin: '0 0 12px' }}><MovePicture picture={drawn} /></div> : null}
+      {ex.media ? <OwnMedia media={ex.media} name={ex.name} fallback={stock} onMissing={setMissing} /> : stock}
+      {ex.custom ? <OwnMediaEditor key={ex.id} ex={ex} missing={Boolean(ex.media) && missing === ex.media.file} /> : null}
       <ExerciseTabs
         entry={photo}
         target={target}

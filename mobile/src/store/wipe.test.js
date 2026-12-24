@@ -9,7 +9,7 @@ import { Capacitor } from '@capacitor/core';
 
 Capacitor.getPlatform = () => 'android';
 const calls = [];
-const files = { DATA: ['fitness-os-data.json', 'mirror.json', { name: 'photos', type: 'directory' }], CACHE: ['export.csv'] };
+const files = { DATA: ['fitness-os-data.json', 'mirror.json', { name: 'photos', type: 'directory' }, { name: 'exercise-media', type: 'directory' }], CACHE: ['export.csv'] };
 globalThis.__capacitorPlugins.Filesystem = {
   readdir: async ({ directory }) => ({ files: files[directory] || [] }),
   deleteFile: async ({ path, directory }) => { calls.push(`delete:${directory}/${path}`); },
@@ -45,7 +45,7 @@ test('Delete everything removes every copy and clears Android settings', async (
   assert.deepEqual(new Set(sent.ids), new Set([...ids, 999]));
   assert.deepEqual(sent.keys, sent.ids.map((id) => `fitness-os-workout-k9-${id}`));
   // Files in the app's own folders, folders too.
-  for (const c of ['delete:DATA/fitness-os-data.json', 'delete:DATA/mirror.json', 'rmdir:DATA/photos:true', 'delete:CACHE/export.csv', 'timer:stop', 'timer:logs', 'native:wipe']) {
+  for (const c of ['delete:DATA/fitness-os-data.json', 'delete:DATA/mirror.json', 'rmdir:DATA/photos:true', 'rmdir:DATA/exercise-media:true', 'delete:CACHE/export.csv', 'timer:stop', 'timer:logs', 'native:wipe']) {
     assert.ok(calls.includes(c), `${c} missing: ${JSON.stringify(calls)}`);
   }
   // The rest timer is stopped before the files go, Android settings after.

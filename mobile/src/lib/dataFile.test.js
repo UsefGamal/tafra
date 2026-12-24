@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { emptyData } from './data.js';
@@ -225,4 +226,15 @@ test('red-team 4: import refuses a broken version but reads "3" as 3', () => {
   const asText = parseDataFile(JSON.stringify({ ...JSON.parse(toDataFile(d)), schemaVersion: '3' }), content);
   assert.equal(asText.schemaVersion, 3);
   assert.deepEqual(asText.goals, d.goals);
+});
+
+test('own exercise pictures: the record is checked on import and left out of a shared copy', () => {
+  const media = { kind: 'photo', file: 'exercise-media/7-1.jpg', thumb: 'exercise-media/7-1-t.jpg', w: 1080, h: 810, bytes: 9 };
+  const base = JSON.parse(readFileSync(new URL('./fixtures/v1-sample.json', import.meta.url), 'utf8'));
+  const file = { ...base, exercises: [...base.exercises, { id: 901, name: 'My move', muscle_group: 'Back', custom: true, media }, { id: 902, name: 'Bad move', muscle_group: 'Back', custom: true, media: { ...media, file: 'fitness-os-data.json' } }] };
+  const data = parseDataFile(JSON.stringify({ format: 'fitness-os-export', ...file }), content);
+  assert.deepEqual(data.exercises.find((e) => e.id === 901).media, media);
+  assert.ok(!('media' in data.exercises.find((e) => e.id === 902)));
+  assert.deepEqual(parseDataFile(toDataFile(data), content).exercises.find((e) => e.id === 901).media, media);
+  assert.ok(!toShareCopy(data).includes('exercise-media'));
 });

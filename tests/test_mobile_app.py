@@ -105,8 +105,11 @@ def test_progress_photos_never_go_to_android_backup():
     for section in ("cloud-backup", "device-transfer"):
         excludes = [(e.get("domain"), e.get("path")) for e in rules.find(section).findall("exclude")]
         assert ("file", "progress-photos/") in excludes, section
+        assert ("file", "exercise-media/") in excludes, section
     legacy = ET.parse(RES_XML_28 / "backup_rules.xml").getroot()
-    assert ("file", "progress-photos/") in [(e.get("domain"), e.get("path")) for e in legacy.findall("exclude")]
+    kept_out = [(e.get("domain"), e.get("path")) for e in legacy.findall("exclude")]
+    assert ("file", "progress-photos/") in kept_out
+    assert ("file", "exercise-media/") in kept_out
 
 
 def test_health_data_never_goes_to_an_unencrypted_cloud_backup():
@@ -186,6 +189,8 @@ def test_the_device_plugin_is_registered():
 def test_the_photo_folder_in_the_rules_is_the_one_the_app_uses():
     photos = (ROOT / "mobile" / "src" / "store" / "photos.js").read_text(encoding="utf-8")
     assert "const DIR = 'progress-photos';" in photos
+    media = (ROOT / "mobile" / "src" / "lib" / "exerciseMedia.js").read_text(encoding="utf-8")
+    assert "MEDIA_DIR = 'exercise-media'" in media
     assert "Directory.Data" in photos  # Capacitor's Data directory is files/, the "file" domain
 
 

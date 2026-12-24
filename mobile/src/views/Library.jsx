@@ -6,6 +6,7 @@ import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import { capitalize, entryFor, thumbOf } from '../lib/catalogue.js';
 import { exerciseGroups, GROUPS16 } from '../lib/muscleGroups.js';
+import { OwnThumb } from '../components/OwnMedia.jsx';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { TAG_GROUPS } from '../lib/muscles.js';
@@ -67,6 +68,15 @@ export default function Library() {
     .filter((e) => !equipment || gear(e) === equipment)
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  // Your own picture first, then the catalogue's.
+  const rowThumb = (e) => {
+    const c = catalogue ? thumbOf(entryFor(e.name, content.training, catalogue.byId)) : null;
+    let stock = null;
+    if (c) stock = <img className="thumb" src={`exercise-db/${c}`} alt="" loading="lazy" decoding="async" />;
+    else if (catalogue || e.media) stock = <span className="thumb blank" />;
+    return e.media ? <OwnThumb media={e.media} className="thumb" fallback={stock} /> : stock;
+  };
+
   const add = (e) => {
     e.preventDefault();
     update((d) => D.addCustomExercise(d, { name: newName, muscle_group: newMuscle }));
@@ -107,7 +117,7 @@ export default function Library() {
           const b = bests.get(e.id);
           return (
             <Link key={e.id} to={`/library/${e.id}`} className="list-row">
-              {catalogue ? (() => { const c = entryFor(e.name, content.training, catalogue.byId); return thumbOf(c) ? <img className="thumb" src={`exercise-db/${thumbOf(c)}`} alt="" loading="lazy" decoding="async" /> : <span className="thumb blank" />; })() : null}
+              {rowThumb(e)}
               <div className="grow"><div>{e.name}</div>{TAG_GROUPS.includes(e.muscle_group) ? <><MuscleTags groups={[e.muscle_group]} />{e.equipment ? <div className="meta">{e.equipment}</div> : null}</> : <div className="meta">{e.muscle_group}{e.equipment ? ` · ${e.equipment}` : ''}</div>}</div>
               {b ? <span className="meta">{b.weight_kg} × {b.reps}</span> : null}
               <Icon name="chev" className="icon chev" />
