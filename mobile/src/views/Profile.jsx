@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import { formatDate } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
-import { ACTIVITY, DIRECTIONS, GAIN_SURPLUS, PROTEIN_G_PER_KG, goalIssues, macroTargets, minGoalWeight, profileOf, safeGoalDate, saveProfile } from '../lib/macros.js';
+import { ACTIVITY, DIRECTIONS, GAIN_SURPLUS, PROTEIN_G_PER_KG, goalIssues, macroShares, macroTargets, minGoalWeight, profileOf, safeGoalDate, saveProfile } from '../lib/macros.js';
 import { activePlan } from '../lib/plan.js';
 import { weekdaysOnly, weekView } from '../lib/schedule.js';
 import { JOBS, activityFor, settleSetup } from '../lib/setup.js';
@@ -12,6 +13,7 @@ import { kcalHidden, recheckForSex } from '../lib/safety.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 import NumField from '../components/NumField.jsx';
+import Ring from '../components/Ring.jsx';
 
 const ACTIVITY_LABELS = {
   sedentary: 'Sedentary: little or no exercise',
@@ -86,8 +88,7 @@ export default function Profile() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>Profile</h1>
-      <p className="page-sub">{t(hideKcal ? 'profile.subNoKcal' : 'profile.sub')}</p>
+      <div className="row info-head"><h1 className="page-title">{t('profile.title')}</h1><InfoButton title={t('profile.title')}><p>{t(hideKcal ? 'profile.subNoKcal' : 'profile.sub')}</p>{hideKcal || preview.source === 'plan' ? null : <p>{t('profile.estimate')}</p>}</InfoButton></div>
 
       <section className="card">
         <div className="muted small">Daily target{preview.source === 'plan' ? ' (the plan\'s default until your profile is filled in and you log a weigh-in)' : ''}</div>
@@ -100,8 +101,16 @@ export default function Profile() {
             <span className="hero-num">{preview.kcal}</span><span className="muted">kcal</span>
           </div>
         )}
-        <div className="muted small">{t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}</div>
-        {!hideKcal && preview.source !== 'plan' ? <div className="muted small" style={{ marginTop: 4 }}>{t('profile.estimate')}</div> : null}
+        <div className="macro-rings" role="img" aria-label={t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}>
+          {macroShares(preview).filter((m) => !hideKcal || m.key !== 'protein').map((m) => (
+            <div key={m.key} aria-hidden="true">
+              {/* Calories hidden: the grams with an empty ring, no share of the energy. */}
+              <Ring value={hideKcal ? 0 : m.share} size={64} stroke={9} tone={m.key === 'protein' ? 'accent' : 'guava'}>{m.grams}</Ring>
+              <div className="small">{t(`profile.macro.${m.key}`)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="muted small" aria-hidden="true">{t('profile.fiber', { n: preview.fiber })}</div>
         {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(hideKcal && NO_KCAL_GATES.has(g) ? `safety.gateNoKcal.${g}` : `safety.gate.${g}`)).join(' ')}</div> : null}
         {preview.source !== 'plan' && !hideKcal ? (
           <details className="explain">
@@ -133,35 +142,46 @@ export default function Profile() {
         ) : null}
       </section>
 
-      <form className="card stack" onSubmit={save}>
-        <label className="field"><span>{t('profile.name')}</span><input type="text" autoComplete="given-name" maxLength={30} value={p.name ?? ''} onChange={set('name')} /></label>
-        <div className="row">
-          <label className="field grow"><span>Height (cm)</span><NumField value={p.height_cm ?? ''} onChange={set('height_cm')} /></label>
-          <label className="field grow"><span>Sex</span>
-            <select value={p.gender} onChange={set('gender')}><option value="" disabled>Choose</option>{content.nutrition.tdee.genders.map((g) => <option key={g} value={g}>{g === 'male' ? 'Male' : 'Female'}</option>)}</select>
+      <form onSubmit={save}>
+        <div className="section-label">{t('profile.group.body')}</div>
+        <section className="card stack">
+          <div className="row">
+            <label className="field grow"><span>Height (cm)</span><NumField value={p.height_cm ?? ''} onChange={set('height_cm')} /></label>
+            <label className="field grow"><span>Sex</span>
+              <select value={p.gender} onChange={set('gender')}><option value="" disabled>Choose</option>{content.nutrition.tdee.genders.map((g) => <option key={g} value={g}>{g === 'male' ? 'Male' : 'Female'}</option>)}</select>
+            </label>
+          </div>
+          <label className="field"><span>Date of birth</span><input type="date" value={p.date_of_birth || ''} max={today} onChange={set('date_of_birth')} /></label>
+          <label className="field"><span>{t('profile.name')}</span><input type="text" autoComplete="given-name" maxLength={30} value={p.name ?? ''} onChange={set('name')} /></label>
+        </section>
+        <div className="section-label">{t('profile.group.goal')}</div>
+        <section className="card stack">
+          <label className="field"><span>{t('profile.direction')}</span>
+            <select value={p.direction || 'lose'} onChange={set('direction')}>{DIRECTIONS.map((k) => <option key={k} value={k}>{t(`profile.dir.${k}`)}</option>)}</select>
+            {preview.gated?.includes('no_deficit') ? <span className="muted small">{t(hideKcal ? 'safety.noCutGoalNoKcal' : 'safety.noCutGoal')}</span> : null}
           </label>
+          <label className="field"><span>Start weight (kg, blank = first weigh-in)</span><NumField value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
+          <div className="row">
+            <label className="field grow"><span>Goal low (kg)</span><NumField value={p.goal_weight_low_kg ?? ''} onChange={set('goal_weight_low_kg')} /></label>
+            <label className="field grow"><span>Goal high (kg)</span><NumField value={p.goal_weight_high_kg ?? ''} onChange={set('goal_weight_high_kg')} /></label>
+          </div>
+          <label className="field"><span>Goal date</span><input type="date" value={p.goal_date || ''} onChange={set('goal_date')} /></label>
+        </section>
+        <div className="section-label">{t('profile.group.activity')}</div>
+        <section className="card stack">
+          <label className="field"><span>{t('profile.job')}</span>
+            <select value={p.job || ''} onChange={setJob}><option value="">{t('job.unset')}</option>{JOBS.map((j) => <option key={j} value={j}>{t(`job.${j}`)}</option>)}</select>
+            <span className="muted small">{t('profile.jobNote')}</span>
+          </label>
+          <label className="field"><span>Activity</span>
+            <select value={p.activity_level} onChange={set('activity_level')}>{Object.keys(ACTIVITY).map((k) => <option key={k} value={k}>{ACTIVITY_LABELS[k]}</option>)}</select>
+          </label>
+        </section>
+        <div className="stack">
+          {pastDate && !errors.length ? <div className="small muted" role="note">{t('profile.pastDate')}</div> : null}
+          {errors.length ? <div className="small" style={{ color: 'var(--danger)' }} role="alert">{errors[0]}</div> : null}
+          <button type="submit" className="btn" disabled={!!errors.length}>{saved ? <><Icon name="check" /> Saved</> : 'Save'}</button>
         </div>
-        <label className="field"><span>Date of birth</span><input type="date" value={p.date_of_birth || ''} max={today} onChange={set('date_of_birth')} /></label>
-        <label className="field"><span>{t('profile.job')}</span>
-          <select value={p.job || ''} onChange={setJob}><option value="">{t('job.unset')}</option>{JOBS.map((j) => <option key={j} value={j}>{t(`job.${j}`)}</option>)}</select>
-          <span className="muted small">{t('profile.jobNote')}</span>
-        </label>
-        <label className="field"><span>Activity</span>
-          <select value={p.activity_level} onChange={set('activity_level')}>{Object.keys(ACTIVITY).map((k) => <option key={k} value={k}>{ACTIVITY_LABELS[k]}</option>)}</select>
-        </label>
-        <label className="field"><span>{t('profile.direction')}</span>
-          <select value={p.direction || 'lose'} onChange={set('direction')}>{DIRECTIONS.map((k) => <option key={k} value={k}>{t(`profile.dir.${k}`)}</option>)}</select>
-          {preview.gated?.includes('no_deficit') ? <span className="muted small">{t(hideKcal ? 'safety.noCutGoalNoKcal' : 'safety.noCutGoal')}</span> : null}
-        </label>
-        <label className="field"><span>Start weight (kg, blank = first weigh-in)</span><NumField value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
-        <div className="row">
-          <label className="field grow"><span>Goal low (kg)</span><NumField value={p.goal_weight_low_kg ?? ''} onChange={set('goal_weight_low_kg')} /></label>
-          <label className="field grow"><span>Goal high (kg)</span><NumField value={p.goal_weight_high_kg ?? ''} onChange={set('goal_weight_high_kg')} /></label>
-        </div>
-        <label className="field"><span>Goal date</span><input type="date" value={p.goal_date || ''} onChange={set('goal_date')} /></label>
-        {pastDate && !errors.length ? <div className="small muted" role="note">{t('profile.pastDate')}</div> : null}
-        {errors.length ? <div className="small" style={{ color: 'var(--danger)' }} role="alert">{errors[0]}</div> : null}
-        <button type="submit" className="btn" disabled={!!errors.length}>{saved ? <><Icon name="check" /> Saved</> : 'Save'}</button>
       </form>
     </div>
   );

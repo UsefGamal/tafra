@@ -5,10 +5,20 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.204',
+    version: '1.1.205',
     items: [
       { icon: 'person', text: 'See your muscles in 3D: tap "3D" on the body in Stats > Muscles, then turn it with a finger.' },
       { icon: 'chart', text: 'Tap a muscle on it for its sets or recovery, and one more tap shows your exercises for it.' },
+    ],
+  },
+  {
+    version: '1.1.204',
+    items: [
+      { icon: 'user', text: 'Profile shows your protein, carbs and fat as rings, with your details in three groups.' },
+      { icon: 'check', text: 'Habits come first. This week and Milestones fold away until you want them.' },
+      { icon: 'waves', text: 'Intervals has Start right under the presets. The timings are under Adjust.' },
+      { icon: 'heart', text: 'Recovery and the guided sessions have one main button: Follow along.' },
+      { icon: 'cart', text: 'Finished shopping groups fold away, and meals show protein and time as tags.' },
     ],
   },
   {

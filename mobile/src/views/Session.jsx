@@ -122,7 +122,7 @@ function LivePanel({ live, other, gymOn, onStart, quiet = false }) {
     );
   }
   return (
-    <button type="button" className={quiet ? 'btn secondary' : 'btn'} style={{ marginBottom: 12 }} onClick={onStart}><Icon name="play" /> {t('session.start')}</button>
+    <button type="button" className={quiet ? 'btn ghost' : 'btn'} style={{ marginBottom: 12 }} onClick={onStart}><Icon name="play" /> {t('session.start')}</button>
   );
 }
 
@@ -212,10 +212,14 @@ export function SessionForm({ type, onSaved }) {
     onSaved();
   };
 
+  // Recovery and the guided sessions have one main button, Follow along;
+  // timing by hand comes under it, quieter, until it runs.
+  const guide = !live && (type === 'recovery' || Boolean(plan));
+  const panel = <LivePanel live={live} other={running && !live ? running : null} gymOn={gymOn} onStart={start} quiet={guide} />;
+
   return (
     <>
-
-      <LivePanel live={live} other={running && !live ? running : null} gymOn={gymOn} onStart={start} quiet={Boolean(plan)} />
+      {guide ? null : panel}
       {type === 'home' && !live ? (
         <div className="seg" style={{ marginBottom: 12 }}>
           {T.home_program.map((d, i) => (
@@ -226,8 +230,9 @@ export function SessionForm({ type, onSaved }) {
       {type === 'home' && !live ? <p className="muted small" style={{ margin: '0 4px 12px' }}>{home.focus}</p> : null}
       {type === 'cardio' && !live ? (
         <section className="card stack">
-          <div className="small">{T.cardio_session.target}</div>
-          <div className="muted small">{T.cardio_session.frequency_note}</div>
+          <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{x}</span>)}</div>
+          {/* Opens in place: this form is also shown inside a sheet. */}
+          <details className="explain"><summary>{t('cardioLog.about')}</summary><p className="small">{T.cardio_session.target}</p><p className="small">{T.cardio_session.frequency_note}</p></details>
           <label className="field"><span>Machine</span>
             <select value={machine} onChange={(e) => setMachine(e.target.value)}>
               {[T.cardio_session.label, ...T.cardio_alternatives.map((a) => a.split(',')[0])].map((m) => <option key={m}>{m}</option>)}
@@ -247,7 +252,8 @@ export function SessionForm({ type, onSaved }) {
           <p className="muted small" style={{ margin: '0 4px 8px' }}>{plan.focus}</p>
           {low && hasJumps(T.guided[type], T.guided[type].drills[drill]) ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.low')}</p> : null}
           {(data.safety?.injury_areas || []).length ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.sore')}</p> : null}
-          <Link className="btn" to={`/follow?src=${guidedSrc(type, drill)}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: plan.minutes })}</Link>
+          <Link className="btn" to={`/follow?src=${guidedSrc(type, drill)}`} style={{ marginBottom: 8 }}><Icon name="play" /> {t('recovery.follow', { n: plan.minutes })}</Link>
+          {panel}
         </>
       ) : null}
       {type === 'sport' && !live ? (
@@ -268,7 +274,8 @@ export function SessionForm({ type, onSaved }) {
               <button key={n} type="button" className={n === length ? 'on' : ''} aria-pressed={n === length} onClick={() => setLength(n)}>{t('recovery.min', { n })}</button>
             ))}
           </div>}
-          <Link className="btn secondary" to={`/follow?src=recovery:${length}`} style={{ marginBottom: 12 }}><Icon name="play" /> {t('recovery.follow', { n: rest.minutes })}</Link>
+          <Link className={live ? 'btn secondary' : 'btn'} to={`/follow?src=recovery:${length}`} style={{ marginBottom: live ? 12 : 8 }}><Icon name="play" /> {t('recovery.follow', { n: rest.minutes })}</Link>
+          {guide ? panel : null}
         </>
       ) : null}
       {type === 'home' ? (
