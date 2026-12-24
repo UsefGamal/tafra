@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import BodyMap from './BodyMap.jsx';
@@ -19,6 +19,9 @@ import { daysSince, groupStatus, recoveryTag, sixOf, volumeRows } from '../lib/s
 import { GUIDE } from '../lib/weeklySets.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content } from '../store/useData.js';
+
+// Loaded on the first tap: nothing 3D is read before that.
+const Body3DSheet = lazy(() => import('./Body3DSheet.jsx'));
 
 // Body map volume shades, matched to the 10-20 guide (BI-17): fainter is
 // fewer sets; the legend names each step, so shade is never the only cue.
@@ -66,7 +69,7 @@ export default function StatsMuscles({ data, today }) {
   const [kept, setMode] = useViewState('muscle-mode', 'volume');
   // "Untrained" was its own mode; Recovery marks those groups too.
   const mode = kept === 'recovery' || kept === 'untrained' ? 'recovery' : 'volume';
-  // { group, muscle } = the open group sheet; 'plan' = the plan's low muscles.
+  // { group, muscle } = the open group sheet; 'plan' = the plan's low muscles; '3d' = the body to turn.
   // Kept, so Back from an exercise returns to the open group.
   const [sheet, setSheet] = useViewState('muscle-sheet', /** @type {any} */ (null));
   const groupsOf = useGroupsOf(data);
@@ -94,13 +97,31 @@ export default function StatsMuscles({ data, today }) {
   const open = sheet?.group ? rows.find((r) => r.group === sheet.group) : null;
   // The muscle tapped on the map leads, so its exercises are in view.
   const openMuscles = open ? [...new Set([sheet.muscle, ...open.keys].filter(Boolean))] : [];
+  const openMuscle = (g) => setSheet({ group: sixOf(g), muscle: g });
+  // One muscle in a few words, under the 3D body.
+  const fact = (g) => {
+    if (mode === 'recovery') return status[g] === 'none' ? { tag: null, line: t('body3d.never') } : { tag: t(`stats.st.${status[g]}`), line: recoveryLine(stats[g], status[g], extra, today) };
+    const v = vol.groups[g];
+    return vol.ready ? { tag: t(`mvol.band.${v.band}`), line: t('body3d.avg', { n: v.avg }) } : { tag: t('wavg.dash'), line: t('mvol.weekDone', { done: v.soFar }) };
+  };
+  // The 3D sheet closes first, so focus is back on the page before the next step.
+  const after3d = (next) => { setSheet(null); setTimeout(next, 0); };
+  const list = useRef(null);
+  const showList = () => {
+    list.current?.scrollIntoView({ block: 'center' });
+    list.current?.querySelector('button')?.focus({ preventScroll: true });
+  };
+  const modes = (
+    <div className="seg muscle-mode">
+      {MODES.map((k) => <button key={k} type="button" className={mode === k ? 'on' : ''} aria-pressed={mode === k} onClick={() => setMode(k)}>{t(`stats.mode.${k}`)}</button>)}
+    </div>
+  );
   return (
     <>
-      <div className="seg muscle-mode">
-        {MODES.map((k) => <button key={k} type="button" className={mode === k ? 'on' : ''} aria-pressed={mode === k} onClick={() => setMode(k)}>{t(`stats.mode.${k}`)}</button>)}
-      </div>
-      <section className="card">
-        <BodyMap fine groupFill={fill} label={t(`stats.cap.${mode}`)} onPick={(g) => setSheet({ group: sixOf(g), muscle: g })} />
+      {modes}
+      <section className="card map-card">
+        <button type="button" className="btn-3d" aria-haspopup="dialog" aria-label={t('body3d.open')} onClick={() => setSheet('3d')}>{t('body3d.button')}</button>
+        <BodyMap fine groupFill={fill} label={t(`stats.cap.${mode}`)} onPick={openMuscle} />
         <Legend mode={mode} />
       </section>
 
@@ -121,7 +142,7 @@ export default function StatsMuscles({ data, today }) {
       </div>
       {mode === 'volume' && !vol.ready ? <p className="muted small sec-note">{t('mvol.notReady')}</p> : null}
       {mode === 'recovery' && extra ? <p className="small sec-note"><Icon name="moon" className="icon inline" /> {t('stats.recoveryLonger', { why: ready.reasons.join(' + ') })}</p> : null}
-      <div className="list six-list">
+      <div ref={list} className="list six-list">
         {rows.map((r) => {
           const rest = recoveryTag(r.keys.map((k) => status[k]));
           return (
@@ -171,6 +192,11 @@ export default function StatsMuscles({ data, today }) {
           ) : null}
         </Sheet>
       ) : null}
+      {sheet === '3d' ? (
+        <Suspense fallback={null}>
+          <Body3DSheet modes={modes} legend={<Legend mode={mode} />} fill={fill} empty={!Object.values(fill).some(Boolean)} fact={fact} onExercises={(g) => after3d(() => openMuscle(g))} onList={() => after3d(showList)} onClose={() => setSheet(null)} />
+        </Suspense>
+      ) : null}
       {sheet === 'plan' ? (
         <Sheet title={t('mvol.planLow', { low: GUIDE.low })} onClose={() => setSheet(null)} focusBody>
           <p className="small" style={{ margin: '0 0 8px' }}>{t('mvol.planLowNote')}</p>
@@ -217,13 +243,24 @@ function VolumeRow({ k, vol, planned }) {
   );
 }
 
+/** "3 sets, ready in 1 d" while recovering, else when it was last trained. */
+function recoveryLine(stats, status, extra, today) {
+  const ago = daysSince(stats.last, today);
+  if (status === 'recovering') return recoveringText(stats, extra, ago);
+  return ago == null ? t('stats.never') : ago === 0 ? t('stats.todayShort') : t('stats.daysAgo', { n: ago });
+}
+
+function recoveringText(stats, extra, ago) {
+  const n = Math.round(stats.lastSets);
+  return t(n === 1 ? 'stats.recoveringSet' : 'stats.recoveringSets', { n, d: Math.max(1, recoverDays(stats.lastSets) + extra - (ago || 0)) });
+}
+
 function RecoveryRow({ k, stats, status, extra, today }) {
   const ago = daysSince(stats.last, today);
-  const n = Math.round(stats.lastSets);
   return (
     <span className="rec-row">
       <span className={`status-dot st-${status}`}><Icon name={STATUS_ICON[status]} className="icon" /></span>
-      <span className="grow">{GROUP16[k].label}<small>{status === 'recovering' ? t(n === 1 ? 'stats.recoveringSet' : 'stats.recoveringSets', { n, d: Math.max(1, recoverDays(stats.lastSets) + extra - (ago || 0)) }) : t(`stats.st.${status}`)}</small></span>
+      <span className="grow">{GROUP16[k].label}<small>{status === 'recovering' ? recoveringText(stats, extra, ago) : t(`stats.st.${status}`)}</small></span>
       <span className="muted small">{ago == null ? t('stats.never') : ago === 0 ? t('stats.todayShort') : t('stats.daysAgo', { n: ago })}</span>
     </span>
   );

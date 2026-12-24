@@ -50,3 +50,5 @@ ruff check .
 ## Body map credits and licence
 
 The detailed body map ([`bodyShapes.js`](mobile/src/components/bodyShapes.js) and [`BodyMap.jsx`](mobile/src/components/BodyMap.jsx)) is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It is adapted from "Z-Anatomy" (CC BY-SA 4.0, [github.com/Z-Anatomy](https://github.com/Z-Anatomy)) and "BodyParts3D", © The Database Center for Life Science (CC BY 4.0). Changed: muscles fused into one body, grouped, rounded out and drawn flat from the front and the back.
+
+The 3D body ([`body3d/`](mobile/public/body3d/LICENSE.txt), [`Body3DSheet.jsx`](mobile/src/components/Body3DSheet.jsx), [`body3dGl.js`](mobile/src/components/body3dGl.js) and [`body3d.js`](mobile/src/lib/body3d.js)) has the same sources and the same licence.

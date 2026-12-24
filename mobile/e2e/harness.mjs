@@ -404,6 +404,10 @@ const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').fir
 const makeHead = (p) => p.locator('.make-head').waitFor();
 const makeNone = (p) => p.locator('.make-none').waitFor();
 
+const open3d = (p) => p.getByRole('button', { name: en['body3d.open'] }).click();
+const shown3d = (p) => p.waitForFunction(() => document.querySelector('.body3d canvas') && !document.querySelector('.body3d-flat'));
+const tapChest3d = async (p) => { const b = await p.locator('.body3d canvas').boundingBox(); await p.mouse.click(b.x + b.width / 2 + 14, b.y + b.height * 0.25); };
+
 export const STATES = [
   // Build a workout for me (Dec 2026).
   { name: 'make: light', route: '/plan/make', data: lightTheme, check: makeHead },
@@ -650,6 +654,12 @@ export const STATES = [
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
   { name: 'stats: strength, bodyweight only', route: '/stats?tab=strength', data: bodyOnly, check: (p) => p.locator('[data-card="body-movers"] .mover-row').first().waitFor() },
+  // The 3D body: the browser's own software drawing stands in for the phone's.
+  { name: 'stats: 3D body', route: '/stats?tab=muscles', act: open3d, check: shown3d },
+  { name: 'light: 3D body, a muscle picked', route: '/stats?tab=muscles', data: lightTheme, act: async (p) => { await open3d(p); await shown3d(p); await tapChest3d(p); }, check: (p) => p.locator('.body3d-fact strong', { hasText: 'Chest' }).waitFor() },
+  { name: 'stats: 3D body, recovery from the back', route: '/stats?tab=muscles', act: async (p) => { await open3d(p); await shown3d(p); await p.locator('.sheet').getByRole('button', { name: 'Recovery' }).click(); await p.locator('.sheet').getByRole('button', { name: en['body3d.back'], exact: true }).click(); }, check: (p) => p.locator('.sheet .seg button.on', { hasText: en['body3d.back'] }).waitFor() },
+  { name: 'stats: 3D body, big text', route: '/stats?tab=muscles', data: bigText, act: async (p) => { await open3d(p); await shown3d(p); await tapChest3d(p); }, check: (p) => p.locator('.body3d-fact strong', { hasText: 'Chest' }).waitFor() },
+  { name: 'stats: 3D body not available', route: '/stats?tab=muscles', act: async (p) => { await p.evaluate(() => { HTMLCanvasElement.prototype.getContext = ((real) => function get(kind, ...rest) { return kind === 'webgl2' ? null : real.call(this, kind, ...rest); })(HTMLCanvasElement.prototype.getContext); }); await open3d(p); }, check: (p) => p.getByText(en['body3d.off']).waitFor() },
   { name: 'light: muscle map, a tapped group', route: '/stats?tab=muscles', data: lightTheme, act: (p) => p.locator('svg[role="img"] path', { has: p.locator('title', { hasText: /^Chest$/ }) }).nth(2).click(), check: (p) => p.locator('.sheet .mvol-row', { hasText: 'Chest' }).first().waitFor() },
   { name: 'light: strength, bodyweight only', route: '/stats?tab=strength', data: (d) => lightTheme(bodyOnly(d)), check: (p) => p.locator('[data-card="body-chart"] .seg').waitFor() },
   { name: 'stats: overview, bodyweight week', route: '/stats', data: bodyOnly, check: (p) => p.getByText(en['bento.weekSets']).first().waitFor() },
