@@ -340,5 +340,6 @@ export function macroTargets(data, nutrition, today) {
 export function macroShares({ protein = 0, carbs = 0, fat = 0 }) {
   const kcal = { protein: protein * 4, carbs: carbs * 4, fat: fat * 9 };
   const all = kcal.protein + kcal.carbs + kcal.fat;
-  return [['protein', protein], ['carbs', carbs], ['fat', fat]].map(([key, grams]) => ({ key, grams: Math.round(grams), share: all > 0 ? kcal[key] / all : 0 }));
+  const ring = (key, grams) => ({ key, grams: Math.round(grams), share: all > 0 ? kcal[key] / all : 0 });
+  return [ring('protein', protein), ring('carbs', carbs), ring('fat', fat)];
 }

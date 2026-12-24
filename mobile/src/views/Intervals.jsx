@@ -102,7 +102,7 @@ function SetUp() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <div className="row info-head"><h1 className="page-title">Intervals</h1><InfoButton title="Intervals"><p>{t('intervals.sub')}</p><p>{t('intervals.savedNote')}</p></InfoButton></div>
+      <div className="row info-head"><h1 className="page-title">{t('intervals.title')}</h1><InfoButton title={t('intervals.title')}><p>{t('intervals.sub')}</p><p>{t('intervals.savedNote')}</p></InfoButton></div>
       <div className="list">
         {INTERVAL_PRESETS.map((p) => (
           <button key={p.key} type="button" className="list-row" aria-pressed={config.key === p.key} onClick={() => pickPreset(p)}>

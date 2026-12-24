@@ -88,7 +88,7 @@ export default function Profile() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <div className="row info-head"><h1 className="page-title">Profile</h1><InfoButton title="Profile"><p>{t(hideKcal ? 'profile.subNoKcal' : 'profile.sub')}</p>{hideKcal || preview.source === 'plan' ? null : <p>{t('profile.estimate')}</p>}</InfoButton></div>
+      <div className="row info-head"><h1 className="page-title">{t('profile.title')}</h1><InfoButton title={t('profile.title')}><p>{t(hideKcal ? 'profile.subNoKcal' : 'profile.sub')}</p>{hideKcal || preview.source === 'plan' ? null : <p>{t('profile.estimate')}</p>}</InfoButton></div>
 
       <section className="card">
         <div className="muted small">Daily target{preview.source === 'plan' ? ' (the plan\'s default until your profile is filled in and you log a weigh-in)' : ''}</div>

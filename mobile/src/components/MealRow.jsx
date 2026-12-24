@@ -42,9 +42,8 @@ export default function MealRow({ meal, fit, hideKcal, to, reasons, vs }) {
       <div className="grow">
         <div>{meal.name}</div>
         <div className="tag-row meal-tags">
-          {hideKcal ? null : <span className="meta">{Math.round(shown.kcal)} kcal</span>}
+          <span className="meta">{hideKcal ? t('lib.tagMin', { n: meal.minutes }) : t('lib.kcalMin', { kcal: Math.round(shown.kcal), n: meal.minutes })}</span>
           <span className="chip">{t('lib.tagProtein', { n: Math.round(shown.protein) })}</span>
-          <span className="chip">{t('lib.tagMin', { n: meal.minutes })}</span>
         </div>
         {diff ? <div className="meta" dir="auto">{diff}</div> : null}
         {why ? <div className="meta accent-line">{why}</div> : null}

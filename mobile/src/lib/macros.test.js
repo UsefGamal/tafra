@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { emptyData } from './data.js';
-import { bmr, capRefWeight, energyTarget, goalIssues, isOwnTarget, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
+import { bmr, capRefWeight, energyTarget, goalIssues, isOwnTarget, macroShares, macroSplit, macroTargets, maxDeficit, minGoalWeight, pyRound, saveProfile, safeGoalDate, targetKcal, tdee } from './macros.js';
 import { content } from './testContent.js';
 import { QUESTIONS, applyScreening, skipScreening } from './safety.js';
 
@@ -376,4 +376,12 @@ test('the plan fallback is never "your" target (T-04)', () => {
   const full = saveProfile(emptyData(content), { gender: 'male', date_of_birth: '1996-07-01', height_cm: 178, activity_level: 'moderate', start_weight_kg: 84, direction: 'lose' }, '2026-11-10');
   assert.equal(isOwnTarget(macroTargets(full, N, '2026-11-10')), true);
   assert.equal(isOwnTarget(null), false);
+});
+
+test('macroShares gives each ring its share of the calories', () => {
+  const [p, c, f] = macroShares({ protein: 150, carbs: 200, fat: 60 });
+  assert.deepEqual([p.grams, c.grams, f.grams], [150, 200, 60]);
+  assert.equal(p.share, 600 / 1940);
+  assert.equal(Math.round((p.share + c.share + f.share) * 1000), 1000);
+  assert.deepEqual(macroShares({}).map((m) => m.share), [0, 0, 0]);
 });
