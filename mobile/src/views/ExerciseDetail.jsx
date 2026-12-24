@@ -59,7 +59,7 @@ export default function ExerciseDetail() {
       <h1 className="page-title" style={{ marginTop: 4 }}>{ex.name}</h1>
       <p className="page-sub">{ex.muscle_group}{ex.equipment ? ` · ${ex.equipment}` : ''}</p>
       <ExercisePicture picture={picture} name={ex.name} />
-      {ex.custom || ex.media ? <OwnMediaEditor key={ex.id} ex={ex} missing={read && Boolean(ex.media) && !here} /> : null}
+      <OwnMediaEditor key={ex.id} ex={ex} missing={read && Boolean(ex.media) && !here} />
       <ExerciseTabs
         entry={photo}
         target={target}

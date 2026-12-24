@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { create } from 'zustand';
 
-import { filesToDelete, isMediaFile, kindOfFile, MEDIA_DIR, videoProblem } from '../lib/exerciseMedia.js';
+import { filesToDelete, isMediaFile, kindOfFile, MAX_ALL_BYTES, MEDIA_DIR, videoProblem } from '../lib/exerciseMedia.js';
 import { cacheGet, cachePut, fitSize } from '../lib/photos.js';
 import { isNative } from './native.js';
 import { mirrorIdle } from './mirror.js';
@@ -27,7 +27,7 @@ Filesystem.readdir({ path: MEDIA_DIR, directory: D })
   .then((r) => r.files.map((f) => (typeof f === 'string' ? f : f.name)), () => []) // no folder: none added yet
   .then((names) => { setFiles((files) => names.forEach((n) => files.add(n))); useMediaFiles.setState({ read: true }); });
 
-/** A reason the person can act on: 'type' | 'tooBig' | 'tooLong' | 'cantPlay' | 'save'. */
+/** A reason the person can act on: 'type' | 'tooBig' | 'tooLong' | 'cantPlay' | 'full' | 'save'. */
 export class MediaError extends Error {
   constructor(reason) {
     super(reason);
@@ -97,9 +97,10 @@ async function readVideo(file) {
   }
 }
 
-/** Store a picked photo or video for an exercise; returns its record. On
- * any failure nothing is left behind and a MediaError says why. */
-export async function storeMedia(file, exerciseId) {
+/** Store a picked photo or video for an exercise; returns its record.
+ * `used` is what your other pictures take (lib mediaUse). On any failure
+ * nothing is left behind and a MediaError says why. */
+export async function storeMedia(file, exerciseId, used = 0) {
   const kind = kindOfFile(file);
   if (!kind) throw new MediaError('type');
   if (kind === 'video' && videoProblem({ bytes: file.size, seconds: 0 })) throw new MediaError('tooBig');
@@ -120,6 +121,8 @@ export async function storeMedia(file, exerciseId) {
     img.done();
     shape = { w: main.width, h: main.height };
   }
+  const bytes = main ? Math.round(main.data.length * 0.75) : file.size;
+  if (used + bytes > MAX_ALL_BYTES) throw new MediaError('full');
   try {
     if (main) await Filesystem.writeFile({ path, directory: D, data: main.data, recursive: true });
     else await writeInPieces(path, file);
@@ -129,7 +132,7 @@ export async function storeMedia(file, exerciseId) {
     throw new MediaError('save'); // most often a full phone
   }
   setFiles((files) => { files.add(nameOf(path)); files.add(nameOf(thumb)); });
-  return { kind, file: path, thumb, w: shape.w, h: shape.h, bytes: main ? Math.round(main.data.length * 0.75) : file.size };
+  return { kind, file: path, thumb, w: shape.w, h: shape.h, bytes };
 }
 
 async function deleteFiles(paths) {

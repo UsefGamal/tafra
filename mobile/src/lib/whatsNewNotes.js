@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.197',
+    items: [
+      { icon: 'play', text: '29 gym moves now show a real person doing the lift, like the bench press, squat, rows, curls and pull-ups.' },
+      { icon: 'camera', text: 'Add your own photo or video to any exercise, not only the ones you made. It shows in guided sessions too.' },
+      { icon: 'info', text: 'See who filmed the clips in Settings, About, Exercise clips.' },
+    ],
+  },
+  {
     version: '1.1.196',
     items: [
       { icon: 'play', text: 'Moves with a moving clip now play it everywhere: on the exercise page, in All exercises and in your workout.' },
