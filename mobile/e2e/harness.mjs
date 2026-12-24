@@ -647,6 +647,7 @@ export const STATES = [
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
   { name: 'stats: strength, bodyweight only', route: '/stats?tab=strength', data: bodyOnly, check: (p) => p.locator('[data-card="body-movers"] .mover-row').first().waitFor() },
+  { name: 'light: muscle map, a tapped group', route: '/stats?tab=muscles', data: lightTheme, act: (p) => p.locator('svg[role="img"] path', { has: p.locator('title', { hasText: /^Chest$/ }) }).nth(2).click(), check: (p) => p.locator('.sheet .mvol-row', { hasText: 'Chest' }).first().waitFor() },
   { name: 'light: strength, bodyweight only', route: '/stats?tab=strength', data: (d) => lightTheme(bodyOnly(d)), check: (p) => p.locator('[data-card="body-chart"] .seg').waitFor() },
   { name: 'stats: overview, bodyweight week', route: '/stats', data: bodyOnly, check: (p) => p.getByText(en['bento.weekSets']).first().waitFor() },
   { name: 'stats: strength, lift balance and body weight', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100, 'Bench Press': 60, Deadlift: 125, 'Overhead Press': 45, 'Bent-over Row': 55 }), act: (p) => p.locator('[data-row="balance"]').click(), check: (p) => p.locator('[data-card="balance"] .balance-line').first().waitFor() },

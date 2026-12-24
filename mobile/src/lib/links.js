@@ -30,7 +30,7 @@ export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.usefg
  * (content/move_photos.py). Only opened on a tap. */
 export const PEXELS_URL = 'https://www.pexels.com';
 
-/** The exercise pages the gym clips come from, and their licence
+/** The exercise pages the gym clips come from, and their licence (also the body map's)
  * (content/move_clips.py). Only opened on a tap. */
 export const CC_BY_SA_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
 export const wgerUrl = (id) => (Number.isInteger(id) && id > 0 ? `https://wger.de/en/exercise/${id}/view/` : null);

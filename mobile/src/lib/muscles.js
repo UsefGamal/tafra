@@ -5,20 +5,20 @@
 
 // group: the app's six groups (Library, Plan). shapes: body-map outlines.
 export const MUSCLES = [
-  { key: 'chest', label: 'Chest', group: 'Chest', shapes: ['chest'] },
+  { key: 'chest', label: 'Chest', group: 'Chest', shapes: ['chest-upper', 'chest'] },
   { key: 'lats', label: 'Lats', group: 'Back', shapes: ['lats'] },
   { key: 'middle back', label: 'Middle back', group: 'Back', shapes: ['upper-back', 'trapezius-mid'] },
   { key: 'lower back', label: 'Lower back', group: 'Back', shapes: ['lower-back'] },
   { key: 'traps', label: 'Traps', group: 'Back', shapes: ['trapezius', 'trapezius-mid'] },
   { key: 'front delts', label: 'Front delts', group: 'Shoulders', shapes: ['front-deltoids'] },
-  { key: 'side delts', label: 'Side delts', group: 'Shoulders', shapes: ['front-deltoids', 'back-deltoids'] },
+  { key: 'side delts', label: 'Side delts', group: 'Shoulders', shapes: ['side-deltoids'] },
   { key: 'rear delts', label: 'Rear delts', group: 'Shoulders', shapes: ['back-deltoids'] },
   { key: 'neck', label: 'Neck', group: 'Shoulders', shapes: ['neck'] },
   // Deep muscles: listed and counted, not drawn (they sit under the delts
   // and the quads). The catalogue tags neither, so names decide (musclesOf).
   { key: 'rotator cuff', label: 'Rotator cuff', group: 'Shoulders', shapes: [], deep: true },
-  { key: 'biceps', label: 'Biceps', group: 'Arms', shapes: ['biceps-long', 'biceps-short'] },
-  { key: 'triceps', label: 'Triceps', group: 'Arms', shapes: ['triceps-lateral', 'triceps-long'] },
+  { key: 'biceps', label: 'Biceps', group: 'Arms', shapes: ['biceps-long', 'biceps-short', 'brachialis'] },
+  { key: 'triceps', label: 'Triceps', group: 'Arms', shapes: ['triceps-lateral', 'triceps-long', 'triceps-medial'] },
   { key: 'forearms', label: 'Forearms', group: 'Arms', shapes: ['forearm'] },
   { key: 'abdominals', label: 'Abs', group: 'Core', shapes: ['abs'] },
   // free-exercise-db tags no obliques: twists, side planks and chops get
@@ -28,11 +28,11 @@ export const MUSCLES = [
   { key: 'hip flexors', label: 'Hip flexors', group: 'Legs', shapes: [], deep: true },
   { key: 'hamstrings', label: 'Hamstrings', group: 'Legs', shapes: ['hamstring'] },
   { key: 'glutes', label: 'Glutes', group: 'Legs', shapes: ['gluteal'] },
-  { key: 'calves', label: 'Calves', group: 'Legs', shapes: ['calves', 'left-soleus', 'right-soleus'] },
-  { key: 'adductors', label: 'Inner thighs', group: 'Legs', shapes: ['adductor', 'abductors'] },
+  { key: 'calves', label: 'Calves', group: 'Legs', shapes: ['calves', 'soleus'] },
+  { key: 'adductors', label: 'Inner thighs', group: 'Legs', shapes: ['adductor'] },
   { key: 'abductors', label: 'Outer thighs', group: 'Legs', shapes: ['hip-abductor'] },
   // No catalogue entry is tagged shins, so it has no Library chip.
-  { key: 'shins', label: 'Shins', group: 'Legs', shapes: ['calves'], catalogue: false },
+  { key: 'shins', label: 'Shins', group: 'Legs', shapes: ['shins'], catalogue: false },
 ];
 
 export const MUSCLE = Object.fromEntries(MUSCLES.map((m) => [m.key, m]));
@@ -54,9 +54,9 @@ export const ANGLES = {
 // Where an angle sits on the body map: the part of one outline to light
 // brightly (the rest of the muscle stays dim). Parts are cut from each
 // outline's own box: top / middle / bottom, or inner / outer (toward or
-// away from the body's midline). triceps_all lights the whole muscle.
+// away from the body's midline); `also` names outlines lit whole with it. triceps_all lights the whole muscle.
 export const REGION_OF = {
-  upper_chest: { shape: 'chest', part: 'top' },
+  upper_chest: { shape: 'chest', part: 'upper', also: ['chest-upper'] },
   mid_chest: { shape: 'chest', part: 'middle' },
   lower_chest: { shape: 'chest', part: 'bottom' },
   biceps_long: { shape: 'biceps-long', part: 'whole' },
@@ -82,6 +82,7 @@ export function partBox(points, part, mid = 50) {
   const leftOfMid = (x0 + x1) / 2 < mid;
   const half = 0.55 * w;
   switch (part) {
+    case 'upper': return { x: x0, y: y0, width: w, height: 0.4 * h };
     case 'top': return { x: x0, y: y0, width: w, height: 0.5 * h };
     case 'middle': return { x: x0, y: y0 + 0.28 * h, width: w, height: 0.47 * h };
     case 'bottom': return { x: x0, y: y0 + 0.55 * h, width: w, height: 0.45 * h };
