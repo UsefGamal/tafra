@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isBarbell, nearestLoadable, plateText, platesPerSide, warmupSets } from './plates.js';
+import { isBarbell, maybeDumbbells, nearestLoadable, plateText, platesPerSide, warmupSets } from './plates.js';
 
 test('plates per side, biggest first', () => {
   assert.deepEqual(platesPerSide(100, 20), { plates: [25, 15], loaded: 100, exact: true });
@@ -40,4 +40,10 @@ test('barbell lifts by equipment or name', () => {
   assert.equal(isBarbell('Lateral Raise'), false);
   assert.equal(isBarbell('Anything', { equipment: 'dumbbell' }), false);
   assert.equal(isBarbell('Curl', { equipment: 'e-z curl bar' }), true);
+});
+
+test('a weight that may be for one dumbbell or two', () => {
+  assert.equal(maybeDumbbells('Bulgarian Split Squat', { equipment: 'body only' }), true);
+  assert.equal(maybeDumbbells('My DB press', null), true);
+  assert.equal(maybeDumbbells('Bench Press', { equipment: 'barbell' }), false);
 });

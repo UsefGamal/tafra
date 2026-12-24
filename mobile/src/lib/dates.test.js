@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { msUntilMidnight, todayISO } from './dates.js';
+import { monthYear, msUntilMidnight, todayISO } from './dates.js';
 
 test('the next local midnight is just over the time left in the day', () => {
   assert.equal(msUntilMidnight(new Date(2026, 10, 12, 23, 59, 0)), 61000);
@@ -58,4 +58,8 @@ test('clock time follows the phone: 12 or 24 hours', async () => {
   assert.equal(phoneHour12('en-US'), true);
   assert.equal(phoneHour12('en-GB'), false);
   assert.equal(typeof phoneHour12(), 'boolean');
+});
+
+test('a month and year without the day', () => {
+  assert.equal(monthYear('2024-03-31', 'en-GB'), 'Mar 2024');
 });
