@@ -16,6 +16,7 @@ import HoloCard from '../components/HoloCard.jsx';
 import Icon from '../components/Icon.jsx';
 import InfoButton from '../components/InfoButton.jsx';
 import Ring from '../components/Ring.jsx';
+import Switch from '../components/Switch.jsx';
 import LineChart from '../components/LineChart.jsx';
 import MealWeek from '../components/MealWeek.jsx';
 import { KeptChart, WeeksChart } from '../components/OverviewCharts.jsx';
@@ -189,8 +190,8 @@ function TilesSheet({ data, update, empty = [], onClose }) {
           const name = t(`tiles.${k}`);
           return (
             <div key={k} className="list-row layout-row">
-              <button type="button" className="grow layout-show" aria-pressed={on} disabled={k === 'week'} onClick={() => update((d) => toggleTile(d, k))}>
-                <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+              <button type="button" className="grow layout-show" role="switch" aria-checked={on} disabled={k === 'week'} onClick={() => update((d) => toggleTile(d, k))}>
+                <Switch on={on} />
                 <span>{name}{empty.includes(k) ? <span className="meta" style={{ display: 'block' }}>{t('tiles.empty')}</span> : null}</span>
               </button>
               <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name })} onClick={() => update((d) => moveTile(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>

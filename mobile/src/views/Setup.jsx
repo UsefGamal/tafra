@@ -27,6 +27,7 @@ import { pushOverlay } from '../lib/overlays.js';
 import { finishTour } from '../lib/tour.js';
 import { answeredAll, screeningResult } from '../lib/safety.js';
 import SafetyQuestions from '../components/SafetyQuestions.jsx';
+import Switch from '../components/Switch.jsx';
 import SetupFitnessTest from '../components/SetupFitnessTest.jsx';
 import { testedRoutine } from '../lib/fitnessLevel.js';
 import { content, useData } from '../store/useData.js';
@@ -333,8 +334,8 @@ export default function Setup({ onDone }) {
               <input type="time" step="300" value={a.session_time ?? content.training.session_time} onChange={(e) => isTime(e.target.value) && set('session_time', e.target.value)} />
             )}
           </label>
-          <button type="button" className="story-check" aria-pressed={Boolean(a.session_varies)} onClick={() => set('session_varies', !a.session_varies)}>
-            <span className={`check${a.session_varies ? ' on' : ''}`} aria-hidden="true">{a.session_varies ? <Icon name="check" /> : null}</span>
+          <button type="button" className="story-check" role="switch" aria-checked={Boolean(a.session_varies)} onClick={() => set('session_varies', !a.session_varies)}>
+            <Switch on={Boolean(a.session_varies)} />
             <span>{t('setup.varies')}</span>
           </button>
         </div>

@@ -13,7 +13,7 @@ const LIFT_DASH = [null, '7 4', '2 3'];
  * an outline, still filling. Numbers sit on each bar, so no colour is the
  * only cue. */
 export function WeeksChart({ weeks }) {
-  const H = 140;
+  const H = 160;
   const top = 20;
   const base = H - 24;
   const max = 7;
@@ -41,7 +41,7 @@ export function WeeksChart({ weeks }) {
             <g key={w.week}>
               {w.days ? <rect className="grow-bar" style={{ '--i': i }} x={x} y={y(w.days)} width={bw} height={h} rx="4" fill={fill} stroke={w.current ? 'var(--accent-stroke)' : 'none'} strokeWidth="1.5" strokeDasharray={w.current ? '3 2' : undefined} /> : null}
               <line x1={x - 1} x2={x + bw + 1} y1={y(w.need)} y2={y(w.need)} stroke="var(--text)" strokeWidth="1.5" opacity="0.6" />
-              <text x={x + bw / 2} y={(w.days ? y(w.days) : base) - 4} textAnchor="middle" fontSize={LABEL} fill="var(--chart-label)">{w.days}</text>
+              <text x={x + bw / 2} y={(w.days ? y(w.days) : base) - 5} textAnchor="middle" fontSize={LABEL} fill="var(--chart-label)">{w.days}</text>
               {i % 4 === 0 || w.current ? <text x={i === 0 ? x : x + bw / 2} y={H - 5} textAnchor={i === 0 ? 'start' : 'middle'} fontSize={LABEL} fill="var(--chart-label)">{w.current ? t('ov.now') : dayMonth(w.week)}</text> : null}
             </g>
           );
@@ -70,7 +70,7 @@ export function KeptChart({ kept }) {
   const kLo = Math.min(...kgs);
   const kHi = Math.max(...kgs);
   const ky = (v) => wTop + (kHi === kLo ? wH / 2 : ((kHi - v) / (kHi - kLo)) * wH);
-  const lTop = wTop + wH + 40;
+  const lTop = wTop + wH + 46;
   const lH = 108;
   const pcts = kept.lifts.flatMap((l) => l.points.map((p) => p.pct));
   const pHi = Math.max(5, ...pcts);
@@ -91,7 +91,7 @@ export function KeptChart({ kept }) {
       <text x={L} y={wTop - 8} fontSize={LABEL} fill="var(--chart-label)">{t('ov.weightTrend')}</text>
       <path className="draw-line" pathLength="1" d={path(kept.weight.points, (p) => p.kg, ky)} fill="none" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <text x={W - R + 8} y={ky(wLast.kg) + 4} fontSize={LABEL} fontWeight="600" fill="var(--text)">{t('wchart.kg', { kg: sign(kept.weight.change) })}</text>
-      <text x={L} y={lTop - 18} fontSize={LABEL} fill="var(--chart-label)">{t('ov.liftsTrend')}</text>
+      <text x={L} y={lTop - 24} fontSize={LABEL} fill="var(--chart-label)">{t('ov.liftsTrend')}</text>
       <line x1={L} x2={W - R} y1={py(0)} y2={py(0)} stroke="var(--surface3)" strokeDasharray="3 3" />
       <text x={L} y={py(0) + 15} fontSize={LABEL} fill="var(--chart-label)">{t('ov.start')}</text>
       {kept.lifts.map((l, i) => (

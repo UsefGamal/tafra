@@ -46,7 +46,7 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${at(p.date).toFixed(1)},${y(p.trend).toFixed(1)}`).join(' ');
   const now = pts[pts.length - 1];
   const all = dateTicks(first, end).filter((tk) => at(tk.date) > L + 12 || tk.date === first);
-  const ticks = thinTicks(all, all[0]?.kind === 'month' ? 7 : 5);
+  const ticks = thinTicks(all, all[0]?.kind === 'month' ? 7 : 4);
   const band = f.goal === 'in' ? [Math.min(goalHigh, f.hi), Math.max(goalLow, f.lo)] : null;
 
   return (

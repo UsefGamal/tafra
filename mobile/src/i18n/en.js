@@ -1689,7 +1689,7 @@ export default {
   'layout.weight': 'Weight',
   'layout.up': 'Move {name} up',
   'layout.down': 'Move {name} down',
-  'layout.noteAuto': 'Automatic: on a rest day the weight comes first. Tick to show or hide, arrows to move.',
+  'layout.noteAuto': 'Automatic: on a rest day the weight comes first. Switch one off to hide it, arrows to move it.',
   'layout.noteOwn': 'Your own order. Hidden blocks stay in Tafra, just not on Home.',
   'layout.reset': 'Back to automatic',
   'recap.title': 'Your {month} in Tafra',

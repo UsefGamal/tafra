@@ -489,8 +489,8 @@ export default function Settings() {
           const shown = !isHidden(data, k);
           return (
             <div key={k} className="list-row layout-row">
-              <button type="button" className="grow layout-show" aria-pressed={shown} onClick={() => update((d) => toggleBlock(d, k))}>
-                <span className={`check${shown ? ' on' : ''}`}>{shown ? <Icon name="check" /> : null}</span>
+              <button type="button" className="grow layout-show" role="switch" aria-checked={shown} onClick={() => update((d) => toggleBlock(d, k))}>
+                <Switch on={shown} />
                 <span>{t(`layout.${k}`)}</span>
               </button>
               <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name: t(`layout.${k}`) })} onClick={() => update((d) => moveBlock(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>
