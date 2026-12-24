@@ -13,7 +13,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "words": 5
  },
  "/plan/routines 360 ltr": {
   "axe": 0,
@@ -85,7 +86,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "words": 6
  },
  "/settings/training 360 ltr": {
   "axe": 0,
@@ -109,7 +111,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "words": 6
  },
  "/settings/about 360 ltr": {
   "axe": 0,
@@ -2382,5 +2385,14 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "/plan/build 360 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "words": 9
  }
 }
