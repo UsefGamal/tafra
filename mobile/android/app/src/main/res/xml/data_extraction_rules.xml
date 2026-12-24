@@ -9,6 +9,8 @@
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <exclude domain="file" path="progress-photos/" />
+        <!-- Camera photos on their way into the app (file_paths.xml). -->
+        <exclude domain="external" path="Pictures/" />
         <exclude domain="file" path="exercise-media/" />
         <exclude domain="sharedpref" path="fitness-os-crash.xml" />
         <!-- The automatic backup's folder grant means nothing on another phone (BAK-1). -->
@@ -16,6 +18,8 @@
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="progress-photos/" />
+        <!-- Camera photos on their way into the app (file_paths.xml). -->
+        <exclude domain="external" path="Pictures/" />
         <exclude domain="file" path="exercise-media/" />
         <exclude domain="sharedpref" path="fitness-os-crash.xml" />
         <!-- The automatic backup's folder grant means nothing on another phone (BAK-1). -->

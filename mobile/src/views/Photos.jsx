@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
+import { clearCameraPhotos } from '../store/native.js';
 import Icon from '../components/Icon.jsx';
 import { formatDate } from '../lib/dates.js';
 import { addPhoto, beforeAfter, lastOfPose, POSES, removePhoto, timeline } from '../lib/photos.js';
@@ -128,6 +129,7 @@ function PhotosBody({ hasLock }) {
     } catch (err) {
       setMsg(err.message || 'Could not save that photo.');
     }
+    clearCameraPhotos();
     setBusy(false);
   };
 

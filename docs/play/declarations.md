@@ -33,6 +33,7 @@ What to pick on each **App content** page (Play Console > Policy and programs > 
 - Does your app collect or share any of the required user data types? **No.**
   - Play's definition: data that is processed only on the device and never sent off it is not "collected". Exports, backups and share copies happen only when the person picks where they go, which Play counts as user-initiated, not as sharing.
   - Health Connect data is read and written on the phone only.
+  - Food label scan: the photo is read on the phone by ML Kit, with its model inside the app. ML Kit normally sends usage counts to Google; the app has no INTERNET permission and the manifest removes ML Kit's sender, so nothing leaves the phone.
 - Because nothing is collected, the encryption-in-transit and deletion-request questions don't apply. (Delete everything is in the app anyway.)
 - The listing will show **"No data collected"** and **"No data shared with third parties"**.
 

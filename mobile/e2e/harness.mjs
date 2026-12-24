@@ -250,6 +250,20 @@ const trainedFriday = (d) => ({ ...d, workouts: [...d.workouts, { ...d.workouts[
 const openMeal = async (page, n = 0) => { await page.locator('.mrow-open[aria-haspopup="dialog"]:not(.mrow-add)').nth(n).click(); await page.locator('.msheet-acts').waitFor(); };
 const mealAction = async (page, name, n = 0) => { await openMeal(page, n); await page.locator('.msheet-act', { hasText: name }).click(); };
 const addElse = async (page, name) => { await page.locator('.mrow-add').click(); if (name) await page.locator('.msheet-act', { hasText: name }).click(); };
+/** A two-column label as the phone's text reader gives it (store/labelScan.js). */
+const LABEL_WORDS = [
+  [[400, 'Per'], [440, '100g'], [600, 'Per'], [640, 'serving'], [730, '(30'], [780, 'g)']],
+  [[0, 'Energy'], [400, '378'], [440, 'kcal'], [600, '113'], [640, 'kcal']],
+  [[0, 'Fat'], [400, '5.0g'], [600, '1.5g']],
+  [[0, 'Carbohydrate'], [400, '69g'], [600, '21g']],
+  [[0, 'Protein'], [400, '12g'], [600, '3.6g']],
+].flatMap((row, i) => row.map(([x, word]) => ({ t: word, x0: x, y0: i * 40, x1: x + word.length * 10, y1: i * 40, h: 24 })));
+const scanLabel = async (page, words) => {
+  await page.evaluate((w) => { globalThis.__tafraLabel = () => w; }, words);
+  await mealAction(page, en['other.open']);
+  await page.locator('.label-photo').setInputFiles({ name: 'label.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') });
+  await (words.length ? page.locator('#label-title') : page.getByText(en['label.none'])).waitFor();
+};
 const noKcal = async (p) => { const text = await p.locator('#root').innerText(); if (/\d\s*kcal/.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}\d\s*kcal.{0,10}/)[0]}`); };
 const kcalOff = (d) => ({ ...gated(d), safety: { ...gated(d).safety, hide_kcal: true } });
 
@@ -352,6 +366,14 @@ export const STATES = [
   { name: 'meals: supplements', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D', 'Fish oil'], days: { '2026-11-06': ['Creatine 5 g'] } } }), act: async (p) => { await p.getByRole('button', { name: /Vitamin D/ }).scrollIntoViewIfNeeded(); } },
   { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await btnNamed(p, en['supp.edit']).click(); } },
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
+  // Food label scan: a made-up reader gives the words, the photo is a stand-in.
+  { name: 'sheet: food label scanned', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).last().inputValue() !== '21') throw new Error('30 g of 69 g carbs per 100 g should fill in 21'); if (await p.getByRole('button', { name: en['other.save'] }).isDisabled()) throw new Error('a full label can be saved'); } },
+  { name: 'light: sheet: food label scanned', route: '/meals', data: lightTheme, act: (p) => scanLabel(p, LABEL_WORDS) },
+  { name: 'sheet: food label with a number missing', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.t !== 'Protein')), check: async (p) => { await p.getByText(en['label.gap']).scrollIntoViewIfNeeded(); if (await p.getByRole('button', { name: en['other.save'] }).isEnabled()) throw new Error('saved without the missing protein'); } },
+  { name: 'sheet: food label with no heading', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.y0 > 0 && w.x0 < 600)), check: async (p) => { await p.getByText(en['label.which']).waitFor(); const save = p.getByRole('button', { name: en['other.save'] }); if (await save.isEnabled()) throw new Error('saved before the column was chosen'); await p.getByRole('button', { name: en['label.serving'] }).click(); if (await save.isDisabled()) throw new Error('column chosen, still not saveable'); } },
+  { name: 'sheet: food label removed', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByRole('button', { name: en['label.close'] }).click(); if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).inputValue() !== '') throw new Error('scanned carbs left behind'); } },
+  { name: 'sheet: food label not read', route: '/meals', act: (p) => scanLabel(p, []), check: (p) => p.getByText(en['label.none']).scrollIntoViewIfNeeded() },
+  { name: 'sheet: food label, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
   { name: 'meals: something else sized bigger', route: '/meals', act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('button', { name: en['other.size.bigger'], exact: true }).click(); }, check: (p) => p.getByText(en['other.size.biggerName']).first().waitFor() },

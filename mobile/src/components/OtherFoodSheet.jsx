@@ -5,10 +5,12 @@ import { addExtra } from '../lib/foodExtras.js';
 import { kcalHidden } from '../lib/safety.js';
 import { SIZE_FACTORS, sizedFood, cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal, replacesFood } from '../lib/myFoods.js';
 import { readBarcode, scanFormats } from '../store/barcode.js';
+import { clearCameraPhotos } from '../store/native.js';
 import { feedback } from '../store/feedback.js';
 import { listen, voiceAvailable } from '../store/voice.js';
 import { parseFood } from '../lib/voiceParse.js';
 import Icon from './Icon.jsx';
+import LabelScan from './LabelScan.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 
@@ -33,10 +35,14 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const [scanMsg, setScanMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [canScan, setCanScan] = useState(false);
+  // Food label scan: the label's numbers for what was eaten, null without a
+  // scan. Calories or protein it missed must be typed before saving.
+  const [scan, setScan] = useState(/** @type {any} */ (null));
+  const [scanning, setScanning] = useState(false);
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
   // T-09: typed and not saved, so a stray close asks first.
-  const dirty = name.trim() !== name0.trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  const dirty = name.trim() !== name0.trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || scan !== null || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
@@ -55,6 +61,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
     if (!file) return;
     setBusy(true);
     const read = await readBarcode(file).catch(() => null);
+    clearCameraPhotos();
     setBusy(false);
     if (!read) { setScanMsg(t('barcode.none')); return; }
     setBarcode(read);
@@ -67,6 +74,20 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const line = (f) => (hidden ? t('meals.proteinOnly', { protein: f.protein }) : t('meals.kcalProtein', { kcal: f.kcal, protein: f.protein }));
   const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode, kcal_guess: hidden });
   const saved = myFoods(data);
+  const gap = Boolean(scan) && (scan.protein === null || (!hidden && scan.kcal === null));
+  const beforeScan = useRef(/** @type {any} */ (null));
+  const onScan = (got) => {
+    // Removing the label puts back what was there before it.
+    if (!scan && got) beforeScan.current = { kcal, protein, carbs, fat };
+    const next = got ? { ...got, kcal: got.kcal ?? (hidden ? beforeScan.current.kcal : 0) } : beforeScan.current;
+    setScan(got);
+    if (!next) return;
+    setKcal(Math.min(MAX_KCAL, next.kcal));
+    setProtein(Math.min(MAX_PROTEIN, next.protein ?? 0));
+    for (const [k, set] of /** @type {const} */ ([['carbs', setCarbs], ['fat', setFat]])) set(next[k] === null || next[k] === '' ? '' : Math.min(MAX_CARBS_FAT, next[k]));
+  };
+  // A number typed here instead fills the label's gap too.
+  const own = (k, set) => (v) => { set(v); if (scan) setScan({ ...scan, [k]: v }); };
   const log = (f) => {
     update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
     feedback('meal');
@@ -123,6 +144,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
           </div>
         </div>
       ) : null}
+      <LabelScan hideKcal={hidden} busy={scanning} onBusy={setScanning} onChange={onScan} />
       {/* Voice logging (trendy pack): say the food and its numbers; the fields fill, Save still saves. */}
       {voiceAvailable() ? (
         <div className="row voice-row">
@@ -143,15 +165,17 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
         <input type="text" value={name} maxLength={MAX_FOOD_NAME} placeholder={t('other.namePlaceholder')} onChange={(e) => setName(e.target.value)} />
       </label>
       {food && replacesFood(data, food) ? <div className="muted small" role="note">{t('other.replaces', { name: replacesFood(data, food).name })}</div> : null}
-      {hidden ? null : <Stepper label={t('other.kcal')} value={kcal} onChange={setKcal} step={50} min={0} max={MAX_KCAL} />}
-      <Stepper label={t('other.protein')} value={protein} onChange={setProtein} step={5} min={0} max={MAX_PROTEIN} />
+      {scan ? <div className="section-label" style={{ marginTop: 0 }}>{t('label.result')}</div> : null}
+      {hidden ? null : <Stepper label={t('other.kcal')} value={kcal} onChange={own('kcal', setKcal)} step={50} min={0} max={MAX_KCAL} />}
+      <Stepper label={t('other.protein')} value={protein} onChange={own('protein', setProtein)} step={5} min={0} max={MAX_PROTEIN} />
       <div className="row">
         <label className="field grow"><span>{t('other.carbs')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={carbs} placeholder={t('other.optional')} onChange={onCarbs} /></label>
         <label className="field grow"><span>{t('other.fat')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={fat} placeholder={t('other.optional')} onChange={onFat} /></label>
       </div>
       {needName ? <div className="muted small">{t('barcode.needName')}</div> : null}
-      {food ? null : <div className="muted small" role="alert">{t(hidden ? 'other.checkHidden' : 'other.check')}</div>}
-      <button type="button" className="btn" disabled={!food || needName} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
+      {gap ? <div className="small label-warn" role="note">{t('label.finish')}</div> : null}
+      {food || gap ? null : <div className="muted small" role="alert">{t(hidden ? 'other.checkHidden' : 'other.check')}</div>}
+      <button type="button" className="btn" disabled={!food || needName || gap || scanning} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
       <div className="muted small">{t(hidden ? 'other.noteHidden' : 'other.note')}</div>
     </div>
   );

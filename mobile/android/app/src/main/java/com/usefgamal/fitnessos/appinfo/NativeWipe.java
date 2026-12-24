@@ -77,6 +77,14 @@ public final class NativeWipe {
         } catch (RuntimeException ignored) {
             // nothing shown
         }
+        try {
+            // Camera photos on their way into the app (DevicePlugin.clearCameraFiles).
+            java.io.File dir = c.getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
+            java.io.File[] files = dir == null ? null : dir.listFiles();
+            if (files != null) for (java.io.File f : files) f.delete();
+        } catch (RuntimeException ignored) {
+            // no shared storage: nothing there
+        }
         // The widgets redraw from the now empty prefs: no plan, no water.
         try { TodayWidget.refresh(c); } catch (RuntimeException ignored) { /* no widget */ }
         try { WaterWidget.refresh(c); } catch (RuntimeException ignored) { /* no widget */ }

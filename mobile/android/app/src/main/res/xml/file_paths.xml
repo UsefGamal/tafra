@@ -4,5 +4,9 @@
          (store/mirror.js) and files handed to the share sheet from the
          cache (store/share.js), not all of external storage. -->
     <external-path name="documents" path="Documents/" />
+    <!-- Where Capacitor lets the camera app put a photo taken from a file
+         input (barcode, food label, progress photo); without it the camera
+         can't open and a file picker does. DevicePlugin deletes them. -->
+    <external-files-path name="camera" path="Pictures/" />
     <cache-path name="my_cache_images" path="." />
 </paths>

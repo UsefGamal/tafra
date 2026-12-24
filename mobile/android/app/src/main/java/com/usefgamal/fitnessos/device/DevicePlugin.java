@@ -22,6 +22,29 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "Device")
 public class DevicePlugin extends Plugin {
+    /** Photos the camera left behind when it was closed half way. An hour
+     * old at least, so a photo being taken now is never touched. */
+    @Override
+    public void load() {
+        deleteCameraFiles(60 * 60 * 1000L);
+    }
+
+    /** Deletes the copies Capacitor's file input makes of camera photos
+     * (BridgeWebChromeClient.createImageFile), once the app has read them. */
+    @PluginMethod
+    public void clearCameraFiles(PluginCall call) {
+        deleteCameraFiles(0);
+        call.resolve();
+    }
+
+    private void deleteCameraFiles(long olderThanMs) {
+        java.io.File dir = getContext().getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
+        java.io.File[] files = dir == null ? null : dir.listFiles((d, name) -> name.startsWith("JPEG_") && name.endsWith(".jpg"));
+        if (files == null) return;
+        long now = System.currentTimeMillis();
+        for (java.io.File f : files) if (now - f.lastModified() >= olderThanMs) f.delete();
+    }
+
     @PluginMethod
     public void security(PluginCall call) {
         KeyguardManager km = (KeyguardManager) getContext().getSystemService(Context.KEYGUARD_SERVICE);
