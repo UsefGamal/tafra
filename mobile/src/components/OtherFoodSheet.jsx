@@ -13,6 +13,8 @@ import Icon from './Icon.jsx';
 import LabelScan from './LabelScan.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
+import { westernDigits } from '../lib/digits.js';
+import NumField from './NumField.jsx';
 
 function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const close = useCloseSheet();
@@ -52,7 +54,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const found = foodByBarcode(data, barcode);
   const code = cleanBarcode(barcode);
   // A typed code shows its error once it is long enough or the field is left.
-  const codeBad = Boolean(barcode.trim()) && !code && (codeTouched || barcode.replace(/\D/g, '').length >= 13);
+  const codeBad = Boolean(barcode.trim()) && !code && (codeTouched || westernDigits(barcode).replace(/\D/g, '').length >= 13);
   // A barcode is kept with a named food only (My foods), so it needs a name.
   const needName = Boolean(code) && !found && !name.trim();
   const onPhoto = async (e) => {
@@ -169,8 +171,8 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
       {hidden ? null : <Stepper label={t('other.kcal')} value={kcal} onChange={own('kcal', setKcal)} step={50} min={0} max={MAX_KCAL} />}
       <Stepper label={t('other.protein')} value={protein} onChange={own('protein', setProtein)} step={5} min={0} max={MAX_PROTEIN} />
       <div className="row">
-        <label className="field grow"><span>{t('other.carbs')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={carbs} placeholder={t('other.optional')} onChange={onCarbs} /></label>
-        <label className="field grow"><span>{t('other.fat')}</span><input type="number" inputMode="numeric" min="0" max={MAX_CARBS_FAT} value={fat} placeholder={t('other.optional')} onChange={onFat} /></label>
+        <label className="field grow"><span>{t('other.carbs')}</span><NumField inputMode="numeric" value={carbs} placeholder={t('other.optional')} onChange={onCarbs} /></label>
+        <label className="field grow"><span>{t('other.fat')}</span><NumField inputMode="numeric" value={fat} placeholder={t('other.optional')} onChange={onFat} /></label>
       </div>
       {needName ? <div className="muted small">{t('barcode.needName')}</div> : null}
       {gap ? <div className="small label-warn" role="note">{t('label.finish')}</div> : null}

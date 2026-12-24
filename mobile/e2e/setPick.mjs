@@ -13,8 +13,8 @@ export async function nextKg(page) {
 export async function fillSet(page, kg, reps = null) {
   await kgCell(page).first().click();
   const sheet = page.getByRole('dialog');
-  await sheet.getByRole('spinbutton', { name: /^Weight for set \d+, in kg$/ }).fill(String(kg));
-  if (reps != null) await sheet.getByRole('spinbutton', { name: /^Reps for set \d+$/ }).fill(String(reps));
+  await sheet.getByRole('textbox', { name: /^Weight for set \d+, in kg$/ }).fill(String(kg));
+  if (reps != null) await sheet.getByRole('textbox', { name: /^Reps for set \d+$/ }).fill(String(reps));
   await sheet.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 3000 }).catch(() => {});
 }

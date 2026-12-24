@@ -4,6 +4,7 @@
 // row, `my_foods` on the data), so older backups and older builds still
 // read the data; no schema bump.
 import { setMeal } from './data.js';
+import { westernDigits } from './digits.js';
 
 export const MAX_FOOD_NAME = 40;
 export const MAX_KCAL = 3000;
@@ -89,7 +90,7 @@ function upcEOk(d) {
  * same pack as 12 or 13 digits) and must pass the check digit, so a typo
  * isn't saved as a code that never matches. */
 export function cleanBarcode(raw) {
-  let d = String(raw ?? '').replace(/[\s-]/g, '');
+  let d = westernDigits(raw).replace(/[\s-]/g, '');
   if (!/^(\d{8}|\d{12,14})$/.test(d)) return null;
   // 8 digits: an EAN-8 or a UPC-E, each with its own check digit (T-33).
   if (d.length === 8) return gtinOk(d) || upcEOk(d) ? d : null;
