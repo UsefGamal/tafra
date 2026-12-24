@@ -570,10 +570,14 @@ export default function Workout() {
     return [...own, ...GROUPS16.map((g) => g.key).filter((k) => !own.includes(k))];
   }, [ex, exRow, entry]);
 
+  // Once per tap: an Undo before the link is cleared must not start it again.
+  const went = useRef(false);
   useEffect(() => {
-    if (!go || active) return;
+    if (!go) went.current = false;
+    if (!go || active || went.current) return;
     const a = autoRef.current;
     if (!a || a.mode === 'wait') return;
+    went.current = true;
     navigate({ search: location.search }, { replace: true, state: null });
     if (a.mode === 'go') {
       a.start();
