@@ -13,6 +13,7 @@ const TYPE = { gym: 'Gym', home: 'Home session', recovery: 'Recovery', cardio: '
  * else its type (CHART-1: an unlabelled plan session no longer reads "Gym"). */
 function titleOf(w) {
   if (w.notes) return w.notes;
+  if (w.workout_type === 'gym' && /^made_\d+$/.test(w.session_key || '')) return t('make.history');
   if (w.session_key && w.workout_type === 'gym') return w.session_key[0].toUpperCase() + w.session_key.slice(1).replace(/_/g, ' ');
   return TYPE[w.workout_type] || w.workout_type;
 }

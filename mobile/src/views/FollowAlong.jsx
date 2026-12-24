@@ -13,7 +13,7 @@ import { recoveryPlan, weekMuscles } from '../lib/recoverySession.js';
 import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { targetFor } from '../lib/muscles.js';
-import { safeDay } from '../lib/safety.js';
+import { safeSession } from '../lib/madeWorkout.js';
 import { guidedLow, guidedPlan, isRest, parseGuided } from '../lib/guidedSessions.js';
 import { applyTweaks } from '../lib/tweaks.js';
 import { warmupFor } from '../lib/warmupDrills.js';
@@ -50,7 +50,7 @@ function source(src, data, catalogue, activeId) {
     const today = todayISO();
     const running = data.workouts.find((w) => w.id === activeId && !w.finished_at && w.session_key === arg) || null;
     const recovery = running ? Boolean(running.is_deload) : isRecoveryWeek(data, today);
-    const safe = safeDay(data, recovery ? recoveryDay(base) : base, today, content.training.safety_swaps?.swaps) || base;
+    const safe = safeSession(data, recovery ? recoveryDay(base) : base, today, content.training) || base;
     const day = running ? applyTweaks(safe, running.tweaks) : safe;
     const rules = safetyRules(data, today, content.training.safety_swaps, trainingSettings(data).level);
     const targetOf = (name) => targetFor(name, T, catalogue ? entryFor(name, T, catalogue.byId) : null);

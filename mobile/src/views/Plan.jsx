@@ -39,7 +39,7 @@ import { useCatalogue } from '../store/catalogue.js';
 import { saveExport } from '../store/mirror.js';
 import { dataUrlOf, shareFile, shareText, shareTextFile } from '../store/share.js';
 import { content, useData } from '../store/useData.js';
-import { safeDay } from '../lib/safety.js';
+import { safeSession } from '../lib/madeWorkout.js';
 import { perSide, perSideByName, stepsDiffer, stepsOf } from '../lib/setPlan.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import { trainingSettings } from '../lib/training.js';
@@ -210,7 +210,7 @@ export default function Plan() {
   // Which options sheet is open: 'move' | 'week' | 'evening' | 'terms'.
   const [opt, setOpt] = useState(null);
   const navigate = useNavigate();
-  const day = picked.key === 'rest' ? null : safeDay(data, plannedDay(data, P.effectiveDay(picked.key, T, data), picked.date), today, content.training.safety_swaps?.swaps);
+  const day = picked.key === 'rest' ? null : safeSession(data, plannedDay(data, P.effectiveDay(picked.key, T, data), picked.date), today, content.training);
   const dayHits = dayMuscles(day?.exercises, T);
   const moves = activeMoves(data.session_moves || [], T);
   const movedHere = moves.find((m) => m.to === picked.date && m.from);
@@ -225,7 +225,7 @@ export default function Plan() {
   const [shareMsg, setShareMsg] = useState('');
   const night = eveningOn(data, picked.date);
   const trainingDays = T.trainer_plan.schedule.filter((e) => e.session !== 'rest').length;
-  const typical = sessionMinutes(day || safeDay(data, P.effectiveDay(firstTraining.key, T, data), today, content.training.safety_swaps?.swaps));
+  const typical = sessionMinutes(day || safeSession(data, P.effectiveDay(firstTraining.key, T, data), today, content.training));
   const weekDays = () => week.map((w) => ({ date: w.date, day: w.key === 'rest' ? null : P.effectiveDay(w.key, T, data), evening: eveningOn(data, w.date) }));
   const shareWeek = async () => {
     const r = await shareText('My training week', weekText(weekDays(), { time: sessionAt(times) || '', eveningTime: times.evening_time }));

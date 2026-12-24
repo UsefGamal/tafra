@@ -99,6 +99,8 @@ export interface Settings {
   training?: Record<string, any>;
   health?: { enabled?: boolean; [key: string]: unknown };
   water_goal_ml?: number;
+  /** Which exercise another app's name goes to, as picked in an import. */
+  import_names?: Record<string, string>;
   whats_new_seen?: string;
   [key: string]: any;
 }

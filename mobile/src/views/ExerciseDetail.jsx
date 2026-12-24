@@ -23,6 +23,7 @@ import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
 import { bodyRecords, records } from '../lib/records.js';
 import { LEVELS, strengthLevel } from '../lib/strengthLevel.js';
+import { hiddenMade } from '../lib/madeWorkout.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -44,7 +45,7 @@ export default function ExerciseDetail() {
   const history = D.exerciseHistory(data, ex.id);
   const best = D.personalBests(data).get(ex.id);
   const plan = activePlan(data, content);
-  const inPlan = plan.program
+  const inPlan = plan.program.filter((d) => !hiddenMade(d))
     .map((d) => ({ d, x: effectiveDay(d.key, plan, data).exercises.find((e) => e.name === ex.name) }))
     .filter((r) => r.x);
   const photo = ex && catalogue ? entryFor(ex.name, content.training, catalogue.byId) : null;
