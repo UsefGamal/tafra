@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
 import LoopVideo from './LoopVideo.jsx';
+import OwnMedia from './OwnMedia.jsx';
 
 // A move's picture in a list row or in Follow along (lib/movePicture.js). A
-// clip plays as a loop; one that won't play gives way to the photo. With two
+// clip or your own video plays as a loop; one that won't play gives way to the photo. With two
 // photo poses the big picture swaps start and end every 1.5 s, in CSS only,
 // and holds still under Reduce motion or a low battery.
 
@@ -13,6 +14,7 @@ export default function MovePicture({ picture, name = '', size = 'big' }) {
   const thumb = size === 'thumb';
   // A thumb keeps its place with no picture (or before the photos load), so rows line up.
   if (!picture) return thumb ? <div className="move-pic thumb" aria-hidden="true" /> : null;
+  if (picture.kind === 'own') return <div className="move-own"><OwnMedia media={picture.media} name={name} compact fallback={<MovePicture picture={picture.next} name={name} />} /></div>;
   if (picture.kind === 'clip' && !thumb) {
     if (broken === picture.src) return <MovePicture picture={picture.next} name={name} />;
     return <LoopVideo key={picture.src} src={picture.src} poster={picture.still} name={name} className="move-pic big clip" onError={() => setBroken(picture.src)} />;

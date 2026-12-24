@@ -578,6 +578,8 @@ details.more > summary::-webkit-details-marker { display: none; }
 .move-pic > img, .move-pic > svg, .move-pic > video, .move-pic > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .move-pic > img, .move-pic > video, .move-pic > canvas { object-fit: cover; }
 button.move-pic { border: 0; padding: 0; }
+.move-own { width: min(100%, 420px, 45dvh); flex: none; } /* your own picture in Follow along, the same width */
+.move-own .own-media { max-height: 30dvh; }
 .move-pic .pose-end { opacity: 0; animation: pose-swap 3s steps(1, end) infinite; }
 @keyframes pose-swap { 50% { opacity: 1; } }
 /* reduce-motion mirror: Settings > Look > Reduce motion */
