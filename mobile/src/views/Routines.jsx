@@ -50,17 +50,16 @@ export default function Routines() {
   const shown = [...list, ...saved].find((r) => r.id === open) || null;
   const level = (r) => (r.level ? <span className="chip">{t(`routines.level.${r.level}`)}</span> : null);
   const mins = (r) => (routineMinutes(r) ? <span className="chip">{t('routines.min', { n: routineMinutes(r) })}</span> : null);
-  const flag = (r) => {
-    const key = r.id === running ? 'routines.running' : isBestFit(r.id, best) ? 'split.best' : null;
-    return key ? <span className="chip accent">{t(key)}</span> : null;
-  };
+  // The plan you run and the one that fits best say so; both can be the same plan.
+  const flags = (r) => [r.id === running && 'routines.running', isBestFit(r.id, best) && 'split.best'].filter(Boolean)
+    .map((key) => <span key={key} className="chip accent">{t(key)}</span>);
   // A row is a name and two tags; the days, the sessions and the switch are in its sheet.
   const row = (r) => (
     <button key={r.id} type="button" className="list-row routine-row" onClick={() => setOpen(r.id)}>
       <span className="grow">
         <span className="routine-name">{r.name}</span>
         <span className="tag-row">
-          {flag(r) || level(r)}
+          {flags(r).length ? flags(r) : level(r)}
           {/* Two saved copies can share a name: the date tells them apart. */}
           {r.saved ? <span className="chip">{t('routines.savedOn', { date: formatDate(r.saved_on) })}</span> : null}
           {mins(r)}
