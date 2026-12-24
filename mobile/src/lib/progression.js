@@ -286,3 +286,10 @@ function otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, 
   const sets = atTop.length > plannedSets ? atTop.length : plannedSets;
   return { weightKg: top, reps, sets, kind: 'repeat', rule, reason: `Triple: last time ${was}. Same weight, aim for ${reps} reps${sets > plannedSets ? ` on all ${sets} sets` : ''}.` };
 }
+
+/** First-time advice for a lift done long ago (only an old imported workout
+ * has it): the same advice, without calling it the first time. */
+export function notFirstTime(target, doneBefore) {
+  if (!doneBefore || target?.kind !== 'start') return target;
+  return { ...target, reason: target.reason.replace(/^First time:/, 'It’s been a while:') };
+}

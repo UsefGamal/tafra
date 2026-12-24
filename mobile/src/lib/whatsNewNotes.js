@@ -6,16 +6,28 @@
 export const WHATS_NEW = [
   {
     version: '1.1.185',
+<<<<<<< HEAD
     items: [
       { icon: 'dumbbell', text: 'More groundwork for workouts made for you. The screen for it comes next.' },
     ],
   },
   {
     version: '1.1.184',
+=======
+>>>>>>> claude/generator-pool
     items: [
       { icon: 'camera', text: 'Step-up and Side-lying Leg Raise now have a photo on their Library page.' },
       { icon: 'dumbbell', text: 'Groundwork for workouts made for you: 72 checked moves, each with its safety limits.' },
       { icon: 'check', text: 'Sore lower back, hip, shoulder, wrist or ankle? A few more moves are now swapped for gentler ones.' },
+    ],
+  },
+  {
+    version: '1.1.184',
+    items: [
+      { icon: 'check', text: 'Two workouts of your own with the same name both stay when you switch plan.' },
+      { icon: 'check', text: 'Switching plans back and forth no longer fills "Your plans" with copies.' },
+      { icon: 'dumbbell', text: 'Old workouts brought in from another app no longer fill in a heavy weight after a long break.' },
+      { icon: 'check', text: 'Backup files are smaller, and bigger ones can be restored.' },
     ],
   },
   {

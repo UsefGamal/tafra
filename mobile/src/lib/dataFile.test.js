@@ -54,7 +54,7 @@ test('rejects files that are not a Fitness OS export', () => {
 
 const hostile = (extra) => JSON.stringify({ ...JSON.parse(toDataFile(emptyData(content))), ...extra });
 
-test('a file over 10 MB is refused before it is parsed', () => {
+test('a file over 20 MB is refused before it is parsed', () => {
   const big = `{"format":"fitness-os-export","pad":"${'x'.repeat(MAX_FILE_BYTES)}"}`;
   assert.throws(() => parseDataFile(big, content), (e) => e instanceof ImportError && /too big/.test(e.message));
 });
@@ -237,4 +237,16 @@ test('own exercise pictures: the record is checked on import and left out of a s
   assert.ok(!('media' in data.exercises.find((e) => e.id === 902)));
   assert.deepEqual(parseDataFile(toDataFile(data), content).exercises.find((e) => e.id === 901).media, media);
   assert.ok(!toShareCopy(data).includes('exercise-media'));
+});
+
+test('a 19 MB backup restores, and an export has no indenting', () => {
+  const data = { ...emptyData(content), body_logs: [{ log_date: '2026-11-01', weight_kg: 80, notes: 'x'.repeat(19 * 1024 * 1024) }] };
+  const text = toDataFile(data);
+  assert.ok(!text.includes('\n'));
+  assert.equal(summarize(parseDataFile(text, content)).weighIns, 1);
+});
+
+test('the backup folder reads files as big as restore accepts', () => {
+  const java = readFileSync(new URL('../../android/app/src/main/java/com/usefgamal/fitnessos/backup/BackupFolderPlugin.java', import.meta.url), 'utf8');
+  assert.equal(Number(java.match(/MAX_READ = (\d+) \* 1024 \* 1024/)[1]) * 1024 * 1024, MAX_FILE_BYTES);
 });

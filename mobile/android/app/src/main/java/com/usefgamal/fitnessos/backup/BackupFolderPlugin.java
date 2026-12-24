@@ -59,8 +59,8 @@ public class BackupFolderPlugin extends Plugin {
     private static final Pattern OURS = Pattern.compile("^fitness-os-backup-\\d{4}-\\d{2}-\\d{2}\\.json(\\.enc)?(\\.tmp)?$");
     private static final String LOCAL = "com.android.externalstorage.documents";
     private static final int RW = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-    /** A backup is a few MB at most; refuse to read anything far bigger. */
-    private static final int MAX_READ = 12 * 1024 * 1024;
+    /** Refuse to read anything far bigger than a backup: the same limit as MAX_FILE_MB in lib/dataFile.js. */
+    private static final int MAX_READ = 20 * 1024 * 1024;
 
     private static final String KEY_WRAPPED = "data_key";
     private static final String KEY_META = "data_key_meta";
