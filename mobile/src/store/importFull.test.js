@@ -18,6 +18,7 @@ test('no room for the snapshot: false, and the data stays as it was', async () =
   localStorage.setItem('fitness-os-fake-fs-full', '1');
   const done = await useData.getState().replaceAll({ ...before, workouts: [] }, 'import');
   assert.equal(done, false);
+  assert.equal(await useData.getState().changeWithSnapshot((d) => ({ ...d, workouts: [] })), false, 'nor when old workouts are added');
   assert.equal(useData.getState().data, before, 'nothing replaced in memory');
   await mirrorIdle();
   assert.equal(localStorage.getItem('fitness-os-fake-fs'), files, 'no file changed');

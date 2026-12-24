@@ -42,6 +42,11 @@ const SUNDAY = new Date('2026-11-08T07:00:00Z');
 const AFTERNOON = new Date('2026-11-06T12:00:00Z');
 const PORT = 4179;
 
+const STRONG_CSV = ['Date,Workout Name,Exercise Name,Set Order,Weight,Reps', '2024-03-05 07:10:00,Push,Bench Press (Barbell),W,45,10', '2024-03-05 07:10:00,Push,Bench Press (Barbell),1,135,8', '2025-06-07 07:10:00,Legs,Single Leg Romanian Deadlift with a long name (Dumbbell),1,60,10'].join('\n');
+const openImport = async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['import.title']}`) }).click(); await p.locator('.sheet').first().waitFor(); };
+const pickImport = (p, text) => p.locator('input[type=file][data-import]').setInputFiles({ name: 'export.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+const importedBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9700, log_date: '2024-03-05', workout_type: 'gym', notes: 'Push', session_key: null, started_at: null, finished_at: null, imported: true, import_id: `strong-${NOW.getTime() - 86400000}`, sets: [{ id: 97001, exercise_id: d.exercises[0].id, set_number: 1, reps: 8, weight_kg: 60, rpe: null }], checklist_items: [] }] });
+
 export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
@@ -408,6 +413,13 @@ export const STATES = [
   { name: 'sheet: rest time', route: '/settings/training', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.restBig']}`) }).click() },
   // Q175: after Export backup, the offer to send a copy off the phone.
   { name: 'settings: send backup offer', route: '/settings/data', act: async (p) => { await p.getByRole('button', { name: /^Export backup/ }).click(); await p.getByRole('button', { name: en['send.notNow'] }).waitFor(); } },
+  // Import from another app: the sheet, its preview (unit asked, trimmed), a refusal, a workout open, and taking an import out.
+  { name: 'sheet: import from another app', route: '/settings/data', act: openImport, check: (p) => p.getByRole('button', { name: en['import.choose'] }).waitFor() },
+  { name: 'sheet: import preview asks the unit', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, STRONG_CSV); }, check: async (p) => { await p.getByText(en['import.unit']).waitFor(); await p.locator('.sheet details summary').first().click(); if (!(await p.getByRole('button', { name: /^Add \d+ workouts?$/ }).isDisabled())) throw new Error('Add is on before a unit is picked'); } },
+  { name: 'sheet: import refused', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, 'a,b\n1,2'); }, check: (p) => p.getByText(en['import.err.unknown']).waitFor() },
+  { name: 'import: added, with Undo', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, STRONG_CSV); await p.getByRole('button', { name: 'lb', exact: true }).click(); await p.getByRole('button', { name: 'Add 2 workouts' }).click(); await p.locator('.sheet').first().waitFor({ state: 'detached' }); }, check: async (p) => { await p.getByText(/^7 workouts/).waitFor(); await p.locator('.undo-toast .undo').dispatchEvent('click'); await p.getByText(/^5 workouts/).waitFor(); } },
+  { name: 'sheet: import with a workout open', route: '/settings/data', data: (d) => ({ ...d, workouts: [...d.workouts, { ...importedBefore(d).workouts.at(-1), id: 9701, log_date: '2026-11-06', imported: undefined, import_id: undefined, started_at: NOW.getTime() - 600000 }] }), act: openImport, check: (p) => p.getByRole('button', { name: en['import.goWorkout'] }).waitFor() },
+  { name: 'sheet: remove last import', route: '/settings/data', data: importedBefore, act: async (p) => { await openImport(p); await p.getByRole('button', { name: new RegExp(`^${en['import.remove']}`) }).click(); }, check: (p) => p.getByRole('button', { name: en['import.removeGo'], exact: true }).waitFor() },
   { name: 'sheet: export CSV', route: '/settings/data', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.exportCsv']}`) }).click() },
   // The guided tour walks every page (29 Nov): replay it from Help, then
   // Next until the stop on that page is lit.
