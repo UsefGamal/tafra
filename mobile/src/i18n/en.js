@@ -1100,7 +1100,7 @@ export default {
   'make.title': 'Workout for today',
   'make.min': '{n} min',
   'make.time': 'Time',
-  'make.timeAria': 'Time, {n} minutes, change',
+  'make.timeAria': 'Time, {n} min, change',
   'make.muscleTitle': 'Muscles',
   'make.muscleAria': 'Muscles, {name}, change',
   'make.kitTitle': 'Equipment',
