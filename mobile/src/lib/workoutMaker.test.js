@@ -9,7 +9,7 @@ import { activePlan } from './plan.js';
 import { setPlanMode } from './rotation.js';
 import { startRoutine } from './routines.js';
 import { content } from './testContent.js';
-import { hasGear, makerContext, makeOptions, makeWorkout, MAX_OPTIONS, musclesThatFit, rankFocus, swapsFor } from './workoutMaker.js';
+import { BIG, hasGear, makerContext, makeOptions, makeWorkout, MAX_OPTIONS, musclesThatFit, rankFocus, swapsFor } from './workoutMaker.js';
 
 const TODAY = '2026-12-24'; // a Thursday
 const DUMBBELLS = ['Dumbbell'];
@@ -412,4 +412,38 @@ test('the reason has numbers: sets of the last 7 days against the aim', () => {
   // Rows and presses don't count for arms: only their own exercises do.
   const arms = make(d, { focus: 'pick', muscles: ['Arms'] }).picks.find((p) => p.pattern === 'triceps').behind;
   assert.deepEqual(arms, { group: 'triceps', done: 0, aim: 4, own: true });
+});
+
+test('with weights at hand no option starts with easy body weight lifts', () => {
+  for (const kit of [null, ['Barbell', 'Dumbbell']]) for (const focus of ['full', 'upper']) for (const minutes of [20, 45]) {
+    makeOptions(ctxOf(person()), { kit, focus, minutes }).forEach((r, i) => {
+      const easy = names(r).slice(0, 3).filter((n) => POOL.get(n).bodyweight && ['squat', 'push_h', 'pull_h'].includes(POOL.get(n).pattern));
+      assert.deepEqual(easy, [], `${focus} ${minutes} option ${i + 1}: ${names(r)}`);
+    });
+  }
+});
+
+test('picked muscles: big lifts first, core last', () => {
+  const r = make(person(), { focus: 'pick', muscles: ['Legs', 'Core'] });
+  const big = r.picks.map((p) => BIG.has(p.pattern));
+  assert.equal(big.lastIndexOf(true) + 1, big.filter(Boolean).length, names(r).join());
+  assert.equal(r.picks.at(-1).pattern, 'core');
+});
+
+test('the day before a planned full body day: fewer sets, and it says why', () => {
+  const d = person({ routine: 'full-body-3' });
+  const plan = activePlan(d, content, TODAY);
+  const on = Array.from({ length: 7 }, (_, i) => addDays(TODAY, i)).find((x) => ctxOf(d, x).tomorrow);
+  const key = plan.program[0].key;
+  const follows = trained(d, addDays(on, -6), ['Leg Press'], 3, { session_key: key });
+  const r = make(follows, {}).day && makeWorkout(ctxOf(follows, on), {});
+  assert.equal(r.why.key, 'easy');
+  assert.ok(r.day.exercises.every((x) => x.sets === 2));
+  // Someone who doesn't do the plan's days isn't held back by them.
+  assert.notEqual(makeWorkout(ctxOf(trained(d, addDays(on, -6), ['Leg Press']), on), {}).why.key, 'easy');
+});
+
+test('two days in a row, week after week: upper and lower body take turns', () => {
+  const d = [13, 12, 6, 5].reduce((x, ago) => trained(x, addDays(TODAY, -ago), ['Machine Chest Press'], 2), person());
+  assert.notEqual(make(d, {}).focus, 'full');
 });

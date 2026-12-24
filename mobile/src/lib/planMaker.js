@@ -99,7 +99,7 @@ function timesDone(ctx, name) {
 /** The day with `lift` done heavy: later moves give up sets for it, then the
  * last small one its place. Null when it still doesn't fit. */
 function roomFor(ctx, was, lift, minutes) {
-  let picks = was.map((p) => (p === lift ? { ...p, strong: true, sets: STRONG_SETS } : { ...p }));
+  let picks = was.map((p) => (p.m.name === lift.m.name ? { ...p, strong: true, sets: STRONG_SETS } : { ...p }));
   while (sessionMinutes({ exercises: rowsOf(ctx, picks, minutes) }) > minutes) {
     const last = [...picks].reverse();
     const less = last.find((p) => !p.strong && p.sets > 2);
@@ -122,13 +122,15 @@ function balance(ctx, days, { aim, most, minutes, setMax }) {
   for (let i = 0; i < 200; i += 1) {
     const sets = setsAWeek(days);
     const over = COUNTED.filter((g) => sets[g] > most || direct(days, g) > cap.week).sort((a, b) => sets[b] - sets[a]);
-    // Small exercises first, then from the fullest day.
+    // Small exercises first, then the later lifts, from the fullest day.
     const total = (d) => d.picks.reduce((n, p) => n + p.sets, 0);
-    const spare = days.flatMap((d) => d.picks.filter((p) => !p.strong && p.sets > 2).map((p) => ({ p, small: !BIG.has(p.m.pattern), n: total(d) })))
-      .sort((a, b) => Number(b.small) - Number(a.small) || b.n - a.n).map((x) => x.p);
-    const cut = over.flatMap((g) => spare.filter((p) => p.m.main.includes(g)
+    const spare = days.flatMap((d) => d.picks.filter((p) => !p.strong && p.sets > 2).map((p) => ({ p, small: !BIG.has(p.m.pattern), at: d.picks.indexOf(p), n: total(d) })))
+      .sort((a, b) => Number(b.small) - Number(a.small) || Number(b.at > 1) - Number(a.at > 1) || b.n - a.n || b.at - a.at);
+    const cut = over.flatMap((g) => spare.filter(({ p, at }) => p.m.main.includes(g)
+      // Glutes work in every leg lift: not a reason to cut the day's first two.
+      && (g !== 'glutes' || at > 1 || direct(days, g) > cap.week)
       // Not where another muscle would then fall well short.
-      && (direct(days, g) > cap.week || p.m.main.every((x) => !(x in sets) || sets[x] - 1 >= Math.max(FLOOR, aim * 0.75)))))[0];
+      && (direct(days, g) > cap.week || p.m.main.every((x) => !(x in sets) || sets[x] - 1 >= Math.max(FLOOR, aim * 0.75)))))[0]?.p;
     if (!cut) break;
     cut.sets -= 1;
   }

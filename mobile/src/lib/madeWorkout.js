@@ -85,8 +85,8 @@ export function tidyMade(data, today) {
  * workout gets (training.maker.session). Returns { data, key }, with key
  * null when there is no plan or no workout.
  * @param {any} data @param {any} result
- * @param {{ today: string, name: string, frame?: any, option?: number, keep?: boolean, equipmentOf?: (name: string) => string | null }} opts */
-export function addMade(data, result, { today, name, frame = {}, option = 1, keep = false, equipmentOf = () => null }) {
+ * @param {{ today: string, name: string, frame?: any, option?: number | null, keep?: boolean, equipmentOf?: (name: string) => string | null }} opts */
+export function addMade(data, result, { today, name, frame = {}, option = null, keep = false, equipmentOf = () => null }) {
   const block = activeBlock(data);
   if (!block || !result?.day?.exercises?.length) return { data, key: null };
   // The very same one again (the page was left and opened again): no copy.
@@ -114,7 +114,7 @@ export function addMade(data, result, { today, name, frame = {}, option = 1, kee
     cardio_after: null,
     exercises: structuredClone(result.day.exercises),
     custom: true,
-    made: { v: 1, on: today, focus: result.focus, minutes: result.asked, option, ...(keep ? { keep: true } : {}) },
+    made: { v: 1, on: today, focus: result.focus, minutes: result.asked, ...(option ? { option } : {}), ...(keep ? { keep: true } : {}) },
   };
   return { data: withBlock(next, (b) => ({ ...b, sessions: [...(b.sessions || []), session] })), key };
 }

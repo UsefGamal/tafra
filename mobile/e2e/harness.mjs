@@ -407,7 +407,7 @@ const buildReady = (p) => p.locator('.build-day').first().waitFor();
 const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').first().click(); await p.locator('.sheet .make-row').first().waitFor(); };
 const makeHead = (p) => p.locator('.make-head').waitFor();
 const another = (p) => p.getByRole('button', { name: en['make.another'] }).click();
-const secondOption = (p) => p.locator('p', { hasText: /Option 2 of \d/ }).waitFor();
+const secondOption = (p) => p.locator('p, .make-quiet', { hasText: /Option 2 of \d/ }).waitFor();
 const makeNone = (p) => p.locator('.make-none').waitFor();
 
 const open3d = (p) => p.getByRole('button', { name: en['body3d.open'] }).click();
@@ -422,6 +422,7 @@ export const STATES = [
   { name: 'make: equipment sheet', route: '/plan/make', data: twoGyms, act: makeSheet('dumbbell') },
   { name: 'make: two muscles', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); for (const m of ['Shoulders', 'Arms']) await p.locator('.sheet .chip-btn', { hasText: m }).click(); await inSheet(p, en['make.useMuscles']); }, check: makeHead },
   { name: 'make: second option', route: '/plan/make', act: another, check: secondOption },
+  { name: 'make: kept, the number stays', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet').getByRole('button', { name: en['make.keep'] }).click(); await p.locator('.sheet-x').click(); await p.locator('.sheet').waitFor({ state: 'detached' }); }, check: (p) => p.locator('p', { hasText: /Option 1 of \d/ }).waitFor() },
   { name: 'make: exercise sheet', route: '/plan/make', act: (p) => makeRow(p) },
   { name: 'light: make: exercise sheet', route: '/plan/make', data: lightTheme, act: (p) => makeRow(p, 1) },
   { name: 'make: kept and swapped', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.another'] }).click(); }, check: (p) => p.locator('.make-row [data-icon="lock"]').waitFor() },

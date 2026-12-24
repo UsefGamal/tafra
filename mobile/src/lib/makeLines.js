@@ -34,6 +34,7 @@ export function sessionLine(result) {
   if (w.key === 'light') return { key: 'make.why.light', vars: { list: groupList(w.groups) } };
   if (w.key === 'yesterday' || w.key === 'recent') return { key: `make.why.${w.key}.${w.worked}`, vars: {} };
   if (w.key === 'low') return behindLine(w);
+  if (w.key === 'easy') return { key: 'make.why.easy', vars: { label: w.label } };
   if (w.key === 'tomorrow') return { key: 'make.why.tomorrow', vars: { label: w.label } };
   return { key: 'make.why.balanced', vars: {} };
 }

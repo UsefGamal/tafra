@@ -27,7 +27,7 @@ import { keepDraft, keptDraft } from '../store/makeDraft.js';
 import { useToday } from '../store/today.js';
 import { content, useData } from '../store/useData.js';
 
-const FRESH = { focus: 'best', muscles: [], minutes: DEFAULT_MINUTES, kit: null, turn: 0, out: [], locked: [], fixed: null, fixedFocus: null, anyway: false, spotAsked: false };
+const FRESH = { focus: 'best', muscles: [], minutes: DEFAULT_MINUTES, kit: null, turn: 0, out: [], locked: [], fixed: null, fixedFocus: null, number: null, anyway: false, spotAsked: false };
 
 const TOAST_MS = 2500;
 
@@ -63,10 +63,14 @@ export default function MakeWorkout() {
   const kits = useMemo(() => kitChoices(storedTraining(data), t), [data]);
   const kit = kits.find((k) => k.id === draft.kit) || kits[0];
   // The list "Try another" goes round, the same all day.
-  const options = useMemo(() => makeOptions(ctx, { ...draft, avoid: draft.out, kit: kit.kinds }), [ctx, draft, kit]);
+  const options = useMemo(() => makeOptions(ctx, { ...draft, avoid: draft.out, fixed: null, kit: kit.kinds }), [ctx, draft, kit]);
   const at = draft.turn % options.length;
-  const result = options[at];
-  const numbered = options.length > 1 ? t('make.option', { n: at + 1, of: options.length }) : null;
+  // After a swap, or while something is kept: exactly the moves shown.
+  const result = useMemo(() => (draft.fixed ? makeWorkout(ctx, { ...draft, avoid: draft.out, kit: kit.kinds }) : options[at]), [ctx, draft, kit, options, at]);
+  const numbered = draft.fixed ? draft.number : options.length > 1 ? t('make.option', { n: at + 1, of: options.length }) : null;
+  // The next one that isn't what is on the screen already, if there is any.
+  const shownSig = moveSig(result);
+  const next = options.map((_, i) => (at + 1 + i) % options.length).find((i) => options[i].day && moveSig(options[i]) !== shownSig);
 
   const sig = JSON.stringify([result.status, result.day]);
   // Any change is said once, wherever it came from: a chip, a swap, a safety
@@ -105,7 +109,7 @@ export default function MakeWorkout() {
     setToast(false);
   };
   // Another time, focus or equipment: a new workout, keeping what was kept.
-  const choose = (patch) => change({ turn: 0, fixed: null, anyway: false, ...patch });
+  const choose = (patch) => change({ turn: 0, fixed: null, number: null, anyway: false, ...patch });
   const names = result.picks.map((p) => p.name);
   const name = madeName({ focus: result.focus, muscles: result.muscles }, t);
   // Saved, or left and opened again after a save.
@@ -122,7 +126,7 @@ export default function MakeWorkout() {
     if (saved) return saved.key;
     let key = null;
     update((d) => {
-      const r = addMade(d, result, { today, name, option: at + 1, keep, frame: content.training.maker.session, equipmentOf: (n) => entryOf(n)?.equipment || null });
+      const r = addMade(d, result, { today, name, option: draft.fixed ? null : at + 1, keep, frame: content.training.maker.session, equipmentOf: (n) => entryOf(n)?.equipment || null });
       key = r.key;
       return r.data;
     });
@@ -194,7 +198,7 @@ export default function MakeWorkout() {
             ))}
           </div>
           <div className="row make-quiet">
-            {numbered || draft.fixed ? <button type="button" className="btn ghost" onClick={() => change({ turn: draft.turn + 1, fixed: null, locked: draft.locked.filter((n) => names.includes(n)) })}><Icon name="swap" /> {t('make.another')}</button> : null}
+            {next !== undefined ? <button type="button" className="btn ghost" onClick={() => change({ turn: next, fixed: null, number: null, locked: draft.locked.filter((n) => names.includes(n)) })}><Icon name="swap" /> {t('make.another')}</button> : null}
             <button type="button" className="btn ghost" aria-disabled={Boolean(saved)} onClick={save}><Icon name={saved ? 'check' : 'star'} /> {t(saved ? 'make.savedShort' : 'make.save')}</button>
           </div>
         </>
@@ -228,9 +232,9 @@ export default function MakeWorkout() {
           picOf={picOf}
           swaps={swapsFor(ctx, result, open.name, { kit: kit.kinds })}
           canRemove={result.picks.length > 1}
-          onKeep={() => setDraft({ ...draft, locked: open.locked ? draft.locked.filter((n) => n !== open.name) : [...draft.locked, open.name], fixed: names, fixedFocus: result.focus })}
-          onSwap={(to) => { change({ out: [...draft.out.filter((n) => n !== to), open.name], fixedFocus: result.focus, fixed: names.map((n) => (n === open.name ? to : n)), locked: [...draft.locked.filter((n) => n !== open.name), to] }); }}
-          onRemove={() => change({ out: [...draft.out, open.name], fixedFocus: result.focus, fixed: names.filter((n) => n !== open.name), locked: draft.locked.filter((n) => n !== open.name) })}
+          onKeep={() => setDraft({ ...draft, locked: open.locked ? draft.locked.filter((n) => n !== open.name) : [...draft.locked, open.name], fixed: names, fixedFocus: result.focus, number: numbered })}
+          onSwap={(to) => { change({ out: [...draft.out.filter((n) => n !== to), open.name], fixedFocus: result.focus, number: null, fixed: names.map((n) => (n === open.name ? to : n)), locked: [...draft.locked.filter((n) => n !== open.name), to] }); }}
+          onRemove={() => change({ out: [...draft.out, open.name], fixedFocus: result.focus, number: null, fixed: names.filter((n) => n !== open.name), locked: draft.locked.filter((n) => n !== open.name) })}
           onClose={() => setSheet(null)}
         />
       ) : null}
@@ -238,6 +242,8 @@ export default function MakeWorkout() {
     </div>
   );
 }
+
+const moveSig = (r) => r.picks.map((p) => p.name).sort().join();
 
 /** What was asked for, in words: "Best for today", "Chest and Back". */
 const nameOf = (d) => madeName({ focus: d.focus, muscles: d.focus === 'pick' ? d.muscles : [] }, t);

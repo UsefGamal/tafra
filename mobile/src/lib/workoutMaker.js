@@ -54,8 +54,9 @@ const LEADS = {
   push: [['push_h'], ['push_v']],
   pull: [['pull_v'], ['pull_h']],
 };
-// These take turns from one workout to the next. A chest press doesn't: it
-// helps the shoulders too, and nothing else trains the chest as well.
+// These take turns from one workout to the next. The chest press comes first
+// until the chest has CHEST_SHARE sets in 7 days: it helps the shoulders too.
+const CHEST_SHARE = 4;
 const TURNS = new Set(['squat', 'hinge', 'lunge', 'pull_v', 'pull_h']);
 /** The big lifts: first in the workout, and first to get a third set. */
 export const BIG = new Set(['squat', 'hinge', 'lunge', 'push_h', 'push_v', 'pull_h', 'pull_v']);
@@ -216,18 +217,24 @@ export function makerContext({ data, training, today, entryOf = () => null, extr
   const lastKind = new Map();
   for (const m of moves) if ((lastDone.get(m.name) || '') > (lastKind.get(m.pattern) || '')) lastKind.set(m.pattern, lastDone.get(m.name));
   const notToday = new Set([...tomorrowNames, ...[...lastDone].filter(([, on]) => daysBetween(on, today) <= 1).map(([n]) => n)]);
-  const gymDays = new Set((data.workouts || []).filter((w) => (w.workout_type || 'gym') === 'gym' && (w.sets || []).length
-    && w.log_date <= today && daysBetween(w.log_date, today) < RECENT_DAYS).map((w) => w.log_date)).size;
+  // Tomorrow's session only holds this one back for someone who does them.
+  const followsPlan = (data.workouts || []).some((w) => w.log_date <= today && daysBetween(w.log_date, today) < RECENT_DAYS
+    && (training.program || []).some((d) => d.key === w.session_key && !d.made));
+  const trainedOn = new Set((data.workouts || []).filter((w) => (w.workout_type || 'gym') === 'gym' && (w.sets || []).length
+    && w.log_date <= today && daysBetween(w.log_date, today) < RECENT_DAYS).map((w) => w.log_date));
   const gymBefore = (data.workouts || []).some((w) => (w.workout_type || 'gym') === 'gym' && daysBetween(w.log_date, today) >= RECENT_DAYS - 1);
   const firstDay = (data.workouts || []).reduce((d, w) => (w.log_date <= today && (w.sets || []).length && (!d || w.log_date < d) ? w.log_date : d), null);
+  const gymDays = trainedOn.size;
+  // Two days in a row, twice in two weeks: full body days don't suit that.
+  const inARow = [...trainedOn].filter((d) => trainedOn.has(addDays(d, 1))).length >= 2;
   const planDays = (training.trainer_plan?.schedule || []).filter((x) => x.session !== 'rest').length;
 
   return {
     data, training, maker, today, rules, level, limited, beginner, birth, moves, inPlan, lastDone, stats, recovering,
-    tomorrow, tomorrowNames, tomorrowGroups, lastKind, notToday, firstDay,
+    tomorrow, tomorrowNames, tomorrowGroups, followsPlan, lastKind, notToday, firstDay,
     aim: (beginner ? SETS.beginner : SETS[level] || SETS.intermediate).aim,
     // What they do says more than what the plan says, once there is some.
-    often: planDays >= OFTEN ? gymDays >= OFTEN * 2 - 3 || !gymBefore : gymDays >= OFTEN * 2 - 1,
+    often: inARow || (planDays >= OFTEN ? gymDays >= OFTEN * 2 - 3 || !gymBefore : gymDays >= OFTEN * 2 - 1),
     needsCheck: needsScreening(data),
     askSpot: injuryWithoutSpot(data),
     clearance: showClearance(data, today) || birth !== 'no',
@@ -260,6 +267,9 @@ function needOf(ctx, g) {
   return w ? Math.min(1, Math.max(0, (w.aim - w.done) / w.aim)) : 0;
 }
 
+/** Is tomorrow a planned session for the whole body, for someone who does them? */
+const beforePlanDay = (ctx) => ctx.followsPlan && ['upper', 'lower'].every((f) => FOCUS_GROUPS[f].filter((g) => ctx.tomorrowGroups.has(g)).length * 2 >= FOCUS_GROUPS[f].length);
+
 /** Full, upper and lower body, best for today first: [{ focus, score }].
  * Left out: a part whose muscles, half of them or more, are recovering. Full
  * body wins, unless someone trains often or tomorrow is for one half. */
@@ -280,18 +290,28 @@ function interleave(lists) {
   return out;
 }
 
+/** With weights or machines at hand, body weight is the second choice. */
+const isLighter = (ctx, m, owned) => m.bodyweight && m.group !== 'Core' && !ctx.inPlan.has(m.name) && (!owned || owned.length > 0);
+/** How often the options before had a move. A lift done again is better than
+ * an easy body weight move next to a rack of weights. */
+const usedOf = (ctx, m, { seen, owned }) => (seen?.get(m.name) || 0) + (isLighter(ctx, m, owned) ? MAX_OPTIONS : 0);
+
 /** The fixed order of the exercises for one movement: the lower list first.
- * `seen`: how often the options before this one had each move. */
+ * `seen`: how often the options before this one had each move.
+ * @param {any} ctx @param {any} m
+ * @param {{ seen?: Map<string, number>, owned?: string[] | null, quick?: boolean | string }} o */
 function rankOf(ctx, m, { seen, owned, quick = false }) {
   const last = ctx.lastDone.get(m.name);
   const planned = ctx.inPlan.has(m.name);
-  // With weights or machines at hand, body weight is the second choice.
-  const lighter = m.bodyweight && m.group !== 'Core' && !planned && (!owned || owned.length > 0);
+  const lighter = isLighter(ctx, m, owned);
   const known = planned || (m.tier === 1 && !lighter && last && daysBetween(last, ctx.today) <= FAMILIAR_DAYS);
   const other = ctx.notToday.has(m.name) ? 1 : 0; // for another day
   return [
+    // Short of time: the short rests first, still with weights if possible
+    // ('any': not even that).
+    quick && quick !== 'any' && lighter ? 1 : 0,
     quick ? (ctx.beginner ? m.rest : m.rest_mid) : 0,
-    (seen?.get(m.name) || 0) + other + (lighter && !quick ? 1.5 : 0),
+    usedOf(ctx, m, { seen, owned }) + other,
     other,
     known ? 0 : 1,
     m.tier,
@@ -338,6 +358,10 @@ function gainOf(ctx, picks, m, sets) {
 function arrange(picks) {
   const at = (p) => DONE_IN.indexOf(p.m.pattern);
   const sorted = [...picks].sort((a, b) => at(a) - at(b) || a.m.order - b.m.order);
+  // Two for the same small muscle don't follow each other; core goes last.
+  const turn = (p) => (BIG.has(p.m.pattern) ? 0 : p.m.pattern === 'core' ? 9 : 1 + sorted.filter((x) => x.m.pattern === p.m.pattern).indexOf(p));
+  const place = new Map(sorted.map((p) => [p, turn(p)]));
+  sorted.sort((a, b) => place.get(a) - place.get(b));
   const first = LEADS.full.map((part) => sorted.find((p) => part.includes(p.m.pattern))).filter(Boolean);
   return [...first, ...sorted.filter((p) => !first.includes(p))];
 }
@@ -406,7 +430,7 @@ function fill(ctx, o, ignore = []) {
   const tired = (m) => m.main.some((g) => ctx.recovering.has(g));
 
   let picks = [];
-  const inOrder = (list) => (o.fixed || o.slots ? [...list].sort((a, b) => a.slot - b.slot) : arrange(list));
+  const inOrder = (list) => (o.fixed ? [...list].sort((a, b) => a.slot - b.slot) : arrange(list));
   const direct = (g, except = null) => picks.reduce((n, p) => n + (p !== except && p.m.main.includes(g) ? p.sets : 0), 0);
   const roomFor = (m, sets, except = null) => m.main.every((g) => {
     const now = direct(g, except) + sets;
@@ -429,13 +453,15 @@ function fill(ctx, o, ignore = []) {
   const setSets = () => {
     for (const p of picks) p.sets = 2;
     const more = (p) => {
-      if ((o.light && (o.light === 'all' || tired(p.m))) || !roomFor(p.m, MAX_SETS, p)) return true;
+      if (o.light && (o.light === 'all' || tired(p.m))) return true;
+      if (!roomFor(p.m, MAX_SETS, p)) return false;
       p.sets = MAX_SETS;
       if (minutesOf(picks) <= o.minutes) return true;
       p.sets = 2;
       return false;
     };
-    // A small one never gets more sets than a big lift that had room for it.
+    // A small one never gets more sets than a big lift, except one kept
+    // light because its muscles are tired.
     const all = picks.filter((p) => BIG.has(p.m.pattern)).map(more).every(Boolean);
     if (all) picks.filter((p) => !BIG.has(p.m.pattern)).forEach(more);
   };
@@ -478,8 +504,10 @@ function fill(ctx, o, ignore = []) {
         // The best one that still fits the time: a big lift with long rests
         // may not, where a lighter one does.
         const m = fits.find((x) => inTime({ m: x, slot, sets: 2 }));
-        if (m) add({ m, slot, kind, sets: 2, locked: false });
-        else late = true;
+        if (m) {
+          add({ m, slot, kind, sets: 2, locked: false });
+          if (BIG.has(m.pattern)) setSets(); // its third set before the next move
+        } else late = true;
         break;
       }
       // Out of time: only keep looking while there are too few moves.
@@ -491,10 +519,17 @@ function fill(ctx, o, ignore = []) {
 
   // 1. One big lift of each part, the kind done longest ago first.
   const has = (part) => picks.some((p) => part.includes(p.m.pattern));
+  // Once the chest has had its share, a shoulder press takes the push place.
+  const pressUp = ctx.stats.chest.sets >= CHEST_SHARE && needOf(ctx, 'shoulders') >= 0.5;
   LEADS[o.focus].forEach((part) => {
     if (picks.length >= max || has(part)) return;
     const kinds = part.map((kind, i) => ({ kind, i, best: free.find((m) => m.pattern === kind && canAdd(m)) })).filter((x) => x.best)
-      .map((x) => [o.seen?.get(x.best.name) || 0, ...(TURNS.has(x.kind) ? [ctx.lastKind.get(x.kind) || '', -gainOf(ctx, picks, x.best, 2)] : ['', 0]), x.i, x.kind]).sort(compare).map((x) => x[4]);
+      .map((x) => [
+        usedOf(ctx, x.best, { seen: o.seen, owned }),
+        TURNS.has(x.kind) ? ctx.lastKind.get(x.kind) || '' : '',
+        TURNS.has(x.kind) ? -gainOf(ctx, picks, x.best, 2) : Number(pressUp ? x.kind !== 'push_v' : x.kind === 'push_v'),
+        x.i, x.kind,
+      ]).sort(compare).map((x) => x[4]);
     const rest = [...new Set(part.flatMap((x) => FALLBACK[x] || []))].filter((x) => !kinds.includes(x) && MAY_HOLD[o.focus].includes(x))
       .sort((a, b) => Number(a === 'hip_side') - Number(b === 'hip_side')); // counts for no part of a day
     // When a limit rules out the usual lift, its name goes along for the "why".
@@ -540,8 +575,11 @@ function fill(ctx, o, ignore = []) {
 function fillDay(ctx, o, ignore = []) {
   const picks = fill(ctx, o, ignore);
   if (!o.parts.length || enoughOf(o, picks)) return picks;
-  const quick = fill(ctx, { ...o, quick: true }, ignore);
-  return enoughOf(o, quick) ? quick : picks;
+  for (const quick of [true, 'any']) {
+    const short = fill(ctx, { ...o, quick }, ignore);
+    if (enoughOf(o, short)) return short;
+  }
+  return picks;
 }
 
 /** The limit that rules out a whole kind of movement, or null. */
@@ -572,6 +610,7 @@ function behindOf(ctx, groups) {
 function whySession(ctx, focus, best, tiredGroups, picks) {
   if (tiredGroups.length) return { key: 'light', groups: tiredGroups };
   if (!best) return null;
+  if (beforePlanDay(ctx)) return { key: 'easy', label: ctx.tomorrow.label };
   const trained = Object.values(ctx.stats).some((s) => s.last && daysBetween(s.last, ctx.today) <= RECENT_DAYS);
   // "Behind" means something only once there is a week to compare with.
   const low = trained ? behindOf(ctx, [...new Set(picks.flatMap((p) => p.m.main))].filter((g) => FOCUS_GROUPS[focus].includes(g))) : null;
@@ -657,7 +696,8 @@ function makeOne(ctx, opts, seen) {
       only: picked.length ? picked.flatMap((m) => GROUPS_OF[m]) : null, minutes, locked: [], seen, owned: kit, fixed,
       // Someone who picked the muscles gets them, with fewer sets.
       skipRecovering: !anyway && (ctx.limited || (!fixed && (best || focus === 'full'))),
-      light: anyway ? 'all' : 'tired',
+      // The plan's own full body day is tomorrow: fewer sets today.
+      light: anyway || (best && beforePlanDay(ctx)) ? 'all' : 'tired',
     };
     // Kept moves that leave no place for what the day needs go, last one first.
     let picks = fillDay(ctx, { ...o, locked });

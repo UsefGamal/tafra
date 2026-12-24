@@ -127,7 +127,7 @@ export default function BuildPlan() {
         </section>
       ) : (
         <>
-          <p className="muted small" style={{ margin: '12px 4px 10px' }}>{goalLine || t('build.fixed')} {numbered ? <span className="nowrap">{numbered}</span> : null}</p>
+          <p className="muted small" style={{ margin: '12px 4px 10px' }}>{goalLine || t('build.fixed')}</p>
           <button type="button" className="btn hero make-start" onClick={() => setSheet('confirm')}>{t('routines.use')}</button>
           <div className="list">
             {week.map((d) => (
@@ -141,7 +141,6 @@ export default function BuildPlan() {
               </button>
             ))}
           </div>
-          <p className="muted small" style={{ margin: '10px 4px 0' }}>{t('build.moveDays')}</p>
           <div className="section-label">{t('build.setsTitle')}</div>
           <section className="card stack">
             <dl className="build-sets">
@@ -149,7 +148,12 @@ export default function BuildPlan() {
             </dl>
             {plan.low.length ? <p className="small" style={{ margin: 0 }}>{t(lowKey, { list: plan.low.map((g) => GROUP16[g].label).join(', ') })}</p> : null}
           </section>
-          {numbered ? <button type="button" className="btn ghost" onClick={() => change({ turn: draft.turn + 1 })}><Icon name="swap" /> {t('make.another')}</button> : null}
+          {numbered ? (
+            <div className="row make-quiet">
+              <span className="muted small">{numbered}</span>
+              <button type="button" className="btn ghost" onClick={() => change({ turn: at + 1 })}><Icon name="swap" /> {t('make.another')}</button>
+            </div>
+          ) : null}
         </>
       )}
 
@@ -194,7 +198,7 @@ export default function BuildPlan() {
       {sheet === 'confirm' ? (
         <ConfirmSheet
           title={t('build.confirm')}
-          body={t('routines.confirmBody')}
+          body={`${t('routines.confirmBody')} ${t('build.moveDays')}`}
           action={t('routines.use')}
           danger={false}
           onConfirm={use}

@@ -102,9 +102,10 @@ test('beginners, easier training and under 18: three days at most, never two in 
   }
 });
 
-test('every full body day has a chest press', () => {
-  const push = new Set(T.maker.pool.filter((m) => m.pattern === 'push_h').map((m) => m.name));
-  for (const day of names(makePlan(ctxOf(person()), { days: 3 }))) assert.ok(day.some((n) => push.has(n)), day.join());
+test('three full body days: two chest presses and one shoulder press', () => {
+  const kind = new Map(T.maker.pool.map((m) => [m.name, m.pattern]));
+  const push = names(makePlan(ctxOf(person()), { days: 3 })).map((day) => kind.get(day[1]));
+  assert.deepEqual(push.sort(), ['push_h', 'push_h', 'push_v']);
 });
 
 test('the same choices give the same week; another try gives another', () => {
@@ -137,6 +138,7 @@ test('Get stronger makes room for the heavy sets, or says it is the time', () =>
   for (const days of [2, 3, 4, 5]) {
     const plan = makePlan(ctx, { goal: 'strong', days, minutes: 45 });
     assert.ok(plan.strong >= 1, `${days} days`);
+    assert.equal(plan.days.flatMap((d) => d.exercises).filter((x) => x.reps === '4-6').length, plan.strong, `${days} days`);
     for (const d of plan.days) { assert.ok(d.minutes <= 45); assert.ok(d.exercises.length >= 4); }
   }
   const short = makePlan(ctx, { goal: 'strong', days: 2, minutes: 20 });
@@ -181,7 +183,7 @@ test('too little equipment for five days: the most days that work are offered', 
 });
 
 test('a muscle left out is named, and more time is only offered when it helps', () => {
-  const short = makePlan(ctxOf(person({ level: 'beginner' })), { days: 3, minutes: 30 });
+  const short = makePlan(ctxOf(person({ level: 'beginner' })), { days: 2, minutes: 30 });
   assert.equal(short.sets.shoulders, 0);
   assert.ok(short.low.includes('shoulders') && short.canAdd);
   const none = makePlan(ctxOf(person()), { days: 3, kit: [] });

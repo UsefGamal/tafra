@@ -22,7 +22,7 @@ test('one line per workout, the honest one first', () => {
   assert.equal(of({ key: 'low', group: 'biceps', done: 0, aim: 4, own: true }).key, 'make.behindOwn');
   assert.equal(of({ key: 'tomorrow', label: 'Lower' }).vars.label, 'Lower');
   for (const key of ['yesterday', 'recent']) for (const worked of ['lower', 'upper']) t(of({ key, worked }).key);
-  for (const why of [{ key: 'balanced' }, { key: 'light', groups: [] }, { key: 'low', group: 'back' }, { key: 'tomorrow', label: 'x' }]) t(of(why).key);
+  for (const why of [{ key: 'balanced' }, { key: 'light', groups: [] }, { key: 'low', group: 'back' }, { key: 'tomorrow', label: 'x' }, { key: 'easy', label: 'x' }]) t(of(why).key);
 });
 
 test('every reason for an exercise has words', () => {
