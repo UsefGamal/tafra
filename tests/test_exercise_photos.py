@@ -42,6 +42,9 @@ def _our_names() -> set[str]:
 
     names.update(ex["name"] for r in routines.ROUTINES for day in r["program"] for ex in day["exercises"])
     names.update(plan_move_names())
+    from content import generator_pool
+
+    names.update(m["name"] for m in generator_pool.GENERATOR_POOL)
     return names
 
 
