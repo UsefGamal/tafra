@@ -9,7 +9,7 @@ Tafra is an offline Android app for people training on their own: a ready-made r
 
 ## Before proposing or building something new, answer these
 
-1. **Is it already decided?** Check PRODUCT.md's "Won't now" and "Could, after v1" lists first. A plan generator, food search or barcodes, accounts or sync, several profiles, leaderboards, "streak at risk" pushes and any telemetry are out. If a request maps onto one of these, say so plainly and ask whether the goal is something narrower, rather than building around a written decision.
+1. **Is it already decided?** Check PRODUCT.md's "Won't now" and "Could, after v1" lists first. Food search, accounts or sync, several profiles, leaderboards, "streak at risk" pushes and any telemetry are out. If a request maps onto one of these, say so plainly and ask whether the goal is something narrower, rather than building around a written decision.
 
 2. **Does it break the hard rules?** No server, no account, no network calls with user data, one app version for everyone, kg only, works on a 360 px screen and right-to-left, every watch or Health Connect feature optional. A feature that needs any of these broken is a scope change, not a feature.
 
