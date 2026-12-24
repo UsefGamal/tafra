@@ -29,9 +29,11 @@ export const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.usefg
 /** Pexels, where the photos of moves the dataset doesn't show come from
  * (content/move_photos.py). Only opened on a tap. */
 export const PEXELS_URL = 'https://www.pexels.com';
+/** The body map's licence (components/bodyShapes.js). */
+export const BODY_MAP_LICENCE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 // The only pages outside the app a fixed button may open.
-const OUTSIDE = new Set([RELEASES_URL, PLAY_URL, PEXELS_URL]);
+const OUTSIDE = new Set([RELEASES_URL, PLAY_URL, PEXELS_URL, BODY_MAP_LICENCE_URL]);
 
 /** The URL when it is exactly one of the app's own outside pages, else null. */
 export function safeOutside(url) {

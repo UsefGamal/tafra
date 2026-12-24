@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { fromPlay, PLAY_URL, RELEASES_URL, PEXELS_URL, safeOutside, safeVideo, SHARE_APP_TEXT, shareAppText, updateUrl } from './links.js';
+import { BODY_MAP_LICENCE_URL, fromPlay, PLAY_URL, RELEASES_URL, PEXELS_URL, safeOutside, safeVideo, SHARE_APP_TEXT, shareAppText, updateUrl } from './links.js';
 
 test('safeVideo keeps https links to the video sites', () => {
   assert.equal(safeVideo('https://www.youtube.com/watch?v=abc'), 'https://www.youtube.com/watch?v=abc');
@@ -54,6 +54,7 @@ test('a copy from Google Play updates and shares through Play; any other copy th
   assert.equal(PLAY_URL, 'https://play.google.com/store/apps/details?id=com.usefgamal.fitnessos');
   assert.equal(safeOutside(PLAY_URL), PLAY_URL);
   assert.equal(safeOutside(PEXELS_URL), 'https://www.pexels.com');
+  assert.equal(safeOutside(BODY_MAP_LICENCE_URL), 'https://creativecommons.org/licenses/by-sa/4.0/');
   assert.equal(fromPlay('com.android.vending'), true);
   assert.equal(updateUrl('com.android.vending'), PLAY_URL);
   assert.equal(shareAppText('com.android.vending'), `Tafra: a free training and meal plan app that keeps your data on your phone. Download: ${PLAY_URL}`);

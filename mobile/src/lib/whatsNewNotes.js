@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.197',
+    items: [
+      { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
+      { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
+    ],
+  },
+  {
     version: '1.1.196',
     items: [
       { icon: 'play', text: 'Moves with a moving clip now play it everywhere: on the exercise page, in All exercises and in your workout.' },

@@ -104,7 +104,7 @@ test('lists and labels', () => {
 
 // ── Hand-checked plan exercises and angle regions on the body map ───────
 import { REGION_OF, dayMuscles, partBox, targetFor, targetLabel } from './muscles.js';
-import { BACK, FRONT } from '../components/muscleShapes.js';
+import { BACK, FRONT } from '../components/bodyShapes.js';
 import { content } from './testContent.js';
 
 test('every hand-checked exercise uses known muscles and angles', () => {
@@ -163,15 +163,15 @@ test('angle parts are cut from the outline box, mirrored at the midline', () => 
 test('each head is its own outline, and pickOutlines still sorts a mixed list', async () => {
   const { pickOutlines } = await import('./muscles.js');
   const of = (shapes, m) => shapes.find(([x]) => x === m)[1];
-  // Back: two triceps heads per arm; front: two biceps heads and the long head of the triceps.
+  // Back: two triceps heads per arm; front: two biceps heads and the brachialis.
   assert.equal(of(BACK, 'triceps-lateral').length, 2);
   assert.equal(of(BACK, 'triceps-long').length, 2);
   assert.equal(of(FRONT, 'biceps-long').length, 2);
   assert.equal(of(FRONT, 'biceps-short').length, 2);
-  assert.equal(of(FRONT, 'triceps-long').length, 2);
+  assert.equal(of(FRONT, 'brachialis').length, 2);
   const tri = [...of(BACK, 'triceps-lateral'), ...of(BACK, 'triceps-long')];
-  assert.deepEqual(pickOutlines(tri, 'smallest'), [2, 3]);
-  assert.deepEqual(pickOutlines(tri, 'largest'), [0, 1]);
+  assert.deepEqual(pickOutlines(tri, 'smallest'), [0, 1]);
+  assert.deepEqual(pickOutlines(tri, 'largest'), [2, 3]);
   assert.deepEqual(pickOutlines(tri), [0, 1, 2, 3]);
 });
 
@@ -188,6 +188,23 @@ test('the chest is drawn larger than the traps above it, and the back is in four
   assert.ok(area(of(FRONT, 'chest')[0]) > 4 * area(of(FRONT, 'trapezius')[0]));
   assert.ok(area(of(FRONT, 'chest')[0]) > area(of(BACK, 'trapezius')[0]));
   for (const m of ['trapezius', 'trapezius-mid', 'upper-back', 'lats']) assert.equal(of(BACK, m).length, 2, m);
+});
+
+test('the right half of the body map mirrors the left about x = 50', () => {
+  for (const [name, polys] of [...FRONT, ...BACK]) {
+    assert.equal(polys.length % 2, 0, name);
+    const half = polys.length / 2;
+    for (let i = 0; i < half; i += 1) {
+      const a = partBox(polys[i], 'whole'); const b = partBox(polys[i + half], 'whole');
+      assert.ok(Math.abs(a.x + b.x + b.width - 100) < 0.2, name);
+      assert.equal(a.y, b.y, name);
+    }
+  }
+});
+
+test('front, side and rear delts light their own part of the shoulder', () => {
+  assert.deepEqual(['front delts', 'side delts', 'rear delts'].map((m) => SHAPES_OF[m]), [['front-deltoids'], ['side-deltoids'], ['back-deltoids']]);
+  for (const m of MUSCLES) assert.deepEqual([...m.shapes].sort(), [...(SHAPES_OF[m.key] || [])].sort(), m.key);
 });
 
 test('rotator cuff and hip flexors come from the exercise name', () => {

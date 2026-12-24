@@ -41,19 +41,18 @@ export function groupOfMuscle(m) {
 
 /** Each body-map outline in exactly one group, for colouring and taps. */
 export const GROUP_OF_OUTLINE = {
-  chest: 'chest',
+  'chest-upper': 'chest', chest: 'chest',
   lats: 'back', 'upper-back': 'back',
   trapezius: 'traps', 'trapezius-mid': 'traps', neck: 'traps',
   'lower-back': 'lower_back',
-  'front-deltoids': 'shoulders', 'back-deltoids': 'shoulders',
-  'biceps-long': 'biceps', 'biceps-short': 'biceps',
-  'triceps-long': 'triceps', 'triceps-lateral': 'triceps',
+  'front-deltoids': 'shoulders', 'side-deltoids': 'shoulders', 'back-deltoids': 'shoulders',
+  'biceps-long': 'biceps', 'biceps-short': 'biceps', brachialis: 'biceps',
+  'triceps-long': 'triceps', 'triceps-lateral': 'triceps', 'triceps-medial': 'triceps',
   forearm: 'forearms',
   abs: 'abs', obliques: 'obliques',
   quadriceps: 'quads', hamstring: 'hamstrings', gluteal: 'glutes',
-  calves: 'calves', 'left-soleus': 'calves', 'right-soleus': 'calves',
-  // The drawing's 'abductors' outline is on the inner thigh.
-  'hip-abductor': 'abductors', abductors: 'adductors', adductor: 'adductors',
+  calves: 'calves', soleus: 'calves', shins: 'calves',
+  'hip-abductor': 'abductors', adductor: 'adductors',
 };
 
 /** The outlines of a group. */

@@ -1071,6 +1071,8 @@ export default {
   'about.pictures': 'Exercise pictures',
   'about.photos': 'Photos: free-exercise-db',
   'about.photosNote': 'Public domain.',
+  'about.bodyMap': 'Body map: Z-Anatomy and BodyParts3D',
+  'about.bodyMapNote': 'Changed for Tafra and shared under CC BY-SA 4.0. BodyParts3D © The Database Center for Life Science, CC BY 4.0. Opens the licence in your browser.',
   'about.movePhotos': 'More photos and clips: Pexels',
   'about.movePhotosNote': 'Free to use. By {names}. Opens Pexels in your browser.',
   'about.reportNote': 'Versions, counts and recent errors only; nothing personal.',

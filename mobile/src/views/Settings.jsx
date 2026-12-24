@@ -10,7 +10,7 @@ import Switch from '../components/Switch.jsx';
 import ImportSheet from '../components/ImportSheet.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
-import { fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
+import { BODY_MAP_LICENCE_URL, fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
 import InstallGuide from '../components/InstallGuide.jsx';
 import HelpPage from '../components/HelpPage.jsx';
 import PrivacyPage from '../components/PrivacyPage.jsx';
@@ -576,6 +576,7 @@ export default function Settings() {
       <div className="section-label">{t('about.pictures')}</div>
       <div className="list">
         <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
+        <a className="list-row" href={safeOutside(BODY_MAP_LICENCE_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.bodyMap')}</div><div className="meta">{t('about.bodyMapNote')}</div></div><Icon name="chev" className="icon chev" /></a>
         <a className="list-row" href={safeOutside(PEXELS_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.movePhotos')}</div><div className="meta">{t('about.movePhotosNote', { names: [...new Set([...(content.training.move_photographers || []), ...(content.training.move_videographers || [])])].sort().join(', ') })}</div></div><Icon name="chev" className="icon chev" /></a>
       </div>
       </>) : null}
