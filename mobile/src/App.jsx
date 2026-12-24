@@ -74,6 +74,7 @@ const Photos = lazy(() => import('./views/Photos.jsx'));
 const Library = lazy(() => import('./views/Library.jsx'));
 const Profile = lazy(() => import('./views/Profile.jsx'));
 const MakeWorkout = lazy(() => import('./views/MakeWorkout.jsx'));
+const BuildPlan = lazy(() => import('./views/BuildPlan.jsx'));
 const MyRoutine = lazy(() => import('./views/MyRoutine.jsx'));
 const CheckIn = lazy(() => import('./views/CheckIn.jsx'));
 const Routines = lazy(() => import('./views/Routines.jsx'));
@@ -181,6 +182,7 @@ const router = createHashRouter([
       { path: '/', element: <Today /> },
       { path: '/plan', element: <Plan /> },
       { path: '/plan/make', element: <MakeWorkout /> },
+      { path: '/plan/build', element: <BuildPlan /> },
       { path: '/plan/mine', element: <MyRoutine /> },
       { path: '/plan/mine/:key', element: <MyRoutine /> },
       { path: '/plan/routines', element: <Routines /> },

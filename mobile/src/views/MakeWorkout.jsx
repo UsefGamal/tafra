@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
 import MadeMoveSheet from '../components/MadeMoveSheet.jsx';
+import { Choice, Notes, Options } from '../components/MakeParts.jsx';
 import MovePicture from '../components/MovePicture.jsx';
 import PainLimitSheet from '../components/PainLimitSheet.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
@@ -15,18 +16,15 @@ import { t } from '../lib/i18n.js';
 import { addMade, keepMade } from '../lib/madeWorkout.js';
 import { emptyState, FOCUSES, kitChoices, madeName, moveLine, sessionLine, timesFor } from '../lib/makeLines.js';
 import { pictureFor } from '../lib/movePicture.js';
-import { painRecent } from '../lib/painNote.js';
 import { SHEET_CLOSE_MS } from '../lib/sheet.js';
 import { activeBlock, activePlan } from '../lib/plan.js';
 import { readiness, recoveryExtraDays } from '../lib/activity.js';
-import { isRecoveryWeek, plannedDay } from '../lib/recovery.js';
-import { answerRecentBirth } from '../lib/safety.js';
+import { plannedDay } from '../lib/recovery.js';
 import { storedTraining } from '../lib/training.js';
 import { DEFAULT_MINUTES, makerContext, makeWorkout, musclesThatFit, swapsFor } from '../lib/workoutMaker.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { keepDraft, keptDraft } from '../store/makeDraft.js';
 import { useToday } from '../store/today.js';
-import { offerUndo } from '../store/undo.js';
 import { content, useData } from '../store/useData.js';
 
 const FRESH = { focus: 'best', muscles: [], minutes: DEFAULT_MINUTES, kit: null, turn: 0, avoid: [], out: [], locked: [], fixed: null, fixedFocus: null, anyway: false, spotAsked: false };
@@ -245,25 +243,6 @@ function moveText(why) {
   return t(l.key, l.vars);
 }
 
-function Choice({ icon, label, aria, onClick }) {
-  return <button type="button" className="chip-btn" aria-label={aria} aria-haspopup="dialog" onClick={onClick}><Icon name={icon} /> <span>{label}</span></button>;
-}
-
-/** One choice from a list; picking closes the sheet. */
-function Options({ items, value, onPick, onClose }) {
-  const close = useCloseSheet(onClose);
-  return (
-    <div className="list inset">
-      {items.map((o) => (
-        <button key={o.id} type="button" className="list-row" aria-pressed={o.id === value} onClick={() => { onPick(o.id); close(); }}>
-          <div className="grow">{o.label}</div>
-          {o.id === value ? <Icon name="check" className="icon tone-accent" /> : null}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** One or two muscles instead of a whole body part. */
 function Muscles({ options, value, onPick, onClose }) {
   const close = useCloseSheet(onClose);
@@ -276,56 +255,6 @@ function Muscles({ options, value, onPick, onClose }) {
         {options.map((m) => <button key={m} type="button" className={`chip-btn${picked.includes(m) ? ' on' : ''}`} aria-pressed={picked.includes(m)} onClick={() => flip(m)}>{m}</button>)}
       </div>
       <button type="button" className="btn" disabled={!picked.length} onClick={() => { onPick(picked); close(); }}>{t('make.useMuscles')}</button>
-    </>
-  );
-}
-
-/** What to read before Start: only what applies, one short card each. */
-function Notes({ data, update, today, ctx, onLimit }) {
-  const pain = painRecent(data, today);
-  // One tap, and asked only once: a wrong tap can be undone.
-  const birth = (yes) => {
-    update((d) => answerRecentBirth(d, yes, today));
-    offerUndo(t(yes ? 'make.birthYes' : 'make.birthNo'), (d) => {
-      const { recent_birth: _a, recent_birth_until: _b, ...rest } = d.safety;
-      return { ...d, safety: rest };
-    });
-  };
-  const done = data.workouts.some((w) => w.log_date === today && (w.workout_type || 'gym') === 'gym' && w.finished_at);
-  return (
-    <>
-      {ctx.birth === 'ask' ? (
-        <section className="card stack">
-          <strong>{t('make.birthQ')}</strong>
-          <div className="row">
-            <button type="button" className="btn secondary grow" onClick={() => birth(true)}>{t('make.yes')}</button>
-            <button type="button" className="btn secondary grow" onClick={() => birth(false)}>{t('make.no')}</button>
-          </div>
-        </section>
-      ) : null}
-      {ctx.askSpot ? (
-        <section className="card stack">
-          <strong>{t('pain.limitTitle')}</strong>
-          <p className="muted small">{t('make.spotNote')}</p>
-          <button type="button" className="btn secondary small" onClick={onLimit}><Icon name="person" /> {t('make.spotGo')}</button>
-        </section>
-      ) : null}
-      {pain ? (
-        <section className="card small stack" role="note">
-          {pain.twice ? <div><strong>{t('pain.twice')}</strong></div> : null}
-          <div><span className="chip warn">{t('pain.lastTime')}</span> {pain.note}</div>
-          <div className="muted">{t('pain.urgent')}</div>
-          <button type="button" className="btn secondary small" onClick={onLimit}><Icon name="person" /> {t('pain.setLimit')}</button>
-        </section>
-      ) : null}
-      {ctx.clearance || ctx.breathe ? (
-        <section className="card small stack" role="note">
-          {ctx.clearance ? <div><strong>{t('make.doctor')}</strong></div> : null}
-          {ctx.breathe ? <div>{t('make.breathe')}</div> : null}
-        </section>
-      ) : null}
-      {isRecoveryWeek(data, today) ? <div className="card small" role="note"><span className="chip warn">{t('recovery.chip')}</span> {t('recovery.short')}</div> : null}
-      {done ? <p className="muted small" style={{ margin: '0 4px 10px' }}>{t('make.doneToday')}</p> : null}
     </>
   );
 }

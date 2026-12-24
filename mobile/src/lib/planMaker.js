@@ -58,6 +58,21 @@ export const gentleDays = (ctx) => ctx.beginner || isMinorNow(ctx.data, ctx.toda
 /** The days on offer. */
 export const daysFor = (ctx) => PLAN_DAYS.filter((n) => n <= MAX_GENTLE_DAYS || !gentleDays(ctx));
 
+/** The most days a week, under `days`, that comes out with this equipment
+ * and time, or null. */
+export function fewerDays(ctx, opts) {
+  const n = daysFor(ctx).filter((d) => d < opts.days).reverse().find((d) => makePlan(ctx, { ...opts, days: d }).status === 'ok');
+  return n || null;
+}
+
+/** The i18n key of a day's name, and its letter when the week has two alike:
+ * { key: 'build.day.full', letter: 'A' }. */
+export function dayName(key, keys) {
+  const [kind, letter] = key.split('_');
+  const twins = keys.filter((k) => k.split('_')[0] === kind).length > 1;
+  return { key: `build.day.${kind}`, letter: twins && letter ? letter.toUpperCase() : '' };
+}
+
 /** Hard sets a week per group. Shoulders count direct sets only: every
  * press and row helps there. */
 export function setsAWeek(days) {
@@ -171,11 +186,11 @@ export function makePlan(ctx, { days = 3, goal = 'muscle', minutes = DEFAULT_MIN
 }
 
 /** @param {any} data @param {any} content @param {any} plan
- * @param {{ today: string, name: string, labelOf: (key: string) => string, frame?: any }} opts
+ * @param {{ today: string, name: string, labelOf: (key: string) => string, level: string, frame?: any }} opts
  * Keep the plan with the saved ones and switch to it from today. `name` and
  * `labelOf(key)` are the words shown; `frame` the warm-up
- * (training.maker.session). Returns `data` unchanged when there is no plan. */
-export function usePlan(data, content, plan, { today, name, labelOf, frame = {} }) {
+ * (training.maker.session); `level` the person's, so the next one fits too. Returns `data` unchanged when there is no plan. */
+export function startPlan(data, content, plan, { today, name, labelOf, level, frame = {} }) {
   if (plan?.status !== 'ok' || !data.program) return data;
   const id = nextSavedId(data);
   // Keys of their own, so another plan's history isn't read as this one's.
@@ -184,9 +199,9 @@ export function usePlan(data, content, plan, { today, name, labelOf, frame = {} 
   const saved = {
     id, name, from: null, saved_on: today,
     schedule: WEEKDAYS.map((day, i) => ({ day, plan_day: i + 1, session: on[day] || 'rest', cardio_after: null })),
-    sessions: plan.days.map((d) => ({
+    sessions: plan.days.map((d, i) => ({
       key: keyOf(d.key),
-      day_letter: labelOf(d.key)[0].toUpperCase(),
+      day_letter: 'ABCDE'[i],
       label: labelOf(d.key),
       focus: [...new Set(d.exercises.map((x) => x.group))].join(', '),
       warmup: [],
@@ -196,7 +211,7 @@ export function usePlan(data, content, plan, { today, name, labelOf, frame = {} 
       cardio_after: null,
       exercises: structuredClone(d.exercises),
     })),
-    made: { v: 1, on: today, ...plan.asked },
+    made: { v: 1, on: today, level, ...plan.asked },
   };
   return startRoutine({ ...data, program: { ...data.program, saved: [...(data.program.saved || []), saved] } }, content, id, today);
 }

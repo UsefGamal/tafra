@@ -21,6 +21,7 @@ import { targetFor } from './muscles.js';
 import { activeBlock } from './plan.js';
 import { effectiveDay } from './planEdit.js';
 import { plannedDay } from './recovery.js';
+import { savedRoutines } from './savedRoutines.js';
 import { beginnerOnlyOn, gateOn, injuryWithoutSpot, isMinorNow, needsScreening, recentBirth, safeDay, showClearance } from './safety.js';
 import { sessionKeyOn } from './schedule.js';
 import { sessionLoads, WORKED_LOAD } from './sessionLoad.js';
@@ -174,7 +175,8 @@ function levelOf(data, training) {
   if (set) return set;
   const block = activeBlock(data);
   const id = block?.based_on || block?.template_id;
-  return (training.routines || []).find((r) => r.id === id)?.level || 'beginner';
+  return (training.routines || []).find((r) => r.id === id)?.level
+    || savedRoutines(data).find((r) => r.id === id)?.made?.level || 'beginner';
 }
 
 const limits = (ctx) => (ctx.beginner ? CAPS.beginner : CAPS.other);
