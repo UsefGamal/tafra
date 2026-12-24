@@ -6,6 +6,8 @@
 // - two finished sessions in a row with a note add "see a doctor or physio".
 // Weights and reps never change because of a note. Pure; painNote.test.js.
 
+import { daysBetween } from './dates.js';
+
 const noted = (w) => typeof w?.pain_note === 'string' && w.pain_note.trim() !== '';
 
 // finished_at is a time stamp (ms) or, in older data, an ISO string.
@@ -37,4 +39,13 @@ export function painBefore(data, sessionKey) {
   const last = list.find((w) => w.session_key === sessionKey);
   if (!last || !noted(last)) return null;
   return { note: last.pain_note.trim(), date: last.log_date, twice: painTwice(data, list[0]?.id ?? null) };
+}
+
+/** For a workout that is not a repeat of an old one: the note on the last
+ * finished session, whatever it was, for `days` days.
+ * @returns {{ note: string, date: string, twice: boolean } | null} */
+export function painRecent(data, today, days = 14) {
+  const last = finished(data)[0];
+  if (!last || !noted(last) || daysBetween(last.log_date, today) >= days) return null;
+  return { note: last.pain_note.trim(), date: last.log_date, twice: painTwice(data) };
 }

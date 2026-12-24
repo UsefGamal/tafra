@@ -5,11 +5,35 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.190',
+    version: '1.1.191',
     items: [
       { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
       { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
       { icon: 'dumbbell', text: 'Muscle names match everywhere: Upper back, Traps, Inner thighs, Outer thighs.' },
+    ],
+  },
+  {
+    version: '1.1.192',
+    items: [
+      { icon: 'calendar', text: 'New: Build a plan for me. Pick your days, goal, time and equipment, and get a whole week.' },
+      { icon: 'dumbbell', text: 'You see each day and the sets every muscle gets before you switch to it.' },
+      { icon: 'play', text: 'Find it at the end of Plan, Routines. Plans you use stay under Your plans.' },
+    ],
+  },
+  {
+    version: '1.1.191',
+    items: [
+      { icon: 'dumbbell', text: "New: Build a workout for me. Pick your time, muscles and equipment, and today's workout is ready." },
+      { icon: 'check', text: 'It leaves sore muscles alone, follows your safety check, and you can swap any exercise or save the workout.' },
+      { icon: 'play', text: 'Find it behind the arrow next to Start, on rest days, and under Your own workouts.' },
+    ],
+  },
+  {
+    version: '1.1.190',
+    items: [
+      { icon: 'upload', text: 'Import from FitNotes too: sets, timed holds and cardio, in Settings > Data & backups.' },
+      { icon: 'dumbbell', text: 'Exercises another app calls something else now join yours, so "Barbell Squat" goes to Back Squat. Check the names before you add.' },
+      { icon: 'check', text: 'Import the same app again later: only the new workouts and sets are added.' },
     ],
   },
   {

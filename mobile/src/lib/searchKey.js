@@ -7,6 +7,7 @@
 import { westernDigits } from './digits.js';
 
 const ALIASES = {
+  __proto__: null, // so "constructor" is only a word
   rdl: 'romanian deadlift',
   sldl: 'stiff leg deadlift',
   ohp: 'overhead press',

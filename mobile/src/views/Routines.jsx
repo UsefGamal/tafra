@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
@@ -138,6 +138,9 @@ export default function Routines() {
           </div>
         </div>
       ))}
+      <div className="list">
+        <Link to="/plan/build" className="list-row"><Icon name="bolt" /><div className="grow"><div>{t('build.open')}</div><div className="meta">{t('build.openNote')}</div></div><Icon name="chev" className="icon chev" /></Link>
+      </div>
       <p className="muted small" style={{ margin: '12px 4px' }}>{t('routines.swapNote')}</p>
       {confirm ? (
         <ConfirmSheet

@@ -45,9 +45,11 @@ const PORT = 4179;
 const STRONG_CSV = ['Date,Workout Name,Exercise Name,Set Order,Weight,Reps', '2024-03-05 07:10:00,Push,Bench Press (Barbell),W,45,10', '2024-03-05 07:10:00,Push,Bench Press (Barbell),1,135,8', '2025-06-07 07:10:00,Legs,Single Leg Romanian Deadlift with a long name (Dumbbell),1,60,10'].join('\n');
 const openImport = async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['import.title']}`) }).click(); await p.locator('.sheet').first().waitFor(); };
 const pickImport = (p, text) => p.locator('input[type=file][data-import]').setInputFiles({ name: 'export.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+const FITNOTES_CSV = ['Date,Exercise,Category,Weight (kgs),Reps,Distance,Distance Unit,Time', '2024-03-05,Flat Barbell Bench Press,Chest,60,8,,,', '2024-03-05,Barbell Squat,Legs,100,5,,,', '2024-03-05,Incline Hammer Strength Chest Press Machine,Chest,40,10,,,', '2024-03-05,Treadmill,Cardio,,,3.2,km,0:20:00', '2024-03-07,Plank,Abs,0,,,,0:01:30'].join('\n');
+const openNames = async (p) => { await openImport(p); await pickImport(p, FITNOTES_CSV); await p.getByRole('button', { name: 'Check 3 exercise names' }).click(); };
 const importedBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9700, log_date: '2024-03-05', workout_type: 'gym', notes: 'Push', session_key: null, started_at: null, finished_at: null, imported: true, import_id: `strong-${NOW.getTime() - 86400000}`, sets: [{ id: 97001, exercise_id: d.exercises[0].id, set_number: 1, reps: 8, weight_kg: 60, rpe: null }], checklist_items: [] }] });
 
-export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
+export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/plan/make', '/plan/build', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
 export const MIN_TAP = 44;
@@ -358,7 +360,64 @@ const pastGoal = (d) => ({ ...d, goals: [{ ...(d.goals?.[0] || { id: 'g1' }), di
  * at 360 and 412 px, left to right, with the same checks as the routes.
  * Not here: the permissions sheet (only on a phone) and DaySheet (no
  * screen opens it today). */
+// "Build a workout for me": a sheet from one of its three chips, or a row's.
+const makeSheet = (icon) => async (p) => { await p.locator(`.make-chips .chip-btn:has([data-icon="${icon}"])`).click(); await p.locator('.sheet').waitFor(); };
+const makeRow = async (p, n = 0) => { await p.locator('.make-row').nth(n).click(); await p.locator('.sheet').waitFor(); };
+const inSheet = async (p, name) => { await p.locator('.sheet').getByRole('button', { name }).first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); };
+const kitIs = (equipment) => (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), equipment } } });
+const safetyIs = (gates, more = {}) => (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, ...gates }, ...more } });
+const allWorked = (d) => ({ ...d, workouts: [...d.workouts, { id: 9900, log_date: '2026-11-05', workout_type: 'gym', notes: 'Everything', session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: d.exercises.filter((x) => ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].includes(x.muscle_group)).slice(0, 40).flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 99000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 8, weight_kg: 30, rpe: 8 }))) }] });
+const skilled = (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), level: 'intermediate' } } });
+const knownLifts = (d) => ({ ...d, workouts: [2, 9, 16, 23, 30].map((n, i) => ({ id: 9800 + i, log_date: new Date(NOW.getTime() - n * 86400000).toISOString().slice(0, 10), workout_type: 'gym', notes: 'Gym', session_key: null, started_at: null, finished_at: '2026-10-01T08:00:00', sets: d.exercises.map((e, k) => ({ id: 980000 + i * 1000 + k, exercise_id: e.id, set_number: 1, reps: 6, weight_kg: 40, rpe: null })), checklist_items: [] })) });
+const buildReady = (p) => p.locator('.build-day').first().waitFor();
+const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').first().click(); await p.locator('.sheet .make-row').first().waitFor(); };
+const makeHead = (p) => p.locator('.make-head').waitFor();
+const makeNone = (p) => p.locator('.make-none').waitFor();
+
 export const STATES = [
+  // Build a workout for me (Dec 2026).
+  { name: 'make: light', route: '/plan/make', data: lightTheme, check: makeHead },
+  { name: 'make: time sheet', route: '/plan/make', act: makeSheet('timer') },
+  { name: 'make: muscle sheet', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); await p.locator('.sheet .chip-btn').first().click(); } },
+  { name: 'make: equipment sheet', route: '/plan/make', data: twoGyms, act: makeSheet('dumbbell') },
+  { name: 'make: two muscles', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); for (const m of ['Shoulders', 'Arms']) await p.locator('.sheet .chip-btn', { hasText: m }).click(); await inSheet(p, en['make.useMuscles']); }, check: makeHead },
+  { name: 'make: exercise sheet', route: '/plan/make', act: (p) => makeRow(p) },
+  { name: 'light: make: exercise sheet', route: '/plan/make', data: lightTheme, act: (p) => makeRow(p, 1) },
+  { name: 'make: kept and swapped', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.another'] }).click(); }, check: (p) => p.locator('.make-row [data-icon="lock"]').waitFor() },
+  { name: 'make: saved', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.save'], exact: true }).click(), check: async (p) => { await p.locator('.toast').waitFor({ state: 'attached' }); await p.locator('.toast').waitFor({ state: 'detached' }); } },
+  { name: 'make: started', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.start'], exact: true }).click(), check: (p) => p.locator('.head-line').waitFor() },
+  { name: 'make: undo right after start', route: '/plan/make', act: async (p) => { await makeRow(p); const to = await p.locator('.sheet .list-row .grow').first().innerText(); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.start'], exact: true }).click(); await p.locator('.undo-toast .undo').dispatchEvent('click'); await p.locator('.make-row', { hasText: to }).waitFor(); }, check: makeHead },
+  { name: 'make: answers changed since it was saved', route: '/plan/make', act: async (p) => {
+    await p.getByRole('button', { name: en['make.save'], exact: true }).click();
+    await p.getByText(en['make.savedShort'], { exact: true }).waitFor();
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { const k = 'fitness-os-data-v1'; const d = JSON.parse(localStorage.getItem(k)); d.safety = { ...d.safety, gates: { ...d.safety.gates, needs_clearance: true, beginner_only: true } }; localStorage.setItem(k, JSON.stringify(d)); location.hash = '#/workout?session=made_1'; location.reload(); });
+  }, check: (p) => p.getByText(en['make.doctor']).waitFor() },
+  { name: 'make: too few for the equipment', route: '/plan/make', data: (d) => kitIs([])(safetyIs({}, { injury_areas: ['lower_back'] })(d)), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.upper']); }, check: makeNone },
+  { name: 'make: limits leave too few', route: '/plan/make', data: safetyIs({ pregnancy_safe: true, beginner_only: true }, { injury_areas: ['shoulder', 'elbow_wrist', 'lower_back', 'hip', 'knee', 'ankle'] }), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.lower']); } },
+  { name: 'make: everything recovering', route: '/plan/make', data: allWorked, check: makeNone },
+  { name: 'make: doctor and breathing', route: '/plan/make', data: safetyIs({ needs_clearance: true, beginner_only: true }), check: makeHead },
+  { name: 'make: birth question', route: '/plan/make', data: safetyIs({ nursing_extra: true }), check: (p) => p.getByText(en['make.birthQ']).waitFor() },
+  { name: 'make: injury spot not picked', route: '/plan/make', data: safetyIs({ beginner_only: true }, { injury_no_spot: true }), check: (p) => p.getByText(en['make.spotNote']).waitFor() },
+  { name: 'make: pain last time', route: '/plan/make', data: painData, check: (p) => p.getByText('Knee again').waitFor() },
+  { name: 'make: a workout is running', route: '/workout', act: async (p) => { await startSession(p); await p.evaluate(() => { location.hash = '#/plan/make'; }); }, check: (p) => p.getByText(en['make.running']).waitFor() },
+  { name: 'build: light', route: '/plan/build', data: lightTheme, check: buildReady },
+  { name: 'build: days sheet, five days', route: '/plan/build', data: skilled, act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); await p.locator('.build-day').nth(4).waitFor(); await makeSheet('calendar')(p); } },
+  { name: 'build: goal sheet', route: '/plan/build', act: makeSheet('trend') },
+  { name: 'build: time sheet', route: '/plan/build', act: makeSheet('timer') },
+  { name: 'build: equipment sheet', route: '/plan/build', act: makeSheet('dumbbell') },
+  { name: 'build: a day', route: '/plan/build', act: buildDay },
+  { name: 'light: build: a day', route: '/plan/build', data: lightTheme, act: buildDay },
+  { name: 'build: short, light on some muscles', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '2')); }, check: (p) => p.getByText(en['build.low'].split('{list}')[1].trim()).waitFor() },
+  { name: 'build: get stronger, nothing logged yet', route: '/plan/build', data: (d) => skilled({ ...d, workouts: [] }), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.noHeavy']).first().waitFor() },
+  { name: 'build: too few exercises for five days', route: '/plan/build', data: (d) => skilled(kitIs([])(d)), act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); }, check: makeNone },
+  { name: 'build: too little time', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); }, check: makeNone },
+  { name: 'build: get stronger, lifts known', route: '/plan/build', data: (d) => skilled(knownLifts(d)), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.heavy'].split('{n}')[0].trim()).first().waitFor() },
+  { name: 'build: easier training', route: '/plan/build', data: safetyIs({ needs_clearance: true, beginner_only: true }), act: makeSheet('calendar'), check: (p) => p.getByText(en['build.daysNote']).waitFor() },
+  { name: 'build: use this plan', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await p.locator('.sheet').waitFor(); } },
+  { name: 'build: in use, under Your plans', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await inSheet(p, en['routines.use']); await p.waitForURL(/#\/plan$/); await p.evaluate(() => { location.hash = '#/plan/routines'; }); }, check: (p) => p.getByText(en['routines.running']).first().waitFor() },
+  { name: 'start: build a workout on a rest day', route: '/workout', data: restWeek, act: (p) => p.getByText(en['make.open']).scrollIntoViewIfNeeded() },
+  { name: 'text 160%: make', route: '/plan/make', data: hugeText, check: makeHead },
   { name: 'sheet: weigh-in', route: '/', act: (p) => btnNamed(p, new RegExp(`${en['home.weightLog']}|${en['home.weightFirst']}`)).first().click() },
   { name: 'meals: extra foods', route: '/meals', data: withExtras, act: (p) => p.getByText('+ Protein shake').scrollIntoViewIfNeeded() },
   { name: 'sheet: add something else', route: '/meals', data: withExtras, act: (p) => addElse(p), check: (p) => p.locator('.msheet-act', { hasText: en['repeat.open'] }).waitFor() },
@@ -421,6 +480,11 @@ export const STATES = [
   { name: 'sheet: import preview asks the unit', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, STRONG_CSV); }, check: async (p) => { await p.getByText(en['import.unit']).waitFor(); await p.locator('.sheet details summary').first().click(); if (!(await p.getByRole('button', { name: /^Add \d+ workouts?$/ }).isDisabled())) throw new Error('Add is on before a unit is picked'); } },
   { name: 'sheet: import refused', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, 'a,b\n1,2'); }, check: (p) => p.getByText(en['import.err.unknown']).waitFor() },
   { name: 'import: added, with Undo', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, STRONG_CSV); await p.getByRole('button', { name: 'lb', exact: true }).click(); await p.getByRole('button', { name: 'Add 2 workouts' }).click(); await p.locator('.sheet').first().waitFor({ state: 'detached' }); }, check: async (p) => { await p.getByText(/^7 workouts/).waitFor(); await p.locator('.undo-toast .undo').dispatchEvent('click'); await p.getByText(/^5 workouts/).waitFor(); } },
+  { name: 'sheet: import from FitNotes', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, FITNOTES_CSV); }, check: async (p) => { await p.getByText('3 workouts from FitNotes').waitFor(); await p.getByRole('button', { name: 'Add 3 workouts' }).waitFor(); } },
+  { name: 'sheet: import, check names', route: '/settings/data', act: openNames, check: async (p) => { if (!(await p.locator('.sheet .list-row').first().innerText()).includes(en['import.nameNew'])) throw new Error('new names come first'); await p.getByText('Goes to Back Squat').waitFor(); } },
+  { name: 'sheet: import, pick an exercise', route: '/settings/data', act: async (p) => { await openNames(p); await p.getByRole('button', { name: /^Barbell Squat/ }).click(); }, check: async (p) => { await p.getByText(en['import.nameAsk']).waitFor(); await p.getByRole('button', { name: 'Back Squat', pressed: true }).waitFor(); await p.getByLabel(en['import.nameSearch']).fill('one-arm dumbbell row'); await p.getByRole('button', { name: 'One-Arm Dumbbell Row' }).waitFor(); } },
+  { name: 'sheet: import, name kept as new', route: '/settings/data', act: async (p) => { await openNames(p); await p.getByRole('button', { name: /^Barbell Squat/ }).click(); await p.getByRole('button', { name: en['import.nameKeep'] }).click(); }, check: (p) => p.getByRole('button', { name: `Barbell Squat ${en['import.nameNew']}` }).waitFor() },
+  { name: 'sheet: import, FitNotes backup refused', route: '/settings/data', act: async (p) => { await openImport(p); await pickImport(p, 'SQLite format 3\0'); }, check: (p) => p.getByText(en['import.err.fitnotes']).waitFor() },
   { name: 'sheet: import with a workout open', route: '/settings/data', data: (d) => ({ ...d, workouts: [...d.workouts, { ...importedBefore(d).workouts.at(-1), id: 9701, log_date: '2026-11-06', imported: undefined, import_id: undefined, started_at: NOW.getTime() - 600000 }] }), act: openImport, check: (p) => p.getByRole('button', { name: en['import.goWorkout'] }).waitFor() },
   { name: 'sheet: remove last import', route: '/settings/data', data: importedBefore, act: async (p) => { await openImport(p); await p.getByRole('button', { name: new RegExp(`^${en['import.remove']}`) }).click(); }, check: (p) => p.getByRole('button', { name: en['import.removeGo'], exact: true }).waitFor() },
   { name: 'sheet: export CSV', route: '/settings/data', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['set.exportCsv']}`) }).click() },

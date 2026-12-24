@@ -12,6 +12,7 @@ import { t } from '../lib/i18n.js';
 import { dayGroups } from '../lib/insights.js';
 import { isAdvanced, swapOptions } from '../lib/levels.js';
 import { musclesIn } from '../lib/muscles.js';
+import { hiddenMade } from '../lib/madeWorkout.js';
 import * as M from '../lib/myRoutine.js';
 import { matchesSearch } from '../lib/searchKey.js';
 import { offerUndo } from '../store/undo.js';
@@ -42,7 +43,7 @@ function MyList() {
   const update = useData((s) => s.update);
   const navigate = useNavigate();
   const [name, setName] = useState('');
-  const mine = M.mySessions(data);
+  const mine = M.mySessions(data).filter((s) => !hiddenMade(s));
   const create = () => {
     let made = null;
     update((d) => {
@@ -70,6 +71,13 @@ function MyList() {
           ))}
         </div>
       ) : null}
+      <div className="list">
+        <button type="button" className="list-row" onClick={() => navigate('/plan/make')}>
+          <Icon name="bolt" />
+          <div className="grow"><div>{t('make.open')}</div><div className="meta small">{t('make.openNote')}</div></div>
+          <Icon name="chev" className="icon chev" />
+        </button>
+      </div>
       <section className="card">
         <label className="field" style={{ margin: 0 }}>
           <span>{t('my.newName')}</span>

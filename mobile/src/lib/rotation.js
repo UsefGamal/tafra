@@ -6,6 +6,7 @@
 // Home, Plan, Start, reminders and the widget all agree. Tested in
 // rotation.test.js.
 import { daysBetween, startsMonday } from './dates.js';
+import { hiddenMade } from './madeWorkout.js';
 
 export const PLAN_MODES = ['weekdays', 'rotation'];
 
@@ -32,7 +33,7 @@ export function rotationOrder(schedule = [], program = [], monday = false) {
   // Thu comes round as A, B (else A would follow A).
   const order = listed.filter((k, i) => i === 0 || k !== listed[i - 1]);
   while (order.length > 1 && order[order.length - 1] === order[0]) order.pop();
-  return order.length ? order : program.map((p) => p.key);
+  return order.length ? order : program.filter((p) => !hiddenMade(p)).map((p) => p.key);
 }
 
 /** Gym sessions of the plan that were done or started with a set logged:
