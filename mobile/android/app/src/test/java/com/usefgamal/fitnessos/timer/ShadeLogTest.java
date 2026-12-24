@@ -74,7 +74,7 @@ public class ShadeLogTest {
     }
 
     private List<String> logged() {
-        return RestTimerService.takePending(c);
+        return RestTimerService.pending(c);
     }
 
     @Test
@@ -130,6 +130,20 @@ public class ShadeLogTest {
         tap(RestTimerService.ACTION_DONE_SET);
         assertEquals(1, logged().size());
         assertTrue(RestTimerService.endsAt > 0);
+    }
+
+    @Test
+    public void onlyTheSavedSetsAreForgotten() {
+        restOver(false);
+        tap(RestTimerService.ACTION_LOG_SET);
+        List<String> first = logged();
+        assertEquals("reading doesn't delete", first, logged());
+        RestTimerService.endsAt = 0; // the next rest is over
+        tap(RestTimerService.ACTION_LOG_SET);
+        assertEquals(2, logged().size());
+        RestTimerService.forgetPending(c, first);
+        assertEquals(1, logged().size());
+        assertTrue(logged().get(0).contains("\"n\":2"));
     }
 
     @Test

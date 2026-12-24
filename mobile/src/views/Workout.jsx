@@ -376,8 +376,9 @@ export default function Workout() {
     for (const n of names.split('\n')) if (n) look(n);
     return look;
   }, [catalogue, names]);
-  // The notification's picture: your own first, then the catalogue's.
-  const shadePic = (name, e) => mediaOf(data, name, files)?.thumb || photoSrc(e?.photos?.[0]);
+  // The notification's picture: always the catalogue's, never your own photo
+  // (the lock screen shows it to anyone).
+  const shadePic = (e) => photoSrc(e?.photos?.[0]);
   // Each exercise's muscles in today's order, to tell the first lift of a
   // muscle (it gets warm-up sets) from the ones after it.
   const targets = useMemo(() => names.split('\n').filter(Boolean).map((n) => targetFor(n, content.training, entryOf(n))), [names, entryOf]);
@@ -505,14 +506,14 @@ export default function Workout() {
           workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
           timed: isTimed, workout: day.label, done, planned, step: curStep,
         }) : [];
-        st.relabel(ex.name, { ...lines, photo: shadePic(ex.name, entry) }, chain.length ? { restS, chain } : null);
+        st.relabel(ex.name, { ...lines, photo: shadePic(entry) }, chain.length ? { restS, chain } : null);
       }
       sendCard(cardFor({
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
         weightKg: weight, reps, targetReps: ex ? exForSet(ex, sets.filter(plannedSet).length).reps : undefined, timed: isTimed, done, planned,
         exerciseSets: day.exercises.map((x) => x.sets),
         activeMs: activeMs(active, Date.now()), paused: Boolean(active.paused_at), allDone: t('shade.allDone'),
-        photo: shadePhoto(shadePic(ex?.name, entry)),
+        photo: shadePhoto(shadePic(entry)),
       }));
     }, 300);
     return () => clearTimeout(id);
@@ -757,7 +758,7 @@ export default function Workout() {
           workout: day.label, done: after.sets.filter(D.isWorkSet).length, planned: totalTarget, warmup,
         }),
         // The open notification shows the next exercise's photo.
-        photo: shadePic(nx.name, nxEntry),
+        photo: shadePic(nxEntry),
       },
       // More sets of this lift next (not a superset): "Log set & rest" on
       // Rest done logs each at this load and starts the same rest again.

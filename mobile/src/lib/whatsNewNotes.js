@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.184',
+    items: [
+      { icon: 'bell', text: 'Tapping Log set twice in the workout notification now logs one set, not two.' },
+      { icon: 'check', text: 'A set logged from the notification is kept even if your phone closes Tafra right after.' },
+      { icon: 'lock', text: 'Your own exercise photos no longer show in the notification, so nobody sees them on your lock screen.' },
+    ],
+  },
+  {
     version: '1.1.183',
     items: [
       { icon: 'camera', text: 'Scan a food label: a photo of the nutrition table fills in calories, protein, carbs and fat.' },

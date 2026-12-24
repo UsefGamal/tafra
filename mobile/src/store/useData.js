@@ -74,6 +74,19 @@ function report(channel, ok) {
 }
 onMirrorResult((ok) => report('file', ok));
 
+/** Write the data as it is now, and resolve to whether the file on the
+ * phone has it. The file, not localStorage: Android can kill the app before
+ * localStorage reaches the disk. */
+export async function saveNow() {
+  if (blocked) return false;
+  if (timer) clearTimeout(timer);
+  timer = null;
+  const data = stamp(useData.getState().data);
+  pending = null;
+  report('local', saveLocal(data));
+  return writeMirror(data, true);
+}
+
 function scheduleSave(data) {
   if (blocked) return;
   pending = data;

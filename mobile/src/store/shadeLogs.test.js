@@ -24,7 +24,6 @@ async function app({ disk, queue, killAt }) {
   };
   const kill = (at) => { if (at === killAt) end(); };
   globalThis.__capacitorPlugins.RestTimer = {
-    takeLogs: async () => { const logs = queue; queue = []; kill('read'); return { logs }; },
     pendingLogs: async () => { kill('read'); return { logs: [...queue] }; },
     forgetLogs: async ({ logs }) => {
       kill('saved');
