@@ -1,7 +1,7 @@
 import { t } from '../lib/i18n.js';
 import { areaOfOutline, flipArea } from '../lib/injuryMap.js';
 import { INJURY_AREAS, questionsFor } from '../lib/safety.js';
-import BodyMap from './BodyMap.jsx';
+import InjuryMap from './InjuryMap.jsx';
 import Switch from './Switch.jsx';
 
 const PICKED = 'color-mix(in srgb, var(--orange) 80%, transparent)';
@@ -43,7 +43,7 @@ export function InjuryAreas({ picked, onFlip }) {
   return (
     <div className="safety-areas">
       <div className="safety-map">
-        <BodyMap bare size={220} areaOf={areaOfOutline} areaFill={fill} onArea={onFlip} hidden />
+        <InjuryMap areaOf={areaOfOutline} areaFill={fill} onArea={onFlip} />
       </div>
       <div className="story-chips" role="group" aria-label={t('story.areasTitle')}>
         {INJURY_AREAS.map((area) => {
