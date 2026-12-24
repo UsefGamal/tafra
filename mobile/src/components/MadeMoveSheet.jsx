@@ -5,21 +5,21 @@ import Sheet, { useCloseSheet } from './Sheet.jsx';
 
 /** One exercise of a made workout: its picture, why it is there, keep it,
  * change it for another that fits, or take it out. */
-export default function MadeMoveSheet({ pick, line, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }) {
+export default function MadeMoveSheet({ pick, line, behind, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }) {
   return (
     <Sheet title={pick.name} onClose={onClose}>
-      <Body {...{ pick, line, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }} />
+      <Body {...{ pick, line, behind, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }} />
     </Sheet>
   );
 }
 
-function Body({ pick, line, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }) {
+function Body({ pick, line, behind, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }) {
   const close = useCloseSheet(onClose);
   const then = (fn) => () => { fn(); close(); };
   return (
     <div className="stack">
       {picture ? <MovePicture picture={picture} name={pick.name} /> : null}
-      <p className="muted small" style={{ margin: '10px 4px 0' }}>{line}{note ? `. ${note}` : ''}</p>
+      <p className="muted small" style={{ margin: '10px 4px 0' }}>{line}{note ? `. ${note}` : ''}{behind ? <><br />{behind}</> : null}</p>
       <button type="button" className={`chip-btn${pick.locked ? ' on' : ''}`} aria-pressed={pick.locked} onClick={onKeep}><Icon name="lock" /> {t('make.keep')}</button>
       {swaps.length ? (
         <>

@@ -18,7 +18,8 @@ test('one line per workout, the honest one first', () => {
   assert.deepEqual(of({ key: 'balanced' }, { status: 'short', fewByLimits: true }), { key: 'make.fewMoves', vars: { n: 3 } });
   assert.equal(of({ key: 'balanced' }, { status: 'short' }).key, 'make.short');
   assert.deepEqual(of({ key: 'light', groups: ['chest', 'back'] }).vars, { list: 'Chest, Upper back' });
-  assert.deepEqual(of({ key: 'low', group: 'chest' }).vars, { group: 'Chest' });
+  assert.deepEqual(of({ key: 'low', group: 'chest', done: 3, aim: 6 }), { key: 'make.behind', vars: { group: 'Chest', done: 3, aim: 6 } });
+  assert.equal(of({ key: 'low', group: 'biceps', done: 0, aim: 4, own: true }).key, 'make.behindOwn');
   assert.equal(of({ key: 'tomorrow', label: 'Lower' }).vars.label, 'Lower');
   for (const key of ['yesterday', 'recent']) for (const worked of ['lower', 'upper']) t(of({ key, worked }).key);
   for (const why of [{ key: 'balanced' }, { key: 'light', groups: [] }, { key: 'low', group: 'back' }, { key: 'tomorrow', label: 'x' }]) t(of(why).key);

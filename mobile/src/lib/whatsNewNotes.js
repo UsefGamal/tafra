@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.208',
+    items: [
+      { icon: 'dumbbell', text: '"Build a workout for me" is smarter: big lifts first, then the muscles that had the fewest sets this week.' },
+      { icon: 'info', text: 'It tells you why with numbers, like "Chest: 3 of 6 sets in the last 7 days".' },
+      { icon: 'swap', text: '"Try another" now goes through up to 5 numbered options, the same ones all day.' },
+      { icon: 'calendar', text: '"Build a plan for me" follows the same rules, so shoulders and arms get their share.' },
+    ],
+  },
+  {
     version: '1.1.207',
     items: [
       { icon: 'upload', text: 'Coming from an iPhone? Import your Apple Health export: weight, waist, cardio, yoga and sport.' },

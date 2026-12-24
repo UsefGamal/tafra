@@ -1,15 +1,17 @@
 // "Build a plan for me" (Dec 2026): a week of workouts from the days, the
-// goal, the time and the equipment someone has, with the same moves, rules
-// and safety checks as one made workout (workoutMaker.js). The week is then
-// evened out: no muscle far over the others, none left behind. It is kept
-// as a saved plan and started like any other. The exercises stay the same
-// week after week; progression does the rest. Pure; planMaker.test.js.
+// goal, the time and the equipment someone has. The engine of one made
+// workout (workoutMaker.js) runs once per training day, each day with the
+// days before it as the week so far, so the same rules choose the lifts and
+// count the sets. The week is then evened out: no muscle far over the
+// others, none left behind. It is kept as a saved plan and started like any
+// other. The exercises stay the same week after week; progression does the
+// rest. Pure; planMaker.test.js.
 import { sessionMinutes } from './calendar.js';
 import { activeBlock, WEEKDAYS } from './plan.js';
 import { isMinorNow } from './safety.js';
 import { nextSavedId, savedRoutines } from './savedRoutines.js';
 import { startRoutine } from './routines.js';
-import { CAPS, DEFAULT_MINUTES, hasGear, LIMITED_MINUTES, MINUTES, planDay, rowsOf } from './workoutMaker.js';
+import { BIG, CAPS, DEFAULT_MINUTES, hasGear, LIMITED_MINUTES, MAX_OPTIONS, MINUTES, planDay, rowsOf, SETS } from './workoutMaker.js';
 import { daysBetween } from './dates.js';
 import { addCustomExercise, exerciseByName, isWorkSet } from './data.js';
 import { HELPER_SHARE } from './weeklySets.js';
@@ -19,29 +21,12 @@ export const PLAN_DAYS = [2, 3, 4, 5];
 /** Beginners and people on easier training: three days is plenty. */
 export const MAX_GENTLE_DAYS = 3;
 
-// Every full body day has a chest press; one glute move at most a lower day.
-const DAY = {
-  full_a: { parts: 'full', slots: ['squat', 'push_h', 'pull_h', 'ham_iso', 'side_delt', 'core'] },
-  full_b: { parts: 'full', slots: ['hinge', 'push_h', 'pull_v', 'lunge', 'push_v', 'core'] },
-  full_c: { parts: 'full', slots: ['lunge', 'push_h', 'pull_h', 'glute', 'calf', 'biceps', 'triceps'] },
-  upper_a: { parts: 'upper', slots: ['push_h', 'pull_h', 'push_v', 'pull_v', 'side_delt', 'triceps', 'biceps'] },
-  upper_b: { parts: 'upper', slots: ['pull_v', 'push_h', 'pull_h', 'chest_iso', 'rear_delt', 'biceps', 'triceps'] },
-  lower_a: { parts: 'lower', slots: ['squat', 'ham_iso', 'glute', 'quad_iso', 'calf', 'core'] },
-  lower_b: { parts: 'lower', slots: ['hinge', 'lunge', 'quad_iso', 'ham_iso', 'calf', 'core'] },
-  push: { parts: 'push', slots: ['push_h', 'push_v', 'chest_iso', 'side_delt', 'triceps'] },
-  pull: { parts: 'pull', slots: ['pull_v', 'pull_h', 'rear_delt', 'biceps', 'core'] },
-};
 // The same weekdays as the ready-made routines. Full body days never touch.
 const WEEK = {
   2: { sunday: 'full_a', wednesday: 'full_b' },
   3: { sunday: 'full_a', tuesday: 'full_b', thursday: 'full_c' },
   4: { sunday: 'upper_a', monday: 'lower_a', wednesday: 'upper_b', thursday: 'lower_b' },
   5: { sunday: 'upper_a', monday: 'lower_a', wednesday: 'push', thursday: 'pull', friday: 'lower_b' },
-};
-// Hard sets a week per muscle: what to reach, and what not to pass. A helper
-// counts half.
-const SETS = {
-  beginner: { aim: 6, most: 10 }, intermediate: { aim: 10, most: 16 }, expert: { aim: 12, most: 20 },
 };
 /** The muscles a week is judged on, and the four that must not be low. */
 export const COUNTED = ['chest', 'back', 'shoulders', 'quads', 'hamstrings', 'glutes', 'biceps', 'triceps'];
@@ -50,7 +35,6 @@ const FLOOR = 4;
 const STRONG_SETS = 4;
 const STRONG_WEEKS = 6;
 const STRONG_TIMES = 4;
-const BIG = new Set(['squat', 'hinge', 'push_h', 'push_v', 'pull_h', 'pull_v']);
 
 /** Three days at most for this person? Under 18 the same. */
 export const gentleDays = (ctx) => ctx.beginner || isMinorNow(ctx.data, ctx.today);
@@ -119,7 +103,7 @@ function roomFor(ctx, was, lift, minutes) {
   while (sessionMinutes({ exercises: rowsOf(ctx, picks, minutes) }) > minutes) {
     const last = [...picks].reverse();
     const less = last.find((p) => !p.strong && p.sets > 2);
-    const out = last.find((p) => !p.strong && !BIG.has(p.m.pattern) && p.m.pattern !== 'lunge');
+    const out = last.find((p) => !p.strong && !BIG.has(p.m.pattern));
     if (less) less.sets -= 1;
     else if (out && picks.length > 4) picks = picks.filter((p) => p !== out);
     else return null;
@@ -138,18 +122,25 @@ function balance(ctx, days, { aim, most, minutes, setMax }) {
   for (let i = 0; i < 200; i += 1) {
     const sets = setsAWeek(days);
     const over = COUNTED.filter((g) => sets[g] > most || direct(days, g) > cap.week).sort((a, b) => sets[b] - sets[a]);
-    const cut = over.flatMap((g) => days.flatMap((d) => d.picks.filter((p) => !p.strong && p.sets > 2 && p.m.main.includes(g))
+    // Small exercises first, then from the fullest day.
+    const total = (d) => d.picks.reduce((n, p) => n + p.sets, 0);
+    const spare = days.flatMap((d) => d.picks.filter((p) => !p.strong && p.sets > 2).map((p) => ({ p, small: !BIG.has(p.m.pattern), n: total(d) })))
+      .sort((a, b) => Number(b.small) - Number(a.small) || b.n - a.n).map((x) => x.p);
+    const cut = over.flatMap((g) => spare.filter((p) => p.m.main.includes(g)
       // Not where another muscle would then fall well short.
-      .filter((p) => direct(days, g) > cap.week || p.m.main.every((x) => !(x in sets) || sets[x] - 1 >= Math.max(FLOOR, aim * 0.75)))))[0];
+      && (direct(days, g) > cap.week || p.m.main.every((x) => !(x in sets) || sets[x] - 1 >= Math.max(FLOOR, aim * 0.75)))))[0];
     if (!cut) break;
     cut.sets -= 1;
   }
+  // A small exercise never has more sets than the day's big lifts.
+  const least = (d) => Math.max(2, Math.min(...d.picks.filter((p) => BIG.has(p.m.pattern)).map((p) => p.sets)));
+  for (const d of days) for (const p of d.picks) if (!BIG.has(p.m.pattern)) p.sets = Math.min(p.sets, least(d));
   for (let i = 0; i < 200; i += 1) {
     const sets = setsAWeek(days);
     const low = COUNTED.filter((g) => sets[g] < aim).sort((a, b) => sets[a] - sets[b] || COUNTED.indexOf(a) - COUNTED.indexOf(b));
     let given = false;
     for (const g of low) {
-      const tries = days.flatMap((d) => d.picks.filter((p) => p.m.main.includes(g) && !p.strong && p.sets < setMax).map((p) => ({ d, p }))).sort((a, b) => a.p.sets - b.p.sets);
+      const tries = days.flatMap((d) => d.picks.filter((p) => p.m.main.includes(g) && !p.strong && p.sets < setMax && (BIG.has(p.m.pattern) || p.sets < least(d))).map((p) => ({ d, p }))).sort((a, b) => a.p.sets - b.p.sets);
       for (const { d, p } of tries) {
         const full = p.m.main.some((x) => direct([d], x) + 1 > cap.session || direct(days, x) + 1 > cap.week)
           || [...p.m.main, ...p.m.helpers].some((x) => x in sets && x !== g && !(x === 'shoulders' && !p.m.main.includes(x)) && sets[x] + 1 > most);
@@ -167,7 +158,7 @@ function balance(ctx, days, { aim, most, minutes, setMax }) {
 /**
  * A week.
  * @param {any} ctx
- * @param {{ days?: number, goal?: string, minutes?: number, kit?: string[] | null, seed?: string | number }} [opts]
+ * @param {{ days?: number, goal?: string, minutes?: number, kit?: string[] | null, option?: number }} [opts]
  * status 'ok', 'needs_check', or why a day came out empty: 'few_kit',
  * 'few_limits', 'few_minutes'. `days` in the answer: [{ key, weekday, picks,
  * exercises, minutes }]; `sets`: hard sets a week per group; `low`: main
@@ -175,7 +166,29 @@ function balance(ctx, days, { aim, most, minutes, setMax }) {
  * help them; `strong`: how many heavy lifts "Get stronger" gave, of the
  * `known` ones logged often enough.
  */
-export function makePlan(ctx, { days = 3, goal = 'muscle', minutes = DEFAULT_MINUTES, kit = null, seed = 0 } = {}) {
+export function makePlan(ctx, opts = {}) {
+  const list = makePlans(ctx, opts, opts.option || 1);
+  return list[((opts.option || 1) - 1) % list.length];
+}
+
+/** The weeks "Try another" goes round, as makeOptions() does for one workout:
+ * each has other exercises than the ones before, as far as there are any. */
+export function makePlans(ctx, opts = {}, most = MAX_OPTIONS) {
+  const seen = new Map();
+  const out = [];
+  const namesOf = (p) => p.days.map((d) => d.exercises.map((x) => x.name).sort().join()).join('|');
+  while (out.length < most) {
+    const plan = planOnce(ctx, opts, seen);
+    if (out.length && (plan.status !== 'ok' || out.some((x) => namesOf(x) === namesOf(plan)))) break;
+    out.push(plan);
+    if (plan.status !== 'ok') break;
+    for (const n of new Set(plan.days.flatMap((d) => d.exercises.map((x) => x.name)))) seen.set(n, (seen.get(n) || 0) + 1);
+  }
+  return out;
+}
+
+/** @param {any} ctx @param {any} opts @param {Map<string, number>} seen */
+function planOnce(ctx, { days = 3, goal = 'muscle', minutes = DEFAULT_MINUTES, kit = null }, seen) {
   const time = Math.min(ctx.limited ? LIMITED_MINUTES : 60, MINUTES.includes(minutes) ? minutes : DEFAULT_MINUTES);
   const allowed = daysFor(ctx);
   const n = allowed.includes(days) ? days : allowed[allowed.length - 1];
@@ -186,7 +199,7 @@ export function makePlan(ctx, { days = 3, goal = 'muscle', minutes = DEFAULT_MIN
   /** @type {any[]} */
   const out = [];
   for (const [weekday, key] of Object.entries(WEEK[n])) {
-    const day = planDay(ctx, { ...DAY[key], minutes: time, kit, seed: `${seed}|${key}`, used: out.flatMap((d) => d.picks.map((p) => p.m.name)) });
+    const day = planDay(ctx, { focus: key.split('_')[0], minutes: time, kit, seen, aim, days: out.map((d) => d.picks) });
     if (day.status !== 'ok') return none(day.status);
     out.push({ key, weekday, picks: day.picks });
   }

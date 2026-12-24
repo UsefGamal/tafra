@@ -131,7 +131,7 @@ const WANT = {
   calves: { part: 0.4 }, abs: { part: 0.4 },
 };
 /** What a small muscle's share is worth next to a big one's. */
-const SMALL_WORTH = 0.25;
+const SMALL_WORTH = 0.6;
 const RECENT_DAYS = 14;
 const FAMILIAR_DAYS = 42;
 /** This many days a week or more: upper and lower body take turns, because
@@ -176,7 +176,7 @@ export function makerContext({ data, training, today, entryOf = () => null, extr
   }
 
   const groupsById = new Map((data.exercises || []).map((e) => [e.id, trainedGroups(e, training, entryOf(e.name))]));
-  const stats = groupStats(
+  const all = groupStats(
     { workouts: data.workouts || [] }, (id) => groupsById.get(id) || { main: [], helpers: [] }, today, 7,
     (w) => sessionLoads(w, training, entryOf).map((l) => ({ groups: groupsOfTarget(l.target), sets: l.sets })), WORKED_LOAD,
   );
@@ -185,7 +185,8 @@ export function makerContext({ data, training, today, entryOf = () => null, extr
     { workouts: data.workouts || [] }, (id) => ({ main: groupsById.get(id)?.main || [], helpers: [] }), today, 7,
     (w) => sessionLoads(w, training, entryOf).map((l) => ({ groups: { main: groupsOfTarget(l.target).main, helpers: [] }, sets: l.sets })), WORKED_LOAD,
   );
-  for (const k of Object.keys(stats)) stats[k].own = own[k].sets;
+  /** @type {Record<string, { sets: number, own: number, last: string | null, lastSets: number }>} */
+  const stats = Object.fromEntries(Object.entries(all).map(([k, x]) => [k, { ...x, own: own[k].sets }]));
   const recovering = new Set(GROUPS16.map((g) => g.key).filter((k) => recoveryOf(stats[k].last, today, extraDays, stats[k].lastSets) === 'recovering'));
 
   // Plan days in order, today's not done: it is still next after this workout.
@@ -287,10 +288,11 @@ function rankOf(ctx, m, { seen, owned, quick = false }) {
   // With weights or machines at hand, body weight is the second choice.
   const lighter = m.bodyweight && m.group !== 'Core' && !planned && (!owned || owned.length > 0);
   const known = planned || (m.tier === 1 && !lighter && last && daysBetween(last, ctx.today) <= FAMILIAR_DAYS);
+  const other = ctx.notToday.has(m.name) ? 1 : 0; // for another day
   return [
     quick ? (ctx.beginner ? m.rest : m.rest_mid) : 0,
-    (seen?.get(m.name) || 0) + (lighter && !quick ? 1.5 : 0),
-    ctx.notToday.has(m.name) ? 1 : 0,
+    (seen?.get(m.name) || 0) + other + (lighter && !quick ? 1.5 : 0),
+    other,
     known ? 0 : 1,
     m.tier,
     m.order,
@@ -326,7 +328,7 @@ function gainOf(ctx, picks, m, sets) {
     const have = picks.reduce((n, p) => n + p.sets * share(p.m), w.done);
     const behind = (x) => (Math.max(0, w.aim - x) / w.aim) ** 2;
     // The last part only decides once every muscle has its sets.
-    sum += (behind(have) - behind(have + more)) * (WANT[g].part === 1 ? 1 : SMALL_WORTH * waited(ctx, g)) + (0.001 * more) / (w.aim + have);
+    sum += (behind(have) - behind(have + more)) * (WANT[g].part === 1 ? 1 : SMALL_WORTH * WANT[g].part * waited(ctx, g)) + (0.001 * more) / (w.aim + have);
   }
   return sum;
 }
@@ -492,7 +494,7 @@ function fill(ctx, o, ignore = []) {
   LEADS[o.focus].forEach((part) => {
     if (picks.length >= max || has(part)) return;
     const kinds = part.map((kind, i) => ({ kind, i, best: free.find((m) => m.pattern === kind && canAdd(m)) })).filter((x) => x.best)
-      .map((x) => [o.seen?.get(x.best.name) || 0, TURNS.has(x.kind) ? ctx.lastKind.get(x.kind) || '' : '', -gainOf(ctx, picks, x.best, 2), x.i, x.kind]).sort(compare).map((x) => x[4]);
+      .map((x) => [o.seen?.get(x.best.name) || 0, ...(TURNS.has(x.kind) ? [ctx.lastKind.get(x.kind) || '', -gainOf(ctx, picks, x.best, 2)] : ['', 0]), x.i, x.kind]).sort(compare).map((x) => x[4]);
     const rest = [...new Set(part.flatMap((x) => FALLBACK[x] || []))].filter((x) => !kinds.includes(x) && MAY_HOLD[o.focus].includes(x))
       .sort((a, b) => Number(a === 'hip_side') - Number(b === 'hip_side')); // counts for no part of a day
     // When a limit rules out the usual lift, its name goes along for the "why".
@@ -522,7 +524,7 @@ function fill(ctx, o, ignore = []) {
       // An exercise the options before had is worth less here.
       const worth = gainOf(ctx, picks, m, 2) / (2 * seconds(m) + 60) / (1 + (o.seen?.get(m.name) || 0));
       // A second one of the same kind only when no other kind is left.
-      if (picks.some((p) => p.m.pattern === kind)) { if (!again || worth > again.worth) again = { worth, m }; }
+      if (picks.some((p) => p.m.pattern === kind)) { if (kind !== 'core' && (!again || worth > again.worth)) again = { worth, m }; }
       else if (!best || worth > best.worth) best = { worth, m };
     }
     best ||= again;
@@ -761,7 +763,8 @@ export function planDay(ctx, { focus, minutes, kit = null, seen = new Map(), day
     stats: Object.fromEntries(Object.keys(ctx.stats).map((g) => [g, { sets: count(g, HELPER_SHARE), own: count(g, 0), last: null, lastSets: 0 }])),
   };
   const o = { focus, slots: null, parts: PARTS[focus] || [], least: 3, only: null, minutes, locked: [], seen, owned: kit, fixed: null, skipRecovering: false, light: null };
-  const picks = fillDay(rested, o);
+  // The week's limit is for planMaker's evening out, after the last day.
+  const picks = fillDay(rested, o, ['week']);
   return enoughOf(o, picks) ? { picks, status: 'ok' } : { picks: [], status: whyEmpty(rested, o) };
 }
 

@@ -401,3 +401,15 @@ test('keeping, swapping or removing never renames the workout', () => {
     assert.deepEqual([kept.focus, names(kept)], [r.focus, names(r)]);
   }
 });
+
+test('the reason has numbers: sets of the last 7 days against the aim', () => {
+  const d = trained(person(), addDays(TODAY, -3), ['Machine Chest Press'], 3);
+  const r = make(d, {});
+  assert.deepEqual(r.why.key, 'low');
+  assert.ok(r.why.done < r.why.aim);
+  const chest = make(d, { focus: 'pick', muscles: ['Chest'] }).picks[0].behind;
+  assert.deepEqual(chest, { group: 'chest', done: 3, aim: 10, own: false });
+  // Rows and presses don't count for arms: only their own exercises do.
+  const arms = make(d, { focus: 'pick', muscles: ['Arms'] }).picks.find((p) => p.pattern === 'triceps').behind;
+  assert.deepEqual(arms, { group: 'triceps', done: 0, aim: 4, own: true });
+});
