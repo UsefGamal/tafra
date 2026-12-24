@@ -199,7 +199,7 @@ test('DATA-1: overlapping mirror writes run one at a time, and the file always e
   w.write('{"n":1}');
   w.write('{"n":2}');
   const last = w.write('{"n":3}');
-  await last;
+  assert.equal(await last, true, 'resolves to whether the file has it');
   await w.idle();
   assert.equal(fs.files.get('data.json'), '{"n":3}');
   assert.equal(fs.files.has('data.json.tmp'), false);

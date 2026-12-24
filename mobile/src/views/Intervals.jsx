@@ -15,6 +15,7 @@ import { unlockAudio } from '../store/feedback.js';
 import { elapsedOf, positionOf, useIntervalRun } from '../store/intervalRun.js';
 import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
+import NumField from '../components/NumField.jsx';
 
 const T = content.training;
 const SWAPS = T.safety_swaps?.swaps;
@@ -23,7 +24,7 @@ function Num({ label, value, onChange, unit }) {
   return (
     <label className="field grow">
       <span>{label}{unit ? ` (${unit})` : ''}</span>
-      <input type="number" inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} />
+      <NumField inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }
