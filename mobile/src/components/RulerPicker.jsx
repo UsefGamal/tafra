@@ -4,6 +4,7 @@ import { snap } from '../lib/setupSteps.js';
 import { t } from '../lib/i18n.js';
 import { tap } from '../store/feedback.js';
 import Icon from './Icon.jsx';
+import NumField from './NumField.jsx';
 
 const TICK = 12; // px between two small ticks
 
@@ -81,7 +82,7 @@ export default function RulerPicker({ value, onChange, min, max, step = 1, major
       <div className="ruler-value">
         <button type="button" className="ruler-nudge" aria-label={t('aria.less', { label })} onClick={less}><Icon name="minus" /></button>
         <label className="ruler-read">
-          <input type="number" inputMode="decimal" aria-label={label} min={min} max={max} step={step} value={draft ?? (precise ? String(+Number(value).toFixed(2)) : Number(value).toFixed(decimals))} onChange={typed} onFocus={focus} onBlur={blur} />
+          <NumField aria-label={label} value={draft ?? (precise ? String(+Number(value).toFixed(2)) : Number(value).toFixed(decimals))} onChange={typed} onFocus={focus} onBlur={blur} />
           <span className="ruler-unit">{unit}</span>
         </label>
         <button type="button" className="ruler-nudge" aria-label={t('aria.more', { label })} onClick={more}><Icon name="plus" /></button>

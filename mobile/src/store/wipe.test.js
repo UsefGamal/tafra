@@ -18,7 +18,8 @@ globalThis.__capacitorPlugins.Filesystem = {
 globalThis.__capacitorPlugins.Health = { deleteWorkouts: async (arg) => { calls.push(['health', arg]); return {}; } };
 globalThis.__capacitorPlugins.RestTimer = {
   stop: async () => { calls.push('timer:stop'); },
-  takeLogs: async () => { calls.push('timer:logs'); return { logs: [] }; },
+  pendingLogs: async () => ({ logs: ['a'] }),
+  forgetLogs: async ({ logs }) => { if (logs[0] === 'a') calls.push('timer:logs'); },
 };
 // One native step failing must not stop the rest.
 globalThis.__capacitorPlugins.AppInfo = { wipe: async () => { calls.push('native:wipe'); throw new Error('older APK'); } };

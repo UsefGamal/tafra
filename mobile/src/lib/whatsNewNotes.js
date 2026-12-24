@@ -5,11 +5,26 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.188',
+    version: '1.1.191',
     items: [
       { icon: 'dumbbell', text: "New: Build a workout for me. Pick your time, muscles and equipment, and today's workout is ready." },
       { icon: 'check', text: 'It leaves sore muscles alone, follows your safety check, and you can swap any exercise or save the workout.' },
       { icon: 'play', text: 'Find it behind the arrow next to Start, on rest days, and under Your own workouts.' },
+    ],
+  },
+  {
+    version: '1.1.189',
+    items: [
+      { icon: 'search', text: 'Searching exercises in Arabic now finds your own Arabic names. Before, it listed every exercise.' },
+      { icon: 'check', text: 'You can type numbers with Arabic digits (٦٢٫٥), and 62,5 is read as 62.5.' },
+    ],
+  },
+  {
+    version: '1.1.188',
+    items: [
+      { icon: 'bell', text: 'Tapping Log set twice in the workout notification now logs one set, not two.' },
+      { icon: 'check', text: 'A set logged from the notification is kept even if your phone closes Tafra right after.' },
+      { icon: 'lock', text: 'Your own exercise photos no longer show in the notification, so nobody sees them on your lock screen.' },
     ],
   },
   {
