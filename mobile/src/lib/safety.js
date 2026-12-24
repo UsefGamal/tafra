@@ -22,7 +22,7 @@
 //
 // Under 18 is worked out from the birth date every time, not from an
 // answer, so it can't be skipped or go stale. Pure; safety.test.js.
-import { daysBetween } from './dates.js';
+import { addDays, daysBetween } from './dates.js';
 
 export const SCREEN_VERSION = 1;
 export const ADULT_YEARS = 18;
@@ -94,6 +94,8 @@ export function applyScreening(data, answers, today, gender = data?.profile?.gen
   if (answers?.low_impact === true) next.low_impact = true; else delete next.low_impact;
   for (const h of hides) next[h] = true;
   if (!gates.needs_clearance) delete next.clearance_seen;
+  // The birth question belongs to the breastfeeding answer.
+  if (!gates.nursing_extra) { delete next.recent_birth; delete next.recent_birth_until; }
   return { ...data, safety: next };
 }
 
@@ -326,6 +328,38 @@ export const BEGINNER_GATES = ['beginner_only', 'needs_clearance', 'pregnancy_sa
 /** Is this person only ever given or offered a beginner routine? */
 export function beginnerOnlyOn(data, today) {
   return BEGINNER_GATES.some((g) => gateOn(data, g, today));
+}
+
+// Someone who told the check they are breastfeeding may have just given
+// birth, and the check never asks when. The workout generator asks once
+// ("Did you give birth in the last 12 weeks?"): a yes keeps its workouts
+// gentle until safety.recent_birth_until, a no is safety.recent_birth
+// false. Not answered counts as yes.
+export const AFTER_BIRTH_DAYS = 84;
+
+/** Did this person give birth in the last 12 weeks? 'no', 'yes' or 'ask'
+ * (breastfeeding, never answered: treat as yes). */
+export function recentBirth(data, today) {
+  if (!gateOn(data, 'nursing_extra', today)) return 'no';
+  const s = data.safety || {};
+  if (s.recent_birth_until) return today < s.recent_birth_until ? 'yes' : 'no';
+  return s.recent_birth === false ? 'no' : 'ask';
+}
+
+/** Keep the answer. The date is 12 weeks from today: the longest it can be. */
+export function answerRecentBirth(data, yes, today) {
+  const { recent_birth: _a, recent_birth_until: _b, ...rest } = data.safety || {};
+  return { ...data, safety: { ...rest, ...(yes ? { recent_birth_until: addDays(today, AFTER_BIRTH_DAYS) } : { recent_birth: false }) } };
+}
+
+/** "Yes" to the injury question with no spot picked: only that answer
+ * switches on beginner_only by itself (the heart answer brings
+ * needs_clearance along, pregnancy pregnancy_safe). Nothing can be swapped
+ * until the spot is known. */
+export function injuryWithoutSpot(data) {
+  const s = data?.safety;
+  const g = s?.gates || {};
+  return g.beginner_only === true && !s.skipped && !g.needs_clearance && !g.pregnancy_safe && !injuryAreas(s.injury_areas).length;
 }
 
 /** The limits that are on today, in GATES order. */

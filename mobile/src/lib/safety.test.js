@@ -8,6 +8,7 @@ import {
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
   NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
+  answerRecentBirth, injuryWithoutSpot, recentBirth,
 } from './safety.js';
 import { content } from './testContent.js';
 
@@ -426,4 +427,30 @@ test('T-17 Ramadan health note: only for the answers that need a doctor, plus a 
   }
   for (const k of ['injury']) assert.equal(ramadanHealthNote(applyScreening({}, { ...no, [k]: true }, '2027-01-01', 'female')), null, k);
   assert.equal(ramadanHealthNote(applyScreening({}, { ...no, diabetes: true }, '2027-01-01')), 'doctor_no_deficit');
+});
+
+test('after birth: asked once while breastfeeding, a yes lasts 12 weeks', () => {
+  const d = { safety: { screen_version: 1, gates: { nursing_extra: true } } };
+  assert.equal(recentBirth({ safety: { gates: {} } }, '2026-12-24'), 'no');
+  assert.equal(recentBirth(d, '2026-12-24'), 'ask');
+  const yes = answerRecentBirth(d, true, '2026-12-24');
+  assert.equal(yes.safety.recent_birth_until, '2027-03-18');
+  assert.equal(recentBirth(yes, '2027-03-17'), 'yes');
+  assert.equal(recentBirth(yes, '2027-03-18'), 'no');
+  const no = answerRecentBirth(yes, false, '2026-12-24');
+  assert.equal(recentBirth(no, '2026-12-24'), 'no');
+  assert.equal('recent_birth_until' in no.safety, false);
+  // No longer breastfeeding: the answer goes, so a later baby is asked about.
+  const later = applyScreening(no, Object.fromEntries(QUESTIONS.map((q) => [q.key, false])), '2027-06-01', 'female');
+  assert.equal('recent_birth' in later.safety, false);
+});
+
+test('an injury with no spot is told apart from the other answers', () => {
+  const of = (gates, more = {}) => injuryWithoutSpot({ safety: { gates, ...more } });
+  assert.equal(of({ beginner_only: true }), true);
+  assert.equal(of({ beginner_only: true }, { injury_areas: ['knee'] }), false);
+  assert.equal(of({ beginner_only: true, needs_clearance: true }), false);
+  assert.equal(of({ beginner_only: true, pregnancy_safe: true }), false);
+  assert.equal(of({ beginner_only: true }, { skipped: true }), false);
+  assert.equal(injuryWithoutSpot({}), false);
 });

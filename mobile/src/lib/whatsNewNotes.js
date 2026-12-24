@@ -5,6 +5,12 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.185',
+    items: [
+      { icon: 'dumbbell', text: 'More groundwork for workouts made for you. The screen for it comes next.' },
+    ],
+  },
+  {
     version: '1.1.184',
     items: [
       { icon: 'camera', text: 'Step-up and Side-lying Leg Raise now have a photo on their Library page.' },
