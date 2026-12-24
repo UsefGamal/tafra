@@ -84,7 +84,9 @@ def test_commit_is_pinned():
     assert len(EXERCISE_DB_COMMIT) == 40
 
 
-def test_build_writes_slim_index_and_photos(tmp_path):
+def test_build_writes_slim_index_and_photos(tmp_path, monkeypatch):
+    # The fake rows below have no tags to correct (tests/test_catalogue_fixes.py).
+    monkeypatch.setattr(fetch_exercise_photos, "apply_fixes", lambda rows: rows)
     src = tmp_path / "src"
     (src / "dist").mkdir(parents=True)
     from content.move_photos import MOVE_DB_PHOTOS, TIMED_LINE_PHOTOS

@@ -7,6 +7,7 @@
 // older copy to the current schema; this is what a new install starts with.
 import { blockFromContent, CURRENT_SCHEMA, defaultDiet, defaultSafety } from './migrate.js';
 import { daysBetween } from './dates.js';
+import { FIXTURES } from './fixtures.js';
 import { finishedMinutes } from './training.js';
 
 /** @returns {import('../types').Data} */
@@ -329,8 +330,9 @@ export function oneRm(kg) {
 
 // Equipment that carries no load to type. The Library says 'Bodyweight',
 // routines add their bodyweight moves as 'Body Only', and the exercise
-// catalogue (free-exercise-db) says 'body only': all three are the same.
-const NO_LOAD = new Set(['bodyweight', 'body only', 'body weight', 'none']);
+// catalogue (free-exercise-db) says 'body only' or the bar or bench the
+// move needs (fixtures.js): none of them is a weight.
+const NO_LOAD = new Set(['bodyweight', 'body only', 'body weight', 'none', ...Object.keys(FIXTURES)]);
 
 /** Does this exercise need a load to mean anything (UX-11)? Bodyweight
  * moves and exercises with no equipment recorded don't. */
