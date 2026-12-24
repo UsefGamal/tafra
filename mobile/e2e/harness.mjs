@@ -660,6 +660,8 @@ export const STATES = [
   // T-24: this week paused: Home says so and doesn't nag about the session.
   { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
+  // The first run of a session has nothing to compare with: no "new" on every exercise.
+  { name: 'history: first run of a session', route: '/history/9001', data: (d) => { const n = doneBefore(d); return { ...n, workouts: n.workouts.map((w) => (w.id === 9001 ? { ...w, session_key: 'first_ever' } : w)) }; }, check: async (p) => { await p.locator('.set-row').first().waitFor(); if (await p.getByText(en['compare.new'], { exact: true }).count()) throw new Error('a first run is tagged as new'); } },
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   // Trendy pack: muscle map, monthly recap, voice logging, home layout, icon shortcuts.
   { name: 'history: muscle map of what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['history.trained']).first().waitFor() },

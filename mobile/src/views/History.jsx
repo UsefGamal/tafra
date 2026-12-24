@@ -221,7 +221,8 @@ export default function History() {
         <section key={g.exercise_id} className="card">
           <div className="row between"><strong>{g.name}</strong><span className="tag-row">
             {sameEffort(g) && g.sets[0].rpe !== w.session_rpe ? <span className="chip">{t('history.effort', { n: g.sets[0].rpe })}</span> : null}
-            <Outcome row={cmp?.rows.find((r) => r.exercise_id === g.exercise_id)} />
+            {/* The first run of a session has nothing to compare with. */}
+            <Outcome row={cmp?.last ? cmp.rows.find((r) => r.exercise_id === g.exercise_id) : null} />
           </span></div>
           <div style={{ marginTop: 6 }}>
             {g.sets.map((s) => (editing === s.id ? (

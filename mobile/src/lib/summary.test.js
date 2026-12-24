@@ -52,3 +52,18 @@ test('recordWorkouts tags the days a lift beat every day before it', () => {
   const data = { workouts: [w(3, '2026-11-08', 45), w(1, '2026-11-01', 40), w(2, '2026-11-04', 40), w(4, '2026-11-10', 42)] };
   assert.deepEqual([...recordWorkouts(data)], [3]); // the first ever, a tie and a lighter day are not records
 });
+
+test('recordWorkouts counts reps, holds and the first added weight on bodyweight moves', () => {
+  const w = (id, date, s) => ({ id, log_date: date, sets: [{ id, set_number: 1, ...s }] });
+  const pull = { exercise_id: 1, weight_kg: 0 };
+  const plank = { exercise_id: 2, weight_kg: 0, track: 'time' };
+  const exercises = [{ id: 1, equipment: 'Body Only' }, { id: 2, equipment: 'Body Only' }, { id: 3, equipment: 'Barbell' }];
+  const workouts = [
+    w(1, '2026-11-01', { ...pull, reps: 8 }), w(2, '2026-11-02', { ...pull, reps: 9 }), w(3, '2026-11-03', { ...pull, reps: 9 }),
+    w(4, '2026-11-04', { ...pull, reps: 8, weight_kg: 10 }),
+    w(5, '2026-11-05', { ...plank, reps: 30, duration_s: 30 }), w(6, '2026-11-06', { ...plank, reps: 45, duration_s: 45 }),
+    w(7, '2026-11-07', { exercise_id: 3, weight_kg: 0, reps: 8 }), w(8, '2026-11-08', { exercise_id: 3, weight_kg: 40, reps: 8 }),
+  ];
+  // A 0 kg slip on a barbell lift is no baseline, so day 8 is a first, not a record.
+  assert.deepEqual([...recordWorkouts({ exercises, workouts })], [2, 4, 6]);
+});

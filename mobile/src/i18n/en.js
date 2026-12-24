@@ -398,7 +398,7 @@ export default {
   'strength.level.intermediate': 'Intermediate',
   'strength.level.advanced': 'Advanced',
   'strength.level.elite': 'Elite',
-  'strength.next': 'About {kg} kg more for {level}.',
+  'strength.next': 'About {kg} kg more on your 1-rep max for {level}.',
   'strength.top': 'The top level.',
   'strength.from': 'From your best set in 12 weeks and your latest weigh-in.',
   'records.title': 'Records',

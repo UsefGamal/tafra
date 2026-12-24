@@ -25,7 +25,7 @@ export default function Routines() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const navigate = useNavigate();
-  const [open, setOpen] = useViewState('open', null);
+  const [open, setOpen] = useState(null);
   // Which carousel card is centred, for the page dots under it (RTL scrolls negative).
   const [slide, setSlide] = useState(0);
   const onCarousel = (e) => {
@@ -61,6 +61,8 @@ export default function Routines() {
         <span className="routine-name">{r.name}</span>
         <span className="tag-row">
           {flag(r) || level(r)}
+          {/* Two saved copies can share a name: the date tells them apart. */}
+          {r.saved ? <span className="chip">{t('routines.savedOn', { date: formatDate(r.saved_on) })}</span> : null}
           {mins(r)}
         </span>
       </span>
@@ -122,7 +124,7 @@ export default function Routines() {
           <div className="tag-row" style={{ marginBottom: 12 }}>
             {isBestFit(shown.id, best) ? <span className="chip accent">{t('split.best')}</span> : null}
             <span className="chip">{t('routines.days', { n: shown.days })}</span>
-            <span className="chip">{t(shown.place === 'home' ? 'routines.home' : 'routines.gym')}</span>
+            {shown.saved ? null : <span className="chip">{t(shown.place === 'home' ? 'routines.home' : 'routines.gym')}</span>}
             {level(shown)}{mins(shown)}
           </div>
           {isBestFit(shown.id, best) ? <p className="small">{t(`split.why.${why}`, { n: days })}</p> : null}
@@ -153,7 +155,7 @@ export default function Routines() {
       ) : null}
       {drop ? (
         <ConfirmSheet
-          title={t('routines.deleteTitle', { name: drop.name })}
+          title={t('routines.deleteTitle', { name: `${drop.name} (${formatDate(drop.saved_on)})` })}
           body={t('routines.deleteBody')}
           action={t('routines.deleteSaved')}
           onConfirm={() => update((d) => deleteSaved(d, drop.id))}

@@ -1,7 +1,7 @@
 // What the finish summary shows after a workout is saved (UX-14), and when a
 // session is short enough to say so before saving (UX-15).
 import { addDays, weekStart } from './dates.js';
-import { e1rm, isLoadSet, isWorkSet, personalBests, trained } from './data.js';
+import { bodyAmount, bodyMeasure, e1rm, isLoadSet, isWorkSet, needsWeight, personalBests, trained } from './data.js';
 import { ranLong } from './training.js';
 import { setSides } from './setPlan.js';
 
@@ -43,23 +43,30 @@ export function workoutSummary(data, workoutId) {
 
 /** The workouts that set a record when they were done: a Set of ids. Same
  * rule as `bests` above, but against the workouts before each one, so an
- * old record keeps its tag. One pass, for the whole History list.
+ * old record keeps its tag. Reps of a bodyweight move and seconds of a hold
+ * count too, as they do while training. One pass, for the whole History list.
  * @param {import('../types').Data} data */
 export function recordWorkouts(data) {
   const best = new Map();
   const out = new Set();
+  const byId = new Map((data.exercises || []).map((e) => [e.id, e]));
   const inOrder = [...data.workouts].sort((a, b) => (a.log_date === b.log_date ? a.id - b.id : a.log_date < b.log_date ? -1 : 1));
   for (const w of inOrder) {
     const top = new Map();
     for (const s of w.sets) {
-      if (!isLoadSet(s) || !(s.weight_kg > 0)) continue;
-      const score = e1rm(s.weight_kg, s.reps);
-      if (score > (top.get(s.exercise_id) || 0)) top.set(s.exercise_id, score);
+      const ex = byId.get(s.exercise_id);
+      const mark = (kind, score) => {
+        const key = `${s.exercise_id} ${kind}`;
+        if (!top.has(key) || score > top.get(key)) top.set(key, score);
+      };
+      const measure = bodyMeasure({ exercises: ex ? [ex] : [] }, s);
+      if (measure) mark(measure, bodyAmount(s));
+      if (isLoadSet(s) && (s.weight_kg > 0 || !needsWeight(ex))) mark('load', e1rm(s.weight_kg, s.reps));
     }
-    for (const [id, score] of top) {
-      const before = best.get(id);
+    for (const [key, score] of top) {
+      const before = best.get(key);
       if (before != null && score > before) out.add(w.id);
-      if (before == null || score > before) best.set(id, score);
+      if (before == null || score > before) best.set(key, score);
     }
   }
   return out;

@@ -49,7 +49,7 @@ export default function HistoryList() {
                   {/* The type only when the title isn't already it (rule 2: "Padel · Padel"). */}
                   <div className="meta">{[formatDate(w.log_date), w.sets.length ? (w.duration_min ? null : `${w.sets.length} set${w.sets.length === 1 ? '' : 's'}`) : (titleOf(w) !== TYPE[w.workout_type] ? TYPE[w.workout_type] : null), w.duration_min ? `${w.duration_min} min` : null, cleanCardio(w.cardio)?.distance_km ? t('cardioLog.distanceVal', { n: cleanCardio(w.cardio).distance_km }) : null].filter(Boolean).join(' · ')}</div>
                 </div>
-                {records.has(w.id) ? <span className="chip accent"><Icon name="trophy" className="icon" /> {t('history.pb')}</span> : null}
+                {records.has(w.id) && !(w.started_at && !w.finished_at) ? <span className="chip accent"><Icon name="trophy" className="icon" /> {t('history.pb')}</span> : null}
                 {w.started_at && !w.finished_at ? <span className="chip accent">In progress</span> : null}
                 <Icon name="chev" className="icon chev" />
               </Link>
