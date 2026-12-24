@@ -1,6 +1,7 @@
 // Double progression: work up through the plan's rep range at one weight,
 // then add weight and start again at the bottom of the range. Pure helper;
 // the Workout screen shows its `reason` under the weight.
+import { isBodyKit } from './fixtures.js';
 
 /** "8-10" -> [8, 10], "12" -> [12, 12], "30s" -> null (timed, no reps). */
 export function repRange(reps) {
@@ -60,7 +61,7 @@ export function fixedStep(entry, { barbell = false } = {}) {
 
 /** Is this a bodyweight move (push-up, plank, pull-up without a belt)? */
 export function isBodyweight(entry) {
-  return entry?.equipment === 'body only';
+  return isBodyKit(entry?.equipment);
 }
 
 /** The plan marks this move bodyweight (content routines.py body()) and it

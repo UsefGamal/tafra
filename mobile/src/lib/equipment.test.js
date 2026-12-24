@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { needsWeight } from './data.js';
 import { buildSession, buildSwaps, canDo, ownedKinds } from './equipment.js';
+import { isBodyweight } from './progression.js';
 
 const e = (id, name, equipment, primary, extra = {}) => ({ id, name, equipment, primary, secondary: [], category: 'strength', force: 'push', mechanic: 'compound', ...extra });
 const entries = [
@@ -83,4 +85,19 @@ test('a plan bodyweight move always stays (audit C-F4)', () => {
   // Swapped in by safety, the flag no longer describes the move.
   const swapped = { exercises: [{ name: 'Single-leg Romanian Deadlift', bodyweight: true, safety_swap: 'X' }] };
   assert.equal(buildSession(swapped, { training: t, catalogue: cat, owned: [] })[0].status, 'swap');
+});
+
+test('a pull-up needs a bar, and a decline crunch a bench', () => {
+  const pull = e('p', 'Pullups', 'pull-up bar', ['lats']);
+  assert.equal(canDo(pull, null), true); // a full gym
+  assert.equal(canDo(pull, []), false);
+  assert.equal(canDo(pull, ['Dumbbell', 'Kettlebell & bands']), false);
+  assert.equal(canDo(pull, ['Cable']), true); // a gym with cables has one
+  assert.equal(canDo(e('c', 'Decline Crunch', 'bench', ['abdominals']), ['Barbell']), true);
+  assert.equal(canDo(e('d', 'Dips', 'dip bars', ['triceps']), ['Barbell']), false);
+  // Still your own body: no weight to type or add.
+  assert.equal(isBodyweight(pull), true);
+  assert.equal(isBodyweight(e('b', 'Bench Press', 'barbell', ['chest'])), false);
+  assert.equal(needsWeight({ equipment: 'pull-up bar' }), false);
+  assert.equal(needsWeight({ equipment: 'Barbell' }), true);
 });
