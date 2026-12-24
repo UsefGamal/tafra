@@ -1,6 +1,7 @@
 import { CHART_LABEL as LABEL, dateScale } from '../lib/chartScale.js';
 import { dayMonth } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
+import { keptLines } from '../lib/overview.js';
 
 const W = 340;
 const OUTCOME_TONE = { up: 'var(--accent-stroke)', held: 'var(--muted)', down: 'var(--orange)' };
@@ -106,6 +107,42 @@ export function KeptChart({ kept }) {
       ))}
       <text x={L} y={H - 4} fontSize={LABEL} fill="var(--chart-label)">{dayMonth(kept.from)}</text>
       <text x={W - R} y={H - 4} textAnchor="end" fontSize={LABEL} fill="var(--chart-label)">{t('ov.now')}</text>
+    </svg>
+  );
+}
+
+/** The card's small version: the weight and one lift, both as % change from
+ * their start on one axis, each named and valued at its end. */
+export function KeptMini({ kept, outcome }) {
+  const R = 92; // room for the end labels
+  const H = 118;
+  const { weight, lift } = keptLines(kept, outcome);
+  const all = [...weight, ...lift.points].map((p) => p.pct);
+  const hi = Math.max(1, ...all);
+  const lo = Math.min(-1, ...all);
+  const at = dateScale([kept.from, kept.to], 4, W - R);
+  const y = (v) => 16 + ((hi - v) / (hi - lo)) * (H - 38);
+  const path = (pts) => pts.map((p, i) => `${i ? 'L' : 'M'}${at(p.date).toFixed(1)},${y(p.pct).toFixed(1)}`).join(' ');
+  const end = (pts) => y(pts[pts.length - 1].pct);
+  // The two labels are two lines each: keep them 34 apart, inside the box.
+  const liftUp = end(lift.points) <= end(weight);
+  const top = Math.min(end(lift.points), end(weight), H - 54);
+  const low = Math.max(end(lift.points), end(weight), top + 34);
+  const sign = (v) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v)}`;
+  const Label = ({ at: ly, value, name, tone }) => (
+    <>
+      <text x={W - R + 8} y={ly} fontSize={LABEL} fontWeight="700" fill={tone}>{value}</text>
+      <text x={W - R + 8} y={ly + 14} fontSize={LABEL} fill="var(--chart-label)">{name.length > 11 ? `${name.slice(0, 10).trimEnd()}…` : name}</text>
+    </>
+  );
+  return (
+    <svg className="chart kept-mini" viewBox={`0 0 ${W} ${H}`} role="img"
+      aria-label={t('ov.keptAria', { kg: sign(kept.weight.change), up: kept.counts.up, held: kept.counts.held, down: kept.counts.down })}>
+      <line x1="4" x2={W - R} y1={y(0)} y2={y(0)} stroke="var(--surface3)" strokeDasharray="3 3" />
+      <path className="draw-line" pathLength="1" d={path(weight)} fill="none" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="draw-line" pathLength="1" d={path(lift.points)} fill="none" stroke={OUTCOME_TONE[lift.outcome]} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      {Label({ at: liftUp ? top : low, value: t('ov.liftEnd', { pct: sign(lift.pct) }), name: lift.name, tone: OUTCOME_TONE[lift.outcome] })}
+      {Label({ at: liftUp ? low : top, value: t('wchart.kg', { kg: sign(kept.weight.change) }), name: t('ov.weight'), tone: 'var(--text)' })}
     </svg>
   );
 }

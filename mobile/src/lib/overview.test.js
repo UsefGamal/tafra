@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { addDays } from './dates.js';
-import { keptWhileCutting, weeklyDays } from './overview.js';
+import { keptHeadline, keptLines, keptWhileCutting, weeklyDays } from './overview.js';
 
 const TODAY = '2026-11-19'; // Thursday; this week started Sunday 15 Nov
 const base = { profile: { week_start: 'sun' }, program: { blocks: [] }, exercises: [{ id: 1, name: 'Bench' }, { id: 2, name: 'Squat' }, { id: 3, name: 'Curl' }], body_logs: [], goals: [{ direction: 'lose' }] };
@@ -48,4 +48,22 @@ test('keptWhileCutting is null for other goals or thin data', () => {
   assert.equal(keptWhileCutting({ ...base, body_logs, workouts, goals: [{ direction: 'gain' }] }, TODAY), null);
   assert.equal(keptWhileCutting({ ...base, body_logs, workouts: workouts.slice(1) }, TODAY), null);
   assert.equal(keptWhileCutting({ ...base, body_logs: body_logs.slice(1), workouts }, TODAY), null);
+});
+
+test('keptHeadline: up or down only when it wins, and never claims a loss', () => {
+  const h = (up, held, down, change = -2) => keptHeadline({ counts: { up, held, down }, weight: { change } });
+  assert.deepEqual(h(3, 0, 0), { outcome: 'up', losing: true });
+  assert.equal(h(1, 1, 0).outcome, 'up');
+  assert.equal(h(1, 1, 1).outcome, 'held');
+  assert.equal(h(1, 0, 1).outcome, 'held');
+  assert.equal(h(0, 1, 2).outcome, 'down');
+  assert.equal(h(3, 0, 0, 0.4).losing, false);
+});
+
+test('keptLines: weight as % of its start, beside a lift with that outcome', () => {
+  const kept = { weight: { points: [{ date: 'a', kg: 100 }, { date: 'b', kg: 95 }] }, lifts: [{ name: 'Curl', outcome: 'down' }, { name: 'Bench', outcome: 'up' }] };
+  const l = keptLines(kept, 'up');
+  assert.equal(l.lift.name, 'Bench');
+  assert.equal(Math.round(l.weight[1].pct), -5);
+  assert.equal(keptLines(kept, 'held').lift.name, 'Curl');
 });

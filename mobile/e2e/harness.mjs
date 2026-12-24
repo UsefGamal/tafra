@@ -309,6 +309,20 @@ const withScores = (d) => {
   return { ...d, workouts: [...extra, ...d.workouts], body_logs: [{ id: 6999, log_date: day(145), weight_kg: 95 }, ...d.body_logs] };
 };
 
+/** Eight weeks of losing while the lifts go up, with a phone sending steps. */
+const losingAndLifting = (d) => {
+  const day = (i) => new Date(Date.UTC(2026, 10, 6 - i)).toISOString().slice(0, 10);
+  const s = withScores(d);
+  return {
+    ...s,
+    settings: { ...s.settings, health: { ...s.settings?.health, enabled: true } },
+    body_logs: Array.from({ length: 19 }, (_, i) => ({ id: 6800 + i, log_date: day(54 - i * 3), weight_kg: 94 - i * 0.25 })),
+    health_daily: Object.fromEntries(Array.from({ length: 14 }, (_, i) => [day(13 - i), { steps: 7000 + i * 200, sleep_min: 410 + i }])),
+  };
+};
+/** Stats > Overview: open the fold at the end. */
+const openMore = (p) => p.getByRole('button', { name: en['ov.more'], exact: true }).click();
+
 /** withScores plus kept ranks (settings.ranks, lib/ranks.js). */
 const withRanks = (d) => {
   const s = withScores(d);
@@ -468,7 +482,7 @@ export const STATES = [
   // T-31: swapping a meal: every row says how it differs from the meal now.
   { name: 'library: swap shows the difference', route: '/meals/library?slot=lunch&date=2026-11-06', check: (p) => p.getByText(/ vs now$|^About the same as now$/).first().waitFor() },
   { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
-  { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
+  { name: 'stats: meals last 7 days', route: '/stats', act: openMore, check: (p) => p.getByText(en['mweek.title']).waitFor() },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },
   { name: 'settings: training all open', route: '/settings/training', act: async (p) => { for (const k of ['set.equipExp', 'set.soundsVib', 'set.advanced']) await p.getByRole('button', { name: en[k] }).click(); } },
@@ -517,7 +531,7 @@ export const STATES = [
   { name: 'follow: yoga, playing (pose photo)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); for (let i = 0; i < 8 && !(await p.locator('.timer-full .move-pic img[src*="move-"]').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.timer-full .move-pic img[src*="move-"]').first().waitFor() },
   { name: 'follow: core, playing (photo)', route: '/follow?src=guided:core.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); } },
   { name: 'home: session deck, second card brought up', route: '/', act: async (p) => { const d = p.locator('.session-deck'); await d.scrollIntoViewIfNeeded(); await d.locator('.deck-pos-1').dispatchEvent('click'); await d.locator('.deck-pos-0').waitFor(); } },
-  { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
+  { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await openMore(p); await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
   { name: 'stats: tiles chosen', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, stats_tiles: { order: ['weight', 'week'], hidden: ['sleep'] } } }), check: (p) => p.locator('.bento').waitFor() },
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
   { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
@@ -590,12 +604,12 @@ export const STATES = [
     await p.locator('input[type=file]').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png });
     await p.getByRole('dialog', { name: en['photos.checkTitle'] }).waitFor();
   } },
-  { name: 'stats: body scores', route: '/stats', data: withScores, check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
+  { name: 'stats: body scores', route: '/stats', data: withScores, check: (p) => p.locator('[data-score="strength"] .p-ring-fill').waitFor() },
   { name: 'stats: body scores not enough data', route: '/stats', data: firstWeek, check: (p) => p.locator('[data-score="strength"]').getByText(en['scores.notEnough']).waitFor() },
   { name: 'stats: score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="stamina"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
   { name: 'stats: recovery score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="recovery"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
-  { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
-  { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"] .score-rank').waitFor() },
+  { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .p-ring-fill').waitFor() },
+  { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"]').getByText(en['rank.letter'].replace('{letter}', 'C')).waitFor() },
   { name: 'stats: rank sheet', route: '/stats', data: withRanks, act: async (p) => { await p.locator('[data-score="strength"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).locator('.rank-bands').waitFor(); } },
   { name: 'quests: no level line', route: '/quests', check: async (p) => { await p.getByText(en['quests.points'], { exact: true }).waitFor(); if (await p.getByText(/^Level \d+/).count()) throw new Error('Level N is back on Quests'); } },
   // Weight to go: the same words on Home and Stats, also past the goal range.
@@ -613,14 +627,22 @@ export const STATES = [
   { name: 'stats: strength, lift balance with a sore shoulder', route: '/stats?tab=strength', data: (d) => { const x = mainLifts({ 'Back Squat': 100, 'Bench Press': 60 })(d); return { ...x, safety: { ...x.safety, injury_areas: ['shoulder'] } }; }, check: (p) => p.getByText(en['balance.below']).waitFor() },
   { name: 'stats: strength, lift balance waiting', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100 }), check: (p) => p.getByText(/to see how your main lifts balance/).waitFor() },
   { name: 'sheet: earned badge, holo card', route: '/stats?tab=badges', data: withScores, act: async (p) => { await p.locator('.badge.b-earned').first().click(); }, check: (p) => p.locator('.holo').waitFor() },
-  { name: 'stats: pause a week sheet', route: '/stats', act: (p) => p.getByRole('button', { name: 'Pause a week' }).click() },
+  { name: 'stats: pause a week sheet', route: '/stats', act: async (p) => { await p.locator('.week-card').click(); await p.getByRole('dialog').getByRole('button', { name: en['pause.open'] }).click(); await p.getByRole('dialog', { name: en['pause.title'] }).waitFor(); } },
+  { name: 'stats: week paused', route: '/stats', data: (d) => ({ ...d, workouts: d.workouts.slice(0, -1), settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['week.paused']).waitFor() },
+  { name: 'stats: week not kept yet', route: '/stats', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-01').concat(d.workouts.filter((w) => w.log_date >= '2026-11-01').slice(0, 1)) }), check: (p) => p.locator('.week-card').getByText(en['week.open']).waitFor() },
+  { name: 'stats: 12 weeks sheet', route: '/stats', act: (p) => p.locator('.week-card').click(), check: (p) => p.getByRole('dialog', { name: en['ov.weeksTitle'] }).waitFor() },
+  { name: 'stats: stronger while losing', route: '/stats', data: losingAndLifting, act: (p) => p.locator('.kept-card').click(), check: (p) => p.getByRole('dialog').locator('.kept-chart').waitFor() },
+  { name: 'stats: chart card and More', route: '/stats', data: losingAndLifting, act: openMore, check: (p) => p.locator('.kept-mini').waitFor() },
+  { name: 'stats: your pace', route: '/stats?tab=body', act: (p) => p.getByRole('button', { name: en['info.about'].replace('{title}', en['body.paceTitle']) }).click(), check: (p) => p.getByRole('dialog').waitFor() },
+  { name: 'stats: weekly averages', route: '/stats?tab=body', act: (p) => p.locator('.tap-card').click(), check: (p) => p.getByRole('dialog', { name: en['wavg.title'] }).waitFor() },
+  { name: 'stats: steps chart', route: '/stats?tab=body', data: losingAndLifting, act: (p) => p.locator('.metric-tiles button').first().click(), check: (p) => p.getByRole('dialog').locator('.chart').waitFor() },
   // T-24: this week paused: Home says so and doesn't nag about the session.
   { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   // Trendy pack: muscle map, monthly recap, voice logging, home layout, icon shortcuts.
   { name: 'history: muscle map of what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['history.trained']).first().waitFor() },
-  { name: 'stats: monthly recap link', route: '/stats', data: doneBefore, check: (p) => p.locator('.recap-link').first().waitFor() },
+  { name: 'stats: monthly recap link', route: '/stats', data: doneBefore, act: openMore, check: (p) => p.locator('.recap-link').first().waitFor() },
   { name: 'recap: first card', route: '/recap/2026-11', data: doneBefore, check: (p) => p.locator('.recap-card').waitFor() },
   { name: 'recap: last card', route: '/recap/2026-11', data: doneBefore, act: async (p) => { const next = p.getByRole('button', { name: en['recap.next'] }); while (await next.isEnabled()) await next.click(); }, check: (p) => p.getByText(en['recap.endBig']).last().waitFor() },
   { name: 'workout: set said out loud', route: '/workout', data: doneBefore, act: async (p) => { await p.evaluate(() => { globalThis.__tafraVoice = () => '60 kilos for 8'; }); await startSession(p); await p.getByRole('button', { name: en['voice.setAria'].replace('{n}', 1) }).click(); }, check: (p) => p.locator('.voice-heard').waitFor() },
@@ -879,7 +901,7 @@ export const STATES = [
   { name: 'challenge: running', route: '/challenge', data: withChallenge('2026-11-01') },
   { name: 'challenge: finished', route: '/challenge', data: withChallenge('2026-10-14'), check: (p) => p.locator('.chal-done').waitFor() },
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
-  { name: 'quests off: score sheet without ranks', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }), act: async (p) => { await p.locator('.score-row').first().click(); await p.locator('.sheet').first().waitFor(); } },
+  { name: 'quests off: score sheet without ranks', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }), act: async (p) => { await p.locator('.score-ring').first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
   // No jumping for now (PR 4): the Settings switch on, a jump in the plan
