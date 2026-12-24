@@ -4,6 +4,7 @@
 import { isEncrypted } from './backupCrypto.js';
 import { CsvError, readWorkoutCsv } from './csv.js';
 import { FILE_FORMAT, SHARE_FORMAT } from './dataFile.js';
+import { isFitnotesBackup, isFitnotesCsv, readFitnotes } from './fitnotes.js';
 
 /** Our own backup (plain or encrypted) or shared copy, by its first lines. */
 export function isTafraFile(text) {
@@ -15,7 +16,8 @@ export function isTafraFile(text) {
 /** @param {string} text @param {{ unit?: 'kg' | 'lb' | null, today?: string | null }} [opts] */
 export function readImport(text, opts = {}) {
   if (isTafraFile(text)) throw new ImportFileError('backup');
-  return readWorkoutCsv(text, opts);
+  if (isFitnotesBackup(text)) throw new ImportFileError('fitnotes');
+  return isFitnotesCsv(text) ? readFitnotes(text, opts) : readWorkoutCsv(text, opts);
 }
 
 export class ImportFileError extends Error {

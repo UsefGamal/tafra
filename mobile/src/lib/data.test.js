@@ -372,3 +372,11 @@ test('a recent import may say what to lift, but not for dumbbells or people held
   assert.equal(D.lastImported(data, 1, 3, '2026-12-24'), 'recent');
   assert.equal(D.lastImported(data, 1, 2, '2026-12-24'), null);
 });
+
+test('seconds from a timed set are not suggested as reps', () => {
+  const d = { exercises: [{ id: 1, name: 'Push-up' }], workouts: [
+    { id: 1, log_date: '2026-12-20', imported: true, sets: [{ id: 1, exercise_id: 1, set_number: 1, reps: 60, duration_s: 60, track: 'time', weight_kg: 0 }] },
+    { id: 2, log_date: '2026-12-24', sets: [] }] };
+  assert.equal(D.suggestSet(d, 2, 1, 12, { hold: false }).reps, 12);
+  assert.equal(D.suggestSet(d, 2, 1, 30).reps, 60);
+});

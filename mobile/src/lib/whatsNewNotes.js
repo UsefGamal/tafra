@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.190',
+    items: [
+      { icon: 'upload', text: 'Import from FitNotes too: sets, timed holds and cardio, in Settings > Data & backups.' },
+      { icon: 'dumbbell', text: 'Exercises another app calls something else now join yours, so "Barbell Squat" goes to Back Squat. Check the names before you add.' },
+      { icon: 'check', text: 'Import the same app again later: only the new workouts and sets are added.' },
+    ],
+  },
+  {
     version: '1.1.189',
     items: [
       { icon: 'search', text: 'Searching exercises in Arabic now finds your own Arabic names. Before, it listed every exercise.' },

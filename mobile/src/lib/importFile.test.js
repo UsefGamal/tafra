@@ -16,8 +16,14 @@ test("Tafra's own backups are sent to Import backup", () => {
 });
 
 test('every other file has words too', () => {
-  assert.equal(keyOf('SQLite format 3\u0000'), 'import.err.unknown');
+  assert.equal(keyOf('SQLite format 3\u0000'), 'import.err.fitnotes');
+  assert.equal(keyOf('a,b\n1,2'), 'import.err.unknown');
   assert.equal(keyOf(''), 'import.err.empty');
   assert.equal(keyOf('Date,Exercise Name,Reps,Weight'), 'import.err.empty');
-  for (const code of ['big', 'rows', 'empty', 'unknown', 'unit', 'backup', 'read']) assert.ok(en[`import.err.${code}`], code);
+  for (const code of ['big', 'rows', 'empty', 'unknown', 'unit', 'backup', 'fitnotes', 'read']) assert.ok(en[`import.err.${code}`], code);
+});
+
+test('a FitNotes file is read as one', () => {
+  assert.equal(readImport('Date,Exercise,Category,Weight (kgs),Reps\n2024-03-05,Row,Back,50,5').key, 'fitnotes');
+  assert.equal(readImport('date,exercise,weight_kg,reps\n2024-03-05,Row,50,5').key, 'fitness-os');
 });

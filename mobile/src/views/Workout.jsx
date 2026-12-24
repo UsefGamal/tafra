@@ -387,7 +387,7 @@ export default function Workout() {
   const entry = ex ? entryOf(ex.name) : null;
   // Last time's work sets of this exercise, by set number (charts step 2):
   // the faint "last: 60 × 8" line under each row of the set table.
-  const prevWork = useMemo(() => (exRow ? D.lastSets(data, exRow.id, active?.id) : []), [data, exRow, active?.id]);
+  const prevWork = useMemo(() => (exRow ? D.lastSets(data, exRow.id, active?.id).filter((s) => s.track !== 'time' || holdRange(ex.reps)) : []), [data, exRow, active?.id, ex?.reps]);
   const barbell = ex ? isBarbell(ex.name, entry) : false;
   const barKg = BARS[settings.bar]?.kg ?? 20;
   // The gym's gear (lib/gyms.js): this machine's weights, and the -/+ step
@@ -405,7 +405,9 @@ export default function Workout() {
     if (!active || !ex || !exRow) return null;
     if (recovery) return null; // same loads as last time: no progression in a recovery week
     const history = D.progressionHistory(data, exRow.id, active.log_date, active.id, ownLoadOnly(ex.name, entry));
-    const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
+    // Seconds from a timed set aren't reps.
+    const fitsPlan = (s) => s.track !== 'time' || Boolean(holdRange(ex.reps));
+    const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter((s) => D.isWorkSet(s) && fitsPlan(s))).filter((s) => s.length);
     // On a machine with its weights saved, the advice moves along its stack (snapTarget).
     const lastTop = Math.max(0, ...(sessions[0] || []).map((st) => st.weight_kg || 0));
     const step = gearStep(entry, settings, stepFor(entry, { barbell }));
@@ -433,7 +435,7 @@ export default function Workout() {
     if (!active || !ex || !exRow) return;
     // Warm-ups don't count: after them, the work weight still comes from the plan.
     const doneToday = active.sets.some((s) => s.exercise_id === exRow.id && plannedSet(s));
-    const s = D.suggestSet(data, active.id, exRow.id, targetReps(ex.reps), { ownOnly: ownLoadOnly(ex.name, entry) });
+    const s = D.suggestSet(data, active.id, exRow.id, targetReps(ex.reps), { ownOnly: ownLoadOnly(ex.name, entry), hold: Boolean(holdRange(ex.reps)) });
     if (!doneToday && target?.kind === 'fresh') {
       // Back after 8+ weeks: no weight from last time; the person picks it.
       setWeight(0);

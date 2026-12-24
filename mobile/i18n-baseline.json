@@ -1,5 +1,5 @@
 {
-  "total": 310,
+  "total": 328,
   "files": {
     "src/views/BodyHistory.jsx": 0,
     "src/views/Catalogue.jsx": 2,
@@ -10,7 +10,7 @@
     "src/views/ExerciseDetail.jsx": 9,
     "src/views/FitnessTest.jsx": 0,
     "src/views/FollowAlong.jsx": 7,
-    "src/views/History.jsx": 4,
+    "src/views/History.jsx": 3,
     "src/views/HistoryList.jsx": 2,
     "src/views/Intervals.jsx": 11,
     "src/views/Lab.jsx": 2,
@@ -65,6 +65,7 @@
     "src/components/HoldButton.jsx": 0,
     "src/components/HoloCard.jsx": 0,
     "src/components/Icon.jsx": 0,
+    "src/components/ImportNames.jsx": 0,
     "src/components/ImportSheet.jsx": 0,
     "src/components/InstallGuide.jsx": 0,
     "src/components/IntervalRunner.jsx": 0,
@@ -148,6 +149,8 @@
     "src/lib/equipment.js": 3,
     "src/lib/errors.js": 10,
     "src/lib/evening.js": 1,
+    "src/lib/exerciseMatch.js": 17,
+    "src/lib/fitnotes.js": 2,
     "src/lib/flags.js": 3,
     "src/lib/followAlong.js": 4,
     "src/lib/health.js": 4,

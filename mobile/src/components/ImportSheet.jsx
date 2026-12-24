@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { CSV_MAX_BYTES } from '../lib/csv.js';
+import { choicesOf, libraryOf, matchNames, namesIn, withNames } from '../lib/exerciseMatch.js';
 import { formatNumber, longDate, monthYear, toISO, todayISO } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { errorKey, readImport } from '../lib/importFile.js';
-import { applyImport, lastImport, previewImport, removeImport } from '../lib/importHistory.js';
+import { applyImport, lastImport, previewImport, removeImport, withImportNames } from '../lib/importHistory.js';
 import { offerUndo } from '../store/undo.js';
-import { useData } from '../store/useData.js';
+import { content, useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
+import ImportNames from './ImportNames.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 
 /** `key` or, for one, `keyOne`. */
@@ -20,6 +22,17 @@ function Lead({ focus = true, children, ...rest }) {
   const el = useRef(null);
   useEffect(() => { if (focus) el.current?.focus({ preventScroll: true }); }, [focus]);
   return <div ref={el} tabIndex={-1} style={{ margin: '0 4px', outline: 'none' }} {...rest}>{children}</div>;
+}
+
+const LIBRARY = libraryOf(content.training);
+const lower = (s) => s.toLowerCase();
+
+/** The read file as it would go into `data`: which exercise each name goes to
+ * (what they pick now, else picked last time, else matched) and what's added.
+ * Our own export keeps its names as they are. */
+function plan(data, parsed, picked) {
+  const rows = parsed.key === 'fitness-os' ? [] : matchNames(namesIn(parsed), { exercises: data.exercises, library: LIBRARY, groups: parsed.groups, picked: { ...data.settings?.import_names, ...picked } });
+  return { rows, preview: previewImport(data, withNames(parsed, rows)) };
 }
 
 /** Import from another app: pick the file, see what it adds, add it. The
@@ -43,7 +56,10 @@ function Pick({ back, onRemove, onClose }) {
   const file = useRef(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [found, setFound] = useState(null); // { text, unit, parsed, preview }
+  const [found, setFound] = useState(null); // { text, unit, parsed }
+  const [picked, setPicked] = useState({}); // names they sent to an exercise, by lower-case name
+  const [view, setView] = useState('preview'); // or 'names'
+  const planned = useMemo(() => (found ? plan(data, found.parsed, picked) : null), [data, found, picked]);
 
   if (activeWorkoutId != null) {
     return (
@@ -56,7 +72,7 @@ function Pick({ back, onRemove, onClose }) {
 
   const read = (text, unit) => {
     const parsed = readImport(text, { unit, today: todayISO() });
-    setFound({ text, unit, parsed, preview: previewImport(data, parsed) });
+    setFound({ text, unit, parsed });
   };
   const pick = async (e) => {
     const f = e.target.files?.[0];
@@ -64,8 +80,14 @@ function Pick({ back, onRemove, onClose }) {
     if (!f) return;
     setError(null);
     setFound(null);
-    if (f.size > CSV_MAX_BYTES) { setError('import.err.big'); return; }
+    setPicked({});
+    setView('preview');
     try {
+      if (f.size > CSV_MAX_BYTES) {
+        // A FitNotes backup is called that whatever its size.
+        setError((await f.slice(0, 64).text()).startsWith('SQLite') ? 'import.err.fitnotes' : 'import.err.big');
+        return;
+      }
       read(await f.text(), null);
     } catch (err) {
       setError(errorKey(err));
@@ -76,18 +98,20 @@ function Pick({ back, onRemove, onClose }) {
     setBusy(true);
     const importId = `${found.parsed.key}-${Date.now()}`;
     let n = 0;
+    const before = data.settings?.import_names;
     let done;
     try {
       done = await change((d) => {
-        const preview = previewImport(d, found.parsed);
+        const { preview } = plan(d, found.parsed, picked);
         n = preview.workouts.length;
-        return applyImport(d, preview, { importId, today: todayISO() });
+        return applyImport(d, preview, { importId, today: todayISO(), picked });
       });
     } finally {
       setBusy(false);
     }
     if (!done) { setError('snap.noRoom'); return; }
-    offerUndo(count('import.added', n), (d) => removeImport(d, importId));
+    // The names picked just now go too.
+    offerUndo(count('import.added', n), (d) => withImportNames(removeImport(d, importId), before));
     close();
   };
 
@@ -97,12 +121,15 @@ function Pick({ back, onRemove, onClose }) {
       {/* No `accept`: phones label a CSV in many ways, and the reader says what a file is. */}
       <input ref={file} type="file" hidden data-import onChange={pick} />
       {error ? <div className="warn" role="alert">{t(error)}</div> : null}
-      {found ? <Preview found={found} busy={busy} onUnit={(u) => read(found.text, u)} onAdd={add} onOther={() => file.current?.click()} /> : (
+      {found && view === 'names' ? (
+        <ImportNames rows={toCheck(planned)} exercises={choicesOf(data.exercises, LIBRARY)} onPick={(from, to) => setPicked((p) => ({ ...p, [lower(from)]: to }))} onDone={() => setView('preview')} />
+      ) : found ? <Preview found={found} planned={planned} busy={busy} onNames={() => setView('names')} onUnit={(u) => read(found.text, u)} onAdd={add} onOther={() => file.current?.click()} /> : (
         <>
           <Lead focus={back}>{t('import.intro')}</Lead>
           <button type="button" className="btn" onClick={() => file.current?.click()}>{t('import.choose')}</button>
           <details className="ex-more">
             <summary>{t('import.how')}<Icon name="chev" className="icon chev" /></summary>
+            <p className="muted small">{t('import.howFitnotes')}</p>
             <p className="muted small">{t('import.howStrong')}</p>
           </details>
           {last ? (
@@ -120,14 +147,22 @@ function Pick({ back, onRemove, onClose }) {
   );
 }
 
-function Preview({ found, busy, onUnit, onAdd, onOther }) {
-  const { parsed, preview: p, unit } = found;
+/** The names worth a look: used by what's added, and not one we have. */
+function toCheck({ rows, preview }) {
+  const used = new Set(preview.workouts.flatMap((w) => w.sets.map((s) => lower(s.exercise))));
+  return rows.filter((r) => r.how !== 'same' && used.has(lower(r.to)));
+}
+
+function Preview({ found, planned, busy, onNames, onUnit, onAdd, onOther }) {
+  const { parsed, unit } = found;
+  const p = planned.preview;
+  const names = toCheck(planned).length;
   const n = p.workouts.length;
   const needsUnit = parsed.asksUnit && !unit;
   return (
     <>
       <Lead>
-        <strong>{n ? count('import.found', n, { app: parsed.source }) : t(p.tooMany ? 'import.noFit' : 'import.nothing')}</strong>
+        <strong><bdi>{n ? count('import.found', n, { app: parsed.source }) : t(p.tooMany ? 'import.noFit' : 'import.nothing')}</bdi></strong>
         {n ? <div className="muted"><bdi>{t('import.days', { from: monthYear(p.from), to: monthYear(p.to) })}</bdi></div> : null}
         {p.duplicates ? <div className="muted">{t('import.dup', { n: formatNumber(p.duplicates) })}</div> : null}
         {n && p.tooMany ? <div className="warn">{t('import.fit', { date: monthYear(p.from), n: formatNumber(p.tooMany) })}</div> : null}
@@ -138,6 +173,14 @@ function Preview({ found, busy, onUnit, onAdd, onOther }) {
           <div className="seg" role="group" aria-labelledby="import-unit">
             {['kg', 'lb'].map((u) => <button key={u} type="button" aria-pressed={unit === u} className={unit === u ? 'on' : ''} onClick={() => onUnit(u)}>{u}</button>)}
           </div>
+        </div>
+      ) : null}
+      {names ? (
+        <div className="list">
+          <button type="button" className="list-row" onClick={onNames}>
+            <div className="grow">{count('import.names', names)}</div>
+            <Icon name="chev" className="icon chev" />
+          </button>
         </div>
       ) : null}
       {n || parsed.skipped ? (
