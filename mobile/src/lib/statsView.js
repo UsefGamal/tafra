@@ -3,33 +3,40 @@ import { isLoadSet } from './data.js';
 import { daysBetween } from './dates.js';
 import { GROUPS } from './insights.js';
 
-/** Weekly-set rows (weeklySets.muscleRows) folded into the six groups:
- * [{ group, done, planned, inRange, muscles: rows }] in GROUPS order.
- * done and planned add up the muscles' own counts, so one compound set
- * shows in every muscle it works: the page says so beside the numbers. */
-export function groupVolume(rows, guide = { low: 10, high: 20 }) {
-  return GROUPS.map((group) => {
-    const muscles = rows.filter((r) => r.group === group);
-    const sum = (k) => Math.round(muscles.reduce((n, r) => n + r[k], 0) * 2) / 2;
-    return {
-      group,
-      done: sum('done'),
-      planned: sum('planned'),
-      inRange: muscles.filter((r) => r.done >= guide.low && r.done <= guide.high).length,
-      state: groupState(muscles, guide),
-      muscles,
-    };
-  }).filter((g) => g.muscles.length);
+/** The 16 muscle groups (muscleGroups.js) under the app's six, in GROUPS order. */
+export const SIX = {
+  Chest: ['chest'],
+  Back: ['back', 'traps', 'lower_back'],
+  Shoulders: ['shoulders'],
+  Arms: ['biceps', 'triceps', 'forearms'],
+  Legs: ['quads', 'hamstrings', 'glutes', 'calves', 'abductors', 'adductors'],
+  Core: ['abs', 'obliques'],
+};
+// Too small to list unless something hits it.
+const QUIET = new Set(['abductors']);
+
+/** Which of the six a muscle group belongs to. */
+export function sixOf(key) {
+  return GROUPS.find((g) => SIX[g].includes(key)) || null;
 }
 
-/** What this week's plan gives a group, in one word (UX-22): 'on_track'
- * when at least half its muscles get a guide-range number of sets, else
- * 'high' when more of them are over the guide than under it, else 'low'. */
-export function groupState(muscles, guide = { low: 10, high: 20 }) {
-  const good = muscles.filter((r) => r.planned >= guide.low && r.planned <= guide.high).length;
-  if (muscles.length && good * 2 >= muscles.length) return 'on_track';
-  const high = muscles.filter((r) => r.planned > guide.high).length;
-  return high > muscles.length - good - high ? 'high' : 'low';
+/** One row per big group for Stats > Muscles: [{ group, keys, inRange }].
+ * Counts muscles, never adds their sets up, so "Back" can't mean two
+ * different sums. `vol` = muscleVolume().groups, `planned` = plannedVolume().
+ * @param {Record<string, { avg: number, soFar: number, band: string }>} vol @param {Record<string, number>} planned */
+export function volumeRows(vol, planned = {}) {
+  return GROUPS.map((group) => {
+    const keys = SIX[group].filter((k) => !QUIET.has(k) || vol[k].avg || vol[k].soFar || planned[k]);
+    return { group, keys, inRange: keys.filter((k) => vol[k].band === 'good').length };
+  });
+}
+
+/** A big group's recovery in one word, from its muscles' statuses:
+ * { state, n } with n = how many are still recovering. */
+export function recoveryTag(states) {
+  const n = states.filter((s) => s === 'recovering').length;
+  const state = n ? 'recovering' : states.includes('ready') ? 'ready' : states.includes('untrained') ? 'untrained' : 'none';
+  return { state, n };
 }
 
 /** One group's recovery status for the map and its label:

@@ -539,18 +539,11 @@ details.more > summary::-webkit-details-marker { display: none; }
 .badge .tick .icon { width: 11px; height: 11px; }
 .badge .name { font-weight: 600; font-size: calc(var(--fs-foot) * var(--ts)); line-height: 1.2; }
 .badge.b-locked .name { color: var(--muted); }
-.badge .count { font-size: calc(var(--fs-caption) * var(--ts)); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.badge .count { font-size: calc(var(--fs-foot) * var(--ts)); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .badge.b-progress .count { color: var(--text); }
 .badge.b-earned .count { color: var(--accent); }
 .badge.b-earned.special .count { color: var(--gold); }
 .badge:active { transform: scale(0.97); }
-.ach-head { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
-.ach-num strong { font-size: calc(var(--fs-display) * var(--ts)); font-weight: 700; font-variant-numeric: tabular-nums; }
-.ach-num span { font-size: calc(var(--fs-t3) * var(--ts)); color: var(--muted); font-weight: 600; }
-.ach-split { display: grid; gap: 2px; font-size: calc(var(--fs-foot) * var(--ts)); color: var(--muted); }
-.ach-split .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-inline-end: 6px; vertical-align: 1px; }
-.ach-split .dot.earned { background: var(--accent-fill); }
-.ach-split .dot.progress { background: transparent; border: 2px solid var(--accent-stroke); }
 .badge-filter { margin: 12px 0 4px; }
 .badge-filter button { font-size: calc(var(--fs-foot) * var(--ts)); }
 .badge-cat-head { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 10px 0 6px; padding: 0 4px; border: 0; background: none; color: var(--text); text-align: start; font: inherit; }
@@ -651,13 +644,6 @@ details.explain > div:first-of-type { margin-top: 0 !important; }
 
 /* Weekly sets per muscle (Stats). The faint band is the 10-20 guide, the
    outline is the plan's sets for the week, the fill is what's done. */
-.wsets { display: grid; gap: 6px; }
-.wset-row { display: grid; grid-template-columns: 96px 1fr 64px; align-items: center; gap: 10px; min-height: 28px; font-size: calc(var(--fs-sub) * var(--ts)); }
-.wset-bar { position: relative; height: 12px; background: var(--surface2); border-radius: var(--r-pill); overflow: hidden; }
-.wset-bar > span { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: var(--r-pill); }
-.wset-bar > .wset-guide { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 0; }
-.wset-bar > .wset-plan { border: 1.5px solid var(--faint); background: none; }
-.wset-bar > .wset-done { background: var(--accent-stroke); }
 
 /* "Couldn't save" (QA-07): amber, above the tab bar, never blocks a tap behind it except its own area. */
 .save-bar { position: fixed; left: 10px; right: 10px; bottom: calc(var(--tabbar) + var(--sab) + 8px); z-index: 70; max-width: 540px; margin: 0 auto; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-lg); background: var(--save-bar-bg); color: var(--warn); box-shadow: 0 8px 30px var(--deep-shadow); }
@@ -876,12 +862,6 @@ details[open].macro-more > summary .chev, details[open].meal-more > summary .che
 .status-dot.st-ready { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 .status-dot.st-recovering { background: color-mix(in srgb, var(--orange) 18%, transparent); color: var(--orange); }
 .status-dot.st-untrained { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
-details.vol-group { border-top: var(--hair); }
-details.vol-group > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; min-height: 44px; }
-details.vol-group > summary::-webkit-details-marker { display: none; }
-details.vol-group .chev { color: var(--faint); }
-details[open].vol-group > summary .chev { transform: rotate(90deg); }
-details.vol-group .wsets { padding: 0 0 12px; }
 .empty-cta { text-align: center; padding: 24px 20px; }
 .big-icon { width: 40px; height: 40px; color: var(--accent); }
 .stat-grid.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -1553,9 +1533,6 @@ label.field input { transition: box-shadow 300ms ease; }
 .mover-spark { flex: none; stroke: var(--muted); }
 .mover-spark.up { stroke: var(--accent-stroke); }
 .mover-spark.down { stroke: var(--orange); }
-.records-all > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; cursor: pointer; list-style: none; }
-.records-all > summary::-webkit-details-marker { display: none; }
-.records-all[open] > summary .chev { transform: rotate(90deg); }
 .compare-rows { display: flex; flex-direction: column; margin: 8px 0 4px; }
 .compare-row { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: var(--hair); }
 .compare-row .grow { min-width: 0; display: flex; flex-direction: column; }
@@ -1580,8 +1557,8 @@ label.field input { transition: box-shadow 300ms ease; }
 .wavg-chg { min-width: 64px; justify-content: center; font-variant-numeric: tabular-nums; }
 .key-tick { width: 2px; height: 12px; border-radius: var(--r-pill); background: var(--text); }
 .mvol-list { display: flex; flex-direction: column; }
-.mvol-row { display: grid; grid-template-columns: 92px 1fr 62px; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; border-bottom: var(--hair); background: none; color: var(--text); text-align: start; font: inherit; }
-.mvol-row:last-child { border-bottom: 0; }
+.mvol-row { display: grid; grid-template-columns: 92px 1fr 62px; align-items: center; gap: 2px 10px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; background: none; color: var(--text); text-align: start; font: inherit; }
+.mvol-item + .mvol-item { border-top: var(--hair); }
 .mvol-row.on .mvol-name { color: var(--accent); }
 .mvol-name { font-size: calc(var(--fs-sub) * var(--ts)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mvol-bar { position: relative; height: 12px; background: var(--surface2); border-radius: var(--r-pill); }
@@ -1591,6 +1568,21 @@ label.field input { transition: box-shadow 300ms ease; }
 .mvol-avg.b-low { background: color-mix(in srgb, var(--accent) 45%, transparent); }
 .mvol-bar > .mvol-now { inset-block: -3px; width: 2px; border-radius: var(--r-pill); background: var(--text); }
 .mvol-num { text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.15; }
+.mvol-week { grid-column: 1 / -1; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.mvol-ex { margin: 0 0 12px; background: var(--surface2); }
+.rec-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.rec-row small { display: block; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
+.sec-head { margin: 16px 4px 4px; }
+.sec-head .section-title, .sec-head ~ .sec-note { margin: 0; }
+.page .sec-note { margin: 0 4px 8px; }
+.muscle-mode { margin: 0 0 12px; }
+.six-list .list-row { min-height: 52px; }
+.six-name { width: 84px; flex: none; }
+.six-dots { display: flex; gap: 7px; }
+.six-dots i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.next-badge { display: flex; align-items: center; gap: 14px; width: 100%; border: 0; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.next-badge .grow { display: grid; gap: 1px; min-width: 0; }
+.balance + .balance { margin-top: 20px; }
 .mvol-num small { display: block; font-weight: 400; color: var(--muted); font-size: calc(var(--fs-foot) * var(--ts)); }
 .weeks-chart, .kept-chart { height: auto; margin-top: 8px; }
 .weeks-chart { aspect-ratio: 340 / 132; }
