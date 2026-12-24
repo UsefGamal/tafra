@@ -108,8 +108,14 @@ export function startWorkout(data, { date, sessionKey, label, type = 'gym', isDe
   return { data: { ...data, workouts: [...data.workouts, workout] }, workoutId: id };
 }
 
+/** An imported workout the person changes is theirs: without its
+ * `import_id`, taking the import out leaves it (lib/importHistory.js). */
 function updateWorkout(data, workoutId, fn) {
-  return { ...data, workouts: data.workouts.map((w) => (w.id === workoutId ? fn(w) : w)) };
+  const change = (w) => {
+    const { import_id: _i, ...next } = fn(w);
+    return next;
+  };
+  return { ...data, workouts: data.workouts.map((w) => (w.id === workoutId ? change(w) : w)) };
 }
 
 /** Add a set. A timed hold (`seconds`) keeps its seconds in `reps` too, so
@@ -237,22 +243,32 @@ export function isOldImport(workout, today) {
   return Boolean(workout?.imported) && daysBetween(workout.log_date, today) > OLD_IMPORT_DAYS;
 }
 
+/** Can this workout not say what to lift on `today`? An old import can't.
+ * With `ownOnly`, no import can: other apps differ on whether a dumbbell's
+ * weight is for one hand or both, and people held to easy sets start from
+ * what they lifted here. */
+const saysNoLoad = (workout, today, ownOnly) => isOldImport(workout, today) || Boolean(ownOnly && workout?.imported);
+
 /** Sets of this exercise from the most recent earlier workout. With
- * `today`, an old imported workout gives none: for a weight to lift, not
- * for "last time" text. */
-export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null) {
+ * `today`, a workout that can't say what to lift (saysNoLoad) gives none:
+ * for a weight to lift, not for "last time" text. */
+export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null, ownOnly = false) {
   const workouts = data.workouts
     .filter((w) => w.id !== beforeWorkoutId && w.sets.some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1));
-  if (!workouts.length || (today && isOldImport(workouts[0], today))) return [];
+  if (!workouts.length || (today && saysNoLoad(workouts[0], today, ownOnly))) return [];
   return workouts[0].sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s));
 }
 
 /** The heaviest work set of this exercise in the most recent earlier
- * workout, in kg, or null (never done, or only bodyweight). */
-export function lastTopKg(data, exerciseId, beforeWorkoutId = null) {
-  const top = Math.max(0, ...lastSets(data, exerciseId, beforeWorkoutId).map((s) => s.weight_kg || 0));
-  return top > 0 ? top : null;
+ * workout: { kg, oldOn }, or null (never done, or only bodyweight). `oldOn`
+ * is that day when it is an old import, for text that gives its date. */
+export function lastTop(data, exerciseId, beforeWorkoutId, today) {
+  const sets = lastSets(data, exerciseId, beforeWorkoutId);
+  const kg = Math.max(0, ...sets.map((s) => s.weight_kg || 0));
+  if (!(kg > 0)) return null;
+  const w = data.workouts.find((x) => x.sets.includes(sets[0]));
+  return { kg, oldOn: isOldImport(w, today) ? w.log_date : null };
 }
 
 /** Sets above this many reps don't add to the estimate (F-00): Epley drifts
@@ -391,7 +407,7 @@ export function isPersonalBest(data, workoutId, set) {
 }
 
 /** The weight to suggest for the next set of an exercise in a workout. */
-export function suggestSet(data, workoutId, exerciseId, targetReps) {
+export function suggestSet(data, workoutId, exerciseId, targetReps, { ownOnly = false } = {}) {
   const workout = data.workouts.find((w) => w.id === workoutId);
   // Warm-ups and drop sets are lighter on purpose, so the next set starts
   // from the last full set, not from them.
@@ -400,7 +416,7 @@ export function suggestSet(data, workoutId, exerciseId, targetReps) {
     const last = done[done.length - 1];
     return { weightKg: last.weight_kg, reps: last.reps };
   }
-  const prev = lastSets(data, exerciseId, workoutId, workout?.log_date ?? null);
+  const prev = lastSets(data, exerciseId, workoutId, workout?.log_date ?? null, ownOnly);
   if (prev.length) return { weightKg: prev[0].weight_kg, reps: prev[0].reps };
   return { weightKg: 0, reps: targetReps };
 }
@@ -415,12 +431,12 @@ export function exerciseHistory(data, exerciseId) {
 
 /** The earlier workouts the next weight may be worked out from: the
  * history without the workout in progress (`activeId`), newest first, up to
- * the first old imported one. What came before that is older still, so it
- * is left out too. */
-export function progressionHistory(data, exerciseId, today, activeId = null) {
+ * the first that can't say what to lift (saysNoLoad). What came before that
+ * is older still, so it is left out too. */
+export function progressionHistory(data, exerciseId, today, activeId = null, ownOnly = false) {
   const byId = new Map(data.workouts.map((w) => [w.id, w]));
   const past = exerciseHistory(data, exerciseId).filter((h) => h.workoutId !== activeId);
-  const cut = past.findIndex((h) => isOldImport(byId.get(h.workoutId), today));
+  const cut = past.findIndex((h) => saysNoLoad(byId.get(h.workoutId), today, ownOnly));
   return cut < 0 ? past : past.slice(0, cut);
 }
 

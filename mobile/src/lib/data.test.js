@@ -181,16 +181,16 @@ test('every bodyweight move a routine adds can be logged with no kg', async () =
   }
 });
 
-test('lastTopKg is the heaviest work set of the last earlier workout (UX-12)', () => {
+test('lastTop is the heaviest work set of the last earlier workout (UX-12)', () => {
   const set = (id, kg, extra = {}) => ({ id, exercise_id: 1, weight_kg: kg, reps: 8, is_warmup: false, ...extra });
   const d = { workouts: [
     { id: 1, log_date: '2026-11-01', sets: [set(1, 80)] },
     { id: 2, log_date: '2026-11-05', sets: [set(2, 90, { is_warmup: true }), set(3, 60), set(4, 62.5)] },
     { id: 3, log_date: '2026-11-08', sets: [set(5, 70)] },
   ] };
-  assert.equal(D.lastTopKg(d, 1, 3), 62.5);
-  assert.equal(D.lastTopKg(d, 2), null);
-  assert.equal(D.lastTopKg({ workouts: [{ id: 1, log_date: '2026-11-01', sets: [set(1, 0)] }] }, 1), null);
+  assert.equal(D.lastTop(d, 1, 3, '2026-11-10').kg, 62.5);
+  assert.equal(D.lastTop(d, 2, null, '2026-11-10'), null);
+  assert.equal(D.lastTop({ workouts: [{ id: 1, log_date: '2026-11-01', sets: [set(1, 0)] }] }, 1, null, '2026-11-10'), null);
 });
 
 test('water goal: 3 litres by default, a personal one within sane limits', () => {
@@ -350,7 +350,7 @@ test('an imported workout over 28 days old stays "last time" text but never fill
   const data = { ...fresh(), workouts: [w(1, '2024-11-20', 60, { finished_at: 'x' }), w(2, '2024-11-25', 100, { imported: true }), w(3, '2026-12-24', null)] };
   assert.equal(D.suggestSet(data, 3, 1, 10).weightKg, 0, 'nor does the even older workout before it');
   assert.deepEqual(D.progressionHistory(data, 1, '2026-12-24', 3), []);
-  assert.equal(D.lastTopKg(data, 1, 3), 100, 'the text still says it');
+  assert.deepEqual(D.lastTop(data, 1, 3, '2026-12-24'), { kg: 100, oldOn: '2024-11-25' }, 'the text still says it, with its date');
   assert.equal(D.exerciseHistory(data, 1).length, 2);
   const recent = { ...data, workouts: data.workouts.map((x) => (x.id === 2 ? { ...x, log_date: '2026-11-26' } : x)) };
   assert.equal(D.isOldImport(recent.workouts[1], '2026-12-24'), false, '28 days is not over 28');
@@ -359,4 +359,12 @@ test('an imported workout over 28 days old stays "last time" text but never fill
   assert.equal(D.isOldImport(data.workouts[0], '2026-12-24'), false, 'logged in the app');
   const only = { ...data, workouts: data.workouts.slice(1) };
   assert.deepEqual(D.suggestSet(only, 3, 1, 10), { weightKg: 0, reps: 10 });
+});
+
+test('a recent import may say what to lift, but not for dumbbells or people held to easy sets', () => {
+  const w = (id, log_date, kg, extra = {}) => ({ id, log_date, workout_type: 'gym', sets: [{ id, exercise_id: 1, set_number: 1, reps: 8, weight_kg: kg }], ...extra });
+  const data = { ...fresh(), workouts: [w(1, '2026-12-01', 60), w(2, '2026-12-20', 100, { imported: true }), { ...w(3, '2026-12-24', 0), sets: [] }] };
+  assert.equal(D.suggestSet(data, 3, 1, 10).weightKg, 100);
+  assert.equal(D.suggestSet(data, 3, 1, 10, { ownOnly: true }).weightKg, 0);
+  assert.equal(D.progressionHistory(data, 1, '2026-12-24', 3, true).length, 0);
 });

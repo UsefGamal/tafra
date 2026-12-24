@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { bodyweightFor, fixedStep, holdRange, isBodyweight, jumpFor, notFirstTime, planBodyweight, progressionTarget, repRange, stepFor } from './progression.js';
+import { bodyweightFor, fixedStep, holdAfterImport, holdRange, isBodyweight, jumpFor, notFirstTime, planBodyweight, progressionTarget, repRange, stepFor } from './progression.js';
 import { entryFor } from './catalogue.js';
 import { content } from './testContent.js';
 
@@ -258,4 +258,13 @@ test('a lift done long ago is not called a first time', () => {
   const start = progressionTarget('8-12', 3, []);
   assert.match(notFirstTime(start, true).reason, /^It’s been a while: pick a weight/);
   assert.equal(notFirstTime(start, false), start);
+});
+
+test('no weight is added on top of a session from another app', () => {
+  const last = [{ weight_kg: 60 }, { weight_kg: 60 }];
+  const add = { weightKg: 62.5, reps: 8, kind: 'add', reason: 'x' };
+  assert.equal(holdAfterImport(add, last, true).weightKg, 60);
+  assert.equal(holdAfterImport(add, last, false), add);
+  const lighter = { weightKg: 55, reps: 8, kind: 'deload', reason: 'x' };
+  assert.equal(holdAfterImport(lighter, last, true), lighter);
 });

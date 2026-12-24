@@ -293,3 +293,14 @@ export function notFirstTime(target, doneBefore) {
   if (!doneBefore || target?.kind !== 'start') return target;
   return { ...target, reason: target.reason.replace(/^First time:/, 'It’s been a while:') };
 }
+
+/** After a session imported from another app, the same weight again at most:
+ * adding on top waits for a session logged here.
+ * @param {any} target @param {{ weight_kg?: number }[] | undefined} last the last session's work sets
+ * @param {boolean} imported was that session imported */
+export function holdAfterImport(target, last, imported) {
+  if (!imported || !last?.length || !target) return target;
+  const top = Math.max(...last.map(kgOf));
+  if (!(target.weightKg > top)) return target;
+  return { ...target, weightKg: top, kind: 'repeat', reason: `Same weight as last time, ${top} kg. Add once you have lifted it here.` };
+}

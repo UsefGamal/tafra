@@ -68,3 +68,9 @@ export function isBarbell(name, entry) {
   if (entry?.equipment) return entry.equipment === 'barbell' || entry.equipment === 'e-z curl bar';
   return /\b(barbell|bench press|back squat|front squat|deadlift|overhead press|bent-over row|hip thrust)\b/i.test(name || '');
 }
+
+/** One or two dumbbells: the catalogue's equipment, else the name. */
+export function isDumbbell(name, entry) {
+  if (entry?.equipment) return entry.equipment === 'dumbbell';
+  return /\b(dumbbells?|dbs?)\b/i.test(name || '');
+}

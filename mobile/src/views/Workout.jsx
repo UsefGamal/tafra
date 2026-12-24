@@ -30,9 +30,9 @@ import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan, planRule } from '../lib/plan.js';
 import { backupFor } from '../lib/backup.js';
-import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
+import { BARS, isBarbell, isDumbbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
 import { gearStep, gymList, isMachine, setStack, snapTarget, snapToStack, stackFor, stackMove, stackStep, stackSummary } from '../lib/gyms.js';
-import { bodyweightFor, fixedStep, holdRange, notFirstTime, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
+import { bodyweightFor, fixedStep, holdAfterImport, holdRange, notFirstTime, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
 import { neighbours } from '../lib/progressions.js';
 import { exerciseGroups, GROUP16, GROUPS16 } from '../lib/muscleGroups.js';
@@ -45,7 +45,7 @@ import { addExtraSet, applyTweaks, emptyTweaks, exerciseNote, moveBy, pairsFrom,
 import { buildSession, buildSwaps, ownedKinds } from '../lib/equipment.js';
 import { activeMs, clock, pauseWorkout, rememberedRest, rememberRest, restFor, restoreSet, resumeWorkout, setTraining, targetProgress, trainingSettings } from '../lib/training.js';
 import { againSwaps } from '../lib/doAgain.js';
-import { formatDate } from '../lib/dates.js';
+import { formatDate, longDate } from '../lib/dates.js';
 import { programDayFor, sessionKeyOn } from '../lib/schedule.js';
 import { useKeepAwake } from '../store/awake.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
@@ -65,7 +65,7 @@ import { isShortSession } from '../lib/summary.js';
 import { shortKeep, shortMinutes } from '../lib/shortSession.js';
 import { warmupFor } from '../lib/warmupDrills.js';
 import { setChange, setsText as lastText } from '../lib/lastTime.js';
-import { gateOn, safeDay } from '../lib/safety.js';
+import { beginnerOnlyOn, gateOn, safeDay } from '../lib/safety.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import { setFields, setLabel, TYPE_LETTER, typeChoices, withType } from '../lib/sets.js';
@@ -396,12 +396,14 @@ export default function Workout() {
   const stackSig = stack ? stack.join(',') : '';
   const curStep = (stack && stackStep(stack, weight)) || gearStep(entry, settings, stepFor(entry, { barbell }));
 
+  // Lifts whose imported weights aren't used: dumbbells, and everything for people held to easy sets.
+  const ownLoadOnly = (name, e) => isDumbbell(name, e) || beginnerOnlyOn(data, today);
   // Double progression from earlier sessions (lib/progression.js), or the rule picked for the plan or this move.
   const rule = ruleFor(ex, planRule(data));
   const target = useMemo(() => {
     if (!active || !ex || !exRow) return null;
     if (recovery) return null; // same loads as last time: no progression in a recovery week
-    const history = D.progressionHistory(data, exRow.id, active.log_date, active.id);
+    const history = D.progressionHistory(data, exRow.id, active.log_date, active.id, ownLoadOnly(ex.name, entry));
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((s) => s.length);
     // On a machine with its weights saved, the advice moves along its stack (snapTarget).
     const lastTop = Math.max(0, ...(sessions[0] || []).map((st) => st.weight_kg || 0));
@@ -409,8 +411,10 @@ export default function Workout() {
     // The empty-bar floor is for the long bar only: an EZ bar is lighter than settings.bar.
     const floorKg = barbell && entry?.equipment !== 'e-z curl bar' ? barKg : null;
     // Pyramid sets: each set against its own reps; a first time reads set 1's.
-    const plain = notFirstTime((isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
-      || progressionTarget(exForSet(ex, 0).reps, ex.plan_sets ?? ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule }), !sessions.length && D.lastSets(data, exRow.id, active.id).length > 0);
+    const raw = (isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
+      || progressionTarget(exForSet(ex, 0).reps, ex.plan_sets ?? ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
+    const imported = Boolean(sessions.length && data.workouts.find((w) => w.sets.includes(sessions[0][0]))?.imported);
+    const plain = sessions.length ? holdAfterImport(raw, sessions[0], imported) : notFirstTime(raw, D.lastSets(data, exRow.id, active.id).length > 0);
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
@@ -427,7 +431,7 @@ export default function Workout() {
     if (!active || !ex || !exRow) return;
     // Warm-ups don't count: after them, the work weight still comes from the plan.
     const doneToday = active.sets.some((s) => s.exercise_id === exRow.id && plannedSet(s));
-    const s = D.suggestSet(data, active.id, exRow.id, targetReps(ex.reps));
+    const s = D.suggestSet(data, active.id, exRow.id, targetReps(ex.reps), { ownOnly: ownLoadOnly(ex.name, entry) });
     if (!doneToday && target?.kind === 'fresh') {
       // Back after 8+ weeks: no weight from last time; the person picks it.
       setWeight(0);
@@ -528,7 +532,7 @@ export default function Workout() {
     const out = {};
     for (const x of day.exercises) {
       const row = D.exerciseByName(data, x.name);
-      out[x.name] = row ? D.lastTopKg(data, row.id, active.id) : null;
+      out[x.name] = row ? D.lastTop(data, row.id, active.id, active.log_date) : null;
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -747,7 +751,7 @@ export default function Workout() {
       // A new barbell lift: the warm-up ramp to its weight (last time's, or
       // the weight just lifted on this one) goes first in the shade.
       const nxEntry = ni === current ? entry : entryOf(nx.name);
-      const nxKg = ni === current ? w : nxRow ? D.suggestSet(data, active.id, nxRow.id, 0).weightKg : 0;
+      const nxKg = ni === current ? w : nxRow ? D.suggestSet(data, active.id, nxRow.id, 0, { ownOnly: ownLoadOnly(nx.name, nxEntry) }).weightKg : 0;
       const warmup = !nxWork && isBarbell(nx.name, nxEntry) ? warmupSets(nxKg, barKg, settings.plates) : [];
       timer.start(rest, nx.name, {
         ...shadeLines({
@@ -874,7 +878,9 @@ export default function Workout() {
   // One grey line on a folded exercise: "3 × 10-12 · last 22.5 kg" (UX-12).
   const upcoming = (x) => {
     const last = lastTop[x.name];
-    return last ? t('workout.upcomingLine', { line: repsLine(x, t), kg: last }) : repsLine(x, t);
+    if (!last) return repsLine(x, t);
+    // Years-old weights from another app say when they are from.
+    return last.oldOn ? t('workout.upcomingOld', { line: repsLine(x, t), kg: last.kg, date: longDate(last.oldOn) }) : t('workout.upcomingLine', { line: repsLine(x, t), kg: last.kg });
   };
 
   const totalTarget = day.exercises.reduce((n, x) => n + x.sets, 0);

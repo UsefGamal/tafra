@@ -6,6 +6,7 @@ import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
 import { GymSettings } from '../components/GymPicker.jsx';
 import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock } from '../lib/homeLayout.js';
 import Icon from '../components/Icon.jsx';
+import ImportSheet from '../components/ImportSheet.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
 import { fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
@@ -24,7 +25,7 @@ import { HAPTIC_LEVELS, hapticLevel, REWARD_LEVELS } from '../lib/rewards.js';
 import { clock, REST_CHOICES, setTraining, SOUND_SETS, TARGET_CHOICES, trainingSettings, VOLUMES, WORKOUT_LAYOUTS } from '../lib/training.js';
 import { LEVELS } from '../lib/levels.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
-import { applyImport, bodyCsv, cardioCsv, CSV_MAX_BYTES, mealsCsv, previewImport, readWorkoutCsv, toCsv } from '../lib/csv.js';
+import { bodyCsv, cardioCsv, mealsCsv, toCsv } from '../lib/csv.js';
 import { checkLine } from '../lib/dataCheck.js';
 import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
@@ -95,8 +96,7 @@ export default function Settings() {
   const [news, setNews] = useState(false);
   const [screening, setScreening] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
-  const csvRef = useRef(null);
-  const [csv, setCsv] = useState(null); // { text, unit, parsed, preview }
+  const [importing, setImporting] = useState(false);
   const s = summarize(data);
   const health = healthSettings(data);
   const [hcStatus, setHcStatus] = useState(isNative() ? 'checking' : 'unavailable');
@@ -251,34 +251,6 @@ export default function Settings() {
     setMsg(`Imported ${n(c.workouts, 'workout')}, ${n(c.sets, 'set')}, ${n(c.weighIns, 'weigh-in')} and ${n(c.meals, 'meal')}. What was here before is kept in Snapshots.`);
   };
 
-  const readCsv = (text, unit) => {
-    const parsed = readWorkoutCsv(text, { unit });
-    setCsv({ text, unit, parsed, preview: previewImport(data, parsed) });
-  };
-
-  const pickCsv = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (file.size > CSV_MAX_BYTES) {
-      setMsg('That file is too big (over 10 MB), so nothing was changed.');
-      return;
-    }
-    try {
-      readCsv(await file.text(), 'kg');
-      setMsg('');
-    } catch (err) {
-      setMsg(err.message || 'Could not read that file.');
-    }
-  };
-
-  const confirmCsv = () => {
-    const p = csv.preview;
-    update((d) => applyImport(d, previewImport(d, csv.parsed)));
-    setCsv(null);
-    setMsg(`Added ${n(p.workouts.length, 'workout')} and ${n(p.sets, 'set')} from ${csv.parsed.source}.`);
-  };
-
   // The CSVs picked in the sheet: workouts (one row per set), body, meals.
   const [csvOut, setCsvOut] = useState(false);
   const exportCsv = onceAtATime(async (kinds) => {
@@ -395,11 +367,11 @@ export default function Settings() {
       <div className="section-label">{t('set.groupImport')}</div>
       <div className="list">
         <button type="button" className="list-row" onClick={() => setCsvOut(true)}><Icon name="download" /><div className="grow"><div>{t('set.exportCsv')}</div><div className="meta">{t('set.exportCsvNote')}</div><div className="meta">{t('send.plain')}</div></div><Icon name="chev" className="icon chev" /></button>
-        <button type="button" className="list-row" onClick={() => csvRef.current?.click()}><Icon name="upload" /><div className="grow"><div>{t('set.importStrong')}</div><div className="meta">{t('set.importStrongNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={() => setImporting(true)}><Icon name="upload" /><div className="grow"><div>{t('import.title')}</div><div className="meta">{t('import.apps')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json,.enc,application/octet-stream" hidden onChange={pick} />
-      <input ref={csvRef} type="file" accept="text/csv,.csv,text/plain" hidden onChange={pickCsv} />
       <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{t('set.privacyLine')}</p>
+      {importing ? <ImportSheet onClose={() => setImporting(false)} /> : null}
       {csvOut ? <CsvSheet onClose={() => setCsvOut(false)} onExport={exportCsv} /> : null}
 
       <AutoBackup onRestore={openText} onMsg={setMsg} />
@@ -426,31 +398,6 @@ export default function Settings() {
             <button type="button" className="btn" onClick={() => confirmImport(false)}>Import and replace</button>
           )}
           <button type="button" className="btn ghost" onClick={() => setPendingImport(null)}>Cancel</button>
-        </section>
-      ) : null}
-
-      {csv ? (
-        <section className="card stack">
-          <strong>Add these workouts from {csv.parsed.source}?</strong>
-          {csv.parsed.source === 'Strong' ? (
-            <div className="seg" role="group" aria-label={t('aria.csvUnit')}>
-              {['kg', 'lb'].map((u) => <button key={u} type="button" className={csv.unit === u ? 'on' : ''} onClick={() => readCsv(csv.text, u)}>Weights in {u}</button>)}
-            </div>
-          ) : null}
-          <div className="muted small">
-            {csv.preview.workouts.length
-              ? `${n(csv.preview.workouts.length, 'workout')} and ${n(csv.preview.sets, 'set')}, ${csv.preview.from} to ${csv.preview.to}.`
-              : 'Nothing new in this file.'}
-            {csv.preview.duplicates ? ` ${n(csv.preview.duplicates, 'workout')} already here, skipped.` : ''}
-            {csv.parsed.skipped ? ` ${n(csv.parsed.skipped, 'row')} left out (warm-ups, rest timers, empty sets).` : ''}
-            {' '}Nothing already on this phone changes.
-          </div>
-          {csv.preview.newExercises.length ? (
-            <div className="small preview-list"><div className="muted">New exercises ({csv.preview.newExercises.length}):</div>{csv.preview.newExercises.join(', ')}</div>
-          ) : null}
-          {csv.preview.workouts.length ? <div className="small muted">First: {csv.preview.workouts[0].label}, {csv.preview.workouts[0].sets[0].exercise} {csv.preview.workouts[0].sets[0].weightKg} kg × {csv.preview.workouts[0].sets[0].reps}</div> : null}
-          <button type="button" className="btn" onClick={confirmCsv} disabled={!csv.preview.workouts.length}>Add {n(csv.preview.workouts.length, 'workout')}</button>
-          <button type="button" className="btn ghost" onClick={() => setCsv(null)}>Cancel</button>
         </section>
       ) : null}
 
