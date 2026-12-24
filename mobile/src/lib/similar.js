@@ -24,6 +24,9 @@ export function clusterOf(equipment) {
     case 'machine':
       return 'Machine';
     case 'body only':
+    case 'pull-up bar': // your own body on something (fixtures.js); canDo asks for it
+    case 'dip bars':
+    case 'bench':
     case null:
     case undefined:
       return 'Bodyweight';
