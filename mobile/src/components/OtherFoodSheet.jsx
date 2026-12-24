@@ -9,6 +9,7 @@ import { feedback } from '../store/feedback.js';
 import { listen, voiceAvailable } from '../store/voice.js';
 import { parseFood } from '../lib/voiceParse.js';
 import Icon from './Icon.jsx';
+import LabelScan from './LabelScan.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
 
@@ -33,10 +34,13 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const [scanMsg, setScanMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [canScan, setCanScan] = useState(false);
+  // Food label scan: the label's numbers for what was eaten, null without a
+  // scan. Calories or protein it missed must be typed before saving.
+  const [scan, setScan] = useState(/** @type {any} */ (null));
   const [codeTouched, setCodeTouched] = useState(false);
   const fileRef = useRef(null);
   // T-09: typed and not saved, so a stray close asks first.
-  const dirty = name.trim() !== name0.trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
+  const dirty = name.trim() !== name0.trim() || kcal !== kcal0 || protein !== protein0 || barcode.trim() !== (entry?.barcode ?? '') || scan !== null || String(carbs) !== String(entry?.carbs ?? '') || String(fat) !== String(entry?.fat ?? '');
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => {
     let live = true;
@@ -67,6 +71,14 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
   const line = (f) => (hidden ? t('meals.proteinOnly', { protein: f.protein }) : t('meals.kcalProtein', { kcal: f.kcal, protein: f.protein }));
   const food = barcode.trim() && !code ? null : cleanFood({ name, kcal: kcalSaved, protein, carbs, fat, barcode, kcal_guess: hidden });
   const saved = myFoods(data);
+  const gap = Boolean(scan) && (scan.protein === null || (!hidden && scan.kcal === null));
+  const onScan = (got) => {
+    setScan(got);
+    if (!got) return;
+    if (got.kcal !== null) setKcal(Math.min(MAX_KCAL, got.kcal));
+    if (got.protein !== null) setProtein(Math.min(MAX_PROTEIN, got.protein));
+    for (const [k, set] of /** @type {const} */ ([['carbs', setCarbs], ['fat', setFat]])) set(got[k] === null ? '' : Math.min(MAX_CARBS_FAT, got[k]));
+  };
   const log = (f) => {
     update((d) => (adding ? addExtra(d, date, slot, f) : logCustomMeal(d, date, slot, f)));
     feedback('meal');
@@ -123,6 +135,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
           </div>
         </div>
       ) : null}
+      <LabelScan hideKcal={hidden} onChange={onScan} />
       {/* Voice logging (trendy pack): say the food and its numbers; the fields fill, Save still saves. */}
       {voiceAvailable() ? (
         <div className="row voice-row">
@@ -151,7 +164,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
       </div>
       {needName ? <div className="muted small">{t('barcode.needName')}</div> : null}
       {food ? null : <div className="muted small" role="alert">{t(hidden ? 'other.checkHidden' : 'other.check')}</div>}
-      <button type="button" className="btn" disabled={!food || needName} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
+      <button type="button" className="btn" disabled={!food || needName || gap} onClick={() => log(food)}><Icon name="check" /> {t(adding ? 'extra.save' : 'other.save')}</button>
       <div className="muted small">{t(hidden ? 'other.noteHidden' : 'other.note')}</div>
     </div>
   );

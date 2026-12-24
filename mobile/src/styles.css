@@ -811,6 +811,12 @@ details[open].macro-more > summary .chev, details[open].meal-more > summary .che
 /* "I ate something else" (UX-20). */
 .ate-else { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .btn.small.ate-else-btn { padding: 0 8px; margin-top: 4px; justify-content: flex-start; }
+/* Food label scan: what the pack says, two numbers a row. */
+.label-scan { padding: 12px; border-radius: var(--r-md); background: var(--surface2); }
+.label-scan input { background: var(--surface); }
+.label-scan .seg { background: var(--surface); }
+.label-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.label-warn { color: var(--orange); }
 .my-food { padding-block: 0; }
 .my-food-pick { min-height: 56px; border: 0; background: none; color: inherit; font: inherit; text-align: start; padding: 8px 0; }
 

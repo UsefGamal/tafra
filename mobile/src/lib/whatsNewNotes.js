@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.182',
+    items: [
+      { icon: 'camera', text: 'Scan a food label: a photo of the nutrition table fills in calories, protein, carbs and fat.' },
+      { icon: 'check', text: 'Find it in "I ate something else" and "Add food". It works offline, but can’t read labels that are only in Arabic.' },
+    ],
+  },
+  {
     version: '1.1.181',
     items: [
       { icon: 'dumbbell', text: 'Training with your body weight only? Stats > Strength now shows your most reps and longest holds, and which moves are going up.' },

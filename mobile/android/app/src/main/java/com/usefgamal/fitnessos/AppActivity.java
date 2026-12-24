@@ -11,6 +11,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 
 import com.getcapacitor.BridgeActivity;
+import com.usefgamal.fitnessos.label.LabelReaderPlugin;
 import com.usefgamal.fitnessos.speech.SpeechPlugin;
 import com.usefgamal.fitnessos.appicon.AppIconPlugin;
 import com.usefgamal.fitnessos.appinfo.AppInfoPlugin;
@@ -36,6 +37,7 @@ public class AppActivity extends BridgeActivity {
         registerPlugin(BackupFolderPlugin.class);
         registerPlugin(AppIconPlugin.class);
         registerPlugin(SpeechPlugin.class);
+        registerPlugin(LabelReaderPlugin.class);
         super.onCreate(savedInstanceState);
         // Capacitor 9 no longer draws behind the bars by itself on Android
         // 14 and older; Android 15+ always does. The page pads with the

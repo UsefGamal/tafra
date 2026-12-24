@@ -12,7 +12,7 @@ The app's targets and meal plan follow one set of rules. Changing them, even tow
 - **No pork, no alcohol** anywhere in the meal library (`tests/test_meal_library.py` bans the words). Fish and seafood are fine.
 - **One meal library.** Every meal lives in `content/meal_library.py`, tagged by the meals of the day it suits (breakfast, lunch, dinner, snack, suhoor, iftar), main protein and tags. The 14-day plan (`PLAN_DAYS` in `content/meal_plan.py`) puts a default library meal in each slot, and people swap any slot for another meal that suits it (`mobile/src/lib/mealLibrary.js`). Day 14 is a refeed day.
 - **Numbers come from ingredients**, never typed in: each meal lists portions of `content/ingredients.py` rows (USDA FoodData Central, public domain, FDC id per row). Steps are written in our own words; no third-party recipe text or photos.
-- **A plan, not a food log.** Meals are ticked, swapped or scaled. People can add their own foods (`myFoods.js`), but there's no food search, barcode scanning or food database (PRODUCT.md "Won't now").
+- **A plan, not a food log.** Meals are ticked, swapped or scaled. People can add their own foods (`myFoods.js`), type the numbers or read them off a photo of the food label (`foodLabel.js`, on the phone), and find a saved food again by barcode, but there's no food search or food database (PRODUCT.md "Won't now").
 
 ## Targets: `mobile/src/lib/macros.js` is the only source
 

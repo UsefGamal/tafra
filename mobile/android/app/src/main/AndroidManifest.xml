@@ -200,6 +200,13 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- The label reader (ML Kit) would send usage counts to Google.
+             The app has no INTERNET permission, so it couldn't anyway; with
+             its sender removed the counts aren't written or queued either. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
     </application>
 
     <!-- Permissions -->

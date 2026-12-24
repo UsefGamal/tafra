@@ -12,6 +12,7 @@ export const Health = registerPlugin('Health');
 export const AppInfo = registerPlugin('AppInfo');
 export const AppIcon = registerPlugin('AppIcon');
 export const Speech = registerPlugin('Speech');
+export const LabelReader = registerPlugin('LabelReader');
 
 /** ICON-1: hands the palette to the widgets, the rest timer notification
  * and the launcher icon (which the app swaps when the person leaves it).

@@ -6,6 +6,7 @@ def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 def androidxCoreVersion = rootProject.ext.androidxCoreVersion
 def healthConnectVersion = rootProject.ext.healthConnectVersion
 def coroutinesVersion = rootProject.ext.coroutinesVersion
+def mlkitTextVersion = rootProject.ext.mlkitTextVersion
 def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
@@ -23,6 +24,10 @@ android {
         // is a single fallback version to keep (UPD-1).
         versionName System.getenv("APK_VERSION_NAME") ?: new groovy.json.JsonSlurper().parse(file("../../package.json")).version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // The label reader's native code is about 4 MB per processor type.
+        // Phones are ARM; x86_64 stays for the emulator in the release
+        // update test. 32-bit x86 is left out.
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -71,6 +76,7 @@ dependencies {
     implementation "androidx.core:core:$androidxCoreVersion"
     implementation "androidx.health.connect:connect-client:$healthConnectVersion"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutinesVersion"
+    implementation "com.google.mlkit:text-recognition:$mlkitTextVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
