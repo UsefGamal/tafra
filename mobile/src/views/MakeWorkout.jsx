@@ -151,6 +151,9 @@ export default function MakeWorkout() {
     best: { label: t('make.do.best'), go: () => choose({ focus: 'best', muscles: [] }) },
   };
   const empty = result.day ? null : emptyState(result, { best: draft.focus === 'best' });
+  // Only offer another workout that comes out.
+  const comesOut = (focus) => Boolean(makeWorkout(ctx, { focus, minutes: draft.minutes, kit: kit.kinds, seed }).day);
+  const offers = [...new Set((empty?.actions || []).map((a) => (a === 'full' && !comesOut('full') ? 'best' : a)))].filter((a) => a !== 'best' || comesOut('best'));
 
   return (
     <div className="page">
@@ -167,7 +170,7 @@ export default function MakeWorkout() {
       {empty ? (
         <section className="card stack make-none">
           <strong ref={head} tabIndex={-1}>{t(empty.key, { name: askedName })}</strong>
-          {empty.actions.map((a, i) => <button key={a} type="button" className={`btn${i ? ' secondary' : ''}`} onClick={act[a].go}>{act[a].label}</button>)}
+          {offers.map((a, i) => <button key={a} type="button" className={`btn${i ? ' secondary' : ''}`} onClick={act[a].go}>{act[a].label}</button>)}
         </section>
       ) : (
         <>
