@@ -1,23 +1,27 @@
 import { useEffect, useState } from 'react';
 
-// The dataset has a start and an end photo per exercise. Alternating them
-// shows the movement, like a slow animation; tap to pause.
-export default function ExercisePhotos({ entry, compact = false }) {
+import { t } from '../lib/i18n.js';
+import { stillPictures } from '../store/motionFx.js';
+import Icon from './Icon.jsx';
+
+/** Photos of an exercise, big. Two (start and end) swap every 1.1 s to show
+ * the movement; tap to pause. With Reduce motion or a low battery the first
+ * one waits for a tap. */
+export default function ExercisePhotos({ srcs, name, compact = false }) {
   const [frame, setFrame] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const n = entry?.photos.length || 0;
+  const [paused, setPaused] = useState(stillPictures);
+  const n = srcs.length;
   useEffect(() => {
     if (n < 2 || paused) return undefined;
     const id = setInterval(() => setFrame((f) => (f + 1) % n), 1100);
     return () => clearInterval(id);
   }, [n, paused]);
-  if (!n) return null;
+  const cls = `photos${compact ? ' compact' : ''}`;
+  if (n < 2) return n ? <div className={cls}><img src={srcs[0]} alt={name} decoding="async" className="on" /></div> : null;
   return (
-    <button type="button" className={`photos${compact ? ' compact' : ''}`} onClick={() => setPaused(!paused)} aria-label={paused ? 'Play' : 'Pause'}>
-      {entry.photos.map((src, i) => (
-        <img key={src} src={`exercise-db/${src}`} alt={i === frame ? `${entry.name}, ${i === 0 ? 'start' : 'end'} position` : ''} decoding="async" className={i === frame % n ? 'on' : ''} />
-      ))}
-      {paused ? <span className="photos-badge">Paused</span> : null}
+    <button type="button" className={cls} onClick={() => setPaused(!paused)} aria-label={t(paused ? 'pic.play' : 'pic.pause', { name })}>
+      {srcs.map((src, i) => <img key={src} src={src} alt="" decoding="async" className={i === frame % n ? 'on' : ''} />)}
+      {paused ? <span className="play-mark" aria-hidden="true"><Icon name="play" /></span> : null}
     </button>
   );
 }

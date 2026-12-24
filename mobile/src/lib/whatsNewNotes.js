@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.196',
+    items: [
+      { icon: 'play', text: 'Moves with a moving clip now play it everywhere: on the exercise page, in All exercises and in your workout.' },
+      { icon: 'timer', text: 'One clip plays at a time, and it stops when you lock the phone.' },
+      { icon: 'check', text: 'With Reduce motion or a low battery, exercise pictures stay still until you tap them.' },
+    ],
+  },
+  {
     version: '1.1.195',
     items: [
       { icon: 'check', text: 'On and off settings now look like switches. The round tick is only for picking from a list.' },

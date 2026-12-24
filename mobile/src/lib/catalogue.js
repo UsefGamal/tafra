@@ -51,10 +51,19 @@ export function filterCatalogue(entries, { q = '', group = null, group16 = null,
   });
 }
 
+const looseMaps = new WeakMap(); // photo table -> the same with loose names
+function mappedId(table, name) {
+  if (!table) return null;
+  if (table[name]) return table[name];
+  if (!looseMaps.has(table)) looseMaps.set(table, new Map(Object.entries(table).map(([k, v]) => [norm(k), v])));
+  return looseMaps.get(table).get(norm(name));
+}
+
 /** The catalogue entry whose photos show one of our exercises: the curated
- * mapping in content/exercise_photos.py first, then an exact name match. */
+ * mapping in content/exercise_photos.py first, then the same name. Case and
+ * punctuation don't matter ("back squat" is Back Squat). */
 export function entryFor(name, training, byId) {
-  const id = training.exercise_photos?.[name];
+  const id = mappedId(training.exercise_photos, name);
   if (id && byId.has(id)) return byId.get(id);
   const n = norm(name);
   for (const e of byId.values()) if (norm(e.name) === n) return e;

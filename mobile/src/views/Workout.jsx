@@ -1,8 +1,8 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
-import ExercisePhotos from '../components/ExercisePhotos.jsx';
-import OwnMedia, { OwnThumb } from '../components/OwnMedia.jsx';
+import ExercisePicture from '../components/ExercisePicture.jsx';
+import { OwnThumb } from '../components/OwnMedia.jsx';
 import { mediaOf } from '../lib/exerciseMedia.js';
 import { useMediaFiles } from '../store/exerciseMedia.js';
 import Sheet from '../components/Sheet.jsx';
@@ -29,7 +29,7 @@ import { effectiveDay } from '../lib/planEdit.js';
 import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js';
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { hiddenMade, safeSession } from '../lib/madeWorkout.js';
-import { pictureFor } from '../lib/movePicture.js';
+import { exercisePicture } from '../lib/movePicture.js';
 import { activePlan, planRule } from '../lib/plan.js';
 import { backupFor } from '../lib/backup.js';
 import { BARS, isBarbell, maybeDumbbells, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
@@ -192,12 +192,11 @@ const Thumb = memo(function Thumb({ entry, target, onClick, label, media = null,
     return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{pic}</button> : <span className="ex-thumb" aria-hidden="true">{pic}</span>;
   }
   // A move with no catalogue photo may have its own (content/move_photos.py).
-  const own = entry?.photos?.length || !name ? null : pictureFor(name, content.training, null);
-  if (own) return <span className="ex-thumb" aria-hidden="true"><img src={own.thumb || own.srcs[0]} alt="" decoding="async" /></span>;
-  const src = entry?.photos?.[0];
+  const own = entry?.photos?.length || !name ? null : exercisePicture({ name, training: content.training });
+  const src = own ? own.thumb : entry?.photos?.[0] ? photoSrc(entry.photos[0]) : null;
   if (!src && target?.main?.length) return <span className="ex-thumb map-sm" aria-hidden="true"><MapImage target={target} size={50} /></span>;
   if (!src) return <span className="ex-thumb empty" aria-hidden="true"><Icon name="barbell" /></span>;
-  const img = <img src={`exercise-db/${src}`} alt="" decoding="async" />;
+  const img = <img src={src} alt="" decoding="async" />;
   return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{img}</button> : <span className="ex-thumb" aria-hidden="true">{img}</span>;
 });
 
@@ -1001,6 +1000,7 @@ export default function Workout() {
         const meta = [sets.length ? repsLine(x, t) : null, isPyramid(x) ? t('pyramid.restEach') : restText, repsLeft(x.rir) || null].filter(Boolean).join(' · ');
         const xEntry = entryOf(x.name);
         const xMedia = mediaOf(data, x.name, files);
+        const picture = i === current ? exercisePicture({ name: x.name, entry: xEntry, media: xMedia, training: content.training }) : null;
         // "1/4 logged · 10 kg" once a set is in, else the plan and last time (B2).
         const lastSet = sets[sets.length - 1];
         const status = sets.length
@@ -1044,7 +1044,7 @@ export default function Workout() {
         return (
           <div key={`${x.name}-${i}`} className="ex-card current">
             <div className="ex-line" style={{ alignItems: 'flex-start' }}>
-              <Thumb entry={xEntry} target={targets[i]} media={xMedia} name={x.name} onClick={xMedia || xEntry?.photos?.length ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
+              <Thumb entry={xEntry} target={targets[i]} media={xMedia} name={x.name} onClick={picture ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="ex-name big">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
                 {x.low_impact ? <span className="chip small">{t('safety.lowImpactSwap')}</span> : null}
@@ -1055,7 +1055,7 @@ export default function Workout() {
               </div>
             </div>
             <div className="stack" style={{ marginTop: 12 }}>
-              {showPhoto && xMedia ? <OwnMedia media={xMedia} name={x.name} compact fallback={xEntry ? <ExercisePhotos entry={xEntry} compact /> : null} /> : showPhoto && xEntry ? <ExercisePhotos entry={xEntry} compact /> : null}
+              {showPhoto ? <ExercisePicture picture={picture} name={x.name} compact /> : null}
               {howTo.length ? (
                 <details className="how-to" open>
                   <summary><Icon name="bulb" className="icon" /><span className="grow">{t('starter.howTo')}</span><Icon name="chev" className="icon chev" /></summary>

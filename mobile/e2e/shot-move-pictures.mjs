@@ -1,11 +1,12 @@
 // Screenshots for move photos (Dec 2026; not part of CI): Follow along's list
 // and playing screen for a warm-up, boxing, yoga and a home session, the
 // Plan's warm-up list, and the photo credits in Settings > About.
-//   node e2e/shot-move-pictures.mjs <out dir> [port]   (with vite preview running,
+//   node e2e/shot-move-pictures.mjs <out dir> [port]   (MOTION=1 plays the clips; with vite preview running,
 //   dist/exercise-db and dist/move-photos in place: npm run photos, then build)
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import en from '../src/i18n/en.js';
+import { startSession } from './harness.mjs';
 import { harnessPerson } from './harnessPerson.mjs';
 import { startRoutine } from '../src/lib/routines.js';
 
@@ -17,13 +18,18 @@ const ulppl = (d) => startRoutine(d, CONTENT, 'ul-ppl', '2026-11-01');
 const play = async (p) => { await p.getByRole('button', { name: /^Start / }).click(); await p.waitForTimeout(500); };
 const nextTo = (src) => async (p) => {
   await play(p);
-  for (let i = 0; i < 12 && !(await p.locator(`.timer-full .move-pic img[src*="${src}"]`).count()); i++) { await p.getByRole('button', { name: en['aria.next'] }).click(); await p.waitForTimeout(250); }
+  for (let i = 0; i < 12 && !(await p.locator(`.timer-full .move-pic :is(img, video)[src*="${src}"]`).count()); i++) { await p.getByRole('button', { name: en['aria.next'] }).click(); await p.waitForTimeout(250); }
 };
+const withJacks = (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'Jumping jacks', muscle_group: 'Legs', equipment: null }] });
 const SHOTS = [
   ['1-follow-list', '/follow?src=warmup:upper', ulppl, null],
   ['2-follow-warmup', '/follow?src=warmup:upper', ulppl, play],
   ['3-follow-boxing', '/follow?src=guided:boxing.1', (d) => d, nextTo('move-clips/straight')],
   ['4-follow-yoga', '/follow?src=guided:yoga.1', (d) => d, nextTo('move-clips/warrior-1')],
+  ['7-exercise-clip', '/library/9402', withJacks, null],
+  ['8-exercise-photos', '/library/28', (d) => d, null],
+  ['9-catalogue-clip', '/catalogue/Childs_Pose', (d) => d, null],
+  ['10-workout-photos', '/workout', (d) => d, async (p) => { await startSession(p); await p.getByRole('button', { name: en['workout.showPhoto'] }).first().click(); }],
   ['4b-yoga-list', '/follow?src=guided:yoga.1', (d) => d, null],
   ['5-plan-warmup', '/plan', ulppl, async (p) => { await p.locator('details.warm-more summary').first().click(); await p.waitForTimeout(400); await p.locator('details.warm-more').first().scrollIntoViewIfNeeded(); }],
   ['6-about-credit', '/settings/about', (d) => d, async (p) => { await p.getByText(en['about.pictures']).scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 200)); }],
@@ -31,8 +37,8 @@ const SHOTS = [
 
 for (const width of [360, 412]) {
   for (const theme of ['dark', 'light']) {
-    for (const [name, route, data, act] of SHOTS.filter(([n]) => !process.env.ONLY || n.startsWith(process.env.ONLY))) {
-      const ctx = await browser.newContext({ viewport: { width, height: Number(process.env.HEIGHT || 800) }, deviceScaleFactor: 3, hasTouch: true, reducedMotion: 'reduce', colorScheme: theme });
+    for (const [name, route, data, act] of SHOTS.filter(([n]) => !process.env.ONLY || process.env.ONLY.split(',').some((o) => n.startsWith(o)))) {
+      const ctx = await browser.newContext({ viewport: { width, height: Number(process.env.HEIGHT || 800) }, deviceScaleFactor: 3, hasTouch: true, reducedMotion: process.env.MOTION ? 'no-preference' : 'reduce', colorScheme: theme });
       await ctx.clock.setFixedTime(new Date('2026-11-02T07:00:00Z'));
       const d = data(harnessPerson());
       d.settings = { ...d.settings, theme };

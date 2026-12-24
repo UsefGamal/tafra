@@ -341,6 +341,19 @@ export const startSession = async (p) => {
 // Your own photo or video (lib/exerciseMedia.js): a small PNG, a 2 s clip.
 export const OWN_PHOTO = { name: 'mine.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
 export const OWN_VIDEO = { name: 'mine.webm', mimeType: 'video/webm', buffer: readFileSync(new URL('./fixtures/own-video.webm', import.meta.url)) };
+// A move with a bundled clip (content/move_clips.py). CI has no downloaded
+// clips or photos, so every clip is the 2 s fixture and a one-move catalogue
+// stands in. The harness runs with Reduce motion on; `still` keeps it so.
+const clipMove = (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'Jumping jacks', muscle_group: 'Legs', equipment: null }] });
+const picLabel = (key, name) => en[key].replace('{name}', name);
+const withClip = ({ still = false, broken = false } = {}) => async (p) => {
+  await p.route('**/move-clips/*.webm', (r) => (broken ? r.fulfill({ status: 404 }) : r.fulfill({ contentType: OWN_VIDEO.mimeType, body: OWN_VIDEO.buffer })));
+  await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: [{ ...climber('Jumping_Jacks', 'Jumping Jacks', 'body only', 'push', ['calves']), photos: ['a/0.webp', 'a/1.webp'], instructions: ['Jump.'] }] } }));
+  if (!still) await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.reload();
+  await p.waitForTimeout(700);
+};
+const clipPlays = (p) => p.waitForFunction(() => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime > 0; });
 export const ownMove = (d) => ({ ...d, exercises: [...d.exercises, { id: 9401, name: 'Cable Y raise', muscle_group: 'Shoulders', equipment: null, custom: true }] });
 const ownMissing = (d) => ({ ...ownMove(d), exercises: ownMove(d).exercises.map((e) => (e.id === 9401 ? { ...e, media: { kind: 'photo', file: 'exercise-media/9401-1.jpg', thumb: 'exercise-media/9401-1-t.jpg', w: 4, h: 3, bytes: 1 } } : e)) });
 // The first lift of the session Start offers, as one you added yourself.
@@ -513,8 +526,8 @@ export const STATES = [
   { name: 'session: jump rope, no jumping on', route: '/session/rope', data: (d) => ({ ...d, safety: { ...(d.safety || {}), low_impact: true } }), check: (p) => p.getByText(en['guided.low']).waitFor() },
   { name: 'session: another sport, match result', route: '/session/sport', check: (p) => p.getByRole('button', { name: 'Win' }).waitFor() },
   { name: 'follow: shadow boxing', route: '/follow?src=guided:boxing.0' },
-  { name: 'follow: wake-up, playing (photo)', route: '/follow?src=guided:wake.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); }, check: (p) => p.locator('.timer-full .move-pic img').first().waitFor() },
-  { name: 'follow: yoga, playing (pose photo)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); for (let i = 0; i < 8 && !(await p.locator('.timer-full .move-pic img[src*="move-"]').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.timer-full .move-pic img[src*="move-"]').first().waitFor() },
+  { name: 'follow: wake-up, playing (photo)', route: '/follow?src=guided:wake.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); }, check: (p) => p.locator('.timer-full .move-pic :is(img, video)').first().waitFor() },
+  { name: 'follow: yoga, playing (pose photo)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); for (let i = 0; i < 8 && !(await p.locator('.timer-full .move-pic :is(img, video)[src*="move-"]').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.timer-full .move-pic :is(img, video)[src*="move-"]').first().waitFor() },
   { name: 'follow: core, playing (photo)', route: '/follow?src=guided:core.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); } },
   { name: 'home: session deck, second card brought up', route: '/', act: async (p) => { const d = p.locator('.session-deck'); await d.scrollIntoViewIfNeeded(); await d.locator('.deck-pos-1').dispatchEvent('click'); await d.locator('.deck-pos-0').waitFor(); } },
   { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
@@ -680,6 +693,13 @@ export const STATES = [
   // Your own photo or video on an exercise you added (Dec 2026).
   { name: 'exercise: own photo', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },
   { name: 'exercise: own video', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_VIDEO), check: (p) => p.locator('.own-media video').waitFor() },
+  // Clips of a move (lib/movePicture.js).
+  { name: 'exercise: clip', route: '/library/9402', data: clipMove, act: withClip(), check: clipPlays },
+  { name: 'light: exercise clip', route: '/library/9402', data: (d) => lightTheme(clipMove(d)), act: withClip(), check: clipPlays },
+  { name: 'exercise: clip waits for a tap', route: '/library/9402', data: clipMove, act: withClip({ still: true }), check: async (p) => { await btnNamed(p, picLabel('pic.play', 'Jumping jacks')).click(); await clipPlays(p); } },
+  { name: 'exercise: clip file missing', route: '/library/9402', data: clipMove, act: withClip({ broken: true }), check: async (p) => { await btnNamed(p, picLabel('pic.pause', 'Jumping jacks')).waitFor(); if (await p.locator('video').count()) throw new Error('the broken clip still shows'); } },
+  { name: 'catalogue: clip', route: '/catalogue/Jumping_Jacks', act: withClip(), check: clipPlays },
+  { name: 'follow: clip', route: '/follow?src=guided:boxing.1', act: async (p) => { await withClip()(p); await p.getByRole('button', { name: /^Start / }).click(); for (let i = 0; i < 12 && !(await p.locator('.move-pic.big video').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(250); } }, check: clipPlays },
   { name: 'light: own video', route: '/library/9401', data: (d) => lightTheme(ownMove(d)), act: (p) => addOwn(p, OWN_VIDEO), check: (p) => p.locator('.own-media video').waitFor() },
   { name: 'exercise: own picture not on this phone', route: '/library/9401', data: ownMissing, check: (p) => p.getByText(en['own.missing']).waitFor() },
   { name: 'exercise: own file not a photo', route: '/library/9401', data: ownMove, act: (p) => pickOwn(p, { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }), check: (p) => p.getByText(en['own.err.type']).waitFor() },
