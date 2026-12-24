@@ -19,7 +19,7 @@ export function withTripleSets(day, data, today, activeId) {
     if (ruleFor(ex, plan) !== 'triple' || isPyramid(ex)) return ex;
     const row = D.exerciseByName(data, ex.name);
     if (!row) return ex;
-    const history = D.progressionHistory(data, row.id, today, activeId);
+    const history = D.progressionHistory(data, row.id, today, activeId, true);
     const sessions = withoutRecovery(history, data.workouts).map((h) => h.sets.filter(D.isWorkSet)).filter((st) => st.length);
     const sets = tripleSets(exForSet(ex, 0).reps, ex.sets, sessions);
     if (sets === ex.sets) return ex;
