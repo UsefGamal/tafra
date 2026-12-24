@@ -74,9 +74,9 @@ public class ShadeLogTest {
     }
 
     private void startSetAWhileAgo() {
-        // Robolectric's clock starts at 0.1 s: let it run past the shortest set.
         tap(RestTimerService.ACTION_START_SET);
-        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(20));
+        RestTimerService.setStartedAt -= 20_000L;
+        RestTimerService.save(c);
     }
 
     private List<String> logged() {
@@ -163,6 +163,7 @@ public class ShadeLogTest {
         List<String> first = logged();
         assertEquals("reading doesn't delete", first, logged());
         RestTimerService.endsAt = 0; // the next rest is over
+        RestTimerService.save(c);
         tap(RestTimerService.ACTION_LOG_SET);
         assertEquals(2, logged().size());
         RestTimerService.forgetPending(c, first);
