@@ -11,7 +11,7 @@ import { create } from 'zustand';
 import { t } from '../lib/i18n.js';
 import { chainAdjusted, shadeAdjust, shadePhoto, shadeLogsToAdd, syncFromShade, timerToRestore, timerToSave } from '../lib/restTimer.js';
 import { addSet } from '../lib/data.js';
-import { trainingSettings } from '../lib/training.js';
+import { endAfterSet, trainingSettings } from '../lib/training.js';
 import { recordError } from './errors.js';
 import { feedback } from './feedback.js';
 import { isNative, RestTimer } from './native.js';
@@ -130,7 +130,7 @@ async function takeShadeLogs() {
   const adds = shadeLogsToAdd(useData.getState().data, waiting.filter((l) => !taken.has(l)));
   for (const l of waiting) taken.add(l);
   if (adds.length) {
-    useData.getState().update((d) => adds.reduce((acc, a) => addSet(acc, a.workoutId, a), d));
+    useData.getState().update((d) => adds.reduce((acc, a) => endAfterSet(addSet(acc, a.workoutId, a), a.workoutId, a.doneAt), d));
     feedback('set');
   }
   if (waiting.length) saveNow().then((ok) => ok && RestTimer.forgetLogs({ logs: waiting })).catch(() => {});

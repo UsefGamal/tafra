@@ -54,10 +54,11 @@ const run = (disk, queue, killAt = 'never') => new Promise((ok, no) => {
 });
 
 /** What the next start reads: the newest of the two copies. */
-const setsOf = (disk) => {
+const workoutOf = (disk) => {
   const copies = [disk[KEY], JSON.parse(disk[FILE] || '{}')['fitness-os-data.json']].filter(Boolean).map((s) => JSON.parse(s));
-  return copies.sort((a, b) => (b.saved_at || 0) - (a.saved_at || 0))[0].workouts.at(-1).sets;
+  return copies.sort((a, b) => (b.saved_at || 0) - (a.saved_at || 0))[0].workouts.at(-1);
 };
+const setsOf = (disk) => workoutOf(disk).sets;
 
 if (isMainThread) {
   const { readFileSync } = await import('node:fs');
@@ -100,8 +101,10 @@ if (isMainThread) {
   });
 
   test('a set tapped before the workout was closed still counts', async () => {
-    const a = await run(disk({ finished_at: start + 10 * 60000 }), [log(1, start + 15 * 60000)]);
-    assert.equal(setsOf(a.disk).length, 1);
+    const a = await run(disk({ finished_at: start + 10 * 60000, duration_min: 10, auto_closed: true }), [log(1, start + 15 * 60000)]);
+    const w = workoutOf(a.disk);
+    assert.equal(w.sets.length, 1);
+    assert.deepEqual([w.finished_at, w.duration_min], [start + 15 * 60000, 15], 'and it ended no earlier than that set');
     assert.deepEqual(a.queue, []);
   });
 }
