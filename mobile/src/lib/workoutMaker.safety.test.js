@@ -4,12 +4,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { sessionMinutes } from './calendar.js';
-import { emptyData } from './data.js';
+import { addCustomExercise, emptyData, exerciseByName } from './data.js';
+import { addDays } from './dates.js';
 import { allowedFor, safetyRules } from './exerciseSafety.js';
 import { groupsOfTarget } from './muscleGroups.js';
 import { targetFor } from './muscles.js';
 import { activePlan } from './plan.js';
 import { INJURY_AREAS, safeDay, skipScreening } from './safety.js';
+import { startRoutine } from './routines.js';
 import { content } from './testContent.js';
 import { hasGear, makerContext, makeWorkout, swapsFor } from './workoutMaker.js';
 
@@ -45,15 +47,20 @@ function check(ctx, data, limits, kind, kit, focus, muscles, minutes, r, rules) 
   const say = (what) => () => `${what}: ${JSON.stringify({ limits, kind, kit, focus, muscles, minutes, got: r.picks?.map((p) => p.name), status: r.status })}`;
   const limited = kind !== 'none' || limits.includes('pregnancy');
   if (!r.day) {
-    must(['few_kit', 'few_limits'].includes(r.status), say('an empty workout with no reason'));
+    must(['few_kit', 'few_limits', 'few_minutes'].includes(r.status), say('an empty workout with no reason'));
+    must(r.status !== 'few_minutes' || minutes < 45, say('blamed the time'));
+    must(r.status !== 'few_kit' || kit, say('blamed equipment they have'));
     must(r.status !== 'few_limits' || limits.length > 0, say('blamed limits nobody has'));
-    must(focus !== 'full' || (kit && !kit.length), say('no full body day with equipment'));
+    must((focus !== 'full' && focus !== 'upper') || kit, say('no full body day in a gym'));
     return;
   }
   must(r.status === 'ok' || r.status === 'short', say('status'));
   must(r.picks.length >= (focus === 'full' ? 3 : 2), say('too few'));
   must(sessionMinutes(r.day) <= Math.min(minutes, limited ? 45 : 60), say('too long'));
   must(!safeDay(data, r.day, TODAY, T.safety_swaps.swaps).safety_changes, say('safeDay changed it'));
+  const has = (...patterns) => r.picks.some((p) => patterns.includes(p.pattern));
+  if (focus === 'full') must(has('squat', 'hinge', 'lunge', 'quad_iso', 'ham_iso', 'glute'), say('no legs'));
+  if (focus === 'full' || focus === 'upper') must(has('push_h', 'push_v', 'chest_iso') && has('pull_h', 'pull_v'), say('no push or no pull'));
   const families = new Set();
   const names = new Set();
   for (const x of r.day.exercises) {
@@ -103,4 +110,61 @@ test('256 limit mixes x people x equipment x muscles x times', () => {
     }
   }
   assert.equal(runs, 256 * KINDS.length * 4 * 9 * 4);
+});
+
+// The same people with a plan running and workouts behind them.
+function busy(data, routine, days) {
+  let d = routine ? startRoutine(data, content, routine, '2026-12-01') : data;
+  // Starting a routine keeps the check's answers.
+  d = { ...d, safety: data.safety };
+  days.forEach(([ago, moves, extra], i) => {
+    for (const n of moves) if (!exerciseByName(d, n)) d = addCustomExercise(d, { name: n, muscle_group: POOL.get(n).group });
+    const date = addDays(TODAY, -ago);
+    const sets = moves.flatMap((n) => [1, 2, 3].map(() => ({ exercise_id: exerciseByName(d, n).id, weight_kg: 30, reps: 8 })));
+    d = { ...d, workouts: [...d.workouts, { id: 1000 + i, log_date: date, workout_type: 'gym', finished_at: `${date}T08:00:00Z`, sets, ...extra }] };
+  });
+  return d;
+}
+const PASTS = [
+  [null, [[1, ['Goblet Squat', 'Romanian Deadlift']], [3, ['Machine Chest Press', 'Seated Cable Row']]]],
+  ['circuit-20', [[1, ['Push-up', 'One-Arm Dumbbell Row']]]],
+  ['full-body-3', [[2, ['Back Squat', 'Bench Press']], [4, ['Deadlift', 'Pull-up'], { imported: 'strong' }]]],
+  [null, [0, 2, 3, 4, 5].map((ago) => [ago, ['Machine Chest Press', 'Seated Cable Row', 'Goblet Squat']])],
+];
+
+test('a sample of the same mixes with a plan and a training history', () => {
+  let made = 0;
+  for (let i = 0; i < 6000; i += 1) {
+    // Steps that share no factor walk through the mixes evenly.
+    const limits = LIMITS.filter((_, b) => ((i * 37) % 256 >> b) & 1);
+    const kind = KINDS[i % KINDS.length];
+    const [routine, days] = PASTS[(i * 7 + (i >> 2)) % PASTS.length];
+    const data = busy(person(limits, kind), routine, days);
+    const ctx = makerContext({ data, training: activePlan(data, content, TODAY), today: TODAY });
+    const rules = safetyRules(data, TODAY, T.safety_swaps, 'intermediate');
+    const kit = KITS[(i >> 1) % KITS.length];
+    const minutes = TIMES[(i >> 3) % TIMES.length];
+    const locked = [T.maker.pool[(i * 11) % T.maker.pool.length].name];
+    for (const [focus, muscles] of [['best'], FOCUSES[i % FOCUSES.length]]) {
+      const r = makeWorkout(ctx, { focus, muscles, minutes, kit, seed: i, locked });
+      const limited = kind !== 'none' || limits.includes('pregnancy');
+      const say = (what) => () => `${what}: ${JSON.stringify({ i, limits, kind, routine, focus, muscles, minutes, kit, status: r.status, got: r.picks.map((p) => p.name) })}`;
+      if (!r.day) { must(!['ok', 'short'].includes(r.status) && (r.status !== 'few_limits' || limits.length), say('no reason')); continue; }
+      made += 1;
+      check(ctx, data, limits, kind, kit, r.focus, muscles, minutes, r, rules);
+      const cap = ctx.beginner ? 6 : 9;
+      const direct = {};
+      for (const x of r.day.exercises) for (const g of ctx.moves.find((m) => m.name === x.name).main) direct[g] = (direct[g] || 0) + x.sets;
+      for (const g of Object.keys(direct)) {
+        must(direct[g] <= cap && ctx.stats[g].sets + direct[g] <= (ctx.beginner ? 12 : 20), say(`too many sets for ${g}`));
+        must(!limited || !ctx.recovering.has(g), say(`${g} is still recovering`));
+      }
+      const old = r.picks[i % r.picks.length].name;
+      for (const s of swapsFor(ctx, r, old, { kit })) {
+        const next = makeWorkout(ctx, { focus, muscles, minutes, kit, seed: i, fixed: r.picks.map((p) => (p.name === old ? s.name : p.name)) });
+        must(next.picks.length === r.picks.length && next.minutes <= next.asked && allowedFor(rules, s.name), say(`swap ${old} for ${s.name}`));
+      }
+    }
+  }
+  assert.ok(made > 3000, `only ${made} workouts`);
 });

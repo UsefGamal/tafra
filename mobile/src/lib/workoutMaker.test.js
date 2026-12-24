@@ -6,6 +6,7 @@ import { sessionMinutes } from './calendar.js';
 import { addCustomExercise, emptyData, exerciseByName } from './data.js';
 import { addDays } from './dates.js';
 import { activePlan } from './plan.js';
+import { setPlanMode } from './rotation.js';
 import { startRoutine } from './routines.js';
 import { content } from './testContent.js';
 import { hash, hasGear, makerContext, makeWorkout, musclesThatFit, rankFocus, swapsFor } from './workoutMaker.js';
@@ -299,4 +300,80 @@ test('last weight and "new" come from history', () => {
   assert.equal(p.isNew, false);
   assert.deepEqual(p.why, { key: 'recent', date: addDays(TODAY, -9) });
   assert.ok(r.picks.some((x) => x.isNew));
+});
+
+test('a kept or swapped-in move still counts against the week and the recovery', () => {
+  const chest = (d) => [5, 4, 3].reduce((x, ago) => trained(x, addDays(TODAY, -ago), ['Machine Chest Press', 'Fly Machine'], 3), d);
+  // 18 chest sets this week: two more fit, no more than that.
+  const r = make(trained(chest(person()), addDays(TODAY, -6), ['Fly Machine'], 2), { focus: 'upper', locked: ['Machine Chest Press'] });
+  assert.ok(!names(r).includes('Machine Chest Press'));
+  // Easier training: nothing that is still recovering, kept or not.
+  const tired = trained(person({ gates: { beginner_only: true } }), addDays(TODAY, -1), ['Machine Chest Press']);
+  assert.ok(!names(make(tired, { focus: 'pick', muscles: ['Chest', 'Back'], locked: ['Machine Chest Press'] })).includes('Machine Chest Press'));
+  const ctx = ctxOf(tired);
+  const back = makeWorkout(ctx, { focus: 'full', minutes: 45 });
+  if (back.day) for (const p of back.picks) assert.ok(swapsFor(ctx, back, p.name).every((s) => s.group !== 'Chest'));
+});
+
+test('a kept move that leaves no place for legs, push or pull goes', () => {
+  const r = make(person(), { focus: 'full', minutes: 20, locked: ['Plank', 'Pallof Press', 'Dumbbell Curl'] });
+  assert.ok(r.day);
+  assert.ok(r.picks.some((p) => p.pattern.startsWith('push')) && r.picks.some((p) => p.pattern.startsWith('pull')));
+});
+
+test('under 18: a workout brought in from another app counts for the rest day', () => {
+  const teen = { ...person(), profile: { ...person().profile, date_of_birth: '2010-01-01' } };
+  const d = trained(teen, addDays(TODAY, -1), ['Push-up'], 3, { finished_at: null, imported: 'strong' });
+  assert.equal(make(d, {}).status, 'rest_today');
+});
+
+test('worked recently and enough this week at once: says recovering', () => {
+  const legs = [0, 1, 2, 3].reduce((d, ago) => trained(d, addDays(TODAY, -ago), ['Goblet Squat', 'Glute Bridge', 'Seated Leg Curl', 'Standing Calf Raise', 'Hip Abduction'], 5), person({ gates: { beginner_only: true } }));
+  assert.equal(make(legs, { focus: 'pick', muscles: ['Legs'] }).status, 'recovering');
+});
+
+test('an empty list of chosen moves makes a new workout', () => {
+  assert.deepEqual(make(person(), { fixed: [], seed: 3 }), make(person(), { seed: 3 }));
+});
+
+test('a circuit in the plan: counted moves keep counted reps and a real rest', () => {
+  for (const x of make(person({ routine: 'circuit-20' }), { focus: 'full', seed: 2 }).day.exercises) {
+    assert.ok(/\d\s*s\b/.test(x.reps) === ['Plank', 'Side Plank', 'Bear Plank'].includes(x.name), `${x.name} ${x.reps}`);
+    assert.ok(x.rest_sec >= 45, `${x.name} rests ${x.rest_sec}`);
+  }
+});
+
+test('a beginner with a squat and a hinge gets no lunge on top', () => {
+  for (let seed = 0; seed < 8; seed += 1) {
+    const got = make(person({ level: 'beginner' }), { focus: 'lower', minutes: 60, seed }).picks;
+    const slots = got.map((p) => p.slot);
+    assert.ok(slots.includes('squat') && slots.includes('hinge') && !got.some((p) => p.pattern === 'lunge'), slots.join());
+  }
+});
+
+test('"your ... had few sets" names a muscle the workout trains', () => {
+  for (let ago = 3; ago < 8; ago += 1) {
+    const r = make(trained(person(), addDays(TODAY, -ago), ['Machine Chest Press', 'Seated Cable Row']), { minutes: 20, seed: ago });
+    if (r.why?.key === 'low') assert.ok(r.picks.some((p) => ctxOf(person()).moves.find((m) => m.name === p.name).main.includes(r.why.group)));
+  }
+});
+
+test('no last weight where it would mislead', () => {
+  const kg = (d, name) => {
+    const ctx = ctxOf(d);
+    return makeWorkout(ctx, { focus: 'pick', muscles: ['Chest', 'Back'], minutes: 60, fixed: [name, 'Seated Cable Row'] }).picks.find((p) => p.name === name)?.lastKg;
+  };
+  const ago = (n) => addDays(TODAY, -n);
+  assert.equal(kg(trained(person(), ago(10), ['Machine Chest Press']), 'Machine Chest Press'), 40);
+  assert.equal(kg(trained(person(), ago(40), ['Machine Chest Press'], 3, { imported: 'strong' }), 'Machine Chest Press'), null);
+  assert.equal(kg(trained(person(), ago(10), ['DB Chest Press'], 3, { imported: 'strong' }), 'DB Chest Press'), null);
+  assert.equal(kg(trained(person({ gates: { needs_clearance: true } }), ago(10), ['Machine Chest Press']), 'Machine Chest Press'), null);
+});
+
+test('plan days in order: the session still to do counts as the next one', () => {
+  let d = person({ routine: 'upper-lower-4' });
+  d = setPlanMode(d, 'rotation');
+  const ctx = ctxOf(d);
+  assert.ok(ctx.training.rotation, 'rotation mode is on');
+  assert.equal(ctx.tomorrow.key, ctx.training.rotation.order[ctx.training.rotation.anchor]);
 });

@@ -90,12 +90,14 @@ export function applyScreening(data, answers, today, gender = data?.profile?.gen
   // Where an injury hurts: kept only with a "yes" to the injury question.
   const areas = answers?.injury === true ? injuryAreas(answers.injury_areas) : [];
   if (areas.length) next.injury_areas = areas; else delete next.injury_areas;
+  if (answers?.injury === true && !areas.length) next.injury_no_spot = true; else delete next.injury_no_spot;
   // No jumping: only a tick turns it on; answering again without it clears it.
   if (answers?.low_impact === true) next.low_impact = true; else delete next.low_impact;
   for (const h of hides) next[h] = true;
   if (!gates.needs_clearance) delete next.clearance_seen;
-  // The birth question belongs to the breastfeeding answer.
-  if (!gates.nursing_extra) { delete next.recent_birth; delete next.recent_birth_until; }
+  // The birth question belongs to the breastfeeding answer, and a pregnancy
+  // since then makes an old answer wrong.
+  if (!gates.nursing_extra || gates.pregnancy_safe || old.gates?.pregnancy_safe) { delete next.recent_birth; delete next.recent_birth_until; }
   return { ...data, safety: next };
 }
 
@@ -286,7 +288,7 @@ export function recheckDue(data, today, away = null) {
 export function setInjuryAreas(data, areas) {
   const next = { ...(data.safety || {}) };
   const list = injuryAreas(areas);
-  if (list.length) next.injury_areas = list; else delete next.injury_areas;
+  if (list.length) { next.injury_areas = list; delete next.injury_no_spot; } else delete next.injury_areas;
   return { ...data, safety: next };
 }
 
@@ -352,12 +354,13 @@ export function answerRecentBirth(data, yes, today) {
   return { ...data, safety: { ...rest, ...(yes ? { recent_birth_until: addDays(today, AFTER_BIRTH_DAYS) } : { recent_birth: false }) } };
 }
 
-/** "Yes" to the injury question with no spot picked: only that answer
- * switches on beginner_only by itself (the heart answer brings
- * needs_clearance along, pregnancy pregnancy_safe). Nothing can be swapped
- * until the spot is known. */
+/** "Yes" to the injury question with no spot picked. Nothing can be swapped
+ * until the spot is known. The check keeps that as injury_no_spot; from
+ * before it did, only that answer switched on beginner_only by itself (the
+ * heart answer brings needs_clearance along, pregnancy pregnancy_safe). */
 export function injuryWithoutSpot(data) {
   const s = data?.safety;
+  if (s?.injury_no_spot === true) return !injuryAreas(s.injury_areas).length;
   const g = s?.gates || {};
   return g.beginner_only === true && !s.skipped && !g.needs_clearance && !g.pregnancy_safe && !injuryAreas(s.injury_areas).length;
 }

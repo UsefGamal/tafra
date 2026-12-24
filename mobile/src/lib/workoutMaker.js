@@ -12,7 +12,7 @@
 // the plan (exerciseSafety.js), and the finished day through safeDay().
 // Pure; workoutMaker.test.js and workoutMaker.safety.test.js.
 import { sessionMinutes } from './calendar.js';
-import { exerciseByName, isWorkSet, lastTopKg } from './data.js';
+import { exerciseByName, isOldImport, isWorkSet, lastTopKg } from './data.js';
 import { addDays, daysBetween } from './dates.js';
 import { blockedBy, safetyRules } from './exerciseSafety.js';
 import { isHoldName } from './holds.js';
@@ -59,6 +59,12 @@ const FALLBACK = {
   side_delt: ['rear_delt'],
   rear_delt: ['side_delt'],
 };
+// What a full or upper body day can't go without. Arms, core, calves and the
+// side of the hip don't count.
+const LEG = ['squat', 'hinge', 'lunge', 'quad_iso', 'ham_iso', 'glute'];
+const PUSH = ['push_h', 'push_v', 'chest_iso'];
+const PULL = ['pull_h', 'pull_v'];
+const PARTS = { full: [LEG, PUSH, PULL], upper: [PUSH, PULL] };
 // The main groups (muscleGroups.js) each picked muscle and focus means.
 const GROUPS_OF = {
   Chest: ['chest'], Back: ['back'], Legs: ['quads', 'hamstrings', 'glutes', 'calves', 'abductors'],
@@ -127,7 +133,9 @@ export function makerContext({ data, training, today, entryOf = () => null, extr
   );
   const recovering = new Set(GROUPS16.map((g) => g.key).filter((k) => recoveryOf(stats[k].last, today, extraDays, stats[k].lastSets) === 'recovering'));
 
-  const tomorrowKey = sessionKeyOn(addDays(today, 1), training, data.session_moves || []);
+  // Plan days in order, today's not done: it is still next after this workout.
+  const waiting = training.rotation && !training.rotation.done[today];
+  const tomorrowKey = sessionKeyOn(waiting ? today : addDays(today, 1), training, data.session_moves || []);
   const tomorrow = tomorrowKey === 'rest' ? null : effectiveDay(tomorrowKey, training, data);
   const tomorrowNames = new Set((tomorrow?.exercises || []).map((x) => x.name));
   const tomorrowGroups = new Set([...tomorrowNames].flatMap((n) => groupsOfTarget(targetFor(n, training, entryOf(n))).main));
@@ -155,7 +163,7 @@ export function makerContext({ data, training, today, entryOf = () => null, extr
     clearance: showClearance(data, today) || birth !== 'no',
     breathe: gateOn(data, 'pregnancy_safe', today) || gateOn(data, 'needs_clearance', today),
     // Under 18: never two gym days in a row.
-    restToday: isMinorNow(data, today) && (data.workouts || []).some((w) => (w.workout_type || 'gym') === 'gym' && w.finished_at
+    restToday: isMinorNow(data, today) && (data.workouts || []).some((w) => (w.workout_type || 'gym') === 'gym' && (w.finished_at || w.imported)
       && w.log_date <= today && daysBetween(w.log_date, today) <= 1),
   };
 }
@@ -190,7 +198,7 @@ function interleave(lists) {
   return out;
 }
 
-function scoreOf(ctx, m, { seed, avoid }) {
+function scoreOf(ctx, m, { seed, avoid, quick = false }) {
   const last = ctx.lastDone.get(m.name);
   let s = 0;
   if (ctx.inPlan.has(m.name)) s += 40;
@@ -201,21 +209,27 @@ function scoreOf(ctx, m, { seed, avoid }) {
   if (ctx.tomorrowNames.has(m.name)) s -= 30;
   // "Try another": anything else that fits comes before the last draft.
   if (avoid.has(m.name)) s -= 200;
+  if (quick) s -= ctx.beginner ? m.rest : m.rest_mid;
   return s + (hash(`${seed}|${m.name}`) % 13);
 }
+
+/** Seconds for a hold, a count for everything else. */
+const fitsMove = (name, reps) => /\d\s*s(ec)?\b/.test(reps) === isHoldName(name);
 
 /** Reps, rest and effort for a move, as the plan's rows have them. */
 function rowOf(ctx, m, sets, warm, minutes) {
   const own = ctx.inPlan.get(m.name);
   // A move from the plan keeps the plan's reps, so its progression doesn't
-  // jump between two ranges.
-  const planReps = own && /^\d/.test(String(own.reps || '')) ? String(own.reps) : null;
+  // jump between two ranges. Not a circuit's seconds for a move that is
+  // counted, though.
+  const planReps = own && /^\d/.test(String(own.reps || '')) && fitsMove(m.name, String(own.reps)) ? String(own.reps) : null;
   let reps = planReps || (ctx.beginner ? m.reps : m.reps_mid);
   if (ctx.limited && isHoldName(m.name)) reps = reps.replace(/^\d+(-\d+)?\s*s/, ctx.maker.limited_hold);
   const base = ctx.beginner ? m.rest : m.rest_mid;
   const planRest = planReps ? Number(own.rest_sec) || 0 : 0;
   // At 20 minutes, rests over 90 s would cost a whole move.
-  const restSec = m.heavy ? Math.max(base, planRest) : Math.min(planRest || base, minutes <= 20 ? 90 : Infinity);
+  const longest = m.heavy || minutes > 20 ? Infinity : 90;
+  const restSec = Math.min(Math.max(base, planRest), longest);
   return {
     name: m.name, sets, reps, rest: restSec % 60 === 0 ? `${restSec / 60}m` : `${restSec}s`, rest_sec: restSec,
     rir: ctx.limited ? '3' : ctx.beginner || m.heavy ? '2-3' : '1-3', type: 'normal', group: m.group,
@@ -239,17 +253,20 @@ function rowsOf(ctx, picks, minutes) {
   return picks.map((p) => rowOf(ctx, p.m, p.sets, warm.has(p), minutes));
 }
 
+/** Enough moves, of the kinds this day can't go without? */
+const enoughOf = (o, picks) => picks.length >= o.least && o.parts.every((part) => picks.some((p) => part.includes(p.m.pattern)));
+
 /** Fill the slots. `o`: { slots, only (main groups allowed, or null),
- * least (moves), minutes, seed, locked, avoid, owned, skipRecovering, light,
+ * least (moves), parts (patterns it needs one each of), minutes, seed, locked, avoid, owned, skipRecovering, light,
  * fixed };
- * `ignore` turns one rule off, to find out why a workout came out empty. */
-function fill(ctx, o, ignore = '') {
+ * `ignore` turns rules off, to find out why a workout came out empty. */
+function fill(ctx, o, ignore = []) {
   const caps = limits(ctx);
   const max = (ctx.beginner ? MAX_MOVES_BEGINNER : MAX_MOVES)[o.minutes];
-  const owned = ignore === 'kit' ? null : o.owned;
-  const skipRecovering = o.skipRecovering && ignore !== 'recovering';
+  const owned = ignore.includes('kit') ? null : o.owned;
+  const skipRecovering = o.skipRecovering && !ignore.includes('recovering');
   const minutesOf = (list) => sessionMinutes({ exercises: rowsOf(ctx, list, o.minutes) });
-  const usable = ctx.moves.filter((m) => (!m.blocked || (ignore === 'limits' && m.blocked !== 'level'))
+  const usable = ctx.moves.filter((m) => (!m.blocked || (ignore.includes('limits') && m.blocked !== 'level'))
     && hasGear(m, owned, ctx.maker) && (!o.only || m.main.some((g) => o.only.includes(g))));
   const tired = (m) => m.main.some((g) => ctx.recovering.has(g));
 
@@ -257,25 +274,28 @@ function fill(ctx, o, ignore = '') {
   const direct = (g, except = null) => picks.reduce((n, p) => n + (p !== except && p.m.main.includes(g) ? p.sets : 0), 0);
   const roomFor = (m, sets, except = null) => m.main.every((g) => {
     const now = direct(g, except) + sets;
-    return now <= caps.session && (ignore === 'week' || ctx.stats[g].sets + now <= caps.week);
+    return now <= caps.session && (ignore.includes('week') || ctx.stats[g].sets + now <= caps.week);
   });
   const clashes = (m) => picks.some((p) => p.m.name === m.name || p.m.family === m.family
     || ctx.maker.never_together.some((pair) => pair.includes(m.name) && pair.includes(p.m.name)))
     || (m.spine && picks.filter((p) => p.m.spine).length >= (ctx.beginner ? 1 : 2));
+  // A move the person chose or kept: no more than the muscles have room for,
+  // and nothing still recovering for someone on easier training.
+  const mayKeep = (m) => m && !clashes(m) && roomFor(m, 2) && !(ctx.limited && skipRecovering && tired(m));
   const add = (p) => { picks = [...picks, p].sort((a, b) => a.slot - b.slot); };
 
   if (o.fixed) {
     // The person's own choice of moves: only the sets are worked out.
     o.fixed.forEach((name, i) => {
       const m = usable.find((x) => x.name === name);
-      if (m && !clashes(m)) add({ m, slot: i, sets: 2, locked: o.locked.includes(name) });
+      if (mayKeep(m)) add({ m, slot: i, sets: 2, locked: o.locked.includes(name) });
     });
   } else {
     // Locked moves first, each in the slot it fits.
     const taken = new Set();
     o.locked.forEach((name, i) => {
       const m = usable.find((x) => x.name === name);
-      if (!m || clashes(m) || picks.length >= max) return;
+      if (!mayKeep(m) || picks.length >= max) return;
       let slot = o.slots.findIndex((s, k) => !taken.has(k) && s === m.pattern);
       if (slot < 0) slot = o.slots.findIndex((s, k) => !taken.has(k) && (FALLBACK[s] || []).includes(m.pattern));
       const p = { m, slot: slot < 0 ? o.slots.length + i : slot, sets: 2, locked: true };
@@ -285,7 +305,12 @@ function fill(ctx, o, ignore = '') {
     });
     for (let slot = 0; slot < o.slots.length && picks.length < max; slot += 1) {
       if (taken.has(slot)) continue;
-      const chain = [o.slots[slot], ...(FALLBACK[o.slots[slot]] || [])];
+      // Squat and hinge are enough big leg work for a beginner.
+      if (ctx.beginner && o.slots[slot] === 'lunge' && ['squat', 'hinge'].every((x) => picks.some((p) => o.slots[p.slot] === x))) continue;
+      // The last places are for what the day can't go without.
+      const missing = o.parts.filter((part) => !picks.some((p) => part.includes(p.m.pattern)));
+      const chain = [o.slots[slot], ...(FALLBACK[o.slots[slot]] || [])]
+        .filter((x) => max - picks.length > missing.length || missing.some((part) => part.includes(x)));
       let found = null;
       let late = false;
       for (const pattern of chain) {
@@ -300,7 +325,7 @@ function fill(ctx, o, ignore = '') {
       }
       if (found) add({ m: found, slot, sets: 2, locked: false });
       // Out of time: only keep looking while there are too few moves.
-      else if (late && picks.length >= o.least) break;
+      else if (late && enoughOf(o, picks)) break;
     }
   }
   // A third set each, in order, while there is time and room.
@@ -311,6 +336,15 @@ function fill(ctx, o, ignore = '') {
     if (minutesOf(picks) > o.minutes) p.sets = MAX_SETS - 1;
   }
   return picks;
+}
+
+/** fill(), and when time ran out before the day had what it needs, once more
+ * with the moves that rest less. */
+function fillDay(ctx, o, ignore = []) {
+  const picks = fill(ctx, o, ignore);
+  if (!o.parts.length || enoughOf(o, picks)) return picks;
+  const quick = fill(ctx, { ...o, quick: true }, ignore);
+  return enoughOf(o, quick) ? quick : picks;
 }
 
 /** Which limit or missing thing sent a slot to another pattern. */
@@ -329,7 +363,7 @@ function whyMove(ctx, p, slots, owned) {
   return limit ? { key: 'limit', limit } : { key: 'works', groups: p.m.main };
 }
 
-function whySession(ctx, focus, best, tiredGroups) {
+function whySession(ctx, focus, best, tiredGroups, picks) {
   if (tiredGroups.length) return { key: 'light', groups: tiredGroups };
   if (!best) return null;
   if (focus === 'full') return { key: 'balanced' };
@@ -341,8 +375,8 @@ function whySession(ctx, focus, best, tiredGroups) {
   }
   // "Low" means something only once there is a week to compare with.
   const trained = Object.values(ctx.stats).some((s) => s.last && daysBetween(s.last, ctx.today) <= RECENT_DAYS);
-  const low = FOCUS_GROUPS[focus].map((g) => ({ g, n: needOf(ctx, g) })).sort((a, b) => b.n - a.n)[0];
-  if (trained && low.n >= 0.5) return { key: 'low', group: low.g };
+  const low = FOCUS_GROUPS[focus].filter((g) => picks.some((p) => p.m.main.includes(g))).map((g) => ({ g, n: needOf(ctx, g) })).sort((a, b) => b.n - a.n)[0];
+  if (trained && low?.n >= 0.5) return { key: 'low', group: low.g };
   if (ctx.tomorrow && !FOCUS_GROUPS[focus].some((g) => ctx.tomorrowGroups.has(g))) return { key: 'tomorrow', label: ctx.tomorrow.label };
   return null;
 }
@@ -355,13 +389,14 @@ function whySession(ctx, focus, best, tiredGroups) {
  *   `kit`: Settings kinds for today, null = a full gym. `locked`: moves to
  *   keep. `avoid`: the last draft, for "Try another". `anyway`: train
  *   although everything worked recently. `fixed`: exactly these moves, in
- *   this order (after a swap or a remove).
+ *   this order (after a swap or a remove); an empty list makes a new workout.
  * status: 'ok' | 'short' (much less than the time asked) | 'needs_check' |
  *   'rest_today' (under 18 the day after a workout) | 'recovering' |
- *   'enough_week' | 'few_kit' | 'few_limits'. Only ok and short have a day.
+ *   'enough_week' | 'few_minutes' (it needs 30 or 45) | 'few_kit' | 'few_limits'. Only ok and short have a day.
  */
 export function makeWorkout(ctx, opts = {}) {
-  const { focus: asked = 'best', muscles = [], kit = null, seed = 0, locked = [], avoid = [], fixed = null } = opts;
+  const { focus: asked = 'best', muscles = [], kit = null, seed = 0, locked = [], avoid = [] } = opts;
+  const fixed = opts.fixed?.length ? opts.fixed : null;
   const minutes = Math.min(ctx.limited ? LIMITED_MINUTES : 60, MINUTES.includes(opts.minutes) ? opts.minutes : DEFAULT_MINUTES);
   const none = (status, /** @type {string} */ focus = asked) => ({ status, focus, minutes, day: null, picks: [], why: null, limited: ctx.limited, canForce: status === 'recovering' && !ctx.limited });
   if (ctx.needsCheck) return none('needs_check');
@@ -381,13 +416,16 @@ export function makeWorkout(ctx, opts = {}) {
   for (const focus of order) {
     const slots = picked.length ? interleave(picked.map((m) => SLOTS[m])) : SLOTS[focus];
     const o = {
-      slots, least: fixed ? 1 : focus === 'full' ? 3 : 2, only: picked.length ? picked.flatMap((m) => GROUPS_OF[m]) : null, minutes, seed, locked, avoid: new Set(avoid), owned: kit, fixed,
+      slots, least: fixed ? 1 : focus === 'full' ? 3 : 2, parts: fixed || picked.length ? [] : PARTS[focus] || [],
+      only: picked.length ? picked.flatMap((m) => GROUPS_OF[m]) : null, minutes, seed, locked: [], avoid: new Set(avoid), owned: kit, fixed,
       // Someone who picked the muscles gets them, with fewer sets.
-      skipRecovering: !anyway && !fixed && (best || focus === 'full' || ctx.limited),
+      skipRecovering: !anyway && (ctx.limited || (!fixed && (best || focus === 'full'))),
       light: anyway ? 'all' : 'tired',
     };
-    const picks = fill(ctx, o);
-    if (picks.length >= o.least) return finish(ctx, picks, { focus, picked, best, o, minutes, seed });
+    // Kept moves that leave no place for what the day needs go, last one first.
+    let picks = fillDay(ctx, { ...o, locked });
+    for (let n = locked.length - 1; n >= 0 && !fixed && !enoughOf(o, picks); n -= 1) picks = fillDay(ctx, { ...o, locked: locked.slice(0, n) });
+    if (enoughOf(o, picks)) return finish(ctx, picks, { focus, picked, best, o, minutes, seed });
     failed ||= { focus, status: whyEmpty(ctx, o) };
   }
   return none(failed.status, failed.focus);
@@ -395,11 +433,25 @@ export function makeWorkout(ctx, opts = {}) {
 
 /** Why too few moves came out: the first rule that, taken away, would give enough. */
 function whyEmpty(ctx, o) {
-  const enough = (rule) => fill(ctx, o, rule).length >= o.least;
+  const enough = (...rules) => enoughOf(o, fillDay(ctx, o, rules));
+  if (o.minutes < DEFAULT_MINUTES && enoughOf(o, fillDay(ctx, { ...o, minutes: DEFAULT_MINUTES }))) return 'few_minutes';
   if (o.skipRecovering && enough('recovering')) return 'recovering';
   if (enough('week')) return 'enough_week';
-  if (o.owned && enough('kit')) return 'few_kit';
-  return enough('limits') || !o.owned ? 'few_limits' : 'few_kit';
+  if (o.skipRecovering && enough('recovering', 'week')) return 'recovering';
+  if (o.owned && enough('recovering', 'week', 'kit')) return 'few_kit';
+  return ctx.rules.limits.length && (!o.owned || enough('recovering', 'week', 'limits')) ? 'few_limits' : 'few_kit';
+}
+
+/** The top weight of the last time, or null where it would mislead: easier
+ * training, an old workout from another app, or a dumbbell move from one
+ * (some apps count both dumbbells). */
+function lastKgOf(ctx, m) {
+  const row = exerciseByName(ctx.data, m.name);
+  if (!row || m.bodyweight || ctx.limited) return null;
+  const last = (ctx.data.workouts || []).filter((w) => w.log_date <= ctx.today && (w.sets || []).some((s) => s.exercise_id === row.id && isWorkSet(s)))
+    .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1))[0];
+  if (!last || isOldImport(last, ctx.today) || (last.imported && m.needs.some((n) => n.includes('Dumbbell')))) return null;
+  return lastTopKg(ctx.data, row.id);
 }
 
 function finish(ctx, picks, { focus, picked, best, o, minutes, seed }) {
@@ -422,16 +474,15 @@ function finish(ctx, picks, { focus, picked, best, o, minutes, seed }) {
     minutes: sessionMinutes(plannedDay(ctx.data, day, ctx.today)),
     day,
     picks: kept.map((p) => {
-      const row = exerciseByName(ctx.data, p.m.name);
       return {
         name: p.m.name, group: p.m.group, pattern: p.m.pattern, slot: o.slots[p.slot] || p.m.pattern, locked: p.locked,
         why: whyMove(ctx, p, o.fixed ? [] : o.slots, o.owned), isNew: !ctx.lastDone.has(p.m.name),
-        lastKg: row && !p.m.bodyweight ? lastTopKg(ctx.data, row.id) : null,
+        lastKg: lastKgOf(ctx, p.m),
       };
     }),
-    why: whySession(ctx, focus, best, tiredNow),
+    why: whySession(ctx, focus, best, tiredNow, kept),
     // Few moves left because of a limit, not the equipment.
-    fewByLimits: kept.length <= 3 && ctx.rules.limits.length > 0 && !o.fixed && fill(ctx, o, 'limits').length > kept.length,
+    fewByLimits: kept.length <= 3 && ctx.rules.limits.length > 0 && !o.fixed && fill(ctx, o, ['limits']).length > kept.length,
     limited: ctx.limited,
     canForce: false,
     seed,
@@ -444,15 +495,17 @@ function finish(ctx, picks, { focus, picked, best, o, minutes, seed }) {
 export function swapsFor(ctx, result, name, { kit = null, n = 5 } = {}) {
   const old = ctx.moves.find((m) => m.name === name);
   if (!old || !result?.day) return [];
-  const others = result.picks.filter((p) => p.name !== name).map((p) => ctx.moves.find((m) => m.name === p.name));
   const slot = result.picks.find((p) => p.name === name)?.slot || old.pattern;
   const chain = [...new Set([old.pattern, slot, ...(FALLBACK[slot] || [])])];
   const only = result.muscles?.length ? result.muscles.flatMap((m) => GROUPS_OF[m]) : null;
-  const spine = others.filter((m) => m.spine).length >= (ctx.beginner ? 1 : 2);
+  // The day with the new move in it: every move still there, in the time asked.
+  const fits = (m) => {
+    const fixed = result.picks.map((p) => (p.name === name ? m.name : p.name));
+    const picks = fill(ctx, { slots: [], only, minutes: result.asked, locked: [], owned: kit, fixed, skipRecovering: ctx.limited, light: 'all' });
+    return picks.length === fixed.length && sessionMinutes({ exercises: rowsOf(ctx, picks, result.asked) }) <= result.asked;
+  };
   return ctx.moves
-    .filter((m) => m.name !== name && !m.blocked && chain.includes(m.pattern) && hasGear(m, kit, ctx.maker) && !(spine && m.spine)
-      && (!only || m.main.some((g) => only.includes(g)))
-      && !others.some((x) => x.name === m.name || x.family === m.family || ctx.maker.never_together.some((p) => p.includes(m.name) && p.includes(x.name))))
+    .filter((m) => m.name !== name && !m.blocked && chain.includes(m.pattern) && fits(m))
     .map((m) => ({ m, s: scoreOf(ctx, m, { seed: result.seed, avoid: new Set() }) - 100 * chain.indexOf(m.pattern) }))
     .sort((a, b) => b.s - a.s || a.m.order - b.m.order)
     .slice(0, n)

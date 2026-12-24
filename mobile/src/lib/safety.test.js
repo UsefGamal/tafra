@@ -7,7 +7,7 @@ import {
   intervalGate, intervalSafetyData,
   GATES, SKIP_GATES, PROTEIN_CAP_G_PER_KG, QUESTIONS, SCREEN_VERSION, allowedDirections, answeredAll, applyScreening, capProtein,
   celebratesWeightLoss, gateOn, gentleDay, gentleRir, gatesOn, isMinorNow, kcalHidden, markClearanceSeen, needsScreening, safeMode,
-  NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
+  NURSING_KCAL, focusAfterJumps, lowImpact, questionsFor, recheckForSex, safeDay, safeMoves, setInjuryAreas, setLowImpact, swapLimits, unsafeFor, screeningResult, screeningState, setHide, showClearance, skipScreening,
   answerRecentBirth, injuryWithoutSpot, recentBirth,
 } from './safety.js';
 import { content } from './testContent.js';
@@ -453,4 +453,18 @@ test('an injury with no spot is told apart from the other answers', () => {
   assert.equal(of({ beginner_only: true, pregnancy_safe: true }), false);
   assert.equal(of({ beginner_only: true }, { skipped: true }), false);
   assert.equal(injuryWithoutSpot({}), false);
+});
+
+test('a pregnancy since the last check clears an old answer about birth', () => {
+  const nursing = { safety: { gates: { nursing_extra: true }, recent_birth: false } };
+  assert.equal(recentBirth(nursing, TODAY), 'no');
+  const again = applyScreening({ ...nursing, safety: { ...nursing.safety, gates: { nursing_extra: true, pregnancy_safe: true } } }, { ...NO, breastfeeding: true }, TODAY, 'female');
+  assert.equal(recentBirth(again, TODAY), 'ask');
+});
+
+test('an injury with no spot is remembered next to other answers, until a spot is set', () => {
+  const d = applyScreening({}, { ...NO, injury: true, heart: true }, TODAY, 'male');
+  assert.equal(injuryWithoutSpot(d), true);
+  assert.equal(injuryWithoutSpot(setInjuryAreas(d, ['knee'])), false);
+  assert.equal('injury_no_spot' in applyScreening(d, NO, TODAY, 'male').safety, false);
 });

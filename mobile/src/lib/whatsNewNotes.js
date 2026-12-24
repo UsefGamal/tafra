@@ -5,16 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.185',
-<<<<<<< HEAD
+    version: '1.1.186',
     items: [
       { icon: 'dumbbell', text: 'More groundwork for workouts made for you. The screen for it comes next.' },
     ],
   },
   {
-    version: '1.1.184',
-=======
->>>>>>> claude/generator-pool
+    version: '1.1.185',
     items: [
       { icon: 'camera', text: 'Step-up and Side-lying Leg Raise now have a photo on their Library page.' },
       { icon: 'dumbbell', text: 'Groundwork for workouts made for you: 72 checked moves, each with its safety limits.' },
