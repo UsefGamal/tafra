@@ -156,6 +156,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
         <input type="text" value={name} maxLength={MAX_FOOD_NAME} placeholder={t('other.namePlaceholder')} onChange={(e) => setName(e.target.value)} />
       </label>
       {food && replacesFood(data, food) ? <div className="muted small" role="note">{t('other.replaces', { name: replacesFood(data, food).name })}</div> : null}
+      {scan ? <div className="section-label" style={{ marginTop: 0 }}>{t('label.result')}</div> : null}
       {hidden ? null : <Stepper label={t('other.kcal')} value={kcal} onChange={setKcal} step={50} min={0} max={MAX_KCAL} />}
       <Stepper label={t('other.protein')} value={protein} onChange={setProtein} step={5} min={0} max={MAX_PROTEIN} />
       <div className="row">

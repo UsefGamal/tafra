@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { eatenFrom, labelAddsUp, LABEL_KEYS } from '../lib/foodLabel.js';
 import { t } from '../lib/i18n.js';
@@ -19,10 +19,13 @@ const startOf = (label, basis) => {
  * can't save until it is typed. */
 export default function LabelScan({ hideKcal, onChange }) {
   const fileRef = useRef(null);
+  const panelRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [label, setLabel] = useState(null);
   const [form, setForm] = useState(null);
+  // A new reading opens below the button, often under the fold.
+  useEffect(() => { if (label) panelRef.current?.scrollIntoView({ block: 'start' }); }, [label]);
   if (!labelScanAvailable()) return null;
 
   const apply = (next) => {
@@ -50,7 +53,7 @@ export default function LabelScan({ hideKcal, onChange }) {
       <input ref={fileRef} className="label-photo" type="file" accept="image/*" capture="environment" hidden onChange={onPhoto} />
       {msg ? <div className="muted small" role="status">{msg}</div> : null}
       {form ? (
-        <div className="stack label-scan" role="group" aria-labelledby="label-title">
+        <div ref={panelRef} className="stack label-scan" role="group" aria-labelledby="label-title">
           <div className="row">
             <div className="grow">
               <div className="field-label" id="label-title" role="status">{t('label.title')}</div>

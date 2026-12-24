@@ -1710,6 +1710,7 @@ export default {
   'label.missing': 'Not found',
   'label.gap': 'Type what is missing from the pack.',
   'label.needAmount': 'Type how much you ate.',
+  'label.result': 'In the amount you ate',
   'label.odd': 'These don’t add up. One was probably read wrong.',
   'label.ate': 'How much did you eat? ({unit})',
   'label.ateServings': 'How many servings did you eat?',
