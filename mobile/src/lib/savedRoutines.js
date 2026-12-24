@@ -16,6 +16,12 @@ export function savedRoutines(data) {
   return Array.isArray(list) ? list : [];
 }
 
+/** The next saved plan's id. Never a number an older block still points at. */
+export function nextSavedId(data) {
+  const ids = [...savedRoutines(data).map((s) => s.id), ...(data?.program?.blocks || []).map((b) => b.template_id).filter(isSavedId)];
+  return `${PREFIX}${ids.reduce((m, id) => Math.max(m, Number(String(id).replace(/\D/g, '')) || 0), 0) + 1}`;
+}
+
 /** The block's sessions with its exercise edits folded in. */
 export function foldedSessions(block) {
   const overrides = block?.overrides || {};
@@ -85,10 +91,7 @@ export function saveOnLeave(data, content, today) {
   if (at >= 0) {
     next = saved.map((s, i) => (i === at ? { ...s, ...snap, sessions: fromSaved ? snap.sessions : withKept(snap.sessions, s.sessions), saved_on: today } : s));
   } else {
-    // Never reuse a number an older block still points at.
-    const ids = [...saved.map((s) => s.id), ...(data.program.blocks || []).map((b) => b.template_id).filter(isSavedId)];
-    const n = ids.reduce((m, id) => Math.max(m, Number(String(id).replace(/\D/g, '')) || 0), 0) + 1;
-    next = [...saved, { id: `${PREFIX}${n}`, name: (block.name || '').replace(/,\s*\d+\s*days?$/i, '') || nameOf(block, content), from: fromSaved ? null : block.template_id, saved_on: today, ...snap }];
+    next = [...saved, { id: nextSavedId(data), name: (block.name || '').replace(/,\s*\d+\s*days?$/i, '') || nameOf(block, content), from: fromSaved ? null : block.template_id, saved_on: today, ...snap }];
   }
   return { ...data, program: { ...data.program, saved: next } };
 }
