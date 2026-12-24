@@ -51,6 +51,20 @@ test('replaceAll keeps a snapshot of what was there and writes at once', async (
   assert.deepEqual(JSON.parse(localStorage.getItem(KEY)).workouts, []);
 });
 
+test('changeWithSnapshot keeps a snapshot, writes at once, and loses nothing logged meanwhile', async () => {
+  const kept = () => Object.keys(files()).filter((k) => k.startsWith('snapshots/'));
+  const before = new Set(kept());
+  const had = useData.getState().data;
+  const adding = useData.getState().changeWithSnapshot((d) => ({ ...d, workouts: [...d.workouts, { id: 902, log_date: '2020-01-02', sets: [], checklist_items: [] }] }));
+  useData.getState().update((d) => ({ ...d, workouts: [...d.workouts, { id: 901, log_date: '2026-12-01', sets: [], checklist_items: [] }] }));
+  assert.equal(await adding, true);
+  const ids = JSON.parse(localStorage.getItem(KEY)).workouts.map((w) => w.id);
+  assert.ok(ids.includes(901) && ids.includes(902), 'both are saved');
+  await tick(50);
+  assert.ok(kept().some((k) => !before.has(k)), 'a new snapshot');
+  await useData.getState().replaceAll(had, 'import');
+});
+
 test('DATA-2: a snapshot that cannot be saved stops an import, and nothing is replaced', async () => {
   const had = useData.getState().data.workouts.length;
   const real = localStorage.setItem.bind(localStorage);
