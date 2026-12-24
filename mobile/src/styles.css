@@ -814,7 +814,8 @@ details[open].macro-more > summary .chev, details[open].meal-more > summary .che
 /* Food label scan: what the pack says, two numbers a row. */
 .label-scan { padding: 12px; border-radius: var(--r-md); background: var(--surface2); }
 .label-scan input { background: var(--surface); }
-.label-scan .seg { background: var(--surface3); }
+.label-scan .seg { background: var(--surface); }
+:root[data-theme="light"] .label-scan .seg { background: var(--surface3); }
 .label-scan { scroll-margin-top: 8px; }
 .label-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .label-warn { color: var(--orange); }

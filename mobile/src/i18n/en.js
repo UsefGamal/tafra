@@ -1711,6 +1711,8 @@ export default {
   'label.gap': 'Type what is missing from the pack.',
   'label.needAmount': 'Type how much you ate.',
   'label.result': 'In the amount you ate',
+  'label.finish': 'First fill in what is missing under "What the label says".',
+  'label.which': 'The heading couldn’t be read. Which column is this?',
   'label.odd': 'These don’t add up. One was probably read wrong.',
   'label.ate': 'How much did you eat? ({unit})',
   'label.ateServings': 'How many servings did you eat?',

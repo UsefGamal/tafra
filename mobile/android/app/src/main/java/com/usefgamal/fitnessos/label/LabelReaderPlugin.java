@@ -22,8 +22,8 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
  * model inside the APK, so no download and no internet). It reads Latin
  * letters and the digits 0-9; Arabic script is not supported by ML Kit.
  *
- * The photo comes in as a base64 JPEG, is never written to a file, and only
- * the words with their places go back. What they mean is worked out in
+ * The photo comes in as a base64 JPEG, is not written to a file here, and
+ * only the words with their places go back. What they mean is worked out in
  * mobile/src/lib/foodLabel.js.
  */
 @CapacitorPlugin(name = "LabelReader")

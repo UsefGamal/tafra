@@ -35,8 +35,10 @@ test('a two-column table: per 100 g and per serving', () => {
   assert.deepEqual(parseLabel(photo(EU)), {
     per100: { kcal: 378, protein: 12, carbs: 69, fat: 5 },
     serving: { kcal: 113, protein: 3.6, carbs: 21, fat: 1.5 },
+    unsure: null,
     servingSize: 30,
     unit: 'g',
+    odd: false,
   });
 });
 
@@ -70,7 +72,7 @@ test('an American label: one serving, daily percentages, calories from fat', () 
     [[0, 'Protein 2g']],
     [[0, 'Percent Daily Values are based on a 2,000 calorie diet']],
   ]));
-  assert.deepEqual(got, { per100: null, serving: { kcal: 120, protein: 2, carbs: 17, fat: 5 }, servingSize: 25, unit: 'g' });
+  assert.deepEqual(got, { per100: null, serving: { kcal: 120, protein: 2, carbs: 17, fat: 5 }, unsure: null, servingSize: 25, unit: 'g', odd: false });
 });
 
 test('energy written in other ways', () => {
@@ -119,6 +121,62 @@ test('Arabic beside the English, or the English on the right', () => {
     [[300, '30 g'], [600, 'Carbohydrate']],
   ]));
   assert.deepEqual(got.per100, { kcal: 250, protein: 10, carbs: 30, fat: null });
+});
+
+/** A table with the given headings and columns, 24 px high rows. */
+const table = (heads, xs, kcal, fat, carbs, protein, names = {}) => [
+  [[0, 'Typical values'], ...heads.map((h, i) => [xs[i], h])],
+  ...[[names.kcal || 'Energy', kcal], [names.fat || 'Fat', fat], [names.carbs || 'Carbohydrate', carbs], [names.protein || 'Protein', protein]].map(([n, v]) => [[0, n], ...v.map((q, i) => [xs[i], q])]),
+];
+const FULL = [['378 kcal'], ['5 g'], ['69 g'], ['12 g']];
+const FULL100 = { kcal: 378, protein: 12, carbs: 69, fat: 5 };
+
+test('three columns: each goes to its own heading', () => {
+  const got = parseLabel(photo(table(['Per biscuit', 'Per serving (30g)', 'Per 100g'], [300, 500, 800], ['57 kcal', '113 kcal', '378 kcal'], ['0.8 g', '1.5 g', '5 g'], ['10.4 g', '20.7 g', '69 g'], ['1.8 g', '3.6 g', '12 g'])));
+  assert.deepEqual(got.per100, FULL100);
+  assert.deepEqual(got.serving, { kcal: 113, protein: 3.6, carbs: 20.7, fat: 1.5 });
+});
+
+test('a second column that is no serving is left out', () => {
+  for (const head of ['Reference intake', '%RDA']) {
+    const got = parseLabel(photo(table(['Per 100g', head], [300, 500], ['378 kcal', '2000 kcal'], ['5 g', '70 g'], ['69 g', '260 g'], ['12 g', '50 g'])));
+    assert.deepEqual(got.per100, FULL100, head);
+    assert.equal(got.serving, null, head);
+  }
+});
+
+test('the pack weight is not the per 100 g heading', () => {
+  const us = [[[0, 'Serving size 4 pieces (25g)']], [[0, 'Calories 120']], [[0, 'Total Fat 5g']], [[0, 'Total Carbohydrate 17g']], [[0, 'Protein 2g']], [[0, 'Net Wt. 3.5 oz (100g)']]];
+  const got = parseLabel(photo(us));
+  assert.equal(got.per100, null);
+  assert.deepEqual(got.serving, { kcal: 120, protein: 2, carbs: 17, fat: 5 });
+});
+
+test('a heading only partly read, or not at all', () => {
+  assert.deepEqual(parseLabel(photo(table(['100'], [300], ...FULL))).per100, FULL100);
+  const none = parseLabel(photo(table([''], [300], ...FULL)));
+  assert.deepEqual([none.per100, none.serving, none.unsure], [null, null, FULL100]);
+});
+
+test('a protein claim above the table does not win', () => {
+  assert.equal(parseLabel(photo([[[0, '20g PROTEIN']], ...table(['Per 100g'], [300], ['360 kcal'], ['12 g'], ['35 g'], ['33 g'])])).per100.protein, 33);
+});
+
+test('numbers that are part of a name', () => {
+  assert.deepEqual(parseLabel(photo(table(['Per 100g'], [400], ...FULL, { protein: 'Protein (N x 6.25)' }))).per100, FULL100);
+  assert.deepEqual(parseLabel(photo(table([''], [400], ['378'], ['5'], ['69'], ['12'], { kcal: 'Energy (kcal/100g)', fat: 'Fat (g/100g)', carbs: 'Carbohydrate (g/100g)', protein: 'Protein (g/100g)' }))).per100, FULL100);
+});
+
+test('a photo from an angle, or of a can', () => {
+  const flat = parseLabel(photo(EU));
+  const bend = (move) => photo(EU).map((w) => ({ ...w, y0: move(w.x0, w.y0), y1: move(w.x1, w.y1) }));
+  for (const k of [0.08, -0.08]) assert.deepEqual(parseLabel(bend((x, y) => y + k * x * (1 - y / 160))), flat, `angle ${k}`);
+  for (const k of [0.0003, -0.0003]) assert.deepEqual(parseLabel(bend((x, y) => y + k * (x - 300) ** 2)), flat, `can ${k}`);
+});
+
+test('columns that contradict each other are flagged', () => {
+  const got = parseLabel(photo(table(['Per 100g', 'Per serving (30g)'], [300, 500], ['378 kcal', '113 kcal'], ['5 g', '15 g'], ['69 g', '20.7 g'], ['12 g', '3.6 g'])));
+  assert.equal(got.odd, true);
 });
 
 test('no table: words from the front of the pack, nothing, or rubbish', () => {

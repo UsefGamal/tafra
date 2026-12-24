@@ -73,6 +73,12 @@ export async function takeNativeCrashes() {
 
 export const Device = registerPlugin('Device');
 
+/** Deletes the copy the camera app left of a photo the app has read. */
+export async function clearCameraPhotos() {
+  if (!isNative()) return;
+  try { await Device.clearCameraFiles(); } catch { /* An older APK: the copy stays, inside the app's own folder. */ }
+}
+
 /** Android's font size (1 = default, 1.3 = large), or 1 in a browser or an
  * older APK without the method. Read once at start (design laws #12). */
 export async function systemFontScale() {

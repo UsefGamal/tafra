@@ -9,6 +9,7 @@ export const WHATS_NEW = [
     items: [
       { icon: 'camera', text: 'Scan a food label: a photo of the nutrition table fills in calories, protein, carbs and fat.' },
       { icon: 'check', text: 'Find it in "I ate something else" and "Add food". It works offline, but can’t read labels that are only in Arabic.' },
+      { icon: 'camera', text: 'Scanning a barcode and taking a progress photo now open the camera itself, not a list of files.' },
     ],
   },
   {

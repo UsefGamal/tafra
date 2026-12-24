@@ -170,6 +170,27 @@ def test_launcher_activity_and_file_provider_are_narrow():
     paths = ET.parse(RES_XML / "file_paths.xml").getroot()
     external = [e.get("path") for e in paths.findall("external-path")]
     assert external == ["Documents/"]
+    assert [e.get("path") for e in paths.findall("external-files-path")] == ["Pictures/"]
+
+
+def test_camera_photos_open_the_camera_and_never_reach_a_backup():
+    """Capacitor's file input needs the camera app visible and its Pictures
+    folder shared; the photos there are private until DevicePlugin deletes them."""
+    assert "android.media.action.IMAGE_CAPTURE" in MANIFEST
+    rules = ET.parse(RES_XML / "data_extraction_rules.xml").getroot()
+    for section in ("cloud-backup", "device-transfer"):
+        assert ("external", "Pictures/") in [(e.get("domain"), e.get("path")) for e in rules.find(section).findall("exclude")], section
+    # Android 9-11: nothing is copied unless included, and external isn't.
+    legacy = ET.parse(RES_XML_28 / "backup_rules.xml").getroot()
+    assert "external" not in {e.get("domain") for e in legacy.findall("include")}
+
+
+def test_the_label_reader_sends_nothing():
+    """ML Kit's usage sender is removed, on top of having no INTERNET."""
+    assert "registerPlugin(LabelReaderPlugin.class);" in (ANDROID / "java" / "com" / "usefgamal" / "fitnessos" / "AppActivity.java").read_text(encoding="utf-8")
+    service = MANIFEST.index("com.google.android.datatransport.runtime.backends.TransportBackendDiscovery")
+    assert 'tools:node="remove"' in MANIFEST[service:service + 150]
+    assert 'android.permission.INTERNET" tools:node="remove"' in MANIFEST
 
 
 def test_the_health_privacy_text_mentions_android_backup():

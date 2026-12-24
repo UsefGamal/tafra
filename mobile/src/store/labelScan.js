@@ -1,9 +1,9 @@
 // Food label scan: a photo from the phone's own camera app (a file input,
 // so no camera permission), read on the phone by the LabelReader plugin.
-// The photo is only held in memory. In a browser there is no reader, so the
+// The camera's copy of the photo is deleted once read. In a browser there is no reader, so the
 // button stays hidden (the e2e harness may set globalThis.__tafraLabel).
 import { parseLabel } from '../lib/foodLabel.js';
-import { isNative, LabelReader } from './native.js';
+import { clearCameraPhotos, isNative, LabelReader } from './native.js';
 
 export const labelScanAvailable = () => isNative() || typeof globalThis.__tafraLabel === 'function';
 
@@ -28,6 +28,10 @@ async function shrink(file) {
 /** The nutrition table in the photo (lib/foodLabel.js), or null. */
 export async function readLabel(file) {
   if (typeof globalThis.__tafraLabel === 'function') return parseLabel(await globalThis.__tafraLabel());
-  const { words } = await LabelReader.read({ image: await shrink(file) });
-  return parseLabel(words);
+  try {
+    const { words } = await LabelReader.read({ image: await shrink(file) });
+    return parseLabel(words);
+  } finally {
+    clearCameraPhotos();
+  }
 }
