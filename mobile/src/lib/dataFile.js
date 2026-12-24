@@ -12,7 +12,9 @@
 //   could reach an object's prototype;
 // - drops progress photo entries whose file isn't a photo in the photos
 //   folder, so "Delete photo" can never remove the data file;
+// - drops an exercise's own picture whose files aren't in the media folder;
 // - drops fitness test rows without a date or a sensible number.
+import { cleanExerciseMedia, withoutMedia } from './exerciseMedia.js';
 import { seedExercises, defaultSettings } from './data.js';
 import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf, schemaReadable } from './migrate.js';
 import { cleanTests, testItems } from './fitnessTest.js';
@@ -128,7 +130,7 @@ export function parseDataFile(text, content, { trusted = false } = {}) {
   const cleaned = {
     ...rest,
     profile: isObject(raw.profile) ? raw.profile : null,
-    exercises: seedExercises(content, raw.exercises),
+    exercises: seedExercises(content, cleanExerciseMedia(raw.exercises)),
     body_logs: [...raw.body_logs].sort((a, b) => (a.log_date < b.log_date ? -1 : 1)),
     workouts,
     shopping: isObject(raw.shopping) && Array.isArray(raw.shopping.checked) ? raw.shopping : { week: null, checked: [] },
@@ -217,6 +219,8 @@ export function toDataFile(data, now = new Date(), { compact = false } = {}) {
 export function toShareCopy(data, now = new Date()) {
   const rest = {};
   for (const [k, v] of Object.entries(data)) if (SHARE_KEEPS.has(k)) rest[k] = v;
+  // Your own exercise pictures aren't in the file, so neither is their record.
+  if (Array.isArray(rest.exercises)) rest.exercises = withoutMedia(rest.exercises);
   if (Array.isArray(rest.workouts)) {
     rest.workouts = rest.workouts.map((w) => {
       const out = { ...w };

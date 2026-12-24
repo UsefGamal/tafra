@@ -8,7 +8,7 @@ Tafra (طفرة) is a free training and meal plan app for Android, made by one i
 
 Tafra has no server, no account, no ads, no analytics and no tracking. It contains no code that sends your data over the internet.
 
-Everything you enter stays in the app's own storage on your phone: your profile (age, height, weight, goal and safety answers), your plan, workouts, meals, weigh-ins, body measurements, progress photos and settings. Uninstalling the app, or **Settings > Privacy and your data > Delete everything**, removes it.
+Everything you enter stays in the app's own storage on your phone: your profile (age, height, weight, goal and safety answers), your plan, workouts, meals, weigh-ins, body measurements, progress photos, your own exercise photos and videos, and settings. Uninstalling the app, or **Settings > Privacy and your data > Delete everything**, removes it.
 
 ## Health Connect
 
@@ -20,6 +20,10 @@ If you turn it on, Tafra uses Android's Health Connect:
 - **Reads heart rate, only if you switch on "Heart rate for each set":** the heart rate during your own workouts, to show an average and highest per set on that workout's page. Only each workout's time window is read.
 
 This data is used only inside the app on your phone, to show your own progress and targets. It is never sent to me or anyone else, never used for ads, and never sold. You can take the permission back any time in Health Connect's settings or in Tafra's Settings. Tafra's use of Health Connect follows the [Health Connect Permissions policy](https://support.google.com/googleplay/android-developer/answer/12991134), including its Limited Use requirements.
+
+## Photos of food labels and barcodes
+
+A photo you take to scan a food label or a barcode is read on your phone. Tafra has no internet access, so it can't be sent. The photo is deleted once it is read; only the numbers you save are kept.
 
 ## When data leaves your phone
 

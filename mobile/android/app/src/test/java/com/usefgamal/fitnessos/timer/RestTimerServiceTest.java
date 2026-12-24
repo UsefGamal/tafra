@@ -25,6 +25,10 @@ public class RestTimerServiceTest {
     public void onlyBundledPhotosAreShown() {
         assertEquals("exercise-db/Bench_Press/0.jpg", RestTimerService.safePhoto("exercise-db/Bench_Press/0.jpg"));
         assertEquals("exercise-db/a-b/1.PNG", RestTimerService.safePhoto("exercise-db/a-b/1.PNG"));
+        assertEquals("exercise-media/7-17-t.jpg", RestTimerService.safePhoto("exercise-media/7-17-t.jpg"));
+        assertEquals("", RestTimerService.safePhoto("exercise-media/7-17.mp4"));
+        assertEquals("", RestTimerService.safePhoto("exercise-media/../fitness-os-data.json"));
+        assertEquals("", RestTimerService.safePhoto("exercise-media/a/b.jpg"));
         assertEquals("", RestTimerService.safePhoto(null));
         assertEquals("", RestTimerService.safePhoto("https://example.com/x.jpg"));
         assertEquals("", RestTimerService.safePhoto("exercise-db/../../secret.jpg"));
