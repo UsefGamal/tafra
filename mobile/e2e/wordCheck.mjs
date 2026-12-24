@@ -30,14 +30,16 @@ export function wordCounts({ wordsMax, lineMax, detail }) {
   while (walk.nextNode()) {
     const node = walk.currentNode;
     const el = node.parentElement;
-    if (!node.textContent.trim() || isHidden(el)) continue;
+    let block = el;
+    while (block.parentElement && getComputedStyle(block).display === 'inline') block = block.parentElement;
+    if (!node.textContent.trim()) { if (lines.has(block)) lines.set(block, `${lines.get(block)} `); continue; }
+    if (isHidden(el)) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const box = range.getBoundingClientRect();
-    if (box.width < 2 || box.height < 2) continue;
+    // Past the side edge: a swipe row's next cards.
+    if (box.width < 2 || box.height < 2 || box.left >= window.innerWidth || box.right <= 0) continue;
     if (box.top < fold) first += count(node.textContent);
-    let block = el;
-    while (block.parentElement && getComputedStyle(block).display === 'inline') block = block.parentElement;
     lines.set(block, `${lines.get(block) || ''}${node.textContent}`);
   }
   const long = [...lines.values()].flatMap((s) => s.split(/[.!?:]\s+|\s·\s/)).filter((s) => count(s) > lineMax);

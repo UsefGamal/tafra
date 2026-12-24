@@ -27,7 +27,7 @@ npm ci
 npm run check          # eslint + i18n lint + tsc + unit tests (store tests too)
 npm run coverage       # fails below coverage-baseline.json
 node --test src/lib/foo.test.js   # one file, after npm run content
-npm run e2e            # screen harness: every route at 360/390/412, LTR + RTL, with a phone's status bar (32px) and nav bar (48px); axe, <44px taps, sideways scroll, text under the bars, controls over an outline
+npm run e2e            # screen harness: every route at 360/390/412, LTR + RTL, with a phone's status bar (32px) and nav bar (48px); axe, <44px taps, sideways scroll, text under the bars, controls over an outline, words over 60 on a first screen, sentences over 12 words
 node e2e/harness.mjs --shots      # also save screenshots to e2e/out/
 node e2e/harness.mjs --update     # re-record e2e/baseline.json (counts may only go down)
 npm run e2e:device     # setup, speed, midnight, file mirror (VITE_FAKE_FS build)

@@ -577,7 +577,7 @@ export const STATES = [
   // S-JRN-6: done this week / not done yet on Start's list.
   { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).waitFor() },
   { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); await p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).click(); } },
-  { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: (p) => p.getByText(en['start.notDone'], { exact: false }).first().waitFor() },
+  { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: async (p) => { if (await p.getByText(en['start.doneWeek'], { exact: true }).count() !== 1) throw new Error('only the session done this week says so'); } },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   { name: 'library: search in Arabic', route: '/library', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'سكوات خلفي', muscle_group: 'Legs', equipment: null, custom: true }] }), act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('سكوات'), check: async (p) => { await p.getByText('سكوات خلفي').first().waitFor(); if (await p.getByText('Back Squat', { exact: true }).count()) throw new Error('an Arabic search lists every exercise'); } },
@@ -1525,7 +1525,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const totals = Object.fromEntries(CHECKS.map((c) => [c, Object.values(report).reduce((n, r) => n + (r[c] ?? 0), 0)]));
   console.log(`Phone harness: ${Object.keys(report).length} screens.`, totals);
   if (process.argv.includes('--update')) {
-    writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.map((c) => [c, r[c] ?? 0]))])), null, 1)}\n`);
+    writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.filter((c) => r[c] || (c !== 'words' && c !== 'long')).map((c) => [c, r[c]]))])), null, 1)}\n`);
     console.log('Baseline updated.');
   } else {
     let base = {};
