@@ -47,7 +47,7 @@ test('search matches the start of words in the label or its other words', () => 
   const rest = searchSettings('rest', tr).map((x) => x.label);
   assert.deepEqual(rest.slice(0, 3), ['set.restBig', 'set.restSmall', 'set.autoRest']);
   assert.ok(searchSettings('DARK', tr).some((x) => x.label === 'theme.title'));
-  assert.ok(searchSettings('hevy', tr).some((x) => x.label === 'set.importStrong'));
+  assert.ok(searchSettings('hevy', tr).some((x) => x.label === 'import.title'));
   assert.deepEqual(searchSettings('rest zebra', tr), []);
   // A word typed must start a word, not sit inside one.
   assert.ok(!searchSettings('ackup', tr).length);

@@ -71,7 +71,7 @@ export const SETTINGS_INDEX = [
   { label: 'set.importBackup', to: '/settings/data', words: 'import restore backup file' },
   { label: 'set.snapshots', to: '/snapshots', words: 'snapshots undo copies' },
   { label: 'set.exportCsv', to: '/settings/data', words: 'csv spreadsheet export excel' },
-  { label: 'set.importStrong', to: '/settings/data', words: 'strong hevy import csv' },
+  { label: 'import.title', to: '/settings/data', words: 'strong hevy import csv history move switch' },
   { label: 'set.autoBackup', to: '/settings/data', words: 'automatic backup cloud drive folder' },
   { label: 'theme.title', to: '/settings/prefs', words: 'theme dark light look appearance colour' },
   { label: 'theme.palette', to: '/settings/prefs', words: 'colours colors palette blue gold mono black white orange lime green accent' },
