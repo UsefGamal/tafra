@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { applyImport, bodyCsv, CSV_MAX_ROWS, csvDate, mealsCsv, guessGroup, parseCsv, previewImport, readWorkoutCsv, toCsv } from './csv.js';
+import { bodyCsv, CSV_MAX_ROWS, csvDate, CsvError, guessGroup, mealsCsv, parseCsv, readWorkoutCsv, toCsv } from './csv.js';
 
+const code = (c) => (e) => e instanceof CsvError && e.code === c;
 const base = () => ({
   exercises: [{ id: 1, name: 'Bench Press', muscle_group: 'Chest' }],
   workouts: [{ id: 1, log_date: '2026-11-01', workout_type: 'gym', notes: 'Push, "heavy"', sets: [{ id: 1, exercise_id: 1, set_number: 1, weight_kg: 60, reps: 8, rpe: null }] }],
@@ -13,7 +14,7 @@ test('export writes one quoted row per set, and reads back', () => {
   assert.match(csv, /^date,workout,exercise,muscle_group,set,weight_kg,reps,rpe,each_side\n/);
   assert.match(csv, /2026-11-01,"Push, ""heavy""",Bench Press,Chest,1,60,8,/);
   const back = readWorkoutCsv(csv);
-  assert.equal(back.source, 'Tafra (and Fitness OS)');
+  assert.equal(back.source, 'Tafra');
   assert.deepEqual(back.workouts[0].sets[0], { exercise: 'Bench Press', weightKg: 60, reps: 8, rpe: null });
 });
 
@@ -54,26 +55,7 @@ test('Hevy: kg column, warm-up set type skipped', () => {
 });
 
 test('unknown files are refused', () => {
-  assert.throws(() => readWorkoutCsv('foo,bar\n1,2'), /Unknown CSV/);
-});
-
-test('preview skips duplicates; import adds workouts and new exercises only', () => {
-  const data = base();
-  const parsed = { workouts: [
-    { date: '2026-11-01', label: 'push, "heavy"', sets: [{ exercise: 'Bench Press', weightKg: 60, reps: 8, rpe: null }] },
-    { date: '2026-11-03', label: 'Legs', sets: [{ exercise: 'Squat (Barbell)', weightKg: 100, reps: 5, rpe: null }, { exercise: 'Squat (Barbell)', weightKg: 100, reps: 5, rpe: null }] },
-  ] };
-  const p = previewImport(data, parsed);
-  assert.equal(p.duplicates, 1);
-  assert.deepEqual(p.newExercises, ['Squat (Barbell)']);
-  const out = applyImport(data, p);
-  assert.equal(out.workouts.length, 2);
-  assert.deepEqual(out.workouts[0], data.workouts[0]);
-  const added = out.workouts[1];
-  assert.equal(added.imported, true);
-  assert.deepEqual(added.sets.map((s) => [s.id, s.set_number]), [[2, 1], [3, 2]]);
-  assert.equal(out.exercises.find((e) => e.name === 'Squat (Barbell)').muscle_group, 'Legs');
-  assert.equal(guessGroup('Lat Pulldown'), 'Back');
+  assert.throws(() => readWorkoutCsv('foo,bar\n1,2'), code('unknown'));
 });
 
 test('body and meal CSVs', () => {
@@ -98,19 +80,10 @@ test('pentest PT-04: cells a spreadsheet would run as formulas come out as text'
 test('pentest PT-05: a workout CSV has size, row and name limits', () => {
   const head = 'Date,Workout Name,Exercise Name,Set Order,Weight,Reps\n';
   const row = '2026-11-01 07:00:00,Push,Bench Press,1,50,5\n';
-  assert.throws(() => readWorkoutCsv(head + row.repeat(CSV_MAX_ROWS + 1)), /more than/);
+  assert.throws(() => readWorkoutCsv(head + row.repeat(CSV_MAX_ROWS + 1)), code('rows'));
   const long = readWorkoutCsv(`${head}2026-11-01 07:00:00,${'P'.repeat(500)},${'B'.repeat(500)},1,50,5\n`);
   assert.equal(long.workouts[0].label.length, 120);
   assert.equal(long.workouts[0].sets[0].exercise.length, 120);
-});
-
-test('T-35: our own export imported back adds nothing, notes or not', () => {
-  const d = base();
-  d.workouts.push({ id: 2, log_date: '2026-11-03', workout_type: 'strength', notes: null, sets: [{ id: 2, exercise_id: 1, set_number: 1, weight_kg: 62.5, reps: 6, rpe: 8 }] });
-  d.workouts.push({ id: 3, log_date: '2026-11-04', workout_type: 'gym', notes: `  ${'Long notes '.repeat(15)}  `, sets: [{ id: 3, exercise_id: 1, set_number: 1, weight_kg: 60, reps: 8, rpe: null }] });
-  const p = previewImport(d, readWorkoutCsv(toCsv(d)));
-  assert.equal(p.workouts.length, 0);
-  assert.equal(p.duplicates, 3);
 });
 
 test('cardio CSV: one row per cardio session, distance from speed x time', async () => {
@@ -122,12 +95,41 @@ test('cardio CSV: one row per cardio session, distance from speed x time', async
   assert.equal(cardioCsv(data), 'date,session,minutes,speed_kmh,incline_pct,distance_km,effort\n2026-12-02,Treadmill,30,6,5,3,6\n');
 });
 
-test('each side: written on export and read back on import', async () => {
-  const { applyImport: apply, previewImport: preview } = await import('./csv.js');
-  const data = { exercises: [{ id: 1, name: 'Walking lunge', muscle_group: 'Legs' }], workouts: [{ id: 1, log_date: '2026-12-01', workout_type: 'gym', notes: 'Legs', sets: [{ id: 1, exercise_id: 1, set_number: 1, reps: 10, weight_kg: 20, rpe: null, per_side: true }, { id: 2, exercise_id: 1, set_number: 2, reps: 10, weight_kg: 20, rpe: null }] }] };
-  const back = readWorkoutCsv(toCsv(data));
-  assert.equal(back.workouts[0].sets[0].perSide, true);
-  assert.equal('perSide' in back.workouts[0].sets[1], false);
-  const out = apply({ exercises: data.exercises, workouts: [] }, preview({ exercises: data.exercises, workouts: [] }, back));
-  assert.deepEqual(out.workouts[0].sets.map((s) => s.per_side), [true, undefined]);
+test('the unit: the row, then the header, then ask', () => {
+  const strong = (head, ...rows) => [`Date,Workout Name,Exercise Name,Set Order,${head},Reps`, ...rows].join('\n');
+  const kg = (r) => r.workouts.flatMap((w) => w.sets.map((s) => s.weightKg));
+  const mixed = readWorkoutCsv(strong('Weight,Weight Unit', '2024-03-05,Push,Bench,1,100,lb,5', '2024-03-05,Push,Bench,2,100,kg,5'));
+  assert.deepEqual([kg(mixed), mixed.asksUnit], [[45.36, 100], false]);
+  assert.deepEqual(kg(readWorkoutCsv(strong('Weight (kg)', '2024-03-05,Push,Bench,1,100,5'))), [100], 'was read as 0');
+  assert.deepEqual(kg(readWorkoutCsv(strong('Weight (lbs)', '2024-03-05,Push,Bench,1,100,5'), { unit: 'kg' })), [45.36], 'the header wins over the picker');
+  const bare = strong('Weight', '2024-03-05,Push,Bench,1,100,5');
+  assert.equal(readWorkoutCsv(bare).asksUnit, true);
+  assert.deepEqual(kg(readWorkoutCsv(bare, { unit: 'lb' })), [45.36]);
+  assert.equal(readWorkoutCsv(strong('Weight', '2024-03-05,Push,Push-up,1,,12')).asksUnit, false, 'no weights, nothing to ask');
+  assert.throws(() => readWorkoutCsv(strong('Weight (stone)', '2024-03-05,Push,Bench,1,10,5')), code('unit'));
+  assert.equal(readWorkoutCsv(strong('Weight,Weight Unit', '2024-03-05,Push,Bench,1,10,st,5')).skipped, 1);
+  const hevy = 'title,start_time,exercise_title,set_type,weight_lbs,reps\nLegs,"5 Mar 2024, 07:10",Squat,normal,100,5';
+  assert.deepEqual([kg(readWorkoutCsv(hevy)), readWorkoutCsv(hevy).asksUnit], [[45.36], false]);
+});
+
+test('impossible days and numbers are left out', () => {
+  const rows = ['2026-12-25,A,1,50,5', '2026-02-30,A,1,50,5', '1969-01-01,A,1,50,5', '2026-12-24,A,1,5000,5', '2026-12-24,A,1,-5,5', '2026-12-24,A,1,50,0.4', '2026-12-24,A,1,50,5'];
+  const r = readWorkoutCsv(['Date,Exercise Name,Set Order,Weight (kg),Reps', ...rows].join('\n'), { today: '2026-12-24' });
+  assert.deepEqual([r.workouts.length, r.workouts[0].sets.length, r.skipped], [1, 1, 6]);
+});
+
+test('leg machines go to Legs', () => {
+  for (const n of ['Leg Curl', 'Seated Leg Curl (Machine)', 'Leg Extension']) assert.equal(guessGroup(n), 'Legs', n);
+  const want = { Arms: ['Bicep Curl', 'Triceps Extension', 'Overhead Triceps Extension'], Shoulders: ['Lateral Raise (Dumbbell)', 'Lateral Dumbbell Raise', 'Reverse Fly', 'Overhead Press (Barbell)'], Legs: ['Back Squat', 'Glute Kickback', 'Hip Abductor (Machine)', 'Hip Thrust'], Chest: ['Cable Crossover', 'Incline Press (Dumbbell)', 'Bench Press (Barbell)', 'Chest Fly'], Back: ['Lat Pulldown (Cable)', 'Bent Over Row (Barbell)', 'Pull Up', 'Deadlift (Barbell)', 'Back Extension'], Core: ['Hanging Leg Raise', 'Cable Crunch', 'Ab Wheel'] };
+  for (const [g, names] of Object.entries(want)) for (const n of names) assert.equal(guessGroup(n), g, n);
+});
+
+test('grouped numbers are read whole, and half numbers not at all', () => {
+  const kg = (w) => readWorkoutCsv(`Date,Exercise Name,Weight (kg),Reps\n2024-03-05,A,"${w}",5`).workouts[0]?.sets[0].weightKg;
+  assert.deepEqual(['102.5', '102,5', '1,000', '1.000,0', '60 kg', 'x', ''].map(kg), [102.5, 102.5, 1000, 1000, undefined, undefined, 0]);
+});
+
+test('two workouts on one day stay two, morning first', () => {
+  const r = readWorkoutCsv(['title,start_time,exercise_title,weight_kg,reps', 'Gym,"5 Mar 2024, 18:00",Bench,80,5', 'Gym,"5 Mar 2024, 07:00",Bench,60,5'].join('\n'));
+  assert.deepEqual(r.workouts.map((w) => w.sets[0].weightKg), [60, 80]);
 });

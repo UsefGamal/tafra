@@ -85,6 +85,11 @@ export function longDate(iso, locale = LOCALE) {
   return fromISO(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** "Nov 2026" for a day. */
+export function monthYear(iso, locale = LOCALE) {
+  return fromISO(iso).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+}
+
 /** "November 2026" for a "YYYY-MM" key. */
 export function monthLabel(key, locale = LOCALE) {
   return new Date(`${key}-15T12:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' });

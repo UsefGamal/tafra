@@ -12,7 +12,7 @@
 // the plan (exerciseSafety.js), and the finished day through safeDay().
 // Pure; workoutMaker.test.js and workoutMaker.safety.test.js.
 import { sessionMinutes } from './calendar.js';
-import { exerciseByName, isOldImport, isWorkSet, lastTopKg } from './data.js';
+import { exerciseByName, isOldImport, isWorkSet, lastTop } from './data.js';
 import { addDays, daysBetween } from './dates.js';
 import { blockedBy, safetyRules } from './exerciseSafety.js';
 import { isHoldName } from './holds.js';
@@ -456,7 +456,7 @@ function lastKgOf(ctx, m) {
   const last = (ctx.data.workouts || []).filter((w) => w.log_date <= ctx.today && (w.sets || []).some((s) => s.exercise_id === row.id && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1))[0];
   if (!last || isOldImport(last, ctx.today) || (last.imported && m.needs.some((n) => n.includes('Dumbbell')))) return null;
-  return lastTopKg(ctx.data, row.id);
+  return lastTop(ctx.data, row.id, null, ctx.today)?.kg ?? null;
 }
 
 function finish(ctx, picks, { focus, picked, best, o, minutes, seed }) {
