@@ -91,6 +91,7 @@ SWAPS = {
         "Seated Dumbbell Press": ["Lateral Raise in Scapula Plane"],
         "Dumbbell Triceps Extension": ["Triceps Pushdown"],
         "Diamond Push-up": ["Push-up"],
+        "Reverse Snow Angel": ["Face Pull", "Wall Slide"],
     },
     "elbow_wrist": {
         "Bench Press": ["DB Chest Press", "Fly Machine"],
@@ -107,6 +108,7 @@ SWAPS = {
         "Battle Ropes": ["Bodyweight Squat", "Glute Bridge"],
         "Dumbbell Triceps Extension": ["Triceps Pushdown"],
         "Diamond Push-up": ["Triceps Pushdown"],
+        "Inverted Row": ["Seated Cable Row", "1-Arm Row Machine"],
     },
     "lower_back": {
         "Deadlift": ["Leg Curl", "Seated Leg Curl", "Glute Bridge"],
@@ -120,6 +122,10 @@ SWAPS = {
         "Kettlebell Swing": ["Glute Bridge", "Battle Ropes"],
         "Dumbbell Romanian Deadlift": ["Leg Curl", "Seated Leg Curl", "Glute Bridge"],
         "Hip Thrust": ["Glute Bridge"],
+        "Reverse Snow Angel": ["Wall Slide"],
+        "Cable Crunch": ["Pallof Press", "Dead Bug"],
+        "Cable Woodchop": ["Pallof Press", "Dead Bug"],
+        "Hanging Knee Raise": ["Dead Bug", "Pallof Press"],
     },
     "hip": {
         "Bulgarian Split Squat": ["Leg Extension", "Leg Press"],
@@ -144,6 +150,7 @@ SWAPS = {
         "Butt Kicks": ["Easy Bike", "Battle Ropes"],
         "Dumbbell Romanian Deadlift": ["Leg Curl", "Seated Leg Curl"],
         "Hip Thrust": ["Glute Bridge"],
+        "Glute Bridge March": ["Glute Bridge"],
     },
     "knee": {
         "Back Squat": ["Romanian Deadlift", "Glute Bridge"],
@@ -183,6 +190,7 @@ SWAPS = {
         "Butt Kicks": ["Battle Ropes", "Easy Bike"],
         "Easy Run": ["Easy Bike", "Easy Row"],
         "Step-up": ["Leg Extension", "Glute Bridge"],
+        "Single-leg Romanian Deadlift": ["Romanian Deadlift", "Glute Bridge"],
     },
     "impact": {
         "Jump Squat": ["Bodyweight Squat", "Goblet Squat"],
@@ -215,6 +223,8 @@ JUMPS = list(SWAPS["impact"])
 # - knee: Copenhagen Plank's long lever loads the inside of the knee.
 # - elbow_wrist: push-ups stay (they can be done on fists or handles);
 #   pulling from a bar, dips and supinated curls go.
+# - lower_back: loaded crunches, twists and hanging raises go, and Reverse
+#   Snow Angel goes like Superman Row (coach review, 24 Dec 2026).
 # - the generator's pool (Dec 2026): a one-arm row with a hand on the bench
 #   stays for a lower back; a dumbbell held behind the head goes for a
 #   shoulder and an elbow. Diamond push-ups bend the wrist more than
@@ -255,7 +265,7 @@ FINE = {
         "Inverted Row", "Jump Rope", "Jump Squat", "Kettlebell Swing", "Lat Pulldown",
         "Lateral Raise in Scapula Plane", "Leg Curl", "Leg Extension", "Leg Press",
         "Mountain Climbers", "NG Lat Pulldown", "Nordic Curl", "Pallof Press", "Plank",
-        "Preacher Curl Machine", "Push-up", "Reverse Snow Angel", "Romanian Deadlift",
+        "Preacher Curl Machine", "Push-up", "Romanian Deadlift",
         "Seated Cable Row", "Seated Calf Raise", "Seated Leg Curl", "Side Plank",
         "Side-lying Leg Raise", "Single-leg Glute Bridge", "Single-leg Romanian Deadlift",
         "Split Jump", "Standing Calf Raise", "Star Jump", "Step-up", "Superman Row", "TVA",
@@ -274,7 +284,7 @@ FINE = {
         "Deadlift", "Decline Push-up", "Easy Bike", "Easy Row", "Easy Run", "Face Pull",
         "Floor Slides", "Fly Machine", "Glute Bridge", "Glute Bridge March", "Goblet Squat",
         "HG Incline Curl", "Hammer Curl", "Hip Abduction", "Hollow Hold", "Incline Dumbbell Press",
-        "Inverted Row", "Jump Rope", "Jump Squat", "Kettlebell Swing",
+        "Jump Rope", "Jump Squat", "Kettlebell Swing",
         "Kneeling Cable Lateral Raise", "Lat Pulldown", "Lateral Raise",
         "Lateral Raise in Scapula Plane", "Leg Curl", "Leg Extension", "Leg Press",
         "Mountain Climbers", "NG Lat Pulldown", "Nordic Curl", "Overhead Press", "Pallof Press",
@@ -293,17 +303,17 @@ FINE = {
         "1-Arm Lat Pulldown", "1-Arm Overhead Cable Extension", "1-Arm Row Machine",
         "1-Leg Standing Calf Raise", "15° Incline DB Press", "30° Incline DB Press", "Air Squat",
         "Battle Ropes", "Bear Plank", "Bench Press", "Bike Sprint", "Bodyweight Squat", "Box Jump",
-        "Bulgarian Split Squat", "Butt Kicks", "Cable Cross Triceps Extension", "Cable Crunch",
-        "Cable External Rotation", "Cable Woodchop", "Calf Raise", "Chair Dip", "Chin-up",
+        "Bulgarian Split Squat", "Butt Kicks", "Cable Cross Triceps Extension",
+        "Cable External Rotation", "Calf Raise", "Chair Dip", "Chin-up",
         "Copenhagen Plank", "DB Chest Press", "Dead Bug", "Decline Push-up", "Dumbbell Curl",
         "Easy Bike", "Easy Row", "Easy Run", "Face Pull", "Floor Slides", "Fly Machine",
         "Glute Bridge", "Glute Bridge March", "Goblet Squat", "HG Incline Curl", "Hammer Curl",
-        "Hanging Knee Raise", "Hip Abduction", "Hollow Hold", "Incline Cable Curl",
+        "Hip Abduction", "Hollow Hold", "Incline Cable Curl",
         "Incline Dumbbell Press", "Inverted Row", "Jump Rope", "Jump Squat",
         "Kneeling Cable Lateral Raise", "Lat Pulldown", "Lateral Raise",
         "Lateral Raise in Scapula Plane", "Leg Curl", "Leg Extension", "Leg Press",
         "Mountain Climbers", "NG Lat Pulldown", "Nordic Curl", "Pallof Press", "Pike Push-up",
-        "Plank", "Preacher Curl Machine", "Pull-up", "Push-up", "Reverse Snow Angel", "SA Pullover",
+        "Plank", "Preacher Curl Machine", "Pull-up", "Push-up", "SA Pullover",
         "Seated Cable Row", "Seated Calf Raise", "Seated Leg Curl", "Side Plank",
         "Side-lying Leg Raise", "Single-leg Glute Bridge", "Split Jump", "Standing Calf Raise",
         "Star Jump", "Step-up", "TVA", "Tibia Wall", "Triceps Pushdown", "Tuck Jump",
@@ -321,7 +331,7 @@ FINE = {
         "Cable Crunch", "Cable External Rotation", "Cable Woodchop", "Calf Raise", "Chair Dip",
         "Chin-up", "DB Chest Press", "Dead Bug", "Decline Push-up", "Dumbbell Curl", "Easy Bike",
         "Easy Row", "Easy Run", "Face Pull", "Floor Slides", "Fly Machine", "Glute Bridge",
-        "Glute Bridge March", "HG Incline Curl", "Hammer Curl", "Hanging Knee Raise", "Hollow Hold",
+        "HG Incline Curl", "Hammer Curl", "Hanging Knee Raise", "Hollow Hold",
         "Incline Cable Curl", "Incline Dumbbell Press", "Inverted Row",
         "Kneeling Cable Lateral Raise", "Lat Pulldown", "Lateral Raise",
         "Lateral Raise in Scapula Plane", "Leg Curl", "Leg Extension", "Leg Press",
@@ -376,7 +386,7 @@ FINE = {
         "Pike Push-up", "Plank", "Preacher Curl Machine", "Pull-up", "Push-up",
         "Reverse Snow Angel", "Romanian Deadlift", "SA Pullover", "Seated Cable Row",
         "Seated Leg Curl", "Side Plank", "Side-lying Leg Raise", "Single-leg Glute Bridge",
-        "Single-leg Romanian Deadlift", "Superman Row", "TVA", "Triceps Pushdown",
+        "Superman Row", "TVA", "Triceps Pushdown",
         "Upper Back Pulldown", "Wall Slide", "Y Cable Lateral Raise", "Y-Bench",
         # The workout generator's pool (content/generator_pool.py).
         "Dumbbell Romanian Deadlift", "Machine Shoulder Press", "Seated Dumbbell Press",

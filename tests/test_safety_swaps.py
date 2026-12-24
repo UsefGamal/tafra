@@ -133,3 +133,17 @@ def test_generator_pool_verdicts():
     for limit, names in want.items():
         assert new & set(SWAPS[limit]) == names, limit
         assert new - names <= set(FINE[limit]), limit
+
+
+def test_older_verdicts_the_generator_review_changed():
+    """24 Dec 2026: moves the generator can hand out freely, kept until then."""
+    want = {
+        "elbow_wrist": ["Inverted Row"],
+        "lower_back": ["Reverse Snow Angel", "Cable Crunch", "Cable Woodchop", "Hanging Knee Raise"],
+        "hip": ["Glute Bridge March"],
+        "shoulder": ["Reverse Snow Angel"],
+        "ankle": ["Single-leg Romanian Deadlift"],
+    }
+    for limit, names in want.items():
+        for name in names:
+            assert SWAPS[limit].get(name), f"{limit}: {name}"
