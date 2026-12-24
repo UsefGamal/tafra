@@ -24,7 +24,7 @@ import { t } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
-import { activeBlock, activePlan, planOverview, planRule } from '../lib/plan.js';
+import { activeBlock, activePlan, planRule, shortPlanName } from '../lib/plan.js';
 import { holdRange, RULES } from '../lib/progression.js';
 import { checkInDue, snoozeCheckIn, weeksOnPlan } from '../lib/checkIn.js';
 import { dismissSplitTip, splitTip } from '../lib/splitFit.js';
@@ -298,8 +298,8 @@ export default function Plan() {
         <h1 className="page-title tab-title">{t('tab.plan')}</h1>
         <MoreMenu title={t('plan.options')} actions={options} />
       </div>
-      {/* One line, nothing twice (Home and Plan simplify); Tempo is in the terms sheet and the workout. */}
-      <p className="plan-sub">{planOverview({ name: T.trainer_plan.name, days: trainingDays, min: typical, time: sessionAt(times) ? times.session_time : null }, t)}</p>
+      {/* The plan's name and two tags; the week strip shows the days. */}
+      <div className="plan-sub"><span>{shortPlanName(T.trainer_plan.name, trainingDays)}</span><span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: typical })}</span>{sessionAt(times) ? <span className="chip">{times.session_time}</span> : null}</div>
 
       {checkInDue(data, today) ? (
         <div className="backup-line" role="status">

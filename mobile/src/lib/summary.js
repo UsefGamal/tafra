@@ -40,3 +40,27 @@ export function workoutSummary(data, workoutId) {
     weekDays: days.size,
   };
 }
+
+/** The workouts that set a record when they were done: a Set of ids. Same
+ * rule as `bests` above, but against the workouts before each one, so an
+ * old record keeps its tag. One pass, for the whole History list.
+ * @param {import('../types').Data} data */
+export function recordWorkouts(data) {
+  const best = new Map();
+  const out = new Set();
+  const inOrder = [...data.workouts].sort((a, b) => (a.log_date === b.log_date ? a.id - b.id : a.log_date < b.log_date ? -1 : 1));
+  for (const w of inOrder) {
+    const top = new Map();
+    for (const s of w.sets) {
+      if (!isLoadSet(s) || !(s.weight_kg > 0)) continue;
+      const score = e1rm(s.weight_kg, s.reps);
+      if (score > (top.get(s.exercise_id) || 0)) top.set(s.exercise_id, score);
+    }
+    for (const [id, score] of top) {
+      const before = best.get(id);
+      if (before != null && score > before) out.add(w.id);
+      if (before == null || score > before) best.set(id, score);
+    }
+  }
+  return out;
+}

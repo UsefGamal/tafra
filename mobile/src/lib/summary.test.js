@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { isShortSession, workoutSummary } from './summary.js';
+import { isShortSession, recordWorkouts, workoutSummary } from './summary.js';
 
 const set = (id, ex, kg, reps, extra = {}) => ({ id, exercise_id: ex, weight_kg: kg, reps, is_warmup: false, ...extra });
 const data = (workouts) => ({ exercises: [{ id: 1, name: 'Bench Press' }, { id: 2, name: 'Row' }], workouts });
@@ -45,4 +45,10 @@ test('week days count trained days from Sunday to Saturday', () => {
     { id: 5, log_date: '2026-11-11', started_at: 5, finished_at: null, sets: [] }, // not finished
   ]), 3);
   assert.equal(s.weekDays, 2);
+});
+
+test('recordWorkouts tags the days a lift beat every day before it', () => {
+  const w = (id, date, kg) => ({ id, log_date: date, sets: [{ id, exercise_id: 1, set_number: 1, reps: 8, weight_kg: kg }] });
+  const data = { workouts: [w(3, '2026-11-08', 45), w(1, '2026-11-01', 40), w(2, '2026-11-04', 40), w(4, '2026-11-10', 42)] };
+  assert.deepEqual([...recordWorkouts(data)], [3]); // the first ever, a tie and a lighter day are not records
 });

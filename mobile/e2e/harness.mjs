@@ -717,8 +717,10 @@ export const STATES = [
       const mine = setDays(addExercise(made.data, made.key, { name: 'Hammer Curl', group: 'Arms' }), made.key, ['saturday']);
       return startRoutine(mine, CONTENT, 'ppl-3', '2026-11-05');
     },
-    act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
+    act: (p) => p.locator('.routine-row').first().click(),
+    check: (p) => p.locator('.sheet .routine-days').waitFor(),
   },
+  { name: 'exercise: records sheet', route: `/library/${SQUAT}`, data: squatDays, act: (p) => p.locator('[data-row="records"]').click(), check: (p) => p.locator('.sheet .records-table').waitFor() },
   { name: 'exercise: records without weight', route: '/library/9301', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9301, name: 'Plank', muscle_group: 'Core', equipment: 'Body Only' }], workouts: [...d.workouts, { id: 9302, log_date: '2026-11-04', workout_type: 'gym', session_key: null, notes: 'Core', started_at: 1, finished_at: Date.parse('2026-11-04T08:00:00Z'), sets: [{ id: 93021, exercise_id: 9301, set_number: 1, weight_kg: 0, reps: 75, track: 'time', duration_s: 75, is_warmup: false }] }] }), check: (p) => p.getByText(en['records.longestHold']).waitFor() },
   // Your own photo or video on an exercise you added (Dec 2026).
   { name: 'exercise: own photo', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },
