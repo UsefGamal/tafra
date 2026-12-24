@@ -9,6 +9,7 @@ import { ramadanHealthNote } from '../lib/safety.js';
 import { goalSlipDays, ramadanOf, ramadanSet, setRamadan, setRamadanDate, switchRamadan } from '../lib/ramadan.js';
 import { content } from '../store/useData.js';
 import Icon from './Icon.jsx';
+import Switch from './Switch.jsx';
 
 export default function RamadanSettings({ data, update }) {
   const on = ramadanSet(data);
@@ -22,10 +23,10 @@ export default function RamadanSettings({ data, update }) {
     <>
       <div className="section-label">{t('ramadan.title')}</div>
       <div className="list">
-        <button type="button" className="list-row" aria-pressed={on} onClick={() => update((d) => switchRamadan(d, !on))}>
+        <button type="button" className="list-row" role="switch" aria-checked={Boolean(on)} onClick={() => update((d) => switchRamadan(d, !on))}>
           <Icon name="sunrise" />
           <div className="grow"><div>{t('ramadan.mode')}</div><div className="meta">{on ? t('ramadan.onNote', { from: formatDate(r.from), to: formatDate(r.to) }) : t('ramadan.offNote')}</div></div>
-          <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+          <Switch on={on} />
         </button>
         {on ? (
           <>

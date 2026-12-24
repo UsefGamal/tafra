@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { tickHabit } from './Habits.jsx';
 import Icon from './Icon.jsx';
+import Ring from './Ring.jsx';
 import { asksOn, askDone } from '../lib/challenges.js';
 import { formatDate } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
@@ -9,17 +10,8 @@ import { t } from '../lib/i18n.js';
 /** What one ask is called: the session, or the habit's short name. */
 export const askName = (ask) => (ask === 'training' ? t('chal.ask.training') : t(`habit.name.${ask}`));
 
-/** A small progress ring for a challenge line (day n of days). */
-export function ChallengeRing({ n, days, size = 44 }) {
-  const r = size / 2 - 4;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg className="chal-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface3)" strokeWidth="4" />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--accent-stroke)" strokeWidth="4" strokeLinecap="round" strokeDasharray={`${(c * n) / days} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-    </svg>
-  );
-}
+/** The ring on a challenge line (day n of days). */
+export const ChallengeRing = ({ n, days, size = 44 }) => <Ring className="chal-ring" value={n / days} size={size} stroke={size > 100 ? 6 : 9} />;
 
 /** Quests: the running challenge, or a way to try one. */
 export function ChallengeEntry({ ch, st, today }) {

@@ -13,3 +13,14 @@ export function dateScale(dates, x0, x1) {
   if (!span) return () => (x0 + x1) / 2;
   return (date) => x0 + (daysBetween(first, date) / span) * (x1 - x0);
 }
+
+/** Text size inside a 340-wide chart: it draws at 296px on a 360px phone,
+ * so 14 here is 12px on the screen, the smallest a label may be. */
+export const CHART_LABEL = 14;
+
+/** Every nth date label, so they never run into each other; the newest
+ * one always stays. */
+export function thinTicks(ticks, max) {
+  const step = Math.ceil(ticks.length / max);
+  return ticks.filter((_, i) => (ticks.length - 1 - i) % step === 0);
+}

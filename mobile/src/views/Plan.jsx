@@ -5,6 +5,7 @@ import BodyMap from '../components/BodyMap.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
+import Switch from '../components/Switch.jsx';
 import ExerciseRow from '../components/ExerciseRow.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
 import MyWeek from '../components/MyWeek.jsx';
@@ -438,9 +439,9 @@ export default function Plan() {
 /** A quiet on/off row inside an exercise card (pyramid sets, each side). */
 function PlanToggle({ on, onClick, title, note }) {
   return (
-    <button type="button" className="list-row plan-toggle" onClick={onClick} aria-pressed={on}>
+    <button type="button" className="list-row plan-toggle" onClick={onClick} role="switch" aria-checked={Boolean(on)}>
       <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
-      <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+      <Switch on={on} />
     </button>
   );
 }
