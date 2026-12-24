@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import { entryFor } from '../lib/catalogue.js';
 import { pictureFor } from '../lib/movePicture.js';
 import MovePicture from '../components/MovePicture.jsx';
@@ -236,8 +237,8 @@ export default function FollowAlong() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>{src.title}</h1>
-      <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}. {t('follow.note')}</p>
+      <div className="row info-head"><h1 className="page-title">{src.title}</h1><InfoButton title={src.title}><p>{t('follow.note')}</p></InfoButton></div>
+      <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}</p>
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">

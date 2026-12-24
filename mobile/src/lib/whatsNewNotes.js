@@ -5,6 +5,16 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.204',
+    items: [
+      { icon: 'user', text: 'Profile shows your protein, carbs and fat as rings, with your details in three groups.' },
+      { icon: 'check', text: 'Habits come first. This week and Milestones fold away until you want them.' },
+      { icon: 'waves', text: 'Intervals has Start right under the presets. The timings are under Adjust.' },
+      { icon: 'heart', text: 'Recovery and the guided sessions have one main button: Follow along.' },
+      { icon: 'cart', text: 'Finished shopping groups fold away, and meals show protein and time as tags.' },
+    ],
+  },
+  {
     version: '1.1.203',
     items: [
       { icon: 'book', text: 'Routines are easier to compare: a name and two tags. Tap one for its week and to switch to it.' },
