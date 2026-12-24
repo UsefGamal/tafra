@@ -28,6 +28,8 @@ import { safeVideo } from '../lib/links.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js';
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
+import { hiddenMade } from '../lib/madeWorkout.js';
+import { pictureFor } from '../lib/movePicture.js';
 import { activePlan, planRule } from '../lib/plan.js';
 import { backupFor } from '../lib/backup.js';
 import { BARS, isBarbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
@@ -183,11 +185,14 @@ function NumBox({ value, onChange, whole = false, max, label }) {
 /** Your own picture or the exercise's first photo, small. With no photo, a small picture of
  * the muscles it works, as on Plan (design laws #13); the grey barbell only
  * when the muscles aren't known either. */
-const Thumb = memo(function Thumb({ entry, target, onClick, label, media = null }) {
+const Thumb = memo(function Thumb({ entry, target, onClick, label, media = null, name = '' }) {
   if (media) {
     const pic = <OwnThumb media={media} fallback={<Icon name="barbell" />} />;
     return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{pic}</button> : <span className="ex-thumb" aria-hidden="true">{pic}</span>;
   }
+  // A move with no catalogue photo may have its own (content/move_photos.py).
+  const own = entry?.photos?.length || !name ? null : pictureFor(name, content.training, null);
+  if (own) return <span className="ex-thumb" aria-hidden="true"><img src={own.thumb || own.srcs[0]} alt="" decoding="async" /></span>;
   const src = entry?.photos?.[0];
   if (!src && target?.main?.length) return <span className="ex-thumb map-sm" aria-hidden="true"><MapImage target={target} size={50} /></span>;
   if (!src) return <span className="ex-thumb empty" aria-hidden="true"><Icon name="barbell" /></span>;
@@ -242,12 +247,13 @@ function Picker({ onPick }) {
     <>
       <div className="section-label">{t('start.pick')}</div>
       <div className="list" data-tour="start-pick">
-        {plan.program.map((d) => (
+        {plan.program.filter((d) => !hiddenMade(d)).map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
             <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}<div className="meta">{t(done.has(d.key) ? 'start.doneWeek' : 'start.notDone')}</div></div>
             {done.has(d.key) ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
           </button>
         ))}
+        <Link to="/plan/make" className="list-row"><Icon name="bolt" /><div className="grow"><div>{t('make.open')}</div><div className="meta">{t('make.openNote')}</div></div><Icon name="chev" className="icon chev" /></Link>
       </div>
       <div className="section-label">{t('start.other')}</div>
       <OtherSessions />
@@ -588,7 +594,8 @@ export default function Workout() {
 
   // With limited equipment, swap what can't be done for the closest match.
   const owned = ownedKinds(settings);
-  const build = !active && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned, allow: (n, e) => allowedFor(rules, n, e), level: settings.level }) : null;
+  // A made workout already fits the equipment picked for it.
+  const build = !active && !day.made && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned, allow: (n, e) => allowedFor(rules, n, e), level: settings.level }) : null;
   const swaps = build && useBuild ? buildSwaps(build) : {};
   // Do this again (UX-14): that time's swaps, when still the same session and safe.
   const carried = againFrom ? againSwaps(againFrom, day, { doneNames: new Set(againFrom.sets.map((x) => data.exercises.find((e) => e.id === x.exercise_id)?.name).filter(Boolean)), unsafe }) : {};
@@ -622,8 +629,9 @@ export default function Workout() {
 
   {
     const prevToday = D.workoutOn(data, today);
-    const notes = recovery || (day.safety_changes || []).length > 0 || Boolean(prevToday?.finished_at) || Boolean(build && build.some((b) => b.status !== 'keep'));
-    autoRef.current = { start, mode: owned && !catalogue ? 'wait' : startMode({ notes }) };
+    // A made workout showed its notes on the page it was made on.
+    const notes = !day.made && (recovery || (day.safety_changes || []).length > 0 || Boolean(prevToday?.finished_at) || Boolean(build && build.some((b) => b.status !== 'keep')));
+    autoRef.current = { start, mode: owned && !catalogue && !day.made ? 'wait' : startMode({ notes }) };
   }
 
   if (!active) {
@@ -677,6 +685,7 @@ export default function Workout() {
         ) : null}
         <SplitStart id="start-opts" label={t('start.go', { label: day.label })} tour="start-go" open={startMenu} setOpen={setStartMenu} onStart={() => start()} items={[
           ...(keepN ? [{ key: 'short', icon: 'timer', label: t('home.startShortTime'), sub: t('start.shortSub', { n: keepN, min: shortMinutes(day, keepN) }), onClick: () => start(true) }] : []),
+          { key: 'make', icon: 'bolt', label: t('make.open'), onClick: () => navigate('/plan/make') },
           { key: 'other', icon: 'swap', label: t('start.otherItem'), onClick: () => setOtherOpen(true) },
         ]} />
         {/* The day's first step (Dec 2026): the follow-along warm-up, its own
@@ -997,7 +1006,7 @@ export default function Workout() {
           return (
             <button key={`${x.name}-${i}`} type="button" className={`ex-card collapsed${work >= x.sets ? ' finished' : ''}${sets.length ? ' started' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
               <div className="ex-line">
-                <Thumb entry={xEntry} target={targets[i]} media={xMedia} />
+                <Thumb entry={xEntry} target={targets[i]} media={xMedia} name={x.name} />
                 <div className="grow" style={{ minWidth: 0 }}>
                   <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
                   <div className="small ex-next">{status}</div>
@@ -1018,7 +1027,7 @@ export default function Workout() {
         return (
           <div key={`${x.name}-${i}`} className="ex-card current">
             <div className="ex-line" style={{ alignItems: 'flex-start' }}>
-              <Thumb entry={xEntry} target={targets[i]} media={xMedia} onClick={xMedia || xEntry?.photos?.length ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
+              <Thumb entry={xEntry} target={targets[i]} media={xMedia} name={x.name} onClick={xMedia || xEntry?.photos?.length ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="ex-name big">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
                 {x.low_impact ? <span className="chip small">{t('safety.lowImpactSwap')}</span> : null}

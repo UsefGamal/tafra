@@ -1,6 +1,7 @@
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 import { t } from '../lib/i18n.js';
+import { hiddenMade } from '../lib/madeWorkout.js';
 import { activeMoves, isChangedOn, sessionKeyOn, setSessionOn, undoMove } from '../lib/schedule.js';
 
 /** Pick what to do on one date: any session of the plan, or rest. Only
@@ -13,7 +14,7 @@ export default function DayPicker({ date, dayName, training, data, update, onClo
     update((d) => setSessionOn(d, training, date, key));
     onClose();
   };
-  const options = [...training.program.map((p) => ({ key: p.key, label: p.label, focus: p.focus })), { key: 'rest', label: t('week.rest'), focus: t('week.restNote') }];
+  const options = [...training.program.filter((p) => !hiddenMade(p)).map((p) => ({ key: p.key, label: p.label, focus: p.focus })), { key: 'rest', label: t('week.rest'), focus: t('week.restNote') }];
   return (
     <Sheet title={t('week.pickTitle', { day: dayName })} onClose={onClose}>
       <p className="muted small" style={{ margin: '0 4px 10px' }}>{t('week.pickNote')}</p>

@@ -42,7 +42,7 @@ const SUNDAY = new Date('2026-11-08T07:00:00Z');
 const AFTERNOON = new Date('2026-11-06T12:00:00Z');
 const PORT = 4179;
 
-export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
+export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/plan/make', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
 export const MIN_TAP = 44;
@@ -350,7 +350,38 @@ export const addOwn = async (p, file) => { await pickOwn(p, file); await p.locat
  * at 360 and 412 px, left to right, with the same checks as the routes.
  * Not here: the permissions sheet (only on a phone) and DaySheet (no
  * screen opens it today). */
+// "Build a workout for me": a sheet from one of its three chips, or a row's.
+const makeSheet = (icon) => async (p) => { await p.locator(`.make-chips .chip-btn:has([data-icon="${icon}"])`).click(); await p.locator('.sheet').waitFor(); };
+const makeRow = async (p, n = 0) => { await p.locator('.make-row').nth(n).click(); await p.locator('.sheet').waitFor(); };
+const inSheet = async (p, name) => { await p.locator('.sheet').getByRole('button', { name }).first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); };
+const kitIs = (equipment) => (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), equipment } } });
+const safetyIs = (gates, more = {}) => (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, ...gates }, ...more } });
+const allWorked = (d) => ({ ...d, workouts: [...d.workouts, { id: 9900, log_date: '2026-11-05', workout_type: 'gym', notes: 'Everything', session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: d.exercises.filter((x) => ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].includes(x.muscle_group)).slice(0, 40).flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 99000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 8, weight_kg: 30, rpe: 8 }))) }] });
+const makeHead = (p) => p.locator('.make-head').waitFor();
+const makeNone = (p) => p.locator('.make-none').waitFor();
+
 export const STATES = [
+  // Build a workout for me (Dec 2026).
+  { name: 'make: light', route: '/plan/make', data: lightTheme, check: makeHead },
+  { name: 'make: time sheet', route: '/plan/make', act: makeSheet('timer') },
+  { name: 'make: muscle sheet', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); await p.locator('.sheet .chip-btn').first().click(); } },
+  { name: 'make: equipment sheet', route: '/plan/make', data: twoGyms, act: makeSheet('dumbbell') },
+  { name: 'make: two muscles', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); for (const m of ['Shoulders', 'Arms']) await p.locator('.sheet .chip-btn', { hasText: m }).click(); await inSheet(p, en['make.useMuscles']); }, check: makeHead },
+  { name: 'make: exercise sheet', route: '/plan/make', act: (p) => makeRow(p) },
+  { name: 'light: make: exercise sheet', route: '/plan/make', data: lightTheme, act: (p) => makeRow(p, 1) },
+  { name: 'make: kept and swapped', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.another'] }).click(); }, check: (p) => p.locator('.make-row [data-icon="lock"]').waitFor() },
+  { name: 'make: saved', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.save'], exact: true }).click(), check: (p) => p.getByText(en['make.saved']).first().waitFor() },
+  { name: 'make: started', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.start'], exact: true }).click(), check: (p) => p.locator('.head-line').waitFor() },
+  { name: 'make: too few for the equipment', route: '/plan/make', data: (d) => kitIs([])(safetyIs({}, { injury_areas: ['lower_back'] })(d)), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.upper']); }, check: makeNone },
+  { name: 'make: limits leave too few', route: '/plan/make', data: safetyIs({ pregnancy_safe: true, beginner_only: true }, { injury_areas: ['shoulder', 'elbow_wrist', 'lower_back', 'hip', 'knee', 'ankle'] }), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.lower']); } },
+  { name: 'make: everything recovering', route: '/plan/make', data: allWorked, check: makeNone },
+  { name: 'make: doctor and breathing', route: '/plan/make', data: safetyIs({ needs_clearance: true, beginner_only: true }), check: makeHead },
+  { name: 'make: birth question', route: '/plan/make', data: safetyIs({ nursing_extra: true }), check: (p) => p.getByText(en['make.birthQ']).waitFor() },
+  { name: 'make: injury spot not picked', route: '/plan/make', data: safetyIs({ beginner_only: true }, { injury_no_spot: true }), check: (p) => p.getByText(en['make.spotNote']).waitFor() },
+  { name: 'make: pain last time', route: '/plan/make', data: painData, check: (p) => p.getByText('Knee again').waitFor() },
+  { name: 'make: a workout is running', route: '/workout', act: async (p) => { await startSession(p); await p.evaluate(() => { location.hash = '#/plan/make'; }); }, check: (p) => p.getByText(en['make.running']).waitFor() },
+  { name: 'start: build a workout on a rest day', route: '/workout', data: restWeek, act: (p) => p.getByText(en['make.open']).scrollIntoViewIfNeeded() },
+  { name: 'text 160%: make', route: '/plan/make', data: hugeText, check: makeHead },
   { name: 'sheet: weigh-in', route: '/', act: (p) => btnNamed(p, new RegExp(`${en['home.weightLog']}|${en['home.weightFirst']}`)).first().click() },
   { name: 'meals: extra foods', route: '/meals', data: withExtras, act: (p) => p.getByText('+ Protein shake').scrollIntoViewIfNeeded() },
   { name: 'sheet: add something else', route: '/meals', data: withExtras, act: (p) => addElse(p), check: (p) => p.locator('.msheet-act', { hasText: en['repeat.open'] }).waitFor() },

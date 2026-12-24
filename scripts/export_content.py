@@ -123,6 +123,8 @@ def build_content() -> dict:
                 "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE},
                 # The moves "Build a workout for me" picks from.
                 "maker": {
+                    # The warm-up every made workout gets: the gym routines' own.
+                    "session": {"pre_cardio": "5 min easy walk or bike", "warmup_items": routines.GYM_WARM_UP},
                     "pool": generator_pool.GENERATOR_POOL,
                     "bench_kinds": generator_pool.BENCH_KINDS,
                     "bar_kinds": generator_pool.BAR_KINDS,

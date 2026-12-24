@@ -2527,3 +2527,14 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .ex-lrow .ex-name { font-size: calc(var(--fs-body) * var(--ts)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-lrow .ex-next { color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-lrow + .ex-card.current { margin-top: 10px; }
+
+/* Build a workout for me (views/MakeWorkout.jsx) */
+.make-chips .chip-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.make-head { margin: 14px 4px 10px; }
+.make-head h2 { margin: 0; }
+.make-head h2 .muted { font-weight: 500; font-size: calc(var(--fs-sub) * var(--ts)); margin-inline-start: 8px; white-space: nowrap; }
+.make-head p { margin: 4px 0 0; }
+.make-row .grow { min-width: 0; overflow-wrap: anywhere; }
+.make-start { margin-bottom: 14px; }
+.make-quiet { margin-top: 6px; gap: 6px; }
+.make-quiet .btn { flex: 1; min-width: 0; padding-inline: 8px; }
