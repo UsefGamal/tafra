@@ -77,6 +77,7 @@ import { useToday } from '../store/today.js';
 import { plannedSet, readNumber, setRows, stopwatch } from '../lib/liveStats.js';
 import { reducedMotion } from '../store/motionFx.js';
 import { exForSet, isPyramid, perSide, pyramidTarget, repsLine } from '../lib/setPlan.js';
+import { repsLeft } from '../lib/repsLeft.js';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
 const UNDO_MS = 7000;
@@ -712,7 +713,7 @@ export default function Workout() {
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (
             <div key={`${x.name}-${i}`} className="list-row">
-              <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div><div className="meta">{repsLine(x, t)}{x.rir ? ` · RIR ${x.rir}` : ''}</div></div>
+              <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div><div className="meta">{repsLine(x, t)}{x.rir ? ` · ${repsLeft(x.rir)}` : ''}</div></div>
             </div>
           ))}
         </div>
@@ -997,7 +998,7 @@ export default function Workout() {
         const isCurrent = i === current;
         const restText = x.pair ? t('workout.restAfterRound', { rest: x.rest }) : x.rest ? t('plan.rest', { rest: x.rest }) : null;
         // "3 × 6-8" once: the status line already says it before the first set.
-        const meta = [sets.length ? repsLine(x, t) : null, isPyramid(x) ? t('pyramid.restEach') : restText, x.rir ? t('workout.rir', { rir: x.rir }) : null].filter(Boolean).join(' · ');
+        const meta = [sets.length ? repsLine(x, t) : null, isPyramid(x) ? t('pyramid.restEach') : restText, repsLeft(x.rir) || null].filter(Boolean).join(' · ');
         const xEntry = entryOf(x.name);
         const xMedia = mediaOf(data, x.name, files);
         // "1/4 logged · 10 kg" once a set is in, else the plan and last time (B2).

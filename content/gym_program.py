@@ -104,9 +104,9 @@ _PROGRAM_BY_KEY = {day["key"]: day for day in PROGRAM}
 _SCHEDULE_BY_WEEKDAY = {entry["day"]: entry["session"] for entry in DEFAULT_PLAN["schedule"]}
 
 PROGRESSION_NOTE = (
-    "Work in the rep range at the Pre* target: stop with that many reps left "
-    "in the tank. When every working set reaches the top of the range at the "
-    "target, add weight next time (2.5kg upper body, 5kg lower body). Tempo "
+    "Work in the rep range and stop each set with the reps left your plan "
+    "asks for. When every working set reaches the top of the range, "
+    "add weight next time (2.5kg upper body, 5kg lower body). Tempo "
     f"{TEMPO} on everything: {TEMPO_NOTE.lower()}"
 )
 

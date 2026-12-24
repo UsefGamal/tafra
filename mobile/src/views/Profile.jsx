@@ -118,7 +118,7 @@ export default function Profile() {
         {preview.source === 'watch' && preview.mode === 'lose' ? (
           <div className="muted small" style={{ marginTop: 8 }}>
             BMR {preview.bmr} × 1.2 + ¾ of your {preview.active_avg} active kcal a day (last week, days with the phone or watch on) = {preview.tdee} kcal maintenance at {preview.weight} kg
-            {preview.pace > 0 ? `, minus ${preview.deficit} kcal a day for about ${preview.pace} kg a week.` : '.'} Switch this off in Settings → Health Connect.
+            {preview.pace > 0 ? `, minus ${preview.deficit} kcal a day for about ${preview.pace} kg a week.` : '.'} {t('profile.watchOff')}
           </div>
         ) : null}
         {preview.source !== 'plan' && preview.mode === 'lose' ? <div className="muted small" style={{ marginTop: 8 }}>{preview.goal_weight != null ? t('profile.protein', { goal: preview.goal_weight }) : t('profile.proteinNoGoal')}</div> : null}

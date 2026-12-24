@@ -39,7 +39,7 @@ export const MODULES = [
   { key: 'weight', label: 'Weight', note: 'Weigh-ins on Home and Stats' },
   // On unless switched off; `implicit` keeps it out of the saved defaults,
   // so older data and backups stay byte-for-byte the same (REW-1).
-  { key: 'quests', label: 'Quests', note: 'Daily habits, points, badges and the streak', implicit: true },
+  { key: 'quests', label: 'Habits', note: 'Daily habits, points, badges and the streak', implicit: true },
   { key: 'activity', label: 'Watch numbers', note: 'Steps, active kcal and sleep on Home, when a watch sends them', implicit: true },
 ];
 

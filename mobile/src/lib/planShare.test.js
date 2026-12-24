@@ -8,7 +8,7 @@ const days = [{ date: '2026-11-01', day, evening: null }, { date: '2026-11-02', 
 
 test('text lists each day with sets, reps, rest and the 8 PM session', () => {
   const t = weekText(days);
-  assert.match(t, /Sunday: Push at 07:00\n {2}• Bench <Press>: 4 × 8-10, rest 2m, RIR 2/);
+  assert.match(t, /Sunday: Push at 07:00\n {2}• Bench <Press>: 4 × 8-10, rest 2m, 2 reps left/);
   assert.match(t, /Monday: rest · Tabata at 20:00/);
 });
 
