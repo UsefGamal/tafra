@@ -104,6 +104,10 @@ PEXELS_CLIPS = [
      ['Incline Push-up', 'Incline push-ups', 'Incline Push-up (easier)'], (.156, 0, .84375)),
     ('glute-bridge', 4535164, 'sd_640_360_30fps', 'Vlada Karpovich', 'glute bridge', 0.0, 2.3,
      ['Glute Bridge', 'Glute bridges', 'Butt_Lift_Bridge']),
+    ('bodyweight-squat', 7426039, 'sd_640_360_30fps', 'Kindel Media', 'bodyweight squat, arms forward', 2.7, 1.2,
+     ['Bodyweight Squat', 'Bodyweight squats', 'Air Squat', 'Squats', 'Slow squats']),
+    ('forward-lunge', 5025832, 'sd_360_640_25fps', 'olia danilevich', 'step into a lunge and back', 0.1, 2.1,
+     ['Alternating lunges']),
 ]
 
 WGER_AUTHOR = "Goulart"

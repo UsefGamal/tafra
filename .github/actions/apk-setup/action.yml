@@ -38,7 +38,7 @@ runs:
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: mobile/public/exercise-db
-        key: exercise-db-${{ hashFiles('content/exercise_photos.py', 'scripts/fetch_exercise_photos.py') }}
+        key: exercise-db-${{ hashFiles('content/exercise_photos.py', 'content/catalogue_fixes.py', 'scripts/fetch_exercise_photos.py') }}
 
     # Pexels photos for moves the dataset doesn't show (about 50 WebP files);
     # they change only when content/move_photos.py changes.

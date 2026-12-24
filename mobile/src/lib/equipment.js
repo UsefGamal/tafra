@@ -3,6 +3,7 @@
 // exercise you can't do for the closest same-muscle one you can. Pure
 // helpers, tested in equipment.test.js.
 import { entryFor } from './catalogue.js';
+import { FIXTURES } from './fixtures.js';
 import { planBodyweight } from './progression.js';
 import { alternatives, clusterOf } from './similar.js';
 
@@ -21,6 +22,8 @@ export function ownedKinds(training) {
 
 export function canDo(entry, owned) {
   if (!owned) return true;
+  const fixture = FIXTURES[entry.equipment];
+  if (fixture) return fixture.some((k) => owned.includes(k));
   const c = clusterOf(entry.equipment);
   return c === 'Bodyweight' || owned.includes(c);
 }
