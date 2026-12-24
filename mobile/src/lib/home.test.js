@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { firstName, watchTiles, partOfDay, sparkPath, trendChange } from './home.js';
+import { firstName, mealLine, watchTiles, partOfDay, sparkPath, trendChange } from './home.js';
 
 test('partOfDay splits the day', () => {
   assert.equal(partOfDay(5), 'morning');
@@ -53,4 +53,12 @@ test('watchTiles shows only what the watch sent', () => {
   assert.deepEqual(watchTiles({ kcal: 0 }).map((x) => x.key), ['kcal']);
   assert.deepEqual(watchTiles({ sleepMin: 0 }), []);
   assert.deepEqual(watchTiles(), []);
+});
+
+test('mealLine never calls a past meal the next one', () => {
+  const slots = [{ time: '07:00', done: false }, { time: '13:30', done: true }, { time: '19:00', done: false }];
+  assert.deepEqual(mealLine(slots, 8 * 60), { kind: 'next', time: '19:00' });
+  assert.deepEqual(mealLine(slots, 20 * 60), { kind: 'left', n: 2 });
+  assert.deepEqual(mealLine(slots.map((s) => ({ ...s, done: true })), 0), { kind: 'done' });
+  assert.deepEqual(mealLine([{ time: undefined, done: false }], 0), { kind: 'left', n: 1 });
 });
