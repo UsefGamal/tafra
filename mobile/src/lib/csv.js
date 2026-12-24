@@ -103,10 +103,23 @@ export function csvDate(s) {
   return null;
 }
 
+/** A cell's number: "102.5", "102,5", "1,102.5". Null when it isn't one
+ * through and through: half a number is worse than none. */
 const num = (s) => {
-  const v = parseFloat(String(s ?? '').replace(',', '.'));
-  return Number.isFinite(v) ? v : null;
+  let t = String(s ?? '').trim();
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  else if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g, '').replace(',', '.');
+  else t = t.replace(',', '.');
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : null;
 };
+
+/** Minutes into the day of a "2024-03-05 07:10:00" or "5 Mar 2024, 7:10 PM". */
+function csvMinutes(s) {
+  const m = /[ T,](\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m)?/i.exec(s || '');
+  if (!m) return 0;
+  const h = m[3] ? (Number(m[1]) % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0) : Number(m[1]);
+  return h * 60 + Number(m[2]);
+}
 
 // Column names per source app; the first that matches the header wins. The
 // weight column is found by weightColumn(): apps name it with its unit.
@@ -185,9 +198,10 @@ export function readWorkoutCsv(text, { unit = null, today = null } = {}) {
     const reps = Math.round(num(at(r, src.reps)) ?? 0);
     const setType = (at(r, src.type) || '').toLowerCase();
     const order = (at(r, src.order) || '').trim().toUpperCase();
-    const col = weights.find((c) => num(r[c.at]) != null);
-    const raw = col ? num(r[col.at]) : 0;
-    const said = (unitAt >= 0 ? unitOf(r[unitAt]) : null) || col?.unit || null;
+    const col = weights.find((c) => (r[c.at] || '').trim() !== '');
+    const raw = col ? num(r[col.at]) ?? NaN : 0;
+    // The row's unit, else the header's; with a column per unit, the column's own.
+    const said = (weights.length < 2 && unitAt >= 0 ? unitOf(r[unitAt]) : null) || col?.unit || null;
     const kg = Math.round(raw * ((said || unit) === 'lb' ? LB : 1) * 100) / 100;
     if (!okDate(date, today) || !exercise || !(reps > 0) || reps > SET_LIMITS.reps[1] || setType === 'warmup' || order === 'W' || order === 'REST TIMER'
       || !(kg >= 0 && kg <= SET_LIMITS.weight_kg[1]) || (kg > 0 && said === 'other')) {
@@ -196,26 +210,30 @@ export function readWorkoutCsv(text, { unit = null, today = null } = {}) {
     }
     if (kg > 0 && !said) asksUnit = true;
     const label = (at(r, src.workout) || '').trim().slice(0, CSV_MAX_NAME).trim() || 'Imported workout';
-    const key = `${date}|${label}`;
-    if (!groups.has(key)) groups.set(key, { date, label, sets: [] });
+    // Two workouts on one day stay two, in the order they were done.
+    const at0 = csvMinutes(at(r, src.date));
+    const key = `${date}|${at0}|${label}`;
+    if (!groups.has(key)) groups.set(key, { date, at: at0, label, sets: [] });
     const rpe = num(at(r, src.rpe));
     // Our own export says which sets were reps each side.
     const side = src.key === 'fitness-os' && String(at(r, 'each_side') || '').trim().toLowerCase() === 'yes';
     groups.get(key).sets.push({ exercise, weightKg: kg, reps, rpe: rpe >= 1 && rpe <= 10 ? rpe : null, ...(side ? { perSide: true } : {}) });
   }
-  const workouts = [...groups.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const workouts = [...groups.values()].sort((a, b) => (a.date === b.date ? a.at - b.at : a.date < b.date ? -1 : 1)).map(({ at: _at, ...w }) => w);
   return { key: src.key, source: src.label, asksUnit, workouts, skipped };
 }
 
+// The first that matches wins, so the narrow ones come first.
 /** @type {[string, RegExp][]} */
 const GUESS = [
-  ['Legs', /leg (curl|extension|press)|calf|hamstring/i],
-  ['Chest', /bench|chest|flye?|pec|push.?up|dip/i],
-  ['Back', /row|pull|lat|chin|deadlift|back|shrug/i],
-  ['Shoulders', /shoulder|overhead|military|lateral|delt|face pull|press.*arnold|arnold/i],
-  ['Arms', /curl|tricep|bicep|skull|pushdown|extension|hammer/i],
-  ['Legs', /squat|leg|lunge|calf|glute|hip thrust|hamstring|quad|step.?up/i],
-  ['Core', /plank|crunch|ab|sit.?up|oblique|core|twist|hollow/i],
+  ['Core', /\b(leg|knee) (raise|tuck)|plank|crunch|sit.?ups?\b|\babs?\b|\babdominal|oblique|\bcore\b|twist|hollow|roll.?out/i],
+  ['Legs', /squat|\bleg\b.*(curl|extension|press)|\blegs?\b|lunge|\bcal(f|ves)\b|glute|\bhip\b|ab.?ductor|ad.?ductor|hamstring|nordic|\bquads?\b|step.?up/i],
+  ['Arms', /tricep|bicep|skull|push.?down|\bcurls?\b/i],
+  ['Shoulders', /shoulder|overhead|military|lateral raise|lateral.*raise|side raise|front raise|\bdelts?\b|deltoid|face pull|arnold|upright row|reverse fl(y|ye|ies)\b|push press/i],
+  ['Chest', /bench|chest|\bfl(y|ye|yes|ies)\b|\bpecs?\b|push.?ups?\b|\bdips?\b|crossover|(incline|decline|floor).*press/i],
+  ['Back', /\brow(s|ing)?\b|pull.?(ups?|downs?|over)\b|\blats?\b|chin.?ups?\b|deadlift|\bback\b|shrug|good.?morning/i],
+  ['Arms', /extension/i],
+  ['Shoulders', /press/i],
 ];
 
 /** A best guess at the app group for a new exercise name. */

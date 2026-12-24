@@ -30,7 +30,7 @@ import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
 import { activePlan, planRule } from '../lib/plan.js';
 import { backupFor } from '../lib/backup.js';
-import { BARS, isBarbell, isDumbbell, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
+import { BARS, isBarbell, maybeDumbbells, plateText, platesPerSide, warmupSets } from '../lib/plates.js';
 import { gearStep, gymList, isMachine, setStack, snapTarget, snapToStack, stackFor, stackMove, stackStep, stackSummary } from '../lib/gyms.js';
 import { bodyweightFor, fixedStep, holdAfterImport, holdRange, notFirstTime, progressionTarget, RPE_CHOICES, ruleFor, stepFor } from '../lib/progression.js';
 import { stepCount, stepKg } from '../lib/setStep.js';
@@ -397,7 +397,7 @@ export default function Workout() {
   const curStep = (stack && stackStep(stack, weight)) || gearStep(entry, settings, stepFor(entry, { barbell }));
 
   // Lifts whose imported weights aren't used: dumbbells, and everything for people held to easy sets.
-  const ownLoadOnly = (name, e) => isDumbbell(name, e) || beginnerOnlyOn(data, today);
+  const ownLoadOnly = (name, e) => maybeDumbbells(name, e) || beginnerOnlyOn(data, today);
   // Double progression from earlier sessions (lib/progression.js), or the rule picked for the plan or this move.
   const rule = ruleFor(ex, planRule(data));
   const target = useMemo(() => {
@@ -413,8 +413,9 @@ export default function Workout() {
     // Pyramid sets: each set against its own reps; a first time reads set 1's.
     const raw = (isPyramid(ex) && pyramidTarget(ex, sessions, { step, bodyweight: bodyweightFor(ex, entry) }))
       || progressionTarget(exForSet(ex, 0).reps, ex.plan_sets ?? ex.sets, sessions, { step, bodyweight: bodyweightFor(ex, entry), bar: fixedStep(entry, { barbell }), barKg: floorKg, rule });
-    const imported = Boolean(sessions.length && data.workouts.find((w) => w.sets.includes(sessions[0][0]))?.imported);
-    const plain = sessions.length ? holdAfterImport(raw, sessions[0], imported) : notFirstTime(raw, D.lastSets(data, exRow.id, active.id).length > 0);
+    const fromImport = sessions.length && data.workouts.find((w) => w.sets.includes(sessions[0][0]))?.imported;
+    const before = D.lastImported(data, exRow.id, active.id, active.log_date);
+    const plain = fromImport ? holdAfterImport(raw, sessions[0], { planReps: isPyramid(ex) ? null : ex.reps }) : notFirstTime(raw, before);
     // The first session back after a gap is lighter (BACK-1); a short gap
     // only holds the weight (audit TRN-1).
     const level = active.comeback || (active.easy ? back?.level : null);
@@ -1099,7 +1100,7 @@ export default function Workout() {
                       <SwipeRow onRight={noWeight(weight) ? undefined : () => logSet()} rightLabel={t('sets.swipeDone')}>
                       <div className="set-next-head">
                         <strong>{dropOn ? t('setType.drop') : t('picker.title', { n: r.n })}</strong>
-                        {prev ? <span className="muted small">{t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
+                        {prev ? <span className="muted small">{lastTop[x.name]?.oldOn ? t('sets.lastOn', { text: lastText([prev]), date: longDate(lastTop[x.name].oldOn) }) : t('sets.lastTime', { text: lastText([prev]) })}</span> : null}
                         {voiceAvailable() ? <button type="button" className="st-tick voice-btn" aria-label={t('voice.setAria', { n: r.n })} onClick={() => speakSet(timed)}><Icon name="mic" /></button> : null}
                         {/* A grey tick here too: the bottom bar hides during a rest. */}
                         <button type="button" className="st-tick next" disabled={noWeight(weight)} aria-label={t('workout.logSet', { n: r.n })} onClick={() => logSet()}><Icon name="check" /></button>

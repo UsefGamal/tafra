@@ -280,27 +280,33 @@ function otherRule(rule, range, plannedSets, sessions, { step, bodyweight, bar, 
     return { weightKg: kg, reps: lo, sets: plannedSets, kind: 'add', rule, reason: `Triple: last time ${was}, an extra set at the top of ${lo}-${hi}. Add ${Math.round((kg - top) * 100) / 100} kg and go back to ${plannedSets} sets.` };
   }
   if (allHit(atTop, hi)) {
-    return { weightKg: top, reps: lo, sets: plannedSets + 1, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, one more set today: ${plannedSets + 1} sets of ${lo}.` };
+    return { weightKg: top, reps: lo, sets: plannedSets + 1, more: true, kind: 'repeat', rule, reason: `Triple: last time ${was}, all at the top of ${lo}-${hi}. Same weight, one more set today: ${plannedSets + 1} sets of ${lo}.` };
   }
   const reps = Math.min(hi, Math.max(lo, minReps + 1));
   const sets = atTop.length > plannedSets ? atTop.length : plannedSets;
   return { weightKg: top, reps, sets, kind: 'repeat', rule, reason: `Triple: last time ${was}. Same weight, aim for ${reps} reps${sets > plannedSets ? ` on all ${sets} sets` : ''}.` };
 }
 
-/** First-time advice for a lift done long ago (only an old imported workout
- * has it): the same advice, without calling it the first time. */
-export function notFirstTime(target, doneBefore) {
-  if (!doneBefore || target?.kind !== 'start') return target;
-  return { ...target, reason: target.reason.replace(/^First time:/, 'It’s been a while:') };
+/** First-time advice for a lift that only an imported workout has: the same
+ * advice, without calling it the first time.
+ * @param {any} target @param {'old' | 'recent' | null} before the import's age */
+export function notFirstTime(target, before) {
+  if (!before || target?.kind !== 'start') return target;
+  return { ...target, reason: target.reason.replace(/^First time:/, before === 'old' ? 'It’s been a while:' : 'First time here:') };
 }
 
-/** After a session imported from another app, the same weight again at most:
- * adding on top waits for a session logged here.
- * @param {any} target @param {{ weight_kg?: number }[] | undefined} last the last session's work sets
- * @param {boolean} imported was that session imported */
-export function holdAfterImport(target, last, imported) {
-  if (!imported || !last?.length || !target) return target;
+/** After a session imported from another app: the same weight and sets again
+ * at most, and the reps that earn the next step. Adding on top waits for a
+ * session logged here.
+ * @param {any} target @param {{ weight_kg?: number }[]} last the imported session's work sets
+ * @param {{ planReps?: string | number | null }} [opts] planReps null: keep the target's reps */
+export function holdAfterImport(target, last, { planReps = null } = {}) {
+  if (!target || !last?.length) return target;
   const top = Math.max(...last.map(kgOf));
-  if (!(target.weightKg > top)) return target;
-  return { ...target, weightKg: top, kind: 'repeat', reason: `Same weight as last time, ${top} kg. Add once you have lifted it here.` };
+  if (!(target.weightKg > top) && !target.more) return target;
+  // Linear and Greyskull earn it at the bottom of the range, the others at the top.
+  const fromBottom = target.rule === 'linear' || target.rule === 'greyskull';
+  const reps = fromBottom ? target.reps : repRange(planReps)?.[1] ?? target.reps;
+  const { sets: _s, more: _m, ...rest } = target;
+  return { ...rest, weightKg: top, reps, kind: 'repeat', reason: `Same weight as last time, ${top} kg. Add once you have lifted it here.` };
 }

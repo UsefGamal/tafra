@@ -365,6 +365,10 @@ test('a recent import may say what to lift, but not for dumbbells or people held
   const w = (id, log_date, kg, extra = {}) => ({ id, log_date, workout_type: 'gym', sets: [{ id, exercise_id: 1, set_number: 1, reps: 8, weight_kg: kg }], ...extra });
   const data = { ...fresh(), workouts: [w(1, '2026-12-01', 60), w(2, '2026-12-20', 100, { imported: true }), { ...w(3, '2026-12-24', 0), sets: [] }] };
   assert.equal(D.suggestSet(data, 3, 1, 10).weightKg, 100);
-  assert.equal(D.suggestSet(data, 3, 1, 10, { ownOnly: true }).weightKg, 0);
-  assert.equal(D.progressionHistory(data, 1, '2026-12-24', 3, true).length, 0);
+  assert.equal(D.suggestSet(data, 3, 1, 10, { ownOnly: true }).weightKg, 60, 'their own recent weight, past the import');
+  assert.deepEqual(D.progressionHistory(data, 1, '2026-12-24', 3, true).map((h) => h.workoutId), [1]);
+  const longAgo = { ...data, workouts: data.workouts.map((x) => (x.id === 1 ? { ...x, log_date: '2025-12-01' } : x)) };
+  assert.equal(D.suggestSet(longAgo, 3, 1, 10, { ownOnly: true }).weightKg, 0, 'not a year-old one');
+  assert.equal(D.lastImported(data, 1, 3, '2026-12-24'), 'recent');
+  assert.equal(D.lastImported(data, 1, 2, '2026-12-24'), null);
 });

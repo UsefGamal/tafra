@@ -5,7 +5,7 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.185',
+    version: '1.1.186',
     items: [
       { icon: 'upload', text: 'Import from another app: a new, clearer sheet for Strong and Hevy files, in Settings > Data & backups.' },
       { icon: 'undo', text: 'An import can be undone at once, or taken out later with "Remove last import". Workouts you changed stay.' },

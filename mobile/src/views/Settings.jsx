@@ -371,7 +371,7 @@ export default function Settings() {
       </div>
       <input ref={fileRef} type="file" accept="application/json,.json,.enc,application/octet-stream" hidden onChange={pick} />
       <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{t('set.privacyLine')}</p>
-      {importing ? <ImportSheet onClose={() => setImporting(false)} /> : null}
+      {importing ? <ImportSheet onClose={() => setImporting(false)} onMsg={setMsg} /> : null}
       {csvOut ? <CsvSheet onClose={() => setCsvOut(false)} onExport={exportCsv} /> : null}
 
       <AutoBackup onRestore={openText} onMsg={setMsg} />

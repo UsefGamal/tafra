@@ -243,21 +243,33 @@ export function isOldImport(workout, today) {
   return Boolean(workout?.imported) && daysBetween(workout.log_date, today) > OLD_IMPORT_DAYS;
 }
 
-/** Can this workout not say what to lift on `today`? An old import can't.
- * With `ownOnly`, no import can: other apps differ on whether a dumbbell's
- * weight is for one hand or both, and people held to easy sets start from
- * what they lifted here. */
-const saysNoLoad = (workout, today, ownOnly) => isOldImport(workout, today) || Boolean(ownOnly && workout?.imported);
+/** The earlier workouts (newest first) that can say what to lift on `today`:
+ * up to the first old import, because what came before it is older still.
+ * `ownOnly` passes over newer imports too: other apps differ on whether a
+ * dumbbell's weight is for one hand or both, and people held to easy sets
+ * start from what they lifted here. Their own workout from before such an
+ * import counts only while it is recent itself. */
+function sayingLoad(workouts, today, ownOnly) {
+  const out = [];
+  let passed = false;
+  for (const w of workouts) {
+    if (isOldImport(w, today)) break;
+    if (w.imported && ownOnly) { passed = true; continue; }
+    if (passed && daysBetween(w.log_date, today) > OLD_IMPORT_DAYS) break;
+    out.push(w);
+  }
+  return out;
+}
 
 /** Sets of this exercise from the most recent earlier workout. With
- * `today`, a workout that can't say what to lift (saysNoLoad) gives none:
- * for a weight to lift, not for "last time" text. */
+ * `today`, only from one that can say what to lift (sayingLoad): for a
+ * weight to lift, not for "last time" text. */
 export function lastSets(data, exerciseId, beforeWorkoutId = null, today = null, ownOnly = false) {
   const workouts = data.workouts
     .filter((w) => w.id !== beforeWorkoutId && w.sets.some((s) => s.exercise_id === exerciseId && isWorkSet(s)))
     .sort((a, b) => (a.log_date === b.log_date ? b.id - a.id : a.log_date < b.log_date ? 1 : -1));
-  if (!workouts.length || (today && saysNoLoad(workouts[0], today, ownOnly))) return [];
-  return workouts[0].sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s));
+  const last = (today ? sayingLoad(workouts, today, ownOnly) : workouts)[0];
+  return last ? last.sets.filter((s) => s.exercise_id === exerciseId && isWorkSet(s)) : [];
 }
 
 /** The heaviest work set of this exercise in the most recent earlier
@@ -429,15 +441,21 @@ export function exerciseHistory(data, exerciseId) {
     .sort((a, b) => (a.log_date === b.log_date ? b.workoutId - a.workoutId : a.log_date < b.log_date ? 1 : -1));
 }
 
-/** The earlier workouts the next weight may be worked out from: the
- * history without the workout in progress (`activeId`), newest first, up to
- * the first that can't say what to lift (saysNoLoad). What came before that
- * is older still, so it is left out too. */
+/** Was the last workout with this exercise an import: 'old' (isOldImport),
+ * 'recent', or null. */
+export function lastImported(data, exerciseId, beforeWorkoutId, today) {
+  const set = lastSets(data, exerciseId, beforeWorkoutId)[0];
+  const w = set && data.workouts.find((x) => x.sets.includes(set));
+  return !w?.imported ? null : isOldImport(w, today) ? 'old' : 'recent';
+}
+
+/** The history the next weight may be worked out from (sayingLoad), without
+ * the workout in progress (`activeId`), newest first. */
 export function progressionHistory(data, exerciseId, today, activeId = null, ownOnly = false) {
   const byId = new Map(data.workouts.map((w) => [w.id, w]));
   const past = exerciseHistory(data, exerciseId).filter((h) => h.workoutId !== activeId);
-  const cut = past.findIndex((h) => saysNoLoad(byId.get(h.workoutId), today, ownOnly));
-  return cut < 0 ? past : past.slice(0, cut);
+  const use = new Set(sayingLoad(past.map((h) => byId.get(h.workoutId)), today, ownOnly).map((w) => w.id));
+  return past.filter((h) => use.has(h.workoutId));
 }
 
 export function addCustomExercise(data, { name, muscle_group, equipment = null }) {

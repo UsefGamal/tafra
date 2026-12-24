@@ -120,5 +120,16 @@ test('impossible days and numbers are left out', () => {
 
 test('leg machines go to Legs', () => {
   for (const n of ['Leg Curl', 'Seated Leg Curl (Machine)', 'Leg Extension']) assert.equal(guessGroup(n), 'Legs', n);
-  assert.equal(guessGroup('Bicep Curl'), 'Arms');
+  const want = { Arms: ['Bicep Curl', 'Triceps Extension', 'Overhead Triceps Extension'], Shoulders: ['Lateral Raise (Dumbbell)', 'Lateral Dumbbell Raise', 'Reverse Fly', 'Overhead Press (Barbell)'], Legs: ['Back Squat', 'Glute Kickback', 'Hip Abductor (Machine)', 'Hip Thrust'], Chest: ['Cable Crossover', 'Incline Press (Dumbbell)', 'Bench Press (Barbell)', 'Chest Fly'], Back: ['Lat Pulldown (Cable)', 'Bent Over Row (Barbell)', 'Pull Up', 'Deadlift (Barbell)', 'Back Extension'], Core: ['Hanging Leg Raise', 'Cable Crunch', 'Ab Wheel'] };
+  for (const [g, names] of Object.entries(want)) for (const n of names) assert.equal(guessGroup(n), g, n);
+});
+
+test('grouped numbers are read whole, and half numbers not at all', () => {
+  const kg = (w) => readWorkoutCsv(`Date,Exercise Name,Weight (kg),Reps\n2024-03-05,A,"${w}",5`).workouts[0]?.sets[0].weightKg;
+  assert.deepEqual(['102.5', '102,5', '1,000', '1.000,0', '60 kg', 'x', ''].map(kg), [102.5, 102.5, 1000, 1000, undefined, undefined, 0]);
+});
+
+test('two workouts on one day stay two, morning first', () => {
+  const r = readWorkoutCsv(['title,start_time,exercise_title,weight_kg,reps', 'Gym,"5 Mar 2024, 18:00",Bench,80,5', 'Gym,"5 Mar 2024, 07:00",Bench,60,5'].join('\n'));
+  assert.deepEqual(r.workouts.map((w) => w.sets[0].weightKg), [60, 80]);
 });

@@ -15,25 +15,51 @@ export const MAX_DATA_CHARS = 3500000;
 const lower = (s) => String(s || '').toLowerCase();
 // The label as csv.js reads it back, so our own export is all duplicates (T-35).
 const labelOf = (w) => lower(String(w.notes || w.workout_type || '').trim().slice(0, CSV_MAX_NAME).trim() || 'Imported workout');
-const setsKey = (list) => list.map(([name, reps, kg]) => `${lower(name)}|${reps}|${kg || 0}`).sort().join('\n');
+const setKeys = (list) => list.map(([name, reps, kg]) => `${lower(name)}|${reps}|${kg || 0}`).sort();
+
+/** The workouts of the file that aren't here. One is, when that day has a
+ * lifting workout with the very same sets (one history exported from two
+ * apps), or one of the same name that has all of its sets (two sessions once
+ * read as one) or was changed since. Two of one name need two here. */
+function notHereYet(data, workouts) {
+  const nameOf = new Map(data.exercises.map((e) => [e.id, e.name]));
+  const days = new Map();
+  for (const w of data.workouts) {
+    if (!w.sets?.length) continue;
+    if (!days.has(w.log_date)) days.set(w.log_date, []);
+    days.get(w.log_date).push({ label: labelOf(w), sets: setKeys(w.sets.map((s) => [nameOf.get(s.exercise_id), s.reps, s.weight_kg])), taken: false });
+  }
+  const holds = (all, some) => {
+    const left = [...all];
+    return some.every((k) => { const i = left.indexOf(k); if (i >= 0) left.splice(i, 1); return i >= 0; });
+  };
+  const rows = workouts.map((w) => ({ w, label: lower(w.label), sets: setKeys(w.sets.map((s) => [s.exercise, s.reps, s.weightKg])), here: false }));
+  for (const r of rows) {
+    for (const h of days.get(r.w.date) || []) {
+      const same = h.sets.length === r.sets.length && h.sets.every((k, i) => k === r.sets[i]);
+      if (!same && !(h.label === r.label && holds(h.sets, r.sets))) continue;
+      h.taken = true;
+      r.here = true;
+      break;
+    }
+  }
+  for (const r of rows) {
+    if (r.here) continue;
+    const h = (days.get(r.w.date) || []).find((x) => !x.taken && x.label === r.label);
+    if (h) { h.taken = true; r.here = true; }
+  }
+  return rows.filter((r) => !r.here).map((r) => r.w);
+}
 
 /** What an import would do:
  * { workouts, duplicates, sets, newExercises, from, to, tooMany }.
- * A workout is already here when that day has one of the same name, or one
- * with the very same sets (one history exported from two apps). When not
+ * Skips what is here already (notHereYet). When not
  * all of it fits (MAX_DATA_CHARS), the newest that do; `tooMany` is how many
  * were left out.
  * @param {any} data @param {{ workouts: any[] }} parsed
  * @param {{ maxChars?: number }} [opts] */
 export function previewImport(data, parsed, { maxChars = MAX_DATA_CHARS } = {}) {
-  const nameOf = new Map(data.exercises.map((e) => [e.id, e.name]));
-  const here = new Set();
-  for (const w of data.workouts) {
-    here.add(`${w.log_date}|${labelOf(w)}`);
-    if (w.sets?.length) here.add(`${w.log_date}|sets|${setsKey(w.sets.map((s) => [nameOf.get(s.exercise_id), s.reps, s.weight_kg]))}`);
-  }
-  const fresh = parsed.workouts.filter((w) => !here.has(`${w.date}|${lower(w.label)}`)
-    && !here.has(`${w.date}|sets|${setsKey(w.sets.map((s) => [s.exercise, s.reps, s.weightKg]))}`));
+  const fresh = notHereYet(data, parsed.workouts);
   const workouts = newestThatFit(data, fresh, maxChars);
   const known = new Set(data.exercises.map((e) => lower(e.name)));
   // Names that differ only in case are one exercise, called as first seen.

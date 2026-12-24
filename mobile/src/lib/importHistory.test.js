@@ -129,3 +129,16 @@ test('a history too big to keep: the newest that fit, and its backup restores', 
   assert.ok(size <= MAX_DATA_CHARS && size > MAX_DATA_CHARS * 0.9, String(size));
   assert.deepEqual(parseDataFile(toDataFile(out), content).workouts, out.workouts);
 });
+
+test('two of one name on a day: both come in once; a cardio session of that name is not one of them', () => {
+  const two = [day('2025-01-01', set('A', 60)), day('2025-01-01', set('A', 80))];
+  const d = { ...base(), workouts: [...base().workouts, { id: 2, log_date: '2025-01-01', workout_type: 'cardio', notes: 'Push', sets: [] }] };
+  const out = add(d, two);
+  assert.equal(out.workouts.length, 4);
+  assert.equal(previewImport(out, { workouts: two }).duplicates, 2);
+  // Brought in as one workout by an older version.
+  assert.equal(previewImport(add(d, [day('2025-01-01', set('A', 60), set('A', 80))]), { workouts: two }).duplicates, 2);
+  // A set changed here since: still the same workout.
+  const w = out.workouts.at(-1);
+  assert.equal(previewImport(D.updateSet(out, w.id, w.sets[0].id, { reps: 9 }), { workouts: two }).duplicates, 2);
+});

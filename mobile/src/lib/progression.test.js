@@ -256,15 +256,18 @@ test('red-team F7: a deload never goes under the empty bar', () => {
 
 test('a lift done long ago is not called a first time', () => {
   const start = progressionTarget('8-12', 3, []);
-  assert.match(notFirstTime(start, true).reason, /^It’s been a while: pick a weight/);
-  assert.equal(notFirstTime(start, false), start);
+  assert.match(notFirstTime(start, 'old').reason, /^It’s been a while: pick a weight/);
+  assert.match(notFirstTime(start, 'recent').reason, /^First time here:/);
+  assert.equal(notFirstTime(start, null), start);
 });
 
-test('no weight is added on top of a session from another app', () => {
-  const last = [{ weight_kg: 60 }, { weight_kg: 60 }];
-  const add = { weightKg: 62.5, reps: 8, kind: 'add', reason: 'x' };
-  assert.equal(holdAfterImport(add, last, true).weightKg, 60);
-  assert.equal(holdAfterImport(add, last, false), add);
-  const lighter = { weightKg: 55, reps: 8, kind: 'deload', reason: 'x' };
-  assert.equal(holdAfterImport(lighter, last, true), lighter);
+test('no weight or set is added on top of a session from another app', () => {
+  const last = [12, 12, 12].map((reps) => ({ weight_kg: 60, reps }));
+  const after = (rule, sets = last) => holdAfterImport(progressionTarget('8-12', 3, [sets], { rule }), sets, { planReps: '8-12' });
+  for (const [rule, reps] of [['double', 12], ['triple', 12], ['linear', 8], ['greyskull', 8]]) {
+    const out = after(rule);
+    assert.deepEqual([out.weightKg, out.reps, out.kind, out.sets], [60, reps, 'repeat', undefined], rule);
+  }
+  const missed = progressionTarget('8-12', 3, [last.map((s) => ({ ...s, reps: 9 }))]);
+  assert.equal(holdAfterImport(missed, last, { planReps: '8-12' }), missed, 'nothing to hold');
 });
