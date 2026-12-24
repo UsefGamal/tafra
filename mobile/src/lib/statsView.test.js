@@ -4,13 +4,6 @@ import test from 'node:test';
 import { GROUPS16 } from './muscleGroups.js';
 import { activeDays, badgeCounts, badgeGroups, badgeSections, badgeState, daysSince, firstLoadDates, groupStatus, latestBadge, recordSummary, recoveryTag, seriesChange, sessionsLast7, SIX, sixOf, SPECIAL_BADGES, statsTabs, volumeRows } from './statsView.js';
 
-const rows = [
-  { key: 'chest', group: 'Chest', done: 6, planned: 6 },
-  { key: 'lats', group: 'Back', done: 4, planned: 8 },
-  { key: 'middle back', group: 'Back', done: 10.5, planned: 6 },
-  { key: 'biceps', group: 'Arms', done: 0, planned: 4 },
-];
-
 test('six groups hold every one of the 16 once, and count muscles in range', () => {
   assert.deepEqual(Object.values(SIX).flat().sort(), GROUPS16.map((g) => g.key).sort());
   const vol = Object.fromEntries(GROUPS16.map((g) => [g.key, { avg: 0, soFar: 0, band: 'none' }]));
