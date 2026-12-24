@@ -5,10 +5,17 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.205',
+    version: '1.1.206',
     items: [
       { icon: 'person', text: 'See your muscles in 3D: tap "3D" on the body in Stats > Muscles, then turn it with a finger.' },
       { icon: 'chart', text: 'Tap a muscle on it for its sets or recovery, and one more tap shows your exercises for it.' },
+    ],
+  },
+  {
+    version: '1.1.205',
+    items: [
+      { icon: 'info', text: 'Long sentences are cut on Ramadan, Photos, Snapshots, Challenges and Settings pages.' },
+      { icon: 'check', text: 'Start marks only the sessions you have done this week.' },
     ],
   },
   {

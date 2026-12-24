@@ -560,12 +560,12 @@ export default function Settings() {
       <div className="list">
         <button type="button" className="list-row" onClick={() => navigate('/settings/help')}><Icon name="info" /><div className="grow"><div>{t('settings.help')}</div><div className="meta">{t('settings.helpNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/settings/privacy')}><Icon name="lock" /><div className="grow"><div>{t('settings.privacy')}</div><div className="meta">{t('settings.privacyNote')}</div></div><Icon name="chev" className="icon chev" /></button>
-        <button type="button" className="list-row" onClick={() => navigate('/settings/install')}><Icon name="info" /><div className="grow"><div>{t('about.help')}</div><div className="meta">{t('about.helpNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={() => navigate('/settings/install')}><Icon name="info" /><div className="grow">{t('about.help')}</div><Icon name="chev" className="icon chev" /></button>
       </div>
       <div className="section-label">{t('set.groupUpdates')}</div>
       <div className="list">
         <div className="list-row"><div className="grow"><div>Version</div><div className="meta">{APP.version} ({APP.build}) · {t('about.data', { schema: data.schemaVersion })}</div></div></div>
-        <a className="list-row" href={safeOutside(updateUrl(from))} target="_blank" rel="noreferrer"><Icon name="upload" /><div className="grow"><div>{t('about.update')}</div><div className="meta">{t(fromPlay(from) ? 'about.updateNotePlay' : 'about.updateNote')} {t('about.updateHave', { version: APP.version })}</div></div><Icon name="chev" className="icon chev" /></a>
+        <a className="list-row" href={safeOutside(updateUrl(from))} target="_blank" rel="noreferrer"><Icon name="upload" /><div className="grow"><div>{t('about.update')}</div><div className="meta">{t(fromPlay(from) ? 'about.updateNotePlay' : 'about.updateNote')}</div></div><Icon name="chev" className="icon chev" /></a>
         {notesUpTo(APP.version, WHATS_NEW).length ? <button type="button" className="list-row" onClick={() => setNews(true)}><Icon name="star" /><div className="grow"><div>{t('whatsNew.title')}</div><div className="meta">{t('whatsNew.note')}</div></div><Icon name="chev" className="icon chev" /></button> : null}
         <div className="list-row"><div className="grow">Plan</div><span className="meta">{activePlan(data, content).trainer_plan.name}</span></div>
         <div className="list-row"><div className="grow"><div>{t('about.signing')}</div><div className="meta">{t('about.signingNote')} {t('about.signingSame')}</div></div><span className="meta code">{signing || '-'}</span></div>
