@@ -63,6 +63,8 @@ export interface Exercise {
 
 export interface BodyLog {
   log_date: ISODate;
+  /** Values an import filled in, by import (lib/importHistory.js). */
+  import_fields?: Record<string, { weight_kg?: number; waist_cm?: number }>;
   weight_kg?: number | null;
   [key: string]: unknown;
 }

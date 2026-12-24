@@ -12,6 +12,7 @@
 //    never says "behind": a later range is "a little after", a flat trend is
 //    "holding", and the next step is always something to do.
 import { addDays, daysBetween } from './dates.js';
+import { firstLogged } from './weighIns.js';
 
 export const EMA_ALPHA = 0.1; // per day
 export const PACE_WINDOW_DAYS = 28;
@@ -101,7 +102,7 @@ export function goalProgress(logs, goal, today) {
   const low = goal?.target_low_kg;
   const high = goal?.target_high_kg;
   const target = low != null && high != null ? (low + high) / 2 : null;
-  const start = goal?.start_weight_kg ?? series[0].weight;
+  const start = goal?.start_weight_kg ?? firstLogged(logs)?.weight_kg ?? series[0].weight;
   const left = goalLeft(last.weight, { low, high, mode });
   const sign = mode === 'gain' ? -1 : 1; // pace is "towards the goal"
   const way = target == null || mode === 'maintain' ? 0 : sign * (start - (mode === 'gain' ? low : high)); // kg from the start to the range

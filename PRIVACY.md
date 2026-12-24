@@ -31,6 +31,7 @@ Only when you choose it:
 
 - **Backups and CSV files you export or send** go wherever you save or send them. They are plain files, not encrypted: anyone who has the file can read it. Progress photos are never in them.
 - **Bug reports** are a text you see in full before you send it yourself (app version, phone model, Android version, screen size, counts and recent error messages; no personal entries).
+- **Files you import from another app** (such as an Apple Health export) are read on your phone. Only the workouts, weight and waist you add are kept, not the file.
 - **Android's own backup** to your Google account may include the app's data, if you have it on. Android only does this with a screen lock set, and encrypts it with it.
 
 Reminders and the home-screen widget can show session and meal names on your lock screen or home screen. Reminders are marked private, so Android hides their text on the lock screen when the phone is set to hide sensitive content. During a workout, the rest timer in the notification shade and on the lock screen shows the exercise and the weight in kg.

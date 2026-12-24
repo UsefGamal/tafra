@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.207',
+    items: [
+      { icon: 'upload', text: 'Coming from an iPhone? Import your Apple Health export: weight, waist, cardio, yoga and sport.' },
+      { icon: 'check', text: 'It only fills days that are empty here, and "Remove last import" takes it all out again.' },
+    ],
+  },
+  {
     version: '1.1.206',
     items: [
       { icon: 'person', text: 'See your muscles in 3D: tap "3D" on the body in Stats > Muscles, then turn it with a finger.' },

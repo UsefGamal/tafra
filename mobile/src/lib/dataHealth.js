@@ -3,6 +3,7 @@
 // never a mystery. Data health lists what keeps the numbers honest: recent
 // weigh-ins, meal logging, watch wear, sets without a known muscle, sets
 // that look mistyped, and the last backup. Pure; dataHealth.test.js.
+import { importedValue } from './weighIns.js';
 import { isLoadSet, isWorkSet } from './data.js';
 import { addDays, daysBetween } from './dates.js';
 import { worn } from './activity.js';
@@ -76,7 +77,8 @@ export const HEALTH_AFTER_DAYS = 7;
 /** Is there a week of use to judge? From setup's date, else the first log;
  * an install with no date at all (older phones) shows them. */
 export function healthReady(data, today) {
-  const dates = [data?.setup?.done_on, ...(data?.body_logs || []).map((l) => l.log_date), ...(data?.workouts || []).map((w) => w.log_date)].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || ''));
+  const own = [...(data?.body_logs || []).filter((l) => !importedValue(l, 'weight_kg')), ...(data?.workouts || []).filter((w) => !w.imported)].map((l) => l.log_date);
+  const dates = [data?.setup?.done_on, ...own].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || ''));
   if (!dates.length) return true;
   const first = dates.sort()[0];
   return addDays(first, HEALTH_AFTER_DAYS) <= today;

@@ -28,6 +28,7 @@ import { CARDIO_GUIDE_MIN } from './sessionLoad.js';
 import { SIZE_DAYS } from './records.js';
 import { liftOf, STANDARDS } from './strengthLevel.js';
 import { GUIDE, HELPER_SHARE } from './weeklySets.js';
+import { firstLogged } from './weighIns.js';
 import { AEROBIC_TYPES, STRETCH_TYPES } from './guidedSessions.js';
 
 export const SCORE_KEYS = ['strength', 'stamina', 'mobility', 'recovery'];
@@ -154,7 +155,7 @@ function strengthAt(data, index, date, training) {
       // Scored on the heavier of the first and latest weigh-in, so losing weight alone never raises it;
       // the ratio shown is over the latest one, as on the exercise page and Stats > Strength.
       const latest = weighed[weighed.length - 1].weight_kg;
-      const bw = Math.max(weighed[0].weight_kg, latest);
+      const bw = Math.max(firstLogged(weighed).weight_kg, latest);
       const order = ['squat', 'bench', 'deadlift', 'ohp'].filter((l) => done.includes(l));
       const each = order.map((l) => ratioScore(best[l] / bw, STANDARDS[sex][l]));
       const value = round(each.reduce((a, b) => a + b, 0) / each.length);

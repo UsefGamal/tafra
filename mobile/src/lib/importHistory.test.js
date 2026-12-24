@@ -112,7 +112,7 @@ test('what the person did since stays: edited workouts, and exercises in use', (
 test('the last import is the newest one still here', () => {
   let d = add(base(), [day('2025-01-01', set('A'))], { ...RUN, importId: 'strong-100' });
   d = add(d, [day('2025-01-02', set('A')), day('2025-01-03', set('A'))], { ...RUN, importId: 'hevy-200' });
-  assert.deepEqual(lastImport(d), { id: 'hevy-200', at: 200, workouts: 2 });
+  assert.deepEqual(lastImport(d), { id: 'hevy-200', at: 200, workouts: 2, days: 0 });
   assert.equal(lastImport(removeImport(d, 'hevy-200')).id, 'strong-100');
   assert.equal(lastImport(base()), null);
 });
@@ -233,4 +233,59 @@ test('undo puts the remembered names back', () => {
   const d = applyImport(base(), previewImport(base(), fit(fitDay('2024-03-05', set('Odd')))), { ...FIT, picked: { odd: 'Odd' } });
   assert.deepEqual(withImportNames(d, undefined).settings, {});
   assert.deepEqual(withImportNames(d, { a: 'B' }).settings.import_names, { a: 'B' });
+});
+
+const APPLE = { importId: 'apple-1766563200000', today: '2026-12-24' };
+const apple = (workouts, body = []) => ({ key: 'apple', workouts, body });
+
+test('weight and waist fill only empty days, and go again without what was typed', () => {
+  const start = D.logBody(D.logBody(base(), { log_date: '2024-03-05', weight_kg: 80 }), { log_date: '2024-03-06', waist_cm: 90 });
+  const parsed = apple([], [{ date: '2024-03-04', weight_kg: 81 }, { date: '2024-03-05', weight_kg: 79, waist_cm: 91 }, { date: '2024-03-06', weight_kg: 79.5 }, { date: '2024-03-07', waist_cm: 88 }]);
+  const p = previewImport(start, parsed);
+  assert.deepEqual(p.body, [{ date: '2024-03-04', weight_kg: 81 }, { date: '2024-03-05', waist_cm: 91 }, { date: '2024-03-06', weight_kg: 79.5 }]);
+  assert.deepEqual([p.from, p.to], ['2024-03-04', '2024-03-06']);
+  const d = applyImport(start, p, APPLE);
+  assert.deepEqual(d.body_logs.map((b) => [b.log_date, b.weight_kg, b.waist_cm]), [['2024-03-04', 81, undefined], ['2024-03-05', 80, 91], ['2024-03-06', 79.5, 90]]);
+  assert.equal(previewImport(d, parsed).body.length, 0, 'twice adds nothing');
+  assert.deepEqual([lastImport(d).workouts, lastImport(d).days], [0, 3]);
+  const back = parseDataFile(toDataFile({ ...D.emptyData(content), ...d }), content);
+  const filled = (rows) => rows.map((b) => Object.fromEntries(Object.entries(b).filter(([, v]) => v != null)));
+  assert.deepEqual(filled(removeImport(back, APPLE.importId).body_logs), filled(start.body_logs));
+  const same = D.logBody(d, { log_date: '2024-03-04', weight_kg: 81, waist_cm: 95 });
+  assert.deepEqual(removeImport(same, APPLE.importId).body_logs[0].weight_kg, 81, 'saved here too: theirs');
+  const odd = { ...d, body_logs: d.body_logs.map((b) => ({ ...b, import_fields: { [APPLE.importId]: null } })) };
+  assert.equal(removeImport(odd, APPLE.importId).body_logs.length, 3);
+  const edited = D.logBody(D.logBody(d, { log_date: '2024-03-04', weight_kg: 82 }), { log_date: '2024-03-06', notes: 'mine' });
+  assert.deepEqual(removeImport(edited, APPLE.importId).body_logs.map((b) => [b.log_date, b.weight_kg, b.waist_cm]), [['2024-03-04', 82, null], ['2024-03-05', 80, null], ['2024-03-06', null, 90]]);
+});
+
+test('two imports on one day of the body log come out one at a time', () => {
+  const a = applyImport(base(), previewImport(base(), apple([], [{ date: '2024-03-05', weight_kg: 80 }])), APPLE);
+  const b = applyImport(a, previewImport(a, apple([], [{ date: '2024-03-05', weight_kg: 80, waist_cm: 90 }])), { ...APPLE, importId: 'apple-1766563300000' });
+  assert.equal(lastImport(b).id, 'apple-1766563300000');
+  assert.deepEqual(removeImport(b, 'apple-1766563300000').body_logs[0].weight_kg, 80);
+  assert.equal(removeImport(removeImport(b, 'apple-1766563300000'), APPLE.importId).body_logs.length, 0);
+});
+
+test('two walks a day stay two, and none comes twice; yoga and sport too', () => {
+  const s = (label, minutes, type = 'cardio', date = '2024-03-05') => ({ ...run(date, label, minutes), type });
+  const file = apple([s('Walk', 30), s('Walk', 20), s('Yoga', 45, 'yoga'), s('Football', 90, 'sport')]);
+  const d = applyImport(base(), previewImport(base(), file), APPLE);
+  assert.deepEqual(d.workouts.slice(1).map((w) => [w.workout_type, w.duration_min]), [['cardio', 30], ['cardio', 20], ['yoga', 45], ['sport', 90]]);
+  assert.equal(previewImport(d, file).workouts.length, 0);
+  assert.deepEqual(previewImport(d, apple([...file.workouts, s('Run', 21)])).workouts.map((w) => w.label), ['Run']);
+  const edited = { ...d, workouts: d.workouts.map(({ import_id: _i, ...w }) => (w.notes === 'Yoga' ? { ...w, duration_min: 60 } : { ...w, import_id: _i })) };
+  assert.equal(previewImport(edited, file).workouts.length, 0, 'one changed here stays as it is');
+  const own = D.logSession(base(), { date: '2024-03-05', type: 'cardio', label: 'Treadmill', durationMin: 31 });
+  assert.deepEqual(previewImport(own, file).workouts.map((w) => w.minutes), [20, 45, 90]);
+  const ride = D.logSession(base(), { date: '2024-03-05', type: 'sport', label: 'Cycling', durationMin: 45 });
+  assert.equal(previewImport(ride, apple([s('Cycling', 45)])).workouts.length, 0, 'logged here as a sport');
+});
+
+test('days of weight count towards the size limit, newest first', () => {
+  const body = Array.from({ length: 300 }, (_, i) => ({ date: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), weight_kg: 80.5, waist_cm: 90.5 }));
+  const maxChars = JSON.stringify(base()).length + 5000 + 15000;
+  const p = previewImport(base(), apple([], body), { maxChars });
+  assert.deepEqual([p.body.length, p.tooMany, p.body.at(-1).date], [100, 200, body.at(-1).date]);
+  assert.ok(JSON.stringify(applyImport(base(), p, APPLE)).length <= maxChars);
 });

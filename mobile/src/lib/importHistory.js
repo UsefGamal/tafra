@@ -7,6 +7,7 @@
 import { newBadges, recordBadges } from './achievements.js';
 import { CSV_MAX_NAME, guessGroup } from './csv.js';
 import { nextId, nextWorkoutId } from './data.js';
+import { AEROBIC_TYPES } from './guidedSessions.js';
 
 /** The most the data may hold after an import, in characters of JSON. The
  * phone's web storage takes 5,242,880 and keeps the old copy past that, so
@@ -23,7 +24,7 @@ const setKeys = (list) => list.map(([name, reps, kg]) => `${lower(name)}|${reps}
  * apps), or one of the same name that has all of its sets (two sessions once
  * read as one) or was changed since. Two of one name need two here. With
  * `daily` (an app with one workout a day) a day that has grown since gives
- * only its extra sets. A day changed here since is left alone. Cardio is cardioNew.
+ * only its extra sets. A day changed here since is left alone. Those without sets are sessionsNew.
  * @param {any} data @param {{ workouts: any[], key?: string, daily?: boolean }} parsed */
 function notHereYet(data, { workouts, daily, key }) {
   const nameOf = new Map(data.exercises.map((e) => [e.id, e.name]));
@@ -37,8 +38,8 @@ function notHereYet(data, { workouts, daily, key }) {
     const left = [...all];
     return some.every((k) => { const i = left.indexOf(k); if (i >= 0) left.splice(i, 1); return i >= 0; });
   };
-  const cardio = cardioNew(data, workouts, key);
-  const rows = workouts.map((w) => (w.type === 'cardio' ? { w: cardio.get(w), here: !cardio.has(w) } : { w, label: lower(w.label), sets: setKeys(w.sets.map((s) => [s.exercise, s.reps, s.weightKg])), here: false }));
+  const sessions = sessionsNew(data, workouts, { key, daily });
+  const rows = workouts.map((w) => (w.type ? { w: sessions.get(w), here: !sessions.has(w) } : { w, label: lower(w.label), sets: setKeys(w.sets.map((s) => [s.exercise, s.reps, s.weightKg])), here: false }));
   const lifting = rows.filter((r) => r.sets);
   for (const r of lifting) {
     for (const h of days.get(r.w.date) || []) {
@@ -82,48 +83,112 @@ function sameNumbers(a, b) {
   return a.length > 2 && moves(x) === moves(y) && numbers(x) === numbers(y);
 }
 
-/** The cardio sessions of the file to add, each by the read one. A session
- * is here when that day has one of the same name and length, or one from
- * elsewhere within two minutes of it. One from this app (`key`) that has
- * grown since adds only what is new; one changed here since is left alone. */
-function cardioNew(data, workouts, key) {
+/** The sessions without sets (cardio, yoga, sport) of the file to add, each
+ * by the read one. One is here when that day has one of its kind with the
+ * same name and length, or one from elsewhere within two minutes of it. With
+ * `daily`, a day's session that has grown since adds only what is new. One
+ * changed here since is left alone. */
+function sessionsNew(data, workouts, { key, daily }) {
   const days = new Map();
-  for (const w of data.workouts) if (w.workout_type === 'cardio') days.set(w.log_date, [...(days.get(w.log_date) || []), w]);
+  // The app logs a ride as sport and a guided skip as rope; elsewhere it's cardio.
+  const dayOf = (type, date) => `${AEROBIC_TYPES.includes(type) ? 'aerobic' : type}|${date}`;
+  for (const w of data.workouts) {
+    const k = dayOf(w.workout_type, w.log_date);
+    if (w.workout_type && w.workout_type !== 'gym') days.set(k, [...(days.get(k) || []), w]);
+  }
+  const near = (w, h) => w.minutes != null && h.duration_min != null && Math.abs(w.minutes - h.duration_min) <= 2;
+  const drop = (k, gone) => days.set(k, days.get(k).filter((h) => !gone.includes(h)));
   const out = new Map();
-  const others = [];
+  let others = [];
   for (const w of workouts) {
-    if (w.type !== 'cardio') continue;
-    const day = days.get(w.date) || [];
-    const named = day.filter((h) => labelOf(h) === lower(w.label));
+    if (!w.type) continue;
+    const k = dayOf(w.type, w.date);
+    const named = (days.get(k) || []).filter((h) => labelOf(h) === lower(w.label));
+    if (!daily) {
+      const h = named.find((x) => near(w, x));
+      if (h) drop(k, [h]);
+      else others.push(w);
+      continue;
+    }
     const had = named.reduce((n, h) => n + (h.duration_min || 0), 0);
     const more = (w.minutes || 0) - had;
     const timed = named.every((h) => h.duration_min != null);
     if (!named.length || (more > 2 && timed && named.every((h) => !h.imported))) { others.push(w); continue; }
-    days.set(w.date, day.filter((h) => !named.includes(h)));
+    drop(k, named);
     if (more <= 2 || !timed || !named.every((h) => h.import_id)) continue;
     const km = (w.cardio?.distance_km || 0) - named.reduce((n, h) => n + (h.cardio?.distance_km || 0), 0);
     out.set(w, { ...w, minutes: more, cardio: km > 0.05 ? { distance_km: Math.round(km * 100) / 100 } : null });
   }
-  for (const w of others) {
-    const day = days.get(w.date) || [];
-    const i = day.findIndex((h) => !(key && String(h.import_id || '').startsWith(`${key}-`)) && w.minutes != null && h.duration_min != null && Math.abs(w.minutes - h.duration_min) <= 2);
-    if (i >= 0) day.splice(i, 1);
-    else out.set(w, w);
+  // One from an import that they changed since (it has no import_id now).
+  const edited = (w, h) => h.imported && !h.import_id && labelOf(h) === lower(w.label);
+  const elsewhere = (w, h) => !(key && String(h.import_id || '').startsWith(`${key}-`)) && near(w, h);
+  for (const same of [elsewhere, edited]) {
+    others = others.filter((w) => {
+      const k = dayOf(w.type, w.date);
+      const h = (days.get(k) || []).find((x) => same(w, x));
+      if (h) drop(k, [h]);
+      return !h;
+    });
   }
+  for (const w of others) out.set(w, w);
   return out;
 }
 
+const BODY_FIELDS = ['weight_kg', 'waist_cm'];
+
+/** The read days of weight and waist, with only what that day lacks here. A
+ * waist alone is left out: every day of the body log has a weight. */
+function bodyNew(data, body) {
+  const here = new Map(data.body_logs.map((b) => [b.log_date, b]));
+  return (body || []).flatMap(({ date, ...values }) => {
+    const row = here.get(date);
+    const left = BODY_FIELDS.filter((k) => values[k] != null && row?.[k] == null);
+    return left.length && (row?.weight_kg > 0 || values.weight_kg != null) ? [{ date, ...Object.fromEntries(left.map((k) => [k, values[k]])) }] : [];
+  });
+}
+
+/** `data` with those days filled in. What came from the import is noted on
+ * the row, so it can go again without touching what the person typed. */
+function addBody(data, body, importId) {
+  if (!body.length) return data;
+  const rows = new Map(data.body_logs.map((b) => [b.log_date, b]));
+  let id = nextId(data.body_logs);
+  for (const { date, ...values } of body) {
+    const row = rows.get(date);
+    rows.set(date, { ...(row || { id: id++, log_date: date }), ...values, import_fields: { ...row?.import_fields, [importId]: values } });
+  }
+  return { ...data, body_logs: [...rows.values()].sort((a, b) => (a.log_date < b.log_date ? -1 : 1)) };
+}
+
+/** Clears the values an import filled in that are still the same; a day with
+ * nothing else in it goes. */
+function removeBody(rows, importId) {
+  return rows.flatMap((row) => {
+    if (!row.import_fields || !Object.hasOwn(row.import_fields, importId)) return [row];
+    const { [importId]: mine, ...others } = row.import_fields;
+    const { import_fields: _f, ...out } = row;
+    for (const [k, v] of Object.entries(mine || {})) if (out[k] === v) out[k] = null;
+    if (Object.keys(others).length) return [{ ...out, import_fields: others }];
+    return Object.entries(out).some(([k, v]) => k !== 'id' && k !== 'log_date' && v != null && v !== '') ? [out] : [];
+  });
+}
+
 /** What an import would do:
- * { workouts, duplicates, sets, newExercises, from, to, tooMany }.
+ * { workouts, body, duplicates, sets, newExercises, from, to, tooMany }.
  * Skips what is here already (notHereYet). When not
  * all of it fits (MAX_DATA_CHARS), the newest that do; `tooMany` is how many
  * were left out.
  * `details` (exerciseMatch.js withNames) goes with the new exercises.
- * @param {any} data @param {{ workouts: any[], key?: string, daily?: boolean, details?: Record<string, any> }} parsed
+ * @param {any} data @param {{ workouts: any[], key?: string, daily?: boolean, details?: Record<string, any>, body?: any[] }} parsed
  * @param {{ maxChars?: number }} [opts] */
 export function previewImport(data, parsed, { maxChars = MAX_DATA_CHARS } = {}) {
   const fresh = notHereYet(data, parsed);
-  const workouts = newestThatFit(data, fresh, maxChars);
+  // Days of weight are small (150 characters at most) and go in first.
+  const days = bodyNew(data, parsed.body);
+  const fits = Math.max(0, Math.floor((maxChars - JSON.stringify(data).length - 5000) / 150));
+  const body = days.slice(Math.max(0, days.length - fits));
+  const workouts = newestThatFit(data, fresh, maxChars - body.length * 150);
+  const dates = [...workouts, ...body].map((w) => w.date).sort();
   const known = new Set(data.exercises.map((e) => lower(e.name)));
   // Names that differ only in case are one exercise, called as first seen.
   const added = new Map();
@@ -134,9 +199,10 @@ export function previewImport(data, parsed, { maxChars = MAX_DATA_CHARS } = {}) 
     sets: workouts.reduce((n, w) => n + w.sets.length, 0),
     newExercises: [...added.values()],
     details: parsed.details || {},
-    from: workouts[0]?.date || null,
-    to: workouts[workouts.length - 1]?.date || null,
-    tooMany: fresh.length - workouts.length,
+    body,
+    from: dates[0] || null,
+    to: dates[dates.length - 1] || null,
+    tooMany: fresh.length - workouts.length + days.length - body.length,
   };
 }
 
@@ -184,7 +250,7 @@ function workoutRow(w, id, idOf, nextSet, importId) {
  * @param {any} data @param {any} preview
  * @param {{ importId: string, today: string, picked?: Record<string, string> }} opts */
 export function applyImport(data, preview, { importId, today, picked = {} }) {
-  if (!preview.workouts.length) return data;
+  if (!preview.workouts.length && !preview.body?.length) return data;
   let eid = nextId(data.exercises);
   const exercises = [
     ...data.exercises,
@@ -199,7 +265,7 @@ export function applyImport(data, preview, { importId, today, picked = {} }) {
   let wid = nextWorkoutId(data);
   let sid = nextId(data.workouts.flatMap((w) => w.sets));
   const added = preview.workouts.map((w) => workoutRow(w, wid++, (name) => idOf.get(lower(name)), () => sid++, importId));
-  const out = { ...data, exercises, workouts: [...data.workouts, ...added] };
+  const out = { ...addBody(data, preview.body || [], importId), exercises, workouts: [...data.workouts, ...added] };
   if (Object.keys(picked).length) out.settings = { ...data.settings, import_names: { ...data.settings?.import_names, ...picked } };
   return recordBadges({ ...out, achievements: out.achievements || {} }, newBadges(out, today).map((b) => b.id), today);
 }
@@ -222,19 +288,25 @@ export function removeImport(data, importId) {
   const used = new Set(workouts.flatMap((w) => w.sets.map((s) => s.exercise_id)));
   // Plans, saved plans, notes, rests and swaps know an exercise by its name,
   // some in lower case, some cut at 80 characters: any mention keeps it.
+  const body_logs = removeBody(data.body_logs, importId);
   const { exercises: _e, ...others } = { ...data, workouts, settings: { ...settings, import_names: undefined } };
   const text = lower(JSON.stringify(others));
   const named = (name) => [lower(name), lower(name).slice(0, 80), lower(name).trim().slice(0, 80)].some((n) => text.includes(JSON.stringify(n)));
   const exercises = data.exercises.filter((e) => e.import_id !== importId || used.has(e.id) || e.media || named(e.name));
-  return { ...data, settings, workouts, exercises };
+  return { ...data, settings, workouts, exercises, body_logs };
 }
 
-/** The newest import still here: { id, at, workouts }, or null. */
+/** The newest import still here: { id, at, workouts, days }, or null. `days`
+ * counts the days of weight or waist it filled in. */
 export function lastImport(data) {
   const found = new Map();
-  for (const w of data.workouts) {
-    const at = Number(/-(\d+)$/.exec(String(w.import_id || ''))?.[1]);
-    if (at) found.set(w.import_id, { id: w.import_id, at, workouts: (found.get(w.import_id)?.workouts || 0) + 1 });
-  }
+  const count = (id, k) => {
+    const at = Number(/-(\d+)$/.exec(String(id || ''))?.[1]);
+    if (!at) return;
+    if (!found.has(id)) found.set(id, { id, at, workouts: 0, days: 0 });
+    found.get(id)[k] += 1;
+  };
+  for (const w of data.workouts) count(w.import_id, 'workouts');
+  for (const b of data.body_logs) for (const id of Object.keys(b.import_fields || {})) count(id, 'days');
   return [...found.values()].reduce((a, b) => (!a || b.at > a.at ? b : a), null);
 }
