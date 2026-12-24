@@ -126,3 +126,11 @@ test('what counts as good news depends on the goal', () => {
   assert.equal(changeGood('gain', 0.6, 'fast'), false);
   assert.equal(changeGood('lose', -1.2, 'steady'), true);
 });
+
+test('the start weight is the first one logged here, not an imported one', () => {
+  const logs = [{ log_date: '2020-01-01', weight_kg: 110, import_fields: { 'apple-1': { weight_kg: 110 } } }, { log_date: '2026-12-01', weight_kg: 90 }, { log_date: '2026-12-20', weight_kg: 88 }];
+  const goal = { direction: 'lose', target_low_kg: 80, target_high_kg: 82 };
+  const p = goalProgress(logs, goal, '2026-12-24');
+  assert.deepEqual(p.start_kg ?? p.start, goalProgress(logs.slice(1), goal, '2026-12-24').start_kg ?? goalProgress(logs.slice(1), goal, '2026-12-24').start);
+  assert.equal(p.start_kg ?? p.start, 90);
+});

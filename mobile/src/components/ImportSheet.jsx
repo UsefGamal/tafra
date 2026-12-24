@@ -147,8 +147,8 @@ function Pick({ back, onRemove, onClose }) {
       {error ? <div className="warn" role="alert">{t(error)}</div> : null}
       {reading != null ? (
         <>
-          <Lead role="status">{t('import.reading', { n: reading })}</Lead>
-          <div className="progress" aria-hidden="true"><span style={{ transform: `scaleX(${reading / 100})` }} /></div>
+          <Lead>{t('import.reading', { n: reading })}</Lead>
+          <div className="progress" role="progressbar" aria-label={t('import.readingBar')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={reading}><span style={{ transform: `scaleX(${reading / 100})` }} /></div>
           <button type="button" className="btn secondary" onClick={() => { job.current?.stop(); job.current = null; setReading(null); }}>{t('common.cancel')}</button>
         </>
       ) : found && view === 'names' ? (

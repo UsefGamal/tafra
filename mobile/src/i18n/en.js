@@ -320,6 +320,7 @@ export default {
   'import.howFitnotes': 'FitNotes: open the menu, then Settings and Export data. Save the CSV file on this phone, not the backup.',
   'import.howStrong': 'Strong or Hevy: Settings, then Export data. Save the CSV file on this phone.',
   'import.howApple': 'Apple Health: on the iPhone, open Health, tap your picture, then Export All Health Data. Send export.zip to this phone. Weight, waist, cardio, yoga and sport are added.',
+  'import.readingBar': 'Reading your file',
   'import.reading': 'Reading your file… {n}%',
   'import.busy': 'Finish your workout first, then import.',
   'import.goWorkout': 'Go to workout',

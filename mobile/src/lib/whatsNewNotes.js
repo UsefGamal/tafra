@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.189',
+    items: [
+      { icon: 'upload', text: 'Coming from an iPhone? Import your Apple Health export: weight, waist, cardio, yoga and sport.' },
+      { icon: 'check', text: 'It only fills days that are empty here, and "Remove last import" takes it all out again.' },
+    ],
+  },
+  {
     version: '1.1.188',
     items: [
       { icon: 'upload', text: 'Import from FitNotes too: sets, timed holds and cardio, in Settings > Data & backups.' },
