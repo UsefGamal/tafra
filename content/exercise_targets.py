@@ -120,4 +120,16 @@ EXERCISE_TARGETS = {
     "Side-lying Leg Raise": (["abductors"], ["glutes"], None),
     "Single-leg Glute Bridge": (["glutes"], ["hamstrings"], None),
     "Step-up": (["quadriceps", "glutes"], ["hamstrings", "calves"], None),
+    # ── The workout generator's pool (content/generator_pool.py) ─────────
+    "Dumbbell Romanian Deadlift": (["hamstrings", "glutes"], ["lower back"], None),
+    "Hip Thrust": (["glutes"], ["hamstrings", "quadriceps"], None),
+    "Lying Leg Curl": (["hamstrings"], ["calves"], None),
+    "Machine Chest Press": (["chest"], ["front delts", "triceps"], "mid_chest"),
+    "Incline Push-up": (["chest"], ["front delts", "triceps"], "mid_chest"),
+    "One-Arm Dumbbell Row": (["middle back", "lats"], ["rear delts", "biceps"], "back_thickness"),
+    "Seated Dumbbell Press": (["front delts"], ["side delts", "triceps"], None),
+    "Machine Shoulder Press": (["front delts"], ["side delts", "triceps"], None),
+    "Band Pull-apart": (["rear delts"], ["middle back", "traps"], None),
+    "Dumbbell Triceps Extension": (["triceps"], [], "triceps_long"),
+    "Diamond Push-up": (["triceps"], ["chest", "front delts"], None),
 }

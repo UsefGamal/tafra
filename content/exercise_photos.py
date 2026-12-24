@@ -146,4 +146,12 @@ EXERCISE_PHOTOS = {
     "Face-pull-style band pull (if a band is available)": "Band_Pull_Apart",
     "Table Row": "Inverted_Row",
     "Feet-elevated Inverted Row": "Inverted_Row",
+    # The workout generator's pool (content/generator_pool.py).
+    "Dumbbell Romanian Deadlift": "Stiff-Legged_Dumbbell_Deadlift",
+    "Machine Chest Press": "Machine_Bench_Press",
+    "Machine Shoulder Press": "Machine_Shoulder_Military_Press",
+    "Seated Dumbbell Press": "Seated_Dumbbell_Press",
+    "One-Arm Dumbbell Row": "One-Arm_Dumbbell_Row",
+    "Band Pull-apart": "Band_Pull_Apart",
+    "Dumbbell Triceps Extension": "Seated_Triceps_Press",
 }

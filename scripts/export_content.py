@@ -24,6 +24,7 @@ from content import (  # noqa: E402
     exercise_targets,
     fitness_test,
     food_items,
+    generator_pool,
     guided_sessions,
     gym_exercises,
     gym_program,
@@ -120,6 +121,16 @@ def build_content() -> dict:
                     ],
                 },
                 "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE},
+                # The moves "Build a workout for me" picks from.
+                "maker": {
+                    "pool": generator_pool.GENERATOR_POOL,
+                    "bench_kinds": generator_pool.BENCH_KINDS,
+                    "bar_kinds": generator_pool.BAR_KINDS,
+                    "not_when_limited": generator_pool.NOT_WHEN_LIMITED,
+                    "limited_hold": generator_pool.LIMITED_HOLD,
+                    "not_after_birth": generator_pool.NOT_AFTER_BIRTH,
+                    "never_together": generator_pool.NEVER_TOGETHER,
+                },
                 "exercise_targets": {
                     name: {"main": main, "helpers": helpers, "angle": angle}
                     for name, (main, helpers, angle) in exercise_targets.EXERCISE_TARGETS.items()
