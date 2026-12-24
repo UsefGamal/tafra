@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.200',
+    items: [
+      { icon: 'chart', text: 'Stats > Muscles is one list: six groups with a dot for each muscle. Tap a group for its muscles, and a muscle for its exercises.' },
+      { icon: 'calendar', text: 'Muscles that get few sets in your plan are under one line on the same page.' },
+      { icon: 'dumbbell', text: 'Stats > Strength starts with the lifts that went up or down. Your records and main lifts are one tap away.' },
+      { icon: 'trophy', text: 'Badges start with the one you are closest to.' },
+    ],
+  },
+  {
     version: '1.1.199',
     items: [
       { icon: 'chart', text: 'Stats opens on your week, four numbers, four score rings and one chart. Tap any of them for the detail.' },

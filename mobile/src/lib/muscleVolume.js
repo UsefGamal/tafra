@@ -9,13 +9,16 @@
 import { hardSetValue } from './data.js';
 import { addDays, weekStart } from './dates.js';
 import { GROUPS16, groupsOfTarget, trainedGroups } from './muscleGroups.js';
+import { effectiveDay } from './planEdit.js';
+import { weekdaysOnly, weekView } from './schedule.js';
 import { sessionLoads } from './sessionLoad.js';
 import { band, GUIDE, HELPER_SHARE } from './weeklySets.js';
 
 export const AVG_WEEKS = 4;
 
 /**
- * { ready, weeks, skipped, groups: { key: { avg, soFar, band } }, unknown }
+ * { ready, weeks, skipped, groups: { key: { avg, soFar, band } }, unknown, unknownNow }
+ * unknown/unknownNow = sets without a known muscle, before and in this week.
  * weeks = completed weeks averaged; skipped = recovery weeks left out.
  * ready is false until one completed week exists since the first workout.
  * @param {import('../types').Data} data @param {any} training @param {string} today
@@ -43,6 +46,7 @@ export function muscleVolume(data, training, today, entryOf = () => null, n = AV
   for (const k of [thisWeek, ...keys]) weeks.set(k, {});
   const deload = new Set();
   let unknown = 0;
+  let unknownNow = 0;
   let firstDate = null;
   for (const w of data.workouts) {
     if (w.log_date > today) continue;
@@ -56,7 +60,7 @@ export function muscleVolume(data, training, today, entryOf = () => null, n = AV
       const v = hardSetValue(s);
       if (!v) continue;
       const g = groupsFor(s.exercise_id);
-      if (!g) { if (wk !== thisWeek) unknown += 1; continue; }
+      if (!g) { if (wk === thisWeek) unknownNow += 1; else unknown += 1; continue; }
       for (const k of g.main) bucket[k] = (bucket[k] || 0) + v;
       for (const k of g.helpers) bucket[k] = (bucket[k] || 0) + v * HELPER_SHARE;
     }
@@ -78,7 +82,27 @@ export function muscleVolume(data, training, today, entryOf = () => null, n = AV
     const avg = used.length ? round(total / used.length) : 0;
     groups[g.key] = { avg, soFar: round(weeks.get(thisWeek)[g.key] || 0), band: band(avg) };
   }
-  return { ready: used.length > 0, weeks: used.length, skipped, groups, unknown };
+  return { ready: used.length > 0, weeks: used.length, skipped, groups, unknown, unknownNow };
+}
+
+/** Sets this week's plan gives each of the 16 groups, counted like the sets
+ * done above: { key: sets }.
+ * @param {import('../types').Data} data @param {any} training @param {string} today
+ * @param {(name: string) => any} [entryOf] @returns {Record<string, number>} */
+export function plannedVolume(data, training, today, entryOf = () => null) {
+  const out = Object.fromEntries(GROUPS16.map((g) => [g.key, 0]));
+  const byName = new Map(data.exercises.map((e) => [e.name, e]));
+  for (const day of weekView(today, weekdaysOnly(training), data.session_moves || [], data)) {
+    if (day.key === 'rest') continue;
+    for (const ex of effectiveDay(day.key, training, data)?.exercises || []) {
+      const sets = Number(ex.sets) || 0;
+      const g = trainedGroups(byName.get(ex.name) || { name: ex.name }, training, entryOf(ex.name));
+      for (const k of g.main) out[k] += sets;
+      for (const k of g.helpers) out[k] += sets * HELPER_SHARE;
+    }
+  }
+  for (const k of Object.keys(out)) out[k] = round(out[k]);
+  return out;
 }
 
 const round = (x) => Math.round(x * 2) / 2;

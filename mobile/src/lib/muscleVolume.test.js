@@ -4,7 +4,7 @@ import test from 'node:test';
 
 import { addSet, emptyData, exerciseByName, startWorkout } from './data.js';
 import { activePlan } from './plan.js';
-import { muscleVolume } from './muscleVolume.js';
+import { muscleVolume, plannedVolume } from './muscleVolume.js';
 import { content } from './testContent.js';
 
 const TODAY = '2026-11-11'; // Wednesday; this week started Sunday 8 Nov
@@ -71,4 +71,22 @@ test('cardio and padel count in the weekly average as light sets', async () => {
   assert.equal(v.ready, true);
   assert.equal(v.groups.quads.avg, 3);
   assert.equal(v.groups.forearms.avg, 1.5);
+});
+
+test("the plan's week is counted by the same groups as the sets done", () => {
+  const d = emptyData(content);
+  const p = plannedVolume(d, activePlan(d, content), TODAY);
+  assert.deepEqual(Object.keys(p).sort(), Object.keys(run(d).groups).sort());
+  assert.ok(p.chest > 0 && p.back > 0 && p.quads > 0);
+  assert.ok(Object.values(p).every((n) => n * 2 === Math.round(n * 2)));
+});
+
+test('warm-ups never count and a drop set counts half', () => {
+  const sets = (patch) => {
+    const d = logged(emptyData(content), '2026-11-09', 'Bench Press', 4);
+    return run({ ...d, workouts: d.workouts.map((w) => ({ ...w, sets: w.sets.map((s, i) => (i ? s : { ...s, ...patch })) })) }).groups.chest.soFar;
+  };
+  assert.equal(sets({}), 4);
+  assert.equal(sets({ is_warmup: true }), 3);
+  assert.equal(sets({ set_type: 'drop' }), 3.5);
 });
