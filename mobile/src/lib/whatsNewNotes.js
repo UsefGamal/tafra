@@ -5,11 +5,20 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.187',
+    version: '1.1.188',
     items: [
       { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
       { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
       { icon: 'dumbbell', text: 'Muscle names match everywhere: Upper back, Traps, Inner thighs, Outer thighs.' },
+    ],
+  },
+  {
+    version: '1.1.187',
+    items: [
+      { icon: 'upload', text: 'Import from another app: a new, clearer sheet for Strong and Hevy files, in Settings > Data & backups.' },
+      { icon: 'undo', text: 'An import can be undone at once, or taken out later with "Remove last import". Workouts you changed stay.' },
+      { icon: 'check', text: 'Pounds are read from the file, or you are asked, so 100 lb never becomes 100 kg.' },
+      { icon: 'dumbbell', text: 'After an import, no weight is added until you have lifted it here.' },
     ],
   },
   {

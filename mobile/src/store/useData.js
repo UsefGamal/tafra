@@ -252,6 +252,21 @@ export const useData = create((set, get) => ({
     return true;
   },
 
+  /** Add or take out imported history: a snapshot of what is there now, then
+   * `fn` on the data as it is after that, so nothing logged meanwhile is
+   * lost. Written at once. False, with nothing changed, when the snapshot
+   * couldn't be saved. */
+  async changeWithSnapshot(fn, reason = 'import') {
+    if (blocked) return false;
+    const kept = await snapshot(JSON.stringify(stamp(get().data)), reason);
+    if (hasMirror && !kept) return false;
+    const data = fn(get().data);
+    set({ data });
+    pending = data;
+    flushSave();
+    return true;
+  },
+
   setActiveWorkout(id) {
     set({ activeWorkoutId: id });
   },
