@@ -142,3 +142,61 @@ test('two of one name on a day: both come in once; a cardio session of that name
   const w = out.workouts.at(-1);
   assert.equal(previewImport(D.updateSet(out, w.id, w.sets[0].id, { reps: 9 }), { workouts: two }).duplicates, 2);
 });
+
+const FIT = { importId: 'fitnotes-1766563200000', today: '2026-12-24' };
+const fit = (...workouts) => ({ daily: true, workouts });
+const fitDay = (date, ...sets) => ({ date, label: 'FitNotes', sets });
+const run = (date, label, minutes, km = null) => ({ date, label, type: 'cardio', minutes, cardio: km ? { distance_km: km } : null, sets: [] });
+
+test('FitNotes twice adds nothing; a day that grew adds only its new sets', () => {
+  const first = fit(fitDay('2024-03-05', set('Row'), set('Row')), run('2024-03-05', 'Treadmill', 20, 3));
+  let d = applyImport(base(), previewImport(base(), first), FIT);
+  assert.equal(previewImport(d, first).workouts.length, 0);
+  assert.equal(previewImport(d, first).duplicates, 2);
+  const grown = fit(fitDay('2024-03-05', set('Row'), set('Curl', 10), set('Row'), set('Row')), run('2024-03-05', 'Treadmill', 20, 3));
+  const p = previewImport(d, grown);
+  assert.deepEqual(p.workouts.map((w) => w.sets.map((s) => s.exercise)), [['Curl', 'Row']]);
+  d = applyImport(d, p, { ...FIT, importId: 'fitnotes-1766563300000' });
+  assert.equal(previewImport(d, grown).workouts.length, 0, 'the two parts are the whole day');
+  // A set changed here since: the day is left as the person has it.
+  const w = d.workouts.find((x) => x.notes === 'FitNotes');
+  const edited = { ...d, workouts: d.workouts.map((x) => (x === w ? { ...x, sets: x.sets.map((s, i) => (i ? s : { ...s, reps: 99 })) } : x)) };
+  assert.equal(previewImport(edited, grown).workouts.length, 0);
+});
+
+test('a day exported from Hevy too is skipped', () => {
+  const d = add(base(), [{ date: '2024-03-05', label: 'Pull', sets: [set('Row'), set('Row')] }]);
+  assert.equal(previewImport(d, fit(fitDay('2024-03-05', set('row'), set('Row')))).workouts.length, 0);
+});
+
+test('cardio is here by its name, or within two minutes; each only once', () => {
+  const d = applyImport(base(), previewImport(base(), fit(run('2024-03-05', 'Run', 31))), FIT);
+  const left = (...w) => previewImport(d, fit(...w)).workouts.map((x) => x.label);
+  assert.deepEqual(left(run('2024-03-05', 'Walk', 30), run('2024-03-05', 'Run', 31)), ['Walk']);
+  assert.deepEqual(left(run('2024-03-05', 'Treadmill', 33)), []);
+  assert.deepEqual(left(run('2024-03-05', 'Treadmill', 34)), ['Treadmill']);
+  assert.deepEqual(left(run('2024-03-06', 'Run', 31)), ['Run']);
+  assert.deepEqual(left(run('2024-03-05', 'Hike', null, 5)), ['Hike']);
+});
+
+test('holds and cardio are saved as the app logs them, and restore', () => {
+  const parsed = fit(fitDay('2024-03-05', { ...set('Plank', 0, 90), timed: true }), run('2024-03-05', 'Treadmill', 20, 3.22));
+  const before = base();
+  const d = applyImport(before, { ...previewImport(before, parsed), details: { plank: { group: 'Core', equipment: 'Bodyweight' } } }, FIT);
+  const [gym, cardio] = d.workouts.slice(1);
+  assert.deepEqual([gym.sets[0].track, gym.sets[0].duration_s, gym.sets[0].reps], ['time', 90, 90]);
+  assert.deepEqual([cardio.workout_type, cardio.notes, cardio.duration_min, cardio.cardio, cardio.sets], ['cardio', 'Treadmill', 20, { distance_km: 3.22 }, []]);
+  assert.equal(d.exercises.at(-1).muscle_group, 'Core');
+  const back = parseDataFile(toDataFile(D.emptyData ? { ...D.emptyData(content), ...d } : d)).data;
+  assert.deepEqual(back.workouts.at(-1).cardio, { distance_km: 3.22 });
+  assert.equal(healthWorkouts(d).filter((w) => w.id !== 1).length, 0);
+  const out = removeImport(d, FIT.importId);
+  assert.deepEqual([out.workouts, out.exercises], [before.workouts, before.exercises]);
+});
+
+test('picked names are remembered, and keep no exercise alive', () => {
+  const p = previewImport(base(), fit(fitDay('2024-03-05', set('Odd'))));
+  const d = applyImport(base(), p, { ...FIT, picked: { odd: 'Odd' } });
+  assert.deepEqual(d.settings.import_names, { odd: 'Odd' });
+  assert.equal(removeImport(d, FIT.importId).exercises.length, 1);
+});
