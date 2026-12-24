@@ -377,3 +377,13 @@ test('plan days in order: the session still to do counts as the next one', () =>
   assert.ok(ctx.training.rotation, 'rotation mode is on');
   assert.equal(ctx.tomorrow.key, ctx.training.rotation.order[ctx.training.rotation.anchor]);
 });
+
+test('keeping, swapping or removing never renames the workout', () => {
+  for (const [areas, kit] of [[['lower_back'], []], [['knee'], DUMBBELLS], [[], null]]) {
+    const d = person({ level: 'beginner', areas });
+    const r = make(d, { minutes: 30, kit });
+    if (!r.day) continue;
+    const kept = make(d, { minutes: 30, kit, fixed: names(r), fixedFocus: r.focus, locked: [names(r)[0]] });
+    assert.deepEqual([kept.focus, names(kept)], [r.focus, names(r)]);
+  }
+});

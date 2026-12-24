@@ -28,7 +28,7 @@ import { safeVideo } from '../lib/links.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { isRecoveryWeek, recoveryDay, withoutRecovery } from '../lib/recovery.js';
 import { afterComeback, comeback, comebackTarget } from '../lib/comeback.js';
-import { hiddenMade } from '../lib/madeWorkout.js';
+import { hiddenMade, safeSession } from '../lib/madeWorkout.js';
 import { pictureFor } from '../lib/movePicture.js';
 import { activePlan, planRule } from '../lib/plan.js';
 import { backupFor } from '../lib/backup.js';
@@ -67,7 +67,7 @@ import { isShortSession } from '../lib/summary.js';
 import { shortKeep, shortMinutes } from '../lib/shortSession.js';
 import { warmupFor } from '../lib/warmupDrills.js';
 import { setChange, setsText as lastText } from '../lib/lastTime.js';
-import { gateOn, safeDay } from '../lib/safety.js';
+import { gateOn, recentBirth } from '../lib/safety.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import { setFields, setLabel, TYPE_LETTER, typeChoices, withType } from '../lib/sets.js';
@@ -292,7 +292,7 @@ export default function Workout() {
   const back = comeback(data, today);
   const baseDay = sessionKey ? effectiveDay(sessionKey, T, data) : null;
   // beginner_only (safety check): every set stops 3 reps short of failure.
-  const planDay = safeDay(data, recovery ? recoveryDay(baseDay) : baseDay, today, content.training.safety_swaps?.swaps);
+  const planDay = safeSession(data, recovery ? recoveryDay(baseDay) : baseDay, today, content.training);
   // Triple progression's extra set (3×12 -> 4×8) is in today's plan, so
   // nobody has to tap Add set; not in a recovery week or the session back.
   const tripleOn = Boolean(planDay && !recovery && !back && !active?.comeback && !active?.easy);
@@ -594,8 +594,10 @@ export default function Workout() {
 
   // With limited equipment, swap what can't be done for the closest match.
   const owned = ownedKinds(settings);
-  // A made workout already fits the equipment picked for it.
-  const build = !active && !day.made && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned, allow: (n, e) => allowedFor(rules, n, e), level: settings.level }) : null;
+  // Straight from the page that made it: that page fitted the equipment and showed the notes.
+  const fresh = Boolean(day.made && location.state?.made);
+  const gentleNote = Boolean(day.made) && (gateOn(data, 'pregnancy_safe', today) || gateOn(data, 'needs_clearance', today) || recentBirth(data, today) !== 'no');
+  const build = !active && !fresh && owned && planDay && catalogue ? buildSession(planDay, { training: T, catalogue, owned, allow: (n, e) => allowedFor(rules, n, e), level: settings.level }) : null;
   const swaps = build && useBuild ? buildSwaps(build) : {};
   // Do this again (UX-14): that time's swaps, when still the same session and safe.
   const carried = againFrom ? againSwaps(againFrom, day, { doneNames: new Set(againFrom.sets.map((x) => data.exercises.find((e) => e.id === x.exercise_id)?.name).filter(Boolean)), unsafe }) : {};
@@ -629,9 +631,8 @@ export default function Workout() {
 
   {
     const prevToday = D.workoutOn(data, today);
-    // A made workout showed its notes on the page it was made on.
-    const notes = !day.made && (recovery || (day.safety_changes || []).length > 0 || Boolean(prevToday?.finished_at) || Boolean(build && build.some((b) => b.status !== 'keep')));
-    autoRef.current = { start, mode: owned && !catalogue && !day.made ? 'wait' : startMode({ notes }) };
+    const notes = !fresh && (gentleNote || recovery || (day.safety_changes || []).length > 0 || Boolean(prevToday?.finished_at) || Boolean(build && build.some((b) => b.status !== 'keep')));
+    autoRef.current = { start, mode: owned && !catalogue && !fresh ? 'wait' : startMode({ notes }) };
   }
 
   if (!active) {
@@ -655,6 +656,7 @@ export default function Workout() {
         ) : null}
         {painLimit ? <PainLimitSheet data={data} update={update} onClose={() => setPainLimit(false)} /> : null}
         <SafetyChanges changes={day.safety_changes} />
+        {gentleNote ? <div className="card small" role="note"><strong>{t('make.doctor')}</strong> {t('make.breathe')}</div> : null}
         {againFrom && Object.keys(carried).length ? (
           <div className="card small" role="note">
             <strong>{t('again.from', { date: formatDate(againFrom.log_date) })}</strong>
@@ -905,7 +907,7 @@ export default function Workout() {
       {startedUndo && !toast && !undo ? (
         <Toast className="undo-toast" role="status" ms={UNDO_MS} onDismiss={() => setStartedUndo(false)}>
           {t('workout.started', { label: day.label })}
-          {active.sets.length === 0 ? <button type="button" className="undo" onClick={() => { setStartedUndo(false); discard(); navigate('/', { replace: true }); }}><Icon name="undo" className="icon" /> {t('workout.undo')}</button> : null}
+          {active.sets.length === 0 ? <button type="button" className="undo" onClick={() => { setStartedUndo(false); const made = hiddenMade(day); discard(); navigate(made ? '/plan/make' : '/', { replace: true }); }}><Icon name="undo" className="icon" /> {t('workout.undo')}</button> : null}
         </Toast>
       ) : null}
       {undo && !toast ? (

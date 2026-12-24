@@ -385,11 +385,12 @@ function whySession(ctx, focus, best, tiredGroups, picks) {
  * One workout.
  * @param {ReturnType<typeof makerContext>} ctx
  * @param {{ focus?: 'best' | 'full' | 'upper' | 'lower' | 'pick', muscles?: string[], minutes?: number,
- *   kit?: string[] | null, seed?: string | number, locked?: string[], avoid?: string[], anyway?: boolean, fixed?: string[] | null }} [opts]
+ *   kit?: string[] | null, seed?: string | number, locked?: string[], avoid?: string[], anyway?: boolean, fixed?: string[] | null, fixedFocus?: string | null }} [opts]
  *   `kit`: Settings kinds for today, null = a full gym. `locked`: moves to
  *   keep. `avoid`: the last draft, for "Try another". `anyway`: train
  *   although everything worked recently. `fixed`: exactly these moves, in
  *   this order (after a swap or a remove); an empty list makes a new workout.
+ *   `fixedFocus`: what that workout was, for "best".
  * status: 'ok' | 'short' (much less than the time asked) | 'needs_check' |
  *   'rest_today' (under 18 the day after a workout) | 'recovering' |
  *   'enough_week' | 'few_minutes' (it needs 30 or 45) | 'few_kit' | 'few_limits'. Only ok and short have a day.
@@ -409,8 +410,12 @@ export function makeWorkout(ctx, opts = {}) {
   let order = [asked];
   if (best) {
     const ranked = rankFocus(ctx);
-    if (ranked[0].score < 0 && !anyway) return none('recovering', 'best');
-    order = anyway && ranked[0].score < 0 ? ['full'] : ranked.map((r) => r.focus);
+    // Changing one move never changes what the workout is.
+    if (fixed && FOCUS_GROUPS[opts.fixedFocus]) order = [opts.fixedFocus];
+    else {
+      if (ranked[0].score < 0 && !anyway) return none('recovering', 'best');
+      order = anyway && ranked[0].score < 0 ? ['full'] : ranked.map((r) => r.focus);
+    }
   }
   let failed = null;
   for (const focus of order) {

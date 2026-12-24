@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import EmptyState from '../components/EmptyState.jsx';
@@ -16,6 +16,7 @@ import { addMade, keepMade } from '../lib/madeWorkout.js';
 import { emptyState, FOCUSES, kitChoices, madeName, moveLine, sessionLine, timesFor } from '../lib/makeLines.js';
 import { pictureFor } from '../lib/movePicture.js';
 import { painRecent } from '../lib/painNote.js';
+import { SHEET_CLOSE_MS } from '../lib/sheet.js';
 import { activeBlock, activePlan } from '../lib/plan.js';
 import { readiness, recoveryExtraDays } from '../lib/activity.js';
 import { isRecoveryWeek, plannedDay } from '../lib/recovery.js';
@@ -23,10 +24,14 @@ import { answerRecentBirth } from '../lib/safety.js';
 import { storedTraining } from '../lib/training.js';
 import { DEFAULT_MINUTES, makerContext, makeWorkout, musclesThatFit, swapsFor } from '../lib/workoutMaker.js';
 import { useCatalogue } from '../store/catalogue.js';
+import { keepDraft, keptDraft } from '../store/makeDraft.js';
 import { useToday } from '../store/today.js';
+import { offerUndo } from '../store/undo.js';
 import { content, useData } from '../store/useData.js';
 
-const FRESH = { focus: 'best', muscles: [], minutes: DEFAULT_MINUTES, kit: null, turn: 0, avoid: [], locked: [], fixed: null, anyway: false };
+const FRESH = { focus: 'best', muscles: [], minutes: DEFAULT_MINUTES, kit: null, turn: 0, avoid: [], out: [], locked: [], fixed: null, fixedFocus: null, anyway: false, spotAsked: false };
+
+const TOAST_MS = 2500;
 
 /** "Build a workout for me" (/plan/make): opens on a finished workout for
  * today. Time, muscles and equipment are three chips; each opens a sheet
@@ -39,10 +44,17 @@ export default function MakeWorkout() {
   const navigate = useNavigate();
   const today = useToday();
   const { catalogue, error } = useCatalogue();
-  const [draft, setDraft] = useState(FRESH);
-  const [saved, setSaved] = useState(null); // { of: the workout, key } once saved
+  // A new day or a workout finished since: start afresh.
+  const draftSig = `${today}#${data.workouts.filter((w) => w.finished_at).length}`;
+  const [draft, setDraft] = useState(() => keptDraft(draftSig) || FRESH);
+  useEffect(() => keepDraft(draftSig, draft), [draftSig, draft]);
   const [sheet, setSheet] = useState(null); // 'time' | 'muscles' | 'kit' | 'pain' | { move }
   const [toast, setToast] = useState(false);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const id = setTimeout(() => setToast(false), TOAST_MS);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   const training = useMemo(() => activePlan(data, content, today), [data, today]);
   const entryOf = useMemo(() => (name) => (catalogue ? entryFor(name, content.training, catalogue.byId) : null), [catalogue]);
@@ -55,10 +67,26 @@ export default function MakeWorkout() {
   const seed = `${today}#${draft.turn}`;
   const result = useMemo(() => makeWorkout(ctx, { ...draft, kit: kit.kinds, seed }), [ctx, draft, kit, seed]);
 
+  const sig = JSON.stringify([result.status, result.day]);
+  // Any change is said once, wherever it came from: a chip, a swap, a safety
+  // answer. The button that was tapped may be gone, so focus goes to the title.
+  const head = useRef(null);
+  const ready = Boolean(catalogue || error);
+  const said = useRef(null);
+  const words = result.day ? t('make.changed', { n: result.picks.length, min: result.minutes }) : t(emptyState(result, { best: draft.focus === 'best' }).key, { name: nameOf(draft) });
+  useEffect(() => {
+    if (!ready) return undefined;
+    if (said.current === null || said.current === sig) { said.current = sig; return undefined; }
+    said.current = sig;
+    announce(words);
+    const id = setTimeout(() => { if (document.activeElement === document.body) head.current?.focus({ preventScroll: true }); }, SHEET_CLOSE_MS + 50);
+    return () => clearTimeout(id);
+  }, [ready, sig, words]);
+
   const picOf = (name) => pictureFor(name, content.training, catalogue?.byId);
   const back = <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('make.back')}</button>;
   // The photos and the safety check of exercises come with the catalogue: one wait, no jumping rows.
-  if (!catalogue && !error) return <div className="page">{back}<h1 className="page-title">{t('make.title')}</h1></div>;
+  if (!ready) return <div className="page">{back}<h1 className="page-title">{t('make.title')}</h1></div>;
   if (running || !activeBlock(data)) {
     return (
       <div className="page">
@@ -71,28 +99,26 @@ export default function MakeWorkout() {
     );
   }
 
-  /** Change the workout and say what came out. */
   const change = (patch) => {
-    const want = { ...draft, ...patch };
-    const k = kits.find((x) => x.id === want.kit) || kits[0];
-    const r = makeWorkout(ctx, { ...want, kit: k.kinds, seed: `${today}#${want.turn}` });
-    setDraft(want);
+    setDraft({ ...draft, ...patch });
     setToast(false);
-    announce(r.day ? t('make.changed', { n: r.picks.length, min: r.minutes }) : t(emptyState(r, { best: want.focus === 'best' }).key, { name: nameOf(want) }));
   };
   // Another time, focus or equipment: a new workout, keeping what was kept.
-  const choose = (patch) => change({ avoid: [], fixed: null, anyway: false, ...patch });
+  const choose = (patch) => change({ avoid: draft.out, fixed: null, anyway: false, ...patch });
   const names = result.picks.map((p) => p.name);
   const name = madeName({ focus: result.focus, muscles: result.muscles }, t);
-  const sig = JSON.stringify(result.day); // the same workout still, after a save changed the data?
+  // Saved, or left and opened again after a save.
+  const saved = result.day ? activeBlock(data).sessions?.find((x) => x.made?.keep && x.made.on === today && JSON.stringify(x.exercises) === JSON.stringify(result.day.exercises)) : null;
+  // Kept, but no longer possible in this time or with this equipment.
+  const dropped = draft.locked.filter((n) => !names.includes(n));
   const allNew = result.picks.every((p) => p.isNew); // on every row it says nothing
-  const line = sessionLine(result);
+  const line = dropped.length ? { key: 'make.dropped', vars: { list: dropped.join(', ') } } : sessionLine(result);
   const shown = result.day ? plannedDay(data, result.day, today).exercises : [];
   const askedName = nameOf(draft);
   const open = typeof sheet === 'object' && sheet ? result.picks.find((p) => p.name === sheet.move) : null;
 
   const store = (keep) => {
-    if (saved?.of === sig) return saved.key;
+    if (saved) return saved.key;
     let key = null;
     update((d) => {
       const r = addMade(d, result, { today, name, seed, keep, frame: content.training.maker.session, equipmentOf: (n) => entryOf(n)?.equipment || null });
@@ -102,14 +128,16 @@ export default function MakeWorkout() {
     return key;
   };
   const start = () => {
+    // Injured, spot not said: ask once more before the first set.
+    if (ctx.askSpot && !draft.spotAsked) { setDraft({ ...draft, spotAsked: true }); setSheet('pain'); return; }
     const key = store(false);
-    if (key) navigate(`/workout?session=${key}`, { replace: true, state: { go: true } });
+    if (key) navigate(`/workout?session=${key}`, { replace: true, state: { go: true, made: true } });
   };
   const save = () => {
+    if (saved) return;
     const key = store(true);
     if (!key) return;
     update((d) => keepMade(d, key));
-    setSaved({ of: sig, key });
     setToast(true);
     announce(t('make.saved'));
   };
@@ -138,13 +166,13 @@ export default function MakeWorkout() {
 
       {empty ? (
         <section className="card stack make-none">
-          <strong>{t(empty.key, { name: askedName })}</strong>
+          <strong ref={head} tabIndex={-1}>{t(empty.key, { name: askedName })}</strong>
           {empty.actions.map((a, i) => <button key={a} type="button" className={`btn${i ? ' secondary' : ''}`} onClick={act[a].go}>{act[a].label}</button>)}
         </section>
       ) : (
         <>
           <div className="make-head">
-            <h2>{name}<span className="muted">{t('make.about', { n: result.minutes })}</span></h2>
+            <h2 ref={head} tabIndex={-1}>{name}<span className="muted">{t('make.about', { n: result.minutes })}</span></h2>
             {line ? <p className="muted small">{t(line.key, line.vars)}</p> : null}
           </div>
           <button type="button" className="btn hero make-start" onClick={start}><Icon name="play" /> {t('make.start')}</button>
@@ -162,8 +190,8 @@ export default function MakeWorkout() {
             ))}
           </div>
           <div className="row make-quiet">
-            <button type="button" className="btn ghost" onClick={() => change({ turn: draft.turn + 1, avoid: names.filter((n) => !draft.locked.includes(n)), fixed: null })}><Icon name="swap" /> {t('make.another')}</button>
-            <button type="button" className="btn ghost" disabled={saved?.of === sig} onClick={save}><Icon name={saved?.of === sig ? 'check' : 'star'} /> {t(saved?.of === sig ? 'make.savedShort' : 'make.save')}</button>
+            <button type="button" className="btn ghost" onClick={() => change({ turn: draft.turn + 1, avoid: [...draft.out, ...names.filter((n) => !draft.locked.includes(n))], fixed: null, locked: draft.locked.filter((n) => names.includes(n)) })}><Icon name="swap" /> {t('make.another')}</button>
+            <button type="button" className="btn ghost" aria-disabled={Boolean(saved)} onClick={save}><Icon name={saved ? 'check' : 'star'} /> {t(saved ? 'make.savedShort' : 'make.save')}</button>
           </div>
         </>
       )}
@@ -195,13 +223,13 @@ export default function MakeWorkout() {
           picOf={picOf}
           swaps={swapsFor(ctx, result, open.name, { kit: kit.kinds })}
           canRemove={result.picks.length > 1}
-          onKeep={() => setDraft({ ...draft, locked: open.locked ? draft.locked.filter((n) => n !== open.name) : [...draft.locked, open.name], fixed: names })}
-          onSwap={(to) => { change({ fixed: names.map((n) => (n === open.name ? to : n)), locked: [...draft.locked.filter((n) => n !== open.name), to] }); }}
-          onRemove={() => change({ fixed: names.filter((n) => n !== open.name), locked: draft.locked.filter((n) => n !== open.name) })}
+          onKeep={() => setDraft({ ...draft, locked: open.locked ? draft.locked.filter((n) => n !== open.name) : [...draft.locked, open.name], fixed: names, fixedFocus: result.focus })}
+          onSwap={(to) => { change({ out: [...draft.out.filter((n) => n !== to), open.name], fixedFocus: result.focus, fixed: names.map((n) => (n === open.name ? to : n)), locked: [...draft.locked.filter((n) => n !== open.name), to] }); }}
+          onRemove={() => change({ out: [...draft.out, open.name], fixedFocus: result.focus, fixed: names.filter((n) => n !== open.name), locked: draft.locked.filter((n) => n !== open.name) })}
           onClose={() => setSheet(null)}
         />
       ) : null}
-      {toast ? <Toast ms={2500} onDismiss={() => setToast(false)}>{t('make.saved')}</Toast> : null}
+      {toast ? <Toast ms={TOAST_MS} onDismiss={() => setToast(false)}>{t('make.saved')}</Toast> : null}
     </div>
   );
 }
@@ -236,7 +264,7 @@ function Options({ items, value, onPick, onClose }) {
 /** One or two muscles instead of a whole body part. */
 function Muscles({ options, value, onPick, onClose }) {
   const close = useCloseSheet(onClose);
-  const [picked, setPicked] = useState(value);
+  const [picked, setPicked] = useState(value.filter((m) => options.includes(m)));
   const flip = (m) => setPicked((l) => (l.includes(m) ? l.filter((x) => x !== m) : [...l, m].slice(-2)));
   return (
     <>
@@ -252,6 +280,14 @@ function Muscles({ options, value, onPick, onClose }) {
 /** What to read before Start: only what applies, one short card each. */
 function Notes({ data, update, today, ctx, onLimit }) {
   const pain = painRecent(data, today);
+  // One tap, and asked only once: a wrong tap can be undone.
+  const birth = (yes) => {
+    update((d) => answerRecentBirth(d, yes, today));
+    offerUndo(t(yes ? 'make.birthYes' : 'make.birthNo'), (d) => {
+      const { recent_birth: _a, recent_birth_until: _b, ...rest } = d.safety;
+      return { ...d, safety: rest };
+    });
+  };
   const done = data.workouts.some((w) => w.log_date === today && (w.workout_type || 'gym') === 'gym' && w.finished_at);
   return (
     <>
@@ -259,8 +295,8 @@ function Notes({ data, update, today, ctx, onLimit }) {
         <section className="card stack">
           <strong>{t('make.birthQ')}</strong>
           <div className="row">
-            <button type="button" className="btn secondary grow" onClick={() => update((d) => answerRecentBirth(d, true, today))}>{t('make.yes')}</button>
-            <button type="button" className="btn secondary grow" onClick={() => update((d) => answerRecentBirth(d, false, today))}>{t('make.no')}</button>
+            <button type="button" className="btn secondary grow" onClick={() => birth(true)}>{t('make.yes')}</button>
+            <button type="button" className="btn secondary grow" onClick={() => birth(false)}>{t('make.no')}</button>
           </div>
         </section>
       ) : null}

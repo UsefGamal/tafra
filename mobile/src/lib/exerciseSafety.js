@@ -25,7 +25,7 @@
 // Level: an expert move is never offered to a beginner, nor while the
 // beginner_only limit is on. Other moves above the person's level stay,
 // labelled "Advanced" (levels.js). Pure; exerciseSafety.test.js.
-import { gateOn, swapLimits } from './safety.js';
+import { gateOn, recentBirth, swapLimits } from './safety.js';
 
 const JUMP = /jump|\bhops?\b|hopping|\bbound|plyo|burpee|skater|butt kick|skipping|split squat jump|tuck jump|star jump/i;
 const BAD_KIND = new Set(['olympic weightlifting', 'strongman']);
@@ -90,9 +90,12 @@ const RULES = {
  * or the beginner_only limit), and content's training.safety_swaps
  * ({ swaps, fine }). `level` is trainingSettings(data).level. */
 export function safetyRules(data, today, safetySwaps, level = null) {
+  const birth = recentBirth(data, today) !== 'no';
   return {
     limits: swapLimits(data, today),
-    beginner: level === 'beginner' || gateOn(data, 'beginner_only', today),
+    beginner: level === 'beginner' || birth || gateOn(data, 'beginner_only', today),
+    // The first 12 weeks after a birth: no plank, no crunch.
+    never: birth ? safetySwaps?.after_birth || [] : [],
     swaps: safetySwaps?.swaps || {},
     fine: safetySwaps?.fine || {},
   };
@@ -104,6 +107,7 @@ export function safetyRules(data, today, safetySwaps, level = null) {
  * there is one (muscles, category, level). */
 export function blockedBy(rules, name, entry = null) {
   if (!rules || !name) return null;
+  if (rules.never?.includes(name)) return 'level';
   for (const why of rules.limits) {
     if (rules.swaps[why]?.[name]) return why;
     if ((rules.fine[why] || []).includes(name)) continue;

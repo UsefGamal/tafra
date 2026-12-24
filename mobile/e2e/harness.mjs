@@ -370,8 +370,15 @@ export const STATES = [
   { name: 'make: exercise sheet', route: '/plan/make', act: (p) => makeRow(p) },
   { name: 'light: make: exercise sheet', route: '/plan/make', data: lightTheme, act: (p) => makeRow(p, 1) },
   { name: 'make: kept and swapped', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.another'] }).click(); }, check: (p) => p.locator('.make-row [data-icon="lock"]').waitFor() },
-  { name: 'make: saved', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.save'], exact: true }).click(), check: (p) => p.getByText(en['make.saved']).first().waitFor() },
+  { name: 'make: saved', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.save'], exact: true }).click(), check: async (p) => { await p.locator('.toast').waitFor(); await p.locator('.toast').waitFor({ state: 'detached' }); } },
   { name: 'make: started', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.start'], exact: true }).click(), check: (p) => p.locator('.head-line').waitFor() },
+  { name: 'make: undo right after start', route: '/plan/make', act: async (p) => { await makeRow(p); const to = await p.locator('.sheet .list-row .grow').first().innerText(); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.start'], exact: true }).click(); await p.locator('.undo-toast .undo').click(); await p.locator('.make-row', { hasText: to }).waitFor(); }, check: makeHead },
+  { name: 'make: answers changed since it was saved', route: '/plan/make', act: async (p) => {
+    await p.getByRole('button', { name: en['make.save'], exact: true }).click();
+    await p.getByText(en['make.savedShort'], { exact: true }).waitFor();
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { const k = 'fitness-os-data-v1'; const d = JSON.parse(localStorage.getItem(k)); d.safety = { ...d.safety, gates: { ...d.safety.gates, needs_clearance: true, beginner_only: true } }; localStorage.setItem(k, JSON.stringify(d)); location.hash = '#/workout?session=made_1'; location.reload(); });
+  }, check: (p) => p.getByText(en['make.doctor']).waitFor() },
   { name: 'make: too few for the equipment', route: '/plan/make', data: (d) => kitIs([])(safetyIs({}, { injury_areas: ['lower_back'] })(d)), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.upper']); }, check: makeNone },
   { name: 'make: limits leave too few', route: '/plan/make', data: safetyIs({ pregnancy_safe: true, beginner_only: true }, { injury_areas: ['shoulder', 'elbow_wrist', 'lower_back', 'hip', 'knee', 'ankle'] }), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.lower']); } },
   { name: 'make: everything recovering', route: '/plan/make', data: allWorked, check: makeNone },

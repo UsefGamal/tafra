@@ -5,7 +5,9 @@
 // Pure; madeWorkout.test.js holds the cases.
 import { addCustomExercise, exerciseByName } from './data.js';
 import { daysBetween, dayMonth } from './dates.js';
+import { isHoldName } from './holds.js';
 import { activeBlock } from './plan.js';
+import { beginnerOnlyOn, gentleRir, recentBirth, safeDay } from './safety.js';
 
 /** Unsaved ones go this many days after they were made. */
 export const TIDY_DAYS = 14;
@@ -24,6 +26,26 @@ export function nextMadeKey(data) {
   ];
   const top = keys.reduce((n, k) => Math.max(n, Number(/^made_(\d+)$/.exec(String(k))?.[1]) || 0), 0);
   return `made_${top + 1}`;
+}
+
+/** safeDay() for any session of the plan. A made workout started later also
+ * gets the maker's own stricter limits (workoutMaker.js), for answers given
+ * after it was made: no barbell and none of the moves ruled out, short
+ * holds, 3 reps left. `training` is content.training. */
+export function safeSession(data, day, today, training) {
+  const birth = recentBirth(data, today) !== 'no';
+  let own = day;
+  const out = [];
+  if (day?.made && training.maker && (birth || beginnerOnlyOn(data, today))) {
+    const M = training.maker;
+    const never = new Set([...M.not_when_limited, ...(birth ? M.not_after_birth : []), ...M.pool.filter((m) => m.needs.includes('Barbell')).map((m) => m.name)]);
+    const exercises = day.exercises.filter((x) => !never.has(x.name) || !out.push({ from: x.name, to: null, why: 'gentle' })).map((x) => ({
+      ...x, rir: gentleRir(x.rir), reps: isHoldName(x.name) ? String(x.reps).replace(/^\d+(-\d+)?\s*s/, M.limited_hold) : x.reps,
+    }));
+    own = { ...day, exercises };
+  }
+  const safe = safeDay(data, own, today, training.safety_swaps?.swaps);
+  return out.length ? { ...safe, safety_changes: [...out, ...(safe.safety_changes || [])] } : safe;
 }
 
 function withBlock(data, fn) {
@@ -56,6 +78,9 @@ export function tidyMade(data, today) {
 export function addMade(data, result, { today, name, frame = {}, seed = 0, keep = false, equipmentOf = () => null }) {
   const block = activeBlock(data);
   if (!block || !result?.day?.exercises?.length) return { data, key: null };
+  // The very same one again (the page was left and opened again): no copy.
+  const twin = block.sessions?.find((s) => s.made?.on === today && JSON.stringify(s.exercises) === JSON.stringify(result.day.exercises));
+  if (twin) return { data, key: twin.key };
   let next = tidyMade(data, today);
   const key = nextMadeKey(data);
   const labels = new Set([...(activeBlock(next).sessions || []), ...(next.program.saved || []).flatMap((p) => p.sessions || [])].map((s) => s.label));

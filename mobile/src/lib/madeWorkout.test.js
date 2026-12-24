@@ -4,9 +4,10 @@ import test from 'node:test';
 import { emptyData, exerciseByName, startWorkout } from './data.js';
 import { addDays } from './dates.js';
 import { againKey } from './doAgain.js';
-import { addMade, hiddenMade, keepMade, nextMadeKey, tidyMade } from './madeWorkout.js';
+import { addMade, hiddenMade, keepMade, nextMadeKey, safeSession, tidyMade } from './madeWorkout.js';
 import { addExercise, mySession, setDays, workoutsFor } from './myRoutine.js';
 import { activeBlock, activePlan } from './plan.js';
+import { rotationOrder } from './rotation.js';
 import { startRoutine } from './routines.js';
 import { safeDay } from './safety.js';
 import { savedRoutines } from './savedRoutines.js';
@@ -19,8 +20,8 @@ const base = (() => {
   const d = startRoutine(emptyData(content), content, 'upper-lower-4', '2026-12-01');
   return { ...d, safety: { ...d.safety, screen_version: 1, gates: {} } };
 })();
-const make = (d) => makeWorkout(makerContext({ data: d, training: activePlan(d, content, TODAY), today: TODAY }), { focus: 'upper' });
-const add = (d, opts = {}) => addMade(d, make(base), { today: TODAY, name: 'Upper body', frame, ...opts });
+const make = (d, seed = 0) => makeWorkout(makerContext({ data: d, training: activePlan(d, content, TODAY), today: TODAY }), { focus: 'upper', seed });
+const add = (d, opts = {}, seed = 0) => addMade(d, make(base, seed), { today: TODAY, name: 'Upper body', frame, ...opts });
 const keys = (d) => activeBlock(d).sessions.map((s) => s.key);
 
 test('it joins the running plan, ready to log, and stays out of the lists', () => {
@@ -51,7 +52,7 @@ test('a number is never used twice, even after its workout is gone', () => {
 });
 
 test('two on one day get different names', () => {
-  const two = add(add(base).data);
+  const two = add(add(base).data, {}, 1);
   assert.equal(mySession(two.data, two.key).label, 'Upper body, 24 Dec (2)');
 });
 
@@ -69,7 +70,7 @@ test('tidy-up takes only old ones nobody uses', () => {
   const later = addDays(TODAY, 15);
   assert.ok(keys(tidyMade(data, addDays(TODAY, 14))).includes(key));
   assert.ok(!keys(tidyMade(data, later)).includes(key));
-  assert.ok(!keys(add(data, { today: later }).data).includes(key), 'making a new one tidies');
+  assert.ok(!keys(add(data, { today: later }, 1).data).includes(key), 'making a new one tidies');
   const left = (d) => keys(tidyMade(d, later)).includes(key);
   assert.ok(left(keepMade(data, key)), 'saved');
   assert.ok(left(setDays(data, key, ['friday'])), 'on a day');
@@ -91,7 +92,7 @@ test('after it is tidied away, history stays and "do this again" hides', () => {
 });
 
 test('switching plans: saved ones come along, unsaved ones never make a saved plan', () => {
-  const { data, key } = add(add(base).data);
+  const { data, key } = add(add(base).data, {}, 1);
   const kept = keepMade(data, key);
   const next = startRoutine(kept, content, 'full-body-3', TODAY);
   assert.ok(mySession(next, key), 'the saved one is on the new plan');
@@ -99,4 +100,30 @@ test('switching plans: saved ones come along, unsaved ones never make a saved pl
   const own = setDays(kept, key, ['friday']);
   const left = startRoutine(own, content, 'full-body-3', TODAY);
   assert.deepEqual(savedRoutines(left)[0].sessions.filter((s) => s.made).map((s) => s.key), [key]);
+});
+
+test('answers given after it was saved: the stricter limits still hold', () => {
+  const lower = { exercises: [['Deadlift', '5', '2-3'], ['Leg Press', '8-12', '1-3'], ['Plank', '30-45s', '1-3'], ['Cable Crunch', '10-15', '1-3']].map(([name, reps, rir]) => ({ name, reps, rir, sets: 3 })), made: { v: 1 } };
+  const on = (gates, more) => safeSession({ ...base, safety: { ...base.safety, gates, ...more } }, lower, TODAY, content.training);
+  const same = safeSession(base, lower, TODAY, content.training);
+  assert.deepEqual(same, lower);
+  const heart = on({ needs_clearance: true });
+  assert.deepEqual(heart.exercises.map((x) => [x.name, x.reps, x.rir]), [['Leg Press', '8-12', '3'], ['Plank', '20-30s', '3'], ['Cable Crunch', '10-15', '3']]);
+  assert.deepEqual(heart.safety_changes, [{ from: 'Deadlift', to: null, why: 'gentle' }]);
+  assert.deepEqual(on({ nursing_extra: true }).exercises.map((x) => x.name), ['Leg Press']);
+  assert.equal(on({ nursing_extra: true }, { recent_birth: false }).safety_changes, undefined);
+  // A plan's own session is as before.
+  const { made: _m, ...plan } = lower;
+  assert.equal(safeSession({ ...base, safety: { ...base.safety, gates: { needs_clearance: true } } }, plan, TODAY, content.training).exercises.length, 4);
+});
+
+test('the same workout again the same day is not a copy', () => {
+  const one = add(base);
+  const two = add(one.data);
+  assert.equal(two.key, one.key);
+  assert.equal(two.data, one.data);
+});
+
+test('an unsaved one never becomes a planned session', () => {
+  assert.deepEqual(rotationOrder([], [{ key: 'a' }, { key: 'made_1', made: { v: 1 } }]), ['a']);
 });

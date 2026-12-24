@@ -120,7 +120,7 @@ def build_content() -> dict:
                         for name, (amount, floor, muscles) in warmup_drills.WARMUP_DRILLS.items()
                     ],
                 },
-                "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE},
+                "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE, "after_birth": generator_pool.NOT_AFTER_BIRTH},
                 # The moves "Build a workout for me" picks from.
                 "maker": {
                     # The warm-up every made workout gets: the gym routines' own.
