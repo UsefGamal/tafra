@@ -4,7 +4,7 @@ import { announce } from '../lib/announce.js';
 import { addCustomExercise, exerciseByName } from '../lib/data.js';
 import { MAX_ALL_BYTES, MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, mediaUse, megabytes, setMedia } from '../lib/exerciseMedia.js';
 import { t } from '../lib/i18n.js';
-import { deleteOldMedia, storeMedia } from '../store/exerciseMedia.js';
+import { deleteOldMedia, MediaError, storeMedia, useMediaFiles } from '../store/exerciseMedia.js';
 import { useData } from '../store/useData.js';
 import ConfirmSheet from './ConfirmSheet.jsx';
 import Icon from './Icon.jsx';
@@ -27,6 +27,7 @@ export default function OwnMediaEditor({ ex = null, add = null, missing = false 
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
 
+  const used = () => mediaUse(useData.getState().data, useMediaFiles.getState().files, ex?.id);
   const pick = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -35,19 +36,23 @@ export default function OwnMediaEditor({ ex = null, add = null, missing = false 
     setMsg('');
     announce(t('own.saving'));
     try {
-      const media = await storeMedia(file, ex?.id ?? 'new', mediaUse(useData.getState().data, ex?.id).bytes);
+      const media = await storeMedia(file, ex?.id ?? 'new', used().bytes);
       let old = null;
+      let kept = false;
       update((d) => {
         const next = ex ? d : addCustomExercise(d, add);
-        const row = ex ? next.exercises.find((x) => x.id === ex.id) : exerciseByName(next, add.name);
+        const row = ex ? next.exercises.find((x) => x.id === ex.id && x.name === ex.name) : exerciseByName(next, add.name);
         old = row?.media || null;
+        kept = Boolean(row);
         return row ? setMedia(next, row.id, media) : d;
       });
+      // A backup was opened meanwhile and this exercise isn't in it.
+      if (!kept) { await deleteOldMedia(media); throw new MediaError('save'); }
       announce(t('own.saved'));
       if (old) await deleteOldMedia(old);
     } catch (err) {
       const reason = err?.reason || 'save';
-      const use = mediaUse(useData.getState().data, ex?.id);
+      const use = used();
       const why = t(`own.err.${reason}`, { seconds: MAX_VIDEO_SECONDS, mb: megabytes(reason === 'full' ? MAX_ALL_BYTES : MAX_VIDEO_BYTES), used: megabytes(use.bytes), name: use.biggest || '' });
       if (live.current) setMsg(why); else announce(why);
     }

@@ -43,11 +43,12 @@ export function withoutMedia(exercises) {
   return exercises.map(({ media: _m, ...rest }) => rest);
 }
 
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+// Any script's letters count, and a plural is the same move.
+const norm = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/([^s\s])s(?= |$)/g, '$1');
 
 /** Your own picture for the exercise called `name`, or null: the exact name
- * first, then one that differs only in capitals or dashes (a guided session
- * writes "Jumping jacks", the catalogue "Jumping Jacks"). `files` (a Set
+ * first, then one that differs only in capitals, dashes or a plural (a guided
+ * session writes "Push-ups", the Library "Push-up"). `files` (a Set
  * of the names in the folder) leaves out one whose files aren't on this
  * phone, so the usual picture shows instead. */
 export function mediaOf(data, name, files) {
@@ -82,12 +83,17 @@ export function setMedia(data, id, media) {
 
 /** After an import or a restored snapshot, the pictures on this phone stay
  * on the exercises of the same name: their files are here, and an older
- * backup doesn't know them. */
+ * backup doesn't know them. An exercise with a picture that the backup
+ * doesn't have comes along, or its files would be left behind unseen. */
 export function keepMedia(current, incoming) {
   if (!incoming || !Array.isArray(incoming.exercises)) return incoming;
   const mine = new Map((current?.exercises || []).filter((e) => e.media).map((e) => [e.name, e.media]));
   if (!mine.size) return incoming;
-  return { ...incoming, exercises: incoming.exercises.map((e) => (mine.has(e.name) ? { ...e, media: mine.get(e.name) } : e)) };
+  const exercises = incoming.exercises.map((e) => (mine.has(e.name) ? { ...e, media: mine.get(e.name) } : e));
+  const names = new Set(exercises.map((e) => e.name));
+  let id = exercises.reduce((max, e) => Math.max(max, e.id || 0), 0);
+  for (const e of current.exercises) if (e.media && !names.has(e.name)) exercises.push({ ...e, id: (id += 1) });
+  return { ...incoming, exercises };
 }
 
 /** 'photo', 'video' or null for a picked file. */
@@ -106,12 +112,13 @@ export function videoProblem({ bytes, seconds }) {
 }
 
 /** What your pictures take together, and the exercise with the biggest one.
- * `except` (an exercise id) leaves out the one being replaced. */
-export function mediaUse(data, except = null) {
+ * `except` (an exercise id) leaves out the one being replaced. A record
+ * whose files aren't on this phone (a restored backup) takes nothing. */
+export function mediaUse(data, files, except = null) {
   let bytes = 0;
   let biggest = null;
   for (const e of data?.exercises || []) {
-    if (!e.media || e.id === except) continue;
+    if (!e.media || e.id === except || !hasFiles(e.media, files)) continue;
     bytes += e.media.bytes;
     if (!biggest || e.media.bytes > biggest.media.bytes) biggest = e;
   }

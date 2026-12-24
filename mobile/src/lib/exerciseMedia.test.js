@@ -29,7 +29,11 @@ test('set, read and take off an exercise picture', () => {
   assert.deepEqual(X.mediaOf(X.setMedia(data, 1, video), 'Bench Press', files), video);
   // Capitals and dashes may differ; the exact name wins.
   assert.deepEqual(X.mediaOf(data, 'Cable Y-Raise', files), photo);
-  assert.equal(X.mediaOf(data, 'Cable Y raises', files), null);
+  assert.deepEqual(X.mediaOf(data, 'Cable Y raises', files), photo);
+  assert.equal(X.mediaOf(data, 'Cable Y raise hold', files), null);
+  const cyr = { exercises: [{ id: 1, name: 'Жим 1', media: photo }] };
+  assert.equal(X.mediaOf(cyr, 'Тяга 1', files), null);
+  assert.deepEqual(X.mediaOf(cyr, 'жим-1', files), photo);
   assert.equal(X.mediaOf(data, '', files), null);
   // A backup opened on another phone: the record is there, the file isn't.
   assert.equal(X.mediaOf(data, 'Cable Y raise', new Set()), null);
@@ -49,6 +53,8 @@ test('a restored backup keeps the pictures already on this phone', () => {
   const old = { exercises: [{ id: 1, name: 'Bench Press' }, { id: 9, name: 'Cable Y raise', custom: true }] };
   assert.deepEqual(X.keepMedia(data, old).exercises[1], { id: 9, name: 'Cable Y raise', custom: true, media: photo });
   assert.equal(X.keepMedia({ exercises: [] }, data), data);
+  // Not in the backup at all: it comes along under a free id.
+  assert.deepEqual(X.keepMedia(data, { exercises: [{ id: 7, name: 'Bench Press' }] }).exercises, [{ id: 7, name: 'Bench Press' }, { ...data.exercises[1], id: 8 }]);
   assert.equal(X.keepMedia(data, null), null);
 });
 
@@ -74,8 +80,10 @@ test('size words and the box shape', () => {
 
 test('what your pictures take, less the one being replaced', () => {
   const two = X.setMedia(data, 1, { ...video, bytes: 9e6 });
-  assert.deepEqual(X.mediaUse(two), { bytes: 9.2e6, biggest: 'Bench Press' });
-  assert.deepEqual(X.mediaUse(two, 1), { bytes: 200000, biggest: 'Cable Y raise' });
-  assert.deepEqual(X.mediaUse({ exercises: [] }), { bytes: 0, biggest: null });
+  const files = new Set(['7-1.jpg', '7-1-t.jpg', '7-2.mp4']);
+  assert.deepEqual(X.mediaUse(two, files), { bytes: 9.2e6, biggest: 'Bench Press' });
+  assert.deepEqual(X.mediaUse(two, new Set()), { bytes: 0, biggest: null });
+  assert.deepEqual(X.mediaUse(two, files, 1), { bytes: 200000, biggest: 'Cable Y raise' });
+  assert.deepEqual(X.mediaUse({ exercises: [] }, files), { bytes: 0, biggest: null });
   assert.ok(X.MAX_ALL_BYTES >= 2 * X.MAX_VIDEO_BYTES);
 });

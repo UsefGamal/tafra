@@ -14,7 +14,10 @@ export default function MovePicture({ picture, name = '', size = 'big' }) {
   const thumb = size === 'thumb';
   // A thumb keeps its place with no picture (or before the photos load), so rows line up.
   if (!picture) return thumb ? <div className="move-pic thumb" aria-hidden="true" /> : null;
-  if (picture.kind === 'own') return <div className="move-own"><OwnMedia media={picture.media} name={name} compact fallback={<MovePicture picture={picture.next} name={name} />} /></div>;
+  if (picture.kind === 'own') {
+    const next = <MovePicture picture={picture.next} name={name} />;
+    return <div className="move-own"><OwnMedia media={picture.media} name={name} compact fallback={next} /></div>;
+  }
   if (picture.kind === 'clip' && !thumb) {
     if (broken === picture.src) return <MovePicture picture={picture.next} name={name} />;
     return <LoopVideo key={picture.src} src={picture.src} poster={picture.still} name={name} className="move-pic big clip" onError={() => setBroken(picture.src)} />;

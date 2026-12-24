@@ -189,7 +189,7 @@ def main() -> None:
     notice = ["Move clips from Pexels (https://www.pexels.com/license/): free to use, no credit needed.", ""]
     notice += [f"{c.key}: video {c.id} by {c.by}, {c.what}" for c in MOVE_CLIPS if not c.wger]
     notice += ["", f"Gym clips from wger (https://wger.de), {WGER_LICENCE} (https://creativecommons.org/licenses/by-sa/4.0/).",
-               "Trimmed, resized, slowed and evened in brightness and colour; these copies are under the same licence.", ""]
+               "Trimmed, cropped, resized, slowed, evened in brightness and colour, other people blurred; these copies are under the same licence.", ""]
     notice += [f"{c.key}: {c.what} by {c.by}, {c.url}" for c in MOVE_CLIPS if c.wger]
     (out / "NOTICE.txt").write_text("\n".join(notice) + "\n")
     over = too_big(out)
