@@ -13,7 +13,8 @@ export const READING = ['/settings/help', '/settings/privacy', '/settings/instal
 export function wordCounts({ lineMax }) {
   const root = document.querySelector('#root');
   const bar = document.querySelector('.tabbar');
-  const fold = bar?.getClientRects().length ? bar.getBoundingClientRect().top : window.innerHeight;
+  // Its height, not where it is now: the bar slides away on scroll.
+  const fold = window.innerHeight - (bar?.offsetHeight || 0);
   const count = (s) => (s.match(/\p{L}[\p{L}\p{N}'’-]*/gu) || []).length;
   const hidden = new Map();
   const isHidden = (el) => {
