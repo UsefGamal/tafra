@@ -7,6 +7,7 @@
 // older copy to the current schema; this is what a new install starts with.
 import { blockFromContent, CURRENT_SCHEMA, defaultDiet, defaultSafety } from './migrate.js';
 import { daysBetween } from './dates.js';
+import { FIXTURES } from './fixtures.js';
 import { finishedMinutes } from './training.js';
 
 /** @returns {import('../types').Data} */
@@ -39,7 +40,7 @@ export const MODULES = [
   { key: 'weight', label: 'Weight', note: 'Weigh-ins on Home and Stats' },
   // On unless switched off; `implicit` keeps it out of the saved defaults,
   // so older data and backups stay byte-for-byte the same (REW-1).
-  { key: 'quests', label: 'Quests', note: 'Daily habits, points, badges and the streak', implicit: true },
+  { key: 'quests', label: 'Habits', note: 'Daily habits, points, badges and the streak', implicit: true },
   { key: 'activity', label: 'Watch numbers', note: 'Steps, active kcal and sleep on Home, when a watch sends them', implicit: true },
 ];
 
@@ -321,10 +322,17 @@ export function e1rm(weightKg, reps) {
   return reps === 1 ? weightKg : weightKg * (1 + Math.min(reps, E1RM_MAX_REPS) / 30);
 }
 
+/** An estimated one-rep max as the screens show it: to the half kilo, the
+ * same number on Stats, the exercise page and Home. */
+export function oneRm(kg) {
+  return Math.round(kg * 2) / 2;
+}
+
 // Equipment that carries no load to type. The Library says 'Bodyweight',
 // routines add their bodyweight moves as 'Body Only', and the exercise
-// catalogue (free-exercise-db) says 'body only': all three are the same.
-const NO_LOAD = new Set(['bodyweight', 'body only', 'body weight', 'none']);
+// catalogue (free-exercise-db) says 'body only' or the bar or bench the
+// move needs (fixtures.js): none of them is a weight.
+const NO_LOAD = new Set(['bodyweight', 'body only', 'body weight', 'none', ...Object.keys(FIXTURES)]);
 
 /** Does this exercise need a load to mean anything (UX-11)? Bodyweight
  * moves and exercises with no equipment recorded don't. */
@@ -574,6 +582,13 @@ export function restoreBody(data, row) {
 
 export function latestWeight(data) {
   return data.body_logs.length ? data.body_logs[data.body_logs.length - 1] : null;
+}
+
+/** Does this session make its day a trained day? Finished, logged afterwards
+ * (no start time), or with at least one work set done. A session that was
+ * only opened doesn't. */
+export function trained(workout) {
+  return Boolean(workout.finished_at) || !workout.started_at || (workout.sets || []).some(isWorkSet);
 }
 
 /** Days in a row, ending today or yesterday, with any workout logged. */

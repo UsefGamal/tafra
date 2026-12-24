@@ -41,6 +41,16 @@ export function sparkPath(series = [], { n = 30, w = 120, h = 48, pad = 4 } = {}
   return { d, end: [Number(x(pts.length - 1).toFixed(1)), Number(y(pts[pts.length - 1]).toFixed(1))] };
 }
 
+/** The line under Home's meals ring: the next meal still ahead today, else
+ * how many are left to log, else done. slots: [{ time: 'HH:MM', done }] */
+export function mealLine(slots, nowMin) {
+  const open = slots.filter((s) => !s.done);
+  if (!open.length) return { kind: 'done' };
+  const min = (s) => { const m = /^(\d{1,2}):(\d{2})/.exec(s.time || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const next = open.map((s) => ({ s, at: min(s) })).filter((x) => x.at != null && x.at >= nowMin).sort((a, b) => a.at - b.at)[0];
+  return next ? { kind: 'next', time: next.s.time } : { kind: 'left', n: open.length };
+}
+
 /** The watch tiles on Home: steps, active kcal and sleep, only the ones
  * the watch sent today (it is worn only sometimes). Empty = no strip. */
 export function watchTiles({ steps = null, kcal = null, sleepMin = null } = {}) {

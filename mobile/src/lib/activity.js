@@ -96,7 +96,7 @@ export function recoveryExtraDays(ready) {
 
 export const READINESS_TEXT = {
   good: 'Well recovered. Train as planned.',
-  caution: 'A bit under-recovered. Train, but leave an extra rep in the tank.',
+  caution: 'A bit under-recovered. Train, but stop each set one rep earlier.',
   easy: 'Poorly recovered. Go lighter today, or swap to recovery.',
   unknown: '',
 };
@@ -111,9 +111,21 @@ export function hm(minutes) {
 export const TREND_DAYS = 30;
 const MIN_POINTS = 3;
 
+const AVG_DAYS = 7;
+
+/** The average of the last 7 days with a number for `field` (3 or more),
+ * or null. Steps count only days the phone or watch was carried. The one
+ * daily average every screen shows, unrounded.
+ * @param {Record<string, any> | undefined} daily @param {string} today @param {string} field */
+export function weekAverage(daily, today, field) {
+  const vals = Array.from({ length: AVG_DAYS }, (_, i) => daily?.[addDays(today, -i)]?.[field]).filter((v) => (field === 'steps' ? v >= WORN_STEPS : v > 0));
+  return vals.length >= MIN_POINTS ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+
 /** Health Connect's last `days` days (phone, watch or any app) as chart lines, only days with a number
  * for: { steps, sleep (hours), rhr }, each { points: [{ date, value }],
- * avg } or null when fewer than three days have one. A watch worn now and
+ * avg } or null when fewer than three days have one. `avg` is the last 7
+ * days (weekAverage), null when those have too few. A watch worn now and
  * then just gives shorter lines. */
 export function watchTrends(daily, today, days = TREND_DAYS) {
   const pick = (field, scale = (v) => v) => {
@@ -124,8 +136,8 @@ export function watchTrends(daily, today, days = TREND_DAYS) {
       if (field === 'steps' ? v >= WORN_STEPS : v != null && v > 0) points.push({ date, value: scale(v) });
     }
     if (points.length < MIN_POINTS) return null;
-    const avg = points.reduce((n, p) => n + p.value, 0) / points.length;
-    return { points, avg };
+    const avg = weekAverage(daily, today, field);
+    return { points, avg: avg == null ? null : scale(avg) };
   };
   return {
     steps: pick('steps'),

@@ -19,7 +19,7 @@ MEAL_SLOT_WINDOWS = {
 }
 
 # Shown above breakfast on training days.
-PRE_WORKOUT_NOTE = "Before the 7:00 session: water, plus a coffee or a banana if you're hungry. Breakfast is your post-workout meal."
+PRE_WORKOUT_NOTE = "Water first, plus a coffee or banana if you're hungry."
 
 # Drinks selectable alongside any meal — all effectively zero-calorie.
 DRINK_OPTIONS = ["water", "unsweetened_tea", "unsweetened_coffee", "diet_soda", "flavored_sparkling_water"]

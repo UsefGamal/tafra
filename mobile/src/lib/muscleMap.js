@@ -1,41 +1,41 @@
 // Which outlines of the body map light up. The catalogue (free-exercise-db)
-// names 17 muscles; the drawing (components/muscleShapes.js) has its own
+// names 17 muscles; the drawing (components/bodyShapes.js) has its own
 // outline names; the app's Library filters by six groups. Pure helpers.
 
 // Catalogue muscle -> outlines in the drawing.
 export const SHAPES_OF = {
-  chest: ['chest'],
+  chest: ['chest-upper', 'chest'],
   lats: ['lats'],
   'middle back': ['upper-back', 'trapezius-mid'],
   'lower back': ['lower-back'],
   traps: ['trapezius', 'trapezius-mid'],
-  shoulders: ['front-deltoids', 'back-deltoids'],
+  shoulders: ['front-deltoids', 'side-deltoids', 'back-deltoids'],
   'front delts': ['front-deltoids'],
-  'side delts': ['front-deltoids', 'back-deltoids'],
+  'side delts': ['side-deltoids'],
   'rear delts': ['back-deltoids'],
-  shins: ['calves'],
+  shins: ['shins'],
   neck: ['neck'],
-  biceps: ['biceps-long', 'biceps-short'],
-  triceps: ['triceps-lateral', 'triceps-long'],
+  biceps: ['biceps-long', 'biceps-short', 'brachialis'],
+  triceps: ['triceps-lateral', 'triceps-long', 'triceps-medial'],
   forearms: ['forearm'],
   abdominals: ['abs'],
   obliques: ['obliques'],
   quadriceps: ['quadriceps'],
   hamstrings: ['hamstring'],
   glutes: ['gluteal'],
-  calves: ['calves', 'left-soleus', 'right-soleus'],
-  adductors: ['adductor', 'abductors'],
+  calves: ['calves', 'soleus'],
+  adductors: ['adductor'],
   abductors: ['hip-abductor'],
 };
 
 // Outline -> the app's muscle group (Library filter, plan exercises).
 export const GROUP_OF_SHAPE = {
-  chest: 'Chest',
+  'chest-upper': 'Chest', chest: 'Chest',
   'upper-back': 'Back', lats: 'Back', 'lower-back': 'Back', trapezius: 'Back', 'trapezius-mid': 'Back',
-  'front-deltoids': 'Shoulders', 'back-deltoids': 'Shoulders', neck: 'Shoulders',
-  'biceps-long': 'Arms', 'biceps-short': 'Arms', 'triceps-lateral': 'Arms', 'triceps-long': 'Arms', forearm: 'Arms',
+  'front-deltoids': 'Shoulders', 'side-deltoids': 'Shoulders', 'back-deltoids': 'Shoulders', neck: 'Shoulders',
+  'biceps-long': 'Arms', 'biceps-short': 'Arms', brachialis: 'Arms', 'triceps-lateral': 'Arms', 'triceps-long': 'Arms', 'triceps-medial': 'Arms', forearm: 'Arms',
   abs: 'Core', obliques: 'Core',
-  quadriceps: 'Legs', hamstring: 'Legs', gluteal: 'Legs', calves: 'Legs', 'left-soleus': 'Legs', 'right-soleus': 'Legs', adductor: 'Legs', abductors: 'Legs', 'hip-abductor': 'Legs',
+  quadriceps: 'Legs', hamstring: 'Legs', gluteal: 'Legs', calves: 'Legs', soleus: 'Legs', shins: 'Legs', adductor: 'Legs', 'hip-abductor': 'Legs',
 };
 
 /** Map outline -> 'primary' | 'secondary'. Main muscles win over helpers;
@@ -49,7 +49,7 @@ export function shading({ primary = [], secondary = [], groups = null } = {}) {
 }
 
 // The two figures sit side by side: the back one starts this far right.
-export const BACK_DX = 110;
+export const BACK_DX = 92;
 
 /** The square part of the map to show in a small thumbnail (UX-09), so
  * the worked muscle fills it instead of two whole bodies in 68 px. Picks

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { FRONT, BACK } from '../components/muscleShapes.js';
+import { FRONT, BACK } from '../components/bodyShapes.js';
 import { countByGroup, exerciseGroups, GROUP_OF_OUTLINE, GROUP16, GROUPS16, groupOfMuscle, groupStats, groupsOfTarget, inGroup, musclesOfGroup, outlinesOf, recoverDays, recoveryOf, trainedGroups } from './muscleGroups.js';
 import { MUSCLES, musclesOf } from './muscles.js';
 import { smoothPath } from './muscleMap.js';
@@ -54,7 +54,7 @@ test('filters and counts by group', () => {
   assert.equal(c.abs, 0);
   assert.deepEqual(musclesOfGroup('shoulders'), ['front delts', 'side delts', 'rear delts', 'rotator cuff']);
   assert.deepEqual(musclesOfGroup('calves'), ['calves']);
-  assert.equal(GROUP16.back.label, 'Back');
+  assert.equal(GROUP16.back.label, 'Upper back');
 });
 
 test('sets this week and last trained per group, from every logged set', () => {

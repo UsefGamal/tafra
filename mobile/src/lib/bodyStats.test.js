@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { addDays } from './dates.js';
-import { dateTicks, lastTwoWeeks, weeklyAverages, weightFrame, weightSummary } from './bodyStats.js';
+import { dateTicks, weeklyAverages, weightFrame, weightSummary } from './bodyStats.js';
 
 const TODAY = '2026-11-19'; // a Thursday
 const logs = Array.from({ length: 80 }, (_, i) => ({ log_date: addDays('2026-09-01', i), weight_kg: Math.round((103 - i * 0.1) * 10) / 10 }));
@@ -53,7 +53,7 @@ test('dateTicks: weekly for a month, month starts for longer', () => {
 });
 
 test('weightSummary: current, start, change and kg to the goal range', () => {
-  assert.deepEqual(weightSummary([]), { current: null, currentDate: null, start: null, startDate: null, change: null, toGoal: null });
+  assert.deepEqual(weightSummary([]), { current: null, currentDate: null, start: null, startDate: null, change: null, toGoal: null, past: false });
   const one = weightSummary([{ log_date: '2026-11-01', weight_kg: 103 }], { low: 77, high: 79 });
   assert.equal(one.current, 103);
   assert.equal(one.change, null, 'one weigh-in has no change yet');
@@ -65,12 +65,8 @@ test('weightSummary: current, start, change and kg to the goal range', () => {
   assert.equal(weightSummary([{ log_date: '2026-11-01', weight_kg: 78 }], { low: 77, high: 79 }).toGoal, 0);
   assert.equal(weightSummary([{ log_date: '2026-11-01', weight_kg: 60 }], { low: 65, high: 70 }).toGoal, 5, 'gaining counts up to the low end');
   assert.equal(weightSummary([{ log_date: '2026-11-01', weight_kg: 60 }]).toGoal, null);
+  const from = weightSummary([{ log_date: '2026-11-01', weight_kg: 103 }], { low: 77, high: 79, start: 105 });
+  assert.equal(from.start, 105, 'the goal start weight wins over the first weigh-in');
+  assert.equal(from.change, -2);
 });
 
-test('lastTwoWeeks: oldest first with the change, null under two weeks', () => {
-  assert.equal(lastTwoWeeks([]), null);
-  assert.equal(lastTwoWeeks([{ week: '2026-11-22', avg: 102.3 }]), null);
-  const r = lastTwoWeeks([{ week: '2026-11-22', avg: 102.3 }, { week: '2026-11-15', avg: 103 }, { week: '2026-11-08', avg: 104 }]);
-  assert.deepEqual(r.weeks.map((w) => w.week), ['2026-11-15', '2026-11-22']);
-  assert.equal(r.change, -0.7);
-});

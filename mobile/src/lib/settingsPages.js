@@ -14,6 +14,7 @@ export const SETTINGS_PAGES = [
   // Reached from Help & about (and from setup).
   { key: 'install', icon: 'download', title: 'settings.install', note: 'settings.installNote', root: false },
   { key: 'help', icon: 'info', title: 'settings.help', note: 'settings.helpNote', root: false },
+  { key: 'credits', icon: 'camera', title: 'settings.credits', note: 'settings.creditsNote', root: false },
   { key: 'privacy', icon: 'lock', title: 'settings.privacy', note: 'settings.privacyNote', root: false },
 ];
 
@@ -61,11 +62,11 @@ export const SETTINGS_INDEX = [
   { label: 'settings.vibration', to: '/settings/training', words: 'vibrate haptics buzz' },
   { label: 'gym.title', to: '/settings/training', words: 'gym mode workout tab bar back' },
   { label: 'set.barPlates', to: '/settings/training', words: 'bar plates barbell warm-up' },
-  { label: 'week.startsOn', to: '/settings/times', words: 'week start sunday monday' },
-  { label: 'set.sessionTimes', to: '/settings/times', words: 'morning evening session time workout' },
+  { label: 'week.startsOn', to: '/settings/training', words: 'week start sunday monday' },
+  { label: 'set.trainingTimes', to: '/settings/training', words: 'morning evening session times workout varies vary different day' },
   { label: 'set.reminders', to: '/settings/times', words: 'reminders notifications alerts each day per day different time' },
-  { label: 'set.mealTimes', to: '/settings/times', words: 'meal times breakfast lunch dinner' },
-  { label: 'settings.quests', to: '/quests', words: 'quests badges points' },
+  { label: 'set.mealTimes', to: '/settings/times', words: 'meal meals times breakfast lunch dinner' },
+  { label: 'settings.quests', to: '/quests', words: 'quests habits daily badges points' },
   { label: 'ramadan.title', to: '/settings/times', words: 'ramadan fasting suhoor iftar' },
   { label: 'set.exportBackup', to: '/settings/data', words: 'backup export save file' },
   { label: 'set.importBackup', to: '/settings/data', words: 'import restore backup file' },
@@ -84,6 +85,7 @@ export const SETTINGS_INDEX = [
   { label: 'settings.help', to: '/settings/help', words: 'help questions faq' },
   { label: 'settings.privacy', to: '/settings/privacy', words: 'privacy delete everything' },
   { label: 'about.update', to: '/settings/about', words: 'update version download' },
+  { label: 'settings.credits', to: '/settings/credits', words: 'photo picture clip video licence license author pexels' },
   { label: 'about.report', to: '/settings/about', words: 'bug report problem' },
   { label: 'whatsNew.title', to: '/settings/about', words: "what's new changes" },
   { label: 'settings.share', to: '/settings/about', words: 'share app friends link' },

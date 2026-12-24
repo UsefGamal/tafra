@@ -5,10 +5,142 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.193',
+    version: '1.1.207',
     items: [
       { icon: 'upload', text: 'Coming from an iPhone? Import your Apple Health export: weight, waist, cardio, yoga and sport.' },
       { icon: 'check', text: 'It only fills days that are empty here, and "Remove last import" takes it all out again.' },
+    ],
+  },
+  {
+    version: '1.1.206',
+    items: [
+      { icon: 'person', text: 'See your muscles in 3D: tap "3D" on the body in Stats > Muscles, then turn it with a finger.' },
+      { icon: 'chart', text: 'Tap a muscle on it for its sets or recovery, and one more tap shows your exercises for it.' },
+    ],
+  },
+  {
+    version: '1.1.205',
+    items: [
+      { icon: 'info', text: 'Long sentences are cut on Ramadan, Photos, Snapshots, Challenges and Settings pages.' },
+      { icon: 'check', text: 'Start marks only the sessions you have done this week.' },
+    ],
+  },
+  {
+    version: '1.1.204',
+    items: [
+      { icon: 'user', text: 'Profile shows your protein, carbs and fat as rings, with your details in three groups.' },
+      { icon: 'check', text: 'Habits come first. This week and Milestones fold away until you want them.' },
+      { icon: 'waves', text: 'Intervals has Start right under the presets. The timings are under Adjust.' },
+      { icon: 'heart', text: 'Recovery and the guided sessions have one main button: Follow along.' },
+      { icon: 'cart', text: 'Finished shopping groups fold away, and meals show protein and time as tags.' },
+    ],
+  },
+  {
+    version: '1.1.203',
+    items: [
+      { icon: 'book', text: 'Routines are easier to compare: a name and two tags. Tap one for its week and to switch to it.' },
+      { icon: 'trophy', text: 'History shows an icon for each kind of session and a PB tag on days you set a record.' },
+      { icon: 'dumbbell', text: 'A past workout says how each exercise went against last time, right beside its sets.' },
+      { icon: 'chart', text: 'An exercise page starts with your best set, your level and your chart. Records are one tap away.' },
+    ],
+  },
+  {
+    version: '1.1.202',
+    items: [
+      { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
+      { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
+    ],
+  },
+  {
+    version: '1.1.201',
+    items: [
+      { icon: 'home', text: 'Home is shorter: your week as seven circles, and rings for water, meals and habits.' },
+      { icon: 'dumbbell', text: 'The workout card shows how many moves and minutes. Later in the day it offers to move the workout to tomorrow.' },
+      { icon: 'steps', text: 'Steps, sleep and calories burned sit in one row.' },
+      { icon: 'scale', text: 'The weight card shows how far to your goal. Tap + to log, or the card to see more.' },
+      { icon: 'play', text: 'On training days, other sessions wait below your weight. On rest days they stay on top.' },
+    ],
+  },
+  {
+    version: '1.1.200',
+    items: [
+      { icon: 'chart', text: 'Stats > Muscles is one list: six groups with a dot for each muscle. Tap a group for its muscles, and a muscle for its exercises.' },
+      { icon: 'calendar', text: 'Muscles that get few sets in your plan are under one line on the same page.' },
+      { icon: 'dumbbell', text: 'Stats > Strength starts with the lifts that went up or down. Your records and main lifts are one tap away.' },
+      { icon: 'trophy', text: 'Badges start with the one you are closest to.' },
+    ],
+  },
+  {
+    version: '1.1.199',
+    items: [
+      { icon: 'chart', text: 'Stats opens on your week, four numbers, four score rings and one chart. Tap any of them for the detail.' },
+      { icon: 'calendar', text: 'History, the fitness test, your recaps and the training calendar are under More.' },
+      { icon: 'scale', text: 'Stats > Body starts with your weight, three short tags and the chart. The "i" explains your pace.' },
+      { icon: 'steps', text: 'Steps, sleep and resting heart rate are three tiles. Tap one for its 30 days.' },
+    ],
+  },
+  {
+    version: '1.1.198',
+    items: [
+      { icon: 'play', text: 'Bodyweight squats and alternating lunges now have a moving clip too.' },
+      { icon: 'check', text: 'No pull-up bar at home? Pull-ups, chin-ups and dips are no longer offered as "body only".' },
+      { icon: 'info', text: 'Some moves had the wrong tag: box jumps are not for beginners, and jumping split squats are not a stretch.' },
+    ],
+  },
+  {
+    version: '1.1.197',
+    items: [
+      { icon: 'play', text: '29 gym moves now show a real person doing the lift, like the bench press, squat, rows, curls and pull-ups.' },
+      { icon: 'camera', text: 'Add your own photo or video to any exercise, not only the ones you made. It shows in guided sessions too.' },
+      { icon: 'info', text: 'See who filmed the clips in Settings, About, Exercise clips.' },
+    ],
+  },
+  {
+    version: '1.1.196',
+    items: [
+      { icon: 'play', text: 'Moves with a moving clip now play it everywhere: on the exercise page, in All exercises and in your workout.' },
+      { icon: 'timer', text: 'One clip plays at a time, and it stops when you lock the phone.' },
+      { icon: 'check', text: 'With Reduce motion or a low battery, exercise pictures stay still until you tap them.' },
+    ],
+  },
+  {
+    version: '1.1.195',
+    items: [
+      { icon: 'check', text: 'On and off settings now look like switches. The round tick is only for picking from a list.' },
+      { icon: 'info', text: 'Tap the small "i" beside a title in Stats to read how a number is counted.' },
+      { icon: 'trend', text: 'Dates and numbers on the charts are bigger and easier to read.' },
+    ],
+  },
+  {
+    version: '1.1.194',
+    items: [
+      { icon: 'check', text: 'Plain words: "2-3 reps left" says when to stop a set, on the plan, in the workout and when you share your week.' },
+      { icon: 'star', text: 'Quests is now called Habits. Your points and badges are the same.' },
+      { icon: 'timer', text: 'Training times moved to Settings > Training. Meal times and reminders have their own page.' },
+    ],
+  },
+  {
+    version: '1.1.193',
+    items: [
+      { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
+      { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
+      { icon: 'dumbbell', text: 'Muscle names match everywhere: Upper back, Traps, Inner thighs, Outer thighs.' },
+    ],
+  },
+  {
+    version: '1.1.192',
+    items: [
+      { icon: 'calendar', text: 'New: Build a plan for me. Pick your days, goal, time and equipment, and get a whole week.' },
+      { icon: 'dumbbell', text: 'You see each day and the sets every muscle gets before you switch to it.' },
+      { icon: 'play', text: 'Find it at the end of Plan, Routines. Plans you use stay under Your plans.' },
+    ],
+  },
+  {
+    version: '1.1.191',
+    items: [
+      { icon: 'dumbbell', text: "New: Build a workout for me. Pick your time, muscles and equipment, and today's workout is ready." },
+      { icon: 'check', text: 'It leaves sore muscles alone, follows your safety check, and you can swap any exercise or save the workout.' },
+      { icon: 'play', text: 'Find it behind the arrow next to Start, on rest days, and under Your own workouts.' },
     ],
   },
   {

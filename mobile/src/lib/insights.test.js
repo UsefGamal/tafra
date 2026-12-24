@@ -44,7 +44,7 @@ test('week streaks: current run and the longest', () => {
 
 test('e1RM series keeps the best set per day', () => {
   const data = { exercises, workouts: [w(1, '2026-11-01', [[1, 60, 10], [1, 70, 1]]), w(2, '2026-10-01', [[1, 50, 5]])] };
-  assert.deepEqual(e1rmSeries(data, 1), [{ date: '2026-10-01', value: 58.3 }, { date: '2026-11-01', value: 80 }]);
+  assert.deepEqual(e1rmSeries(data, 1), [{ date: '2026-10-01', value: 58.5 }, { date: '2026-11-01', value: 80 }]);
   assert.deepEqual(trackedExercises(data).map((e) => [e.name, e.sessions]), [['Bench', 2]]);
   assert.equal(totalVolume(data), 600 + 70 + 250);
 });

@@ -75,11 +75,12 @@ export function reverseStatus(reverse, logs, tdeeKcal, today) {
 }
 
 /** The goal is reached and the person can move to maintenance: a lose or
- * recomp goal whose trend is at or under the goal range. */
+ * recomp goal whose trend and last weigh-in are at or under the
+ * top of the goal range, so it never shows beside "0.6 kg to go". */
 export function canStartMaintenance(data, progress) {
   const g = openGoal(data);
   if (!g || !['lose', 'recomp'].includes(g.direction || 'lose')) return false;
-  return progress?.status === 'reached';
+  return progress?.status === 'reached' && !(progress.left_kg > 0);
 }
 
 /** Show the "goal reached" card? Not after "Not now" for this goal, and

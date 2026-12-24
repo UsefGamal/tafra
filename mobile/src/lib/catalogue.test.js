@@ -32,6 +32,7 @@ test('our exercises find their photos through the curated mapping, then by name'
   assert.equal(entryFor('Lat Pulldown', content.training, byId).id, 'Wide-Grip_Lat_Pulldown');
   assert.equal(entryFor('Back Squat', content.training, byId).id, 'Barbell_Squat');
   assert.equal(entryFor('plank', content.training, byId).id, 'Plank');
+  assert.equal(entryFor('back squat', content.training, byId).id, 'Barbell_Squat');
   assert.equal(entryFor('Tibia Wall', content.training, byId), null);
 });
 

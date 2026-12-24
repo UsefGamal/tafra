@@ -19,7 +19,7 @@ import { keptWeekBy } from '../lib/weekStats.js';
 import { useFinishBadges } from '../store/finishBadges.js';
 import { finishChips } from '../lib/finishChips.js';
 import { scoreRises } from '../lib/scoreMoments.js';
-import { compareToLast, setsText } from '../lib/lastTime.js';
+import { compareToLast } from '../lib/lastTime.js';
 import BodyMap from '../components/BodyMap.jsx';
 import { cooldownLines, cooldownMinutes, workedMuscles } from '../lib/cooldown.js';
 import { MUSCLE } from '../lib/muscles.js';
@@ -123,7 +123,7 @@ export default function History() {
         <section className="card finish-card" aria-label={t('finish.title')}>
           <div className="finish-tick" aria-hidden="true"><LeapMark size={34} draw /></div>
           <h2 className="finish-title">{t('finish.title')}</h2>
-          <p className="muted" style={{ margin: '2px 0 14px' }}>{t(sum.weekSessions === 1 ? 'finish.weekOne' : 'finish.week', { n: sum.weekSessions })}</p>
+          <p className="muted" style={{ margin: '2px 0 14px' }}>{t(sum.weekDays === 1 ? 'finish.weekOne' : 'finish.week', { n: sum.weekDays })}</p>
           {starterNote ? <p className="starter-line" style={{ margin: '-6px 0 14px' }}>{starterNote}</p> : null}
           {kept ? <p className="finish-kept small">{kept >= 2 ? t('finish.kept', { n: kept }) : t('finish.keptOne')}</p> : null}
           {chips.shown.length ? (
@@ -148,7 +148,7 @@ export default function History() {
             <div><strong>{sum.volumeKg.toLocaleString(LOCALE)}</strong><span>{t('finish.lifted')}</span></div>
           </div>
           {sum.ranLong ? <p className="muted small" style={{ margin: '10px 0 0' }}>{t('finish.ranLong')}</p> : null}
-          {cmp?.last ? <Compare cmp={cmp} data={data} w={w} /> : null}
+          {cmp?.last ? <Compare cmp={cmp} w={w} /> : null}
           {otherBests.length ? (
             <div className="finish-bests">
               <div className="muted small">{t('finish.alsoBests')}</div>
@@ -163,7 +163,7 @@ export default function History() {
       )}
       <div className="plan-head">
         <h1 className="page-title" style={{ marginTop: 4 }}>{w.notes || w.workout_type}</h1>
-        <MoreMenu title={w.notes || w.workout_type} actions={[{ key: 'delete', label: t('history.deleteTitle'), icon: 'trash', danger: true, onClick: () => setConfirming(true) }]} />
+        <MoreMenu title={w.notes || w.workout_type} actions={[{ key: 'date', label: t('history.changeDate'), icon: 'calendar', onClick: () => setEditDate(true) }, { key: 'delete', label: t('history.deleteTitle'), icon: 'trash', danger: true, onClick: () => setConfirming(true) }]} />
       </div>
       {editDate ? (
         <div className="row" style={{ margin: '-8px 0 16px' }}>
@@ -171,10 +171,11 @@ export default function History() {
           <button type="button" className="btn small" onClick={() => setEditDate(false)}>{t('common.done')}</button>
         </div>
       ) : (
-        <p className="page-sub">
-          {formatDate(w.log_date)}{w.duration_min ? ` · ${w.duration_min} min` : ''}{w.session_rpe ? ` · RPE ${w.session_rpe}` : ''}{' '}
-          <button type="button" className="btn ghost small" style={{ display: 'inline-flex', minHeight: 44, padding: '0 6px' }} onClick={() => setEditDate(true)}>{t('history.changeDate')}</button>
-        </p>
+        <div className="tag-row hist-tags">
+          <span className="muted small">{formatDate(w.log_date)}</span>
+          {w.duration_min ? <span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: w.duration_min })}</span> : null}
+          {w.session_rpe ? <span className="chip">{t('history.effort', { n: w.session_rpe })}</span> : null}
+        </div>
       )}
       {cardioLine ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>{cardioLine}</p> : null}
       {w.auto_closed ? <p className="muted small" role="note" style={{ margin: '-8px 0 12px' }}>{t('history.autoClosed')}</p> : null}
@@ -189,12 +190,11 @@ export default function History() {
         </section>
       ) : null}
       {stretches.length ? (
-        <section className="card" aria-label={t('cooldown.title')}>
-          <strong>{t('cooldown.title')}</strong>
-          <div className="muted small">{t(stretches.length === 1 ? 'cooldown.subOne' : 'cooldown.sub', { n: stretches.length, min: cooldownMinutes(stretches) })}</div>
-          {worked.main.length ? <p className="small" style={{ margin: '6px 0 0' }}>{t('cooldown.for', { muscles: worked.main.slice(0, 4).map((m) => MUSCLE[m]?.label || m).join(', ') })}</p> : null}
-          <Link className="btn secondary" style={{ marginTop: 10 }} to={`/follow?src=stretch:${w.id}`}><Icon name="play" /> {t('cooldown.start')}</Link>
-        </section>
+        <Link className="card tap-card" to={`/follow?src=stretch:${w.id}`}>
+          <Icon name="person" className="icon" />
+          <span className="grow"><strong>{t('cooldown.title')}</strong><span className="muted small">{t(stretches.length === 1 ? 'cooldown.subOne' : 'cooldown.sub', { n: stretches.length, min: cooldownMinutes(stretches) })}</span></span>
+          <Icon name="chev" className="icon chev" />
+        </Link>
       ) : null}
       {/* The finish card already shows sets and volume (Arise PR 8 #6). */}
       {!sum ? (
@@ -205,7 +205,7 @@ export default function History() {
       ) : null}
       {/* Heart rate from the watch (lib/heartRate.js): only when there is some. */}
       {hasHr(w) ? <p className="muted small" style={{ margin: '0 4px 12px' }}><Icon name="heart" /> {t('history.hr', { avg: w.hr_avg, max: w.hr_max })}</p> : null}
-      {!sum && cmp?.last ? <section className="card"><Compare cmp={cmp} data={data} w={w} /></section> : null}
+      {!sum && cmp?.last && cmp.counts.up + cmp.counts.held + cmp.counts.down ? <section className="card"><Compare cmp={cmp} w={w} /></section> : null}
       {w.pain_note ? (
         <div className="card small stack" role="note">
           {painTwice(data, w.id) ? <div><strong>{t('pain.twice')}</strong></div> : null}
@@ -219,15 +219,19 @@ export default function History() {
       {limits ? <PainLimitSheet data={data} update={update} onClose={() => setLimits(false)} /> : null}
       {groups.map((g) => (
         <section key={g.exercise_id} className="card">
-          <strong>{g.name}</strong>
+          <div className="row between"><strong>{g.name}</strong><span className="tag-row">
+            {sameEffort(g) && g.sets[0].rpe !== w.session_rpe ? <span className="chip">{t('history.effort', { n: g.sets[0].rpe })}</span> : null}
+            {/* The first run of a session has nothing to compare with. */}
+            <Outcome row={cmp?.last ? cmp.rows.find((r) => r.exercise_id === g.exercise_id) : null} />
+          </span></div>
           <div style={{ marginTop: 6 }}>
             {g.sets.map((s) => (editing === s.id ? (
               <SetEditor key={s.id} set={s} onCancel={() => setEditing(null)} onSave={(changes) => { update((d) => D.updateSet(d, w.id, s.id, changes)); setEditing(null); }} onDelete={() => { update((d) => D.deleteSet(d, w.id, s.id)); setEditing(null); offerUndo(t('undo.set', { n: s.set_number, name: data.exercises.find((e) => e.id === s.exercise_id)?.name || t('undo.exercise') }), (d) => restoreSet(d, w.id, s)); }} />
             ) : (
               <div key={s.id} className="set-row">
                 <span className="set-n done">{s.set_number}</span>
-                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe ? ` · RPE ${s.rpe}` : ''}${hasHr(s) ? ` ${t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}` : ''}, edit set ${s.set_number}`}>
-                  {setLabel(s)}{s.rpe ? <span className="muted"> · RPE {s.rpe}</span> : null}{hasHr(s) ? <>{' '}<span className="muted small" style={{ display: 'block' }}>{t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}</span></> : null}
+                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe && !sameEffort(g) ? ` · ${t('history.effort', { n: s.rpe })}` : ''}${hasHr(s) ? ` ${t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}` : ''}${s.rpe && sameEffort(g) ? `, ${t('history.effort', { n: s.rpe })}` : ''}, edit set ${s.set_number}`}>
+                  {setLabel(s)}{s.rpe && !sameEffort(g) ? <span className="muted nowrap"> · {t('history.effort', { n: s.rpe })}</span> : null}{hasHr(s) ? <>{' '}<span className="muted small" style={{ display: 'block' }}>{t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}</span></> : null}
                 </button>
                 <span />
                 <Icon name="chev" className="icon chev" />
@@ -248,31 +252,31 @@ export default function History() {
 
 const MARK = { up: '▲', held: '=', down: '▼' };
 
-/** Lifts up / held / down against the last run of this session, then one
- * row per exercise with its top set (charts step 3). A recovery-week
- * session says lower is expected, so a dip never reads as a failure. */
-function Compare({ cmp, data, w }) {
-  const name = (id) => data.exercises.find((e) => e.id === id)?.name || 'Exercise';
+/** Every set of the exercise felt the same: it is said once, not per set. */
+const sameEffort = (g) => Boolean(g.sets[0]?.rpe) && g.sets.every((s) => s.rpe === g.sets[0].rpe);
+
+/** How this exercise went against the last run of the session. */
+function Outcome({ row }) {
+  if (!row) return null;
+  return <span className={`chip${row.outcome === 'up' ? ' accent' : ''}`}>{row.outcome ? <><span aria-hidden="true">{MARK[row.outcome]}</span> {t(`movers.${row.outcome}`)}</> : t('compare.new')}</span>;
+}
+
+/** Lifts up / held / down against the last run of this session (charts
+ * step 3); each exercise carries its own tag in its card below. A
+ * recovery-week session says lower is expected, so a dip never reads as a
+ * failure. */
+function Compare({ cmp, w }) {
   const judged = cmp.counts.up + cmp.counts.held + cmp.counts.down;
+  if (!judged) return null;
   return (
     <div className="compare">
-      <div className="muted small" style={{ marginTop: 14 }}>{t('compare.title', { date: formatDate(cmp.last.log_date) })}</div>
-      {judged ? (
-        <div className="movers-counts" role="group" aria-label={t('movers.aria', cmp.counts)}>
-          <div className="up"><strong>{cmp.counts.up}</strong><span>{t('movers.up')}</span></div>
-          <div><strong>{cmp.counts.held}</strong><span>{t('movers.held')}</span></div>
-          <div className="down"><strong>{cmp.counts.down}</strong><span>{t('movers.down')}</span></div>
-        </div>
-      ) : null}
-      {w.is_deload ? <p className="muted small" style={{ margin: '0 0 6px' }}>{t('compare.deload')}</p> : null}
-      <div className="compare-rows">
-        {cmp.rows.map((r) => (
-          <div key={r.exercise_id} className="compare-row">
-            <span className="grow"><span>{name(r.exercise_id)}</span>{r.top ? <span className="meta">{t('compare.top', { text: setsText([r.top]) })}</span> : null}</span>
-            <span className={`chip${r.outcome === 'up' ? ' accent' : ''}`}>{r.outcome ? `${MARK[r.outcome]} ${t(`movers.${r.outcome}`)}` : t('compare.new')}</span>
-          </div>
-        ))}
+      <div className="muted small">{t('compare.title', { date: formatDate(cmp.last.log_date) })}</div>
+      <div className="movers-counts" role="group" aria-label={t('movers.aria', cmp.counts)}>
+        <div className={cmp.counts.up ? 'up' : ''}><strong>{cmp.counts.up}</strong><span>{t('movers.up')}</span></div>
+        <div><strong>{cmp.counts.held}</strong><span>{t('movers.held')}</span></div>
+        <div className={cmp.counts.down ? 'down' : ''}><strong>{cmp.counts.down}</strong><span>{t('movers.down')}</span></div>
       </div>
+      {w.is_deload ? <p className="muted small" style={{ margin: '0 0 6px' }}>{t('compare.deload')}</p> : null}
     </div>
   );
 }

@@ -93,3 +93,31 @@ export function keptWhileCutting(data, today) {
     counts,
   };
 }
+
+/** What the chart says in one line: up or down when that beats the other
+ * and at least matches held, else held. `losing` is false when the weight
+ * did not come down, so the title never claims it did. */
+export function keptHeadline({ counts, weight }) {
+  const { up, held, down } = counts;
+  const outcome = up > down && up >= held ? 'up' : down > up && down >= held ? 'down' : 'held';
+  return { outcome, losing: weight.change < 0 };
+}
+
+/** The mini chart's two lines, both as % change from their own start so one
+ * axis is honest: the weight, and the most-trained lift with the headline's
+ * outcome. */
+export function keptLines(kept, outcome) {
+  const w0 = kept.weight.points[0].kg;
+  const lift = kept.lifts.find((l) => l.outcome === outcome) || kept.lifts[0];
+  // The lift's change is the best of its last two sessions against the best
+  // of its first two, so the line starts and ends there: it can't disagree
+  // with its own label.
+  const pts = lift.points;
+  const top = (a, b) => Math.max(a.pct, b.pct);
+  const base = 1 + top(pts[0], pts[1]) / 100;
+  const rel = (pct) => ((1 + pct / 100) / base - 1) * 100;
+  return {
+    weight: kept.weight.points.map((p) => ({ date: p.date, pct: (p.kg / w0 - 1) * 100 })),
+    lift: { ...lift, points: [{ date: pts[0].date, pct: 0 }, ...pts.slice(2, -2).map((p) => ({ date: p.date, pct: rel(p.pct) })), { date: pts[pts.length - 1].date, pct: rel(top(pts[pts.length - 1], pts[pts.length - 2])) }] },
+  };
+}

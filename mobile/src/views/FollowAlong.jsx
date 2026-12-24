@@ -3,9 +3,12 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import { entryFor } from '../lib/catalogue.js';
 import { pictureFor } from '../lib/movePicture.js';
 import MovePicture from '../components/MovePicture.jsx';
+import { mediaOf } from '../lib/exerciseMedia.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import { todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { cooldownLines, workedMuscles } from '../lib/cooldown.js';
@@ -13,7 +16,7 @@ import { recoveryPlan, weekMuscles } from '../lib/recoverySession.js';
 import { amountOf, followSteps, startOf } from '../lib/followAlong.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { targetFor } from '../lib/muscles.js';
-import { safeDay } from '../lib/safety.js';
+import { safeSession } from '../lib/madeWorkout.js';
 import { guidedLow, guidedPlan, isRest, parseGuided } from '../lib/guidedSessions.js';
 import { applyTweaks } from '../lib/tweaks.js';
 import { warmupFor } from '../lib/warmupDrills.js';
@@ -50,7 +53,7 @@ function source(src, data, catalogue, activeId) {
     const today = todayISO();
     const running = data.workouts.find((w) => w.id === activeId && !w.finished_at && w.session_key === arg) || null;
     const recovery = running ? Boolean(running.is_deload) : isRecoveryWeek(data, today);
-    const safe = safeDay(data, recovery ? recoveryDay(base) : base, today, content.training.safety_swaps?.swaps) || base;
+    const safe = safeSession(data, recovery ? recoveryDay(base) : base, today, content.training) || base;
     const day = running ? applyTweaks(safe, running.tweaks) : safe;
     const rules = safetyRules(data, today, content.training.safety_swaps, trainingSettings(data).level);
     const targetOf = (name) => targetFor(name, T, catalogue ? entryFor(name, T, catalogue.byId) : null);
@@ -84,6 +87,7 @@ export default function FollowAlong() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const { catalogue } = useCatalogue();
+  const files = useMediaFiles((s) => s.files);
   const activeWorkoutId = useData((s) => s.activeWorkoutId);
   // Worked out once per source, so what plays is what is saved, even across
   // midnight or a data change, and not again on every timer tick.
@@ -104,6 +108,7 @@ export default function FollowAlong() {
   useEffect(() => { if (run?.pausedAt) stopSpeaking(); }, [run?.pausedAt]);
   useEffect(() => () => stopSpeaking(), []);
 
+  const moves = src ? src.lines.filter((l) => !isRest(l)).length : 0;
   const total = totalSeconds(steps);
   const elapsedMs = run ? (run.pausedAt || now) - run.startedAt - run.pausedMs : 0;
   const at = run ? stepAt(steps, Math.floor(elapsedMs / 1000)) : null;
@@ -198,7 +203,7 @@ export default function FollowAlong() {
         <div className="timer-full" role="timer" aria-live="polite">
           <div className="muted">{src.title}</div>
           <div className="interval-phase work">Done</div>
-          <div className="big-next">{clock(total)} · {steps.length} holds</div>
+          <div className="big-next">{clock(total)} · {t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })}</div>
           {src.log ? (saved ? <div className="muted">Saved to History.</div> : <button type="button" className="btn" style={{ width: 240 }} onClick={save}><Icon name="check" /> Save to History</button>) : null}
           <button type="button" className="btn ghost" style={{ width: 240 }} onClick={() => navigate(-1)}>Close</button>
         </div>
@@ -206,11 +211,13 @@ export default function FollowAlong() {
     }
     const step = steps[at.index];
     const next = steps[at.index + 1];
-    const pic = picture(step.name);
+    const media = mediaOf(data, step.name, files);
+    const stock = picture(step.name);
+    const pic = media ? { kind: 'own', media, next: stock } : stock;
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
-        {pic ? <MovePicture key={step.name} picture={pic} /> : null}
+        {pic ? <MovePicture key={step.name} picture={pic} name={step.name} /> : null}
         <div className="follow-name">{step.name}</div>
         {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
         {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}
@@ -230,8 +237,8 @@ export default function FollowAlong() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>{src.title}</h1>
-      <p className="page-sub">{steps.length} holds · {clock(total)}. Each one plays with a chime and moves on by itself; sounds follow Settings → Training.</p>
+      <div className="row info-head"><h1 className="page-title">{src.title}</h1><InfoButton title={src.title}><p>{t('follow.note')}</p></InfoButton></div>
+      <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}</p>
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">

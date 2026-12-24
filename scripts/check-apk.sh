@@ -6,7 +6,9 @@
 #   install over the real app;
 # - with CERT_SHA256, it is signed by that certificate (apksigner), so it
 #   installs over the APK already on the phone;
-# - with VERSION_CODE, it carries that versionCode.
+# - with VERSION_CODE, it carries that versionCode;
+# - the move clips are in it, at most 250 KB each and 12 MB in all (the same
+#   limits as scripts/fetch_move_clips.py).
 # Needs the Android SDK build-tools (aapt2, apksigner).
 set -euo pipefail
 
@@ -28,6 +30,12 @@ bytes="$(wc -c <"$apk" | tr -d ' ')"
 size="$(awk -v b="$bytes" 'BEGIN { printf "%.1f MB", b / 1048576 }')"
 echo "APK size: $size ($bytes bytes)"
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "APK $name: $size" >>"$GITHUB_STEP_SUMMARY"; fi
+
+clips="$(unzip -l "$apk" | awk '
+  $4 ~ /^assets\/public\/move-clips\/.*\.webm$/ { n++; all += $1; if ($1 > 250 * 1024) { print "too big: " $4 " (" $1 " bytes)"; bad = 1 } }
+  END { printf "%d clips, %.1f MB\n", n, all / 1048576; exit bad || !n || all > 12 * 1048576 }')" \
+  || { echo "::error::Move clips missing or over the size limit: $clips" >&2; exit 1; }
+echo "Move clips: $clips"
 
 if [[ "$id" != "$want_id" ]]; then
   echo "::error::Application ID is $id, expected $want_id." >&2

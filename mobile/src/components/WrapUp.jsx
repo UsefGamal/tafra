@@ -16,6 +16,7 @@ import { weeklyAdjust } from '../lib/weeklyAdjust.js';
 import { identityLine, pictureLines, summaryLine, weekStats, weekText } from '../lib/weekStats.js';
 import { shareImage, shareText } from '../store/share.js';
 import { drawWeekPicture } from '../store/weekPicture.js';
+import { weeksOnPlan } from '../lib/checkIn.js';
 import { useToday } from '../store/today.js';
 import { useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -73,7 +74,7 @@ function OneChange({ data, content, today }) {
     text = t('adjust.recovery', { n: a.weeks });
     action = <button type="button" className="btn secondary" onClick={() => { update((d) => setRecoveryWeek(d, today, true)); finish(t('adjust.recoveryDone')); }}>{t('recovery.on')}</button>;
   } else if (a.kind === 'checkin') {
-    text = t('adjust.checkin');
+    text = t('adjust.checkin', { n: weeksOnPlan(data, today) });
     action = <Link className="btn secondary" to="/plan/checkin">{t('adjust.checkinOpen')}</Link>;
   }
   return (

@@ -335,3 +335,12 @@ export function macroTargets(data, nutrition, today) {
     ...(adjust ? { adjust } : {}),
   };
 }
+
+/** The target's macros for the rings on Profile: grams, and each one's
+ * share of the calories (protein and carbs 4 kcal a gram, fat 9). */
+export function macroShares({ protein = 0, carbs = 0, fat = 0 }) {
+  const kcal = { protein: protein * 4, carbs: carbs * 4, fat: fat * 9 };
+  const all = kcal.protein + kcal.carbs + kcal.fat;
+  const ring = (key, grams) => ({ key, grams: Math.round(grams), share: all > 0 ? kcal[key] / all : 0 });
+  return [ring('protein', protein), ring('carbs', carbs), ring('fat', fat)];
+}

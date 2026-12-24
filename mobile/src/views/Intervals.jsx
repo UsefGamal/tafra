@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
+import Fold from '../components/Fold.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
 import SafetyChanges from '../components/SafetyChanges.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import { entryFor, photoSrc, thumbOf } from '../lib/catalogue.js';
@@ -84,6 +86,7 @@ function SetUp() {
   const [moves, setMoves] = useState(first.moves);
   const [changes, setChanges] = useState(first.changes);
   const [adding, setAdding] = useState(false);
+  const [adjust, setAdjust] = useState(false);
   const clean = gentle ? gentleIntervals(normalizeIntervals(config)) : normalizeIntervals(config);
   const steps = intervalSteps(clean);
   const total = totalSeconds(steps);
@@ -99,8 +102,7 @@ function SetUp() {
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>Intervals</h1>
-      <p className="page-sub">{t('intervals.sub')}</p>
+      <div className="row info-head"><h1 className="page-title">{t('intervals.title')}</h1><InfoButton title={t('intervals.title')}><p>{t('intervals.sub')}</p><p>{t('intervals.savedNote')}</p></InfoButton></div>
       <div className="list">
         {INTERVAL_PRESETS.map((p) => (
           <button key={p.key} type="button" className="list-row" aria-pressed={config.key === p.key} onClick={() => pickPreset(p)}>
@@ -111,6 +113,16 @@ function SetUp() {
       </div>
 
       {gentle ? <p className="muted small" role="note" style={{ margin: '8px 4px 0' }}><Icon name="info" className="icon" /> {t('intervals.gentle')}</p> : null}
+
+      {/* Start sits right under the presets, so it is on the first screen. */}
+      {gate === 'clearance' ? (
+        <section className="card stack intervals-gate" role="note">
+          <div className="row intervals-gate-text"><Icon name="alert" className="icon" /> <span><strong>{t('intervals.clearance')}</strong> <span className="muted">{t('intervals.clearanceWhy')}</span></span></div>
+          <button type="button" className="btn secondary" onClick={() => update(markClearanceSeen)}>{t('intervals.clearanceDone')}</button>
+        </section>
+      ) : (
+        <button type="button" className="btn" onClick={start}><Icon name="play" /> Start {clock(total)}</button>
+      )}
 
       <div className="section-label">{t('intervals.moves')}</div>
       <SafetyChanges changes={changes} />
@@ -129,7 +141,7 @@ function SetUp() {
       </div>
       {adding ? <MovesSheet moves={moves} photoOf={photoOf} hide={unsafe} onToggle={(m) => setMoves((ms) => toggleMove(ms, m))} onClose={() => setAdding(false)} /> : null}
 
-      <div className="section-label">Adjust</div>
+      <Fold id="adjust" title={t('intervals.adjust')} tag={`${clean.sets > 1 ? `${clean.sets} × ` : ''}${clean.rounds} × ${clean.work}${clean.rest ? `/${clean.rest}` : ''} s`} open={adjust} onToggle={() => setAdjust(!adjust)}>
       <section className="card stack">
         <div className="row"><Num label="Work" unit="s" value={config.work} onChange={custom('work')} /><Num label="Rest" unit="s" value={config.rest} onChange={custom('rest')} /><Num label="Rounds" value={config.rounds} onChange={custom('rounds')} /></div>
         <div className="row"><Num label="Sets" value={config.sets} onChange={custom('sets')} /><Num label="Between sets" unit="s" value={config.setRest} onChange={custom('setRest')} /></div>
@@ -137,17 +149,9 @@ function SetUp() {
         {gentle && (clean.work !== Number(config.work) || clean.rest !== Number(config.rest) || clean.setRest !== Number(config.setRest)) ? (
           <div className="small intervals-capped" role="note"><Icon name="info" className="icon" /> <span>{t('intervals.gentleCapped', { work: clean.work, rest: clean.rest })}</span></div>
         ) : null}
-        <div className="muted small">{clean.sets > 1 ? `${clean.sets} sets of ` : ''}{clean.rounds} × {clean.work} s work{clean.rest ? ` / ${clean.rest} s rest` : ''} · {clock(total)} in total</div>
+        <div className="muted small">{t('intervals.total', { time: clock(total) })}</div>
       </section>
-      <p className="muted small" style={{ margin: '0 4px 12px' }}>{t('intervals.savedNote')}</p>
-      {gate === 'clearance' ? (
-        <section className="card stack intervals-gate" role="note">
-          <div className="row intervals-gate-text"><Icon name="alert" className="icon" /> <span><strong>{t('intervals.clearance')}</strong> <span className="muted">{t('intervals.clearanceWhy')}</span></span></div>
-          <button type="button" className="btn secondary" onClick={() => update(markClearanceSeen)}>{t('intervals.clearanceDone')}</button>
-        </section>
-      ) : (
-        <button type="button" className="btn" onClick={start}><Icon name="play" /> Start {clock(total)}</button>
-      )}
+      </Fold>
     </div>
   );
 }

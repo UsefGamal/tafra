@@ -1,16 +1,14 @@
 // Strength level vs bodyweight (picked 3 Dec 2026: main barbell lifts only).
-// Best estimated 1RM in the last 12 weeks over the heavier of the first and
-// latest weigh-in (as the bodyweight badges do, so losing weight alone never
-// moves a level). Bands are bodyweight multiples by sex, in line with the
+// Best estimated 1RM in the last 12 weeks over the latest weigh-in, the same
+// ratio as Stats > Strength's "Lifts for your body weight" (liftBalance.js). Bands are bodyweight multiples by sex, in line with the
 // published strength standards for the big four barbell lifts. Pure;
 // strengthLevel.test.js.
 
-import { e1rm, isLoadSet } from './data.js';
+import { latestWeight } from './data.js';
 import { addDays } from './dates.js';
-import { firstLogged } from './weighIns.js';
+import { records, SIZE_DAYS } from './records.js';
 
 export const LEVELS = ['starting', 'novice', 'intermediate', 'advanced', 'elite'];
-export const WINDOW_DAYS = 84;
 
 /** Bodyweight multiples (est. 1RM) where novice, intermediate, advanced and
  *  elite start. Rounded from the widely used crowd-sourced strength standards
@@ -51,15 +49,9 @@ export function strengthLevel(data, ex, today) {
   const lift = liftOf(ex);
   const sex = data?.profile?.gender;
   if (!lift || !STANDARDS[sex] || data?.safety?.hide_weight) return null;
-  const weighed = (data.body_logs || []).filter((b) => b.weight_kg > 0);
-  if (!weighed.length) return null;
-  const bw = Math.max(firstLogged(weighed).weight_kg, weighed[weighed.length - 1].weight_kg);
-  const from = addDays(today, -WINDOW_DAYS);
-  let best = 0;
-  for (const w of data.workouts || []) {
-    if (!w.log_date || w.log_date < from || w.log_date > today) continue;
-    for (const s of w.sets || []) if (s.exercise_id === ex.id && isLoadSet(s)) best = Math.max(best, e1rm(s.weight_kg, s.reps));
-  }
+  const bw = latestWeight(data)?.weight_kg;
+  if (!(bw > 0)) return null;
+  const best = records(data, ex.id, addDays(today, -SIZE_DAYS))?.e1rm?.kg;
   if (!best) return null;
   const bands = STANDARDS[sex][lift];
   const ratio = Math.round((best / bw) * 100) / 100;

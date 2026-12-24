@@ -1,0 +1,17 @@
+body-v1.bin, and the code that draws it (src/lib/body3d.js,
+src/components/body3dGl.js and src/components/Body3DSheet.jsx), are shared
+under Creative Commons Attribution-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Adapted from:
+- "Z-Anatomy", CC BY-SA 4.0, https://github.com/Z-Anatomy
+- "BodyParts3D", (c) The Database Center for Life Science, CC BY 4.0
+
+Changed: the surface muscles are fused into one closed body, numbered,
+rounded out and simplified to about 26,600 triangles; the face and the skin
+are smoothed; the groin and the inner organs are left out.
+
+Format (little endian): "TB3D", version, vertices, indices (uint32 each),
+then 12 bytes a vertex (int16 x y z, uint8 muscle, uint8 distance to the
+muscle's edge, int8 normal x y z, uint8 shade), then uint16 indices. x is the
+body's left, -y its front, z up.

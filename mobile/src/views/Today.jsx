@@ -1,12 +1,11 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { cloneElement, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
 import SessionDeck from '../components/SessionDeck.jsx';
 import { offerUndo } from '../store/undo.js';
-import StatTile from '../components/StatTile.jsx';
 import TypedLine from '../components/TypedLine.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
 import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
@@ -21,16 +20,19 @@ import { afterRamadan, effectiveTimes, ramadanActive } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
 import { hm, READINESS_TEXT, readiness } from '../lib/activity.js';
 import { eveningDone, eveningOn } from '../lib/evening.js';
-import { firstName, partOfDay, watchTiles } from '../lib/home.js';
-import { mealDayFor, mealStart } from '../lib/meals.js';
-import { doneKeys, questsOn } from '../lib/quests.js';
+import { mealLine, firstName, partOfDay, watchTiles } from '../lib/home.js';
+import { dailyCount, questsOn } from '../lib/quests.js';
 import { activeMoves, isChangedOn, moveSession, moveTargets, programDayFor, sessionKeyOn, weekView } from '../lib/schedule.js';
 import { weekGlance } from '../lib/weekGlance.js';
-import WeekStrip from '../components/WeekStrip.jsx';
+import WeekDots from '../components/WeekDots.jsx';
+import { CountTile, WatchRow, WaterTile } from '../components/HomeTiles.jsx';
+import { sessionMinutes } from '../lib/calendar.js';
+import { effectiveDay } from '../lib/planEdit.js';
+import { safeSession } from '../lib/madeWorkout.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { backupDue } from '../lib/durable.js';
-import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
+import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek, plannedDay } from '../lib/recovery.js';
 import { APP } from '../lib/version.js';
 import { markSeen, unseenNotes } from '../lib/whatsNew.js';
 import { tourDue } from '../lib/tour.js';
@@ -89,22 +91,17 @@ export default function Today() {
   const mealSlots = content.nutrition.meal_slots.length;
   const mealsDone = content.nutrition.meal_slots.filter((s) => D.mealLog(data, today, s)?.completed).length;
   const water = D.waterOn(data, today);
-  const mealDay = mealDayFor(today, content.nutrition, mealStart(data, content.nutrition));
   const weeks = weekStreaks(data, today);
   const glance = weekGlance(data, today);
   const streak = weeks.current;
-  const dailyQuests = content.quests.bonus_tasks.filter((q) => q.frequency === 'daily');
-  const questsDone = dailyQuests.filter((q) => doneKeys(data, today, content.quests).has(q.key)).length;
+  const questsToday = dailyCount(data, content.quests, today);
   const otherToday = data.workouts.filter((w) => w.log_date === today && w.workout_type !== 'gym');
   const healthOn = data.settings?.health?.enabled;
   // The watch-numbers module hides the recovery line too (audit AND-2).
   const ready = healthOn && D.moduleOn(data, 'activity') ? readiness(data.health_daily, today) : null;
   const moved = healthOn ? data.health_daily?.[today] : null;
-  // Watch numbers (optional): steps join the Today tiles, active kcal and
-  // sleep stay one quiet line (Home simplify). The module hides them all.
+  // Watch numbers (optional): one icon row under the Today tiles. The module hides them all.
   const tiles = D.moduleOn(data, 'activity') ? watchTiles({ steps: moved?.steps ?? null, kcal: moved?.active_kcal ?? null, sleepMin: moved?.sleep_min ?? null }) : [];
-  const steps = tiles.find((x) => x.key === 'steps');
-  const watchLine = tiles.filter((x) => x.key !== 'steps').map((x) => `${x.value} ${t(`home.tile.${x.key}`)}`).join(' · ');
   const readyLevel = ready && ready.level !== 'unknown' ? ready.level : null;
   const readyText = readyLevel ? [
     READINESS_TEXT[ready.level],
@@ -194,10 +191,11 @@ export default function Today() {
   // Night look (lib/night.js): after the evening wind-down time.
   const night = nightState(nowMin, sessionOn(data, content, tomorrowOf(today, nowMin), NIGHT_DEPS), sessionDue);
   const mood = auroraMood({ night: night.night, doneToday: Boolean(todays?.finished_at), trainingDay: Boolean(next && !next.isRestToday) });
+  const mealSlotTimes = content.nutrition.meal_slots.map((sl) => ({ time: times.meal_times?.[sl] || content.nutrition.meal_slot_windows?.[sl]?.split('–')[0], done: Boolean(D.mealLog(data, today, sl)?.completed) }));
   // One light at a time (lib/nextLight.js): the workout while due, then a late meal or water.
   const light = nextLight({
     nowMin, night: night.night, ramadan: ramadanActive(data, today), active: Boolean(activeId), sessionDue,
-    meals: { on: D.moduleOn(data, 'meals'), times: content.nutrition.meal_slots.map((sl) => times.meal_times?.[sl] || content.nutrition.meal_slot_windows?.[sl]?.split('–')[0]), done: content.nutrition.meal_slots.map((sl) => Boolean(D.mealLog(data, today, sl)?.completed)) },
+    meals: { on: D.moduleOn(data, 'meals'), times: mealSlotTimes.map((m) => m.time), done: mealSlotTimes.map((m) => m.done) },
     water: { on: D.moduleOn(data, 'water'), ml: water, goal: D.waterGoal(data) },
   });
   const greet = t(`home.greet.${partOfDay(new Date().getHours())}`);
@@ -227,6 +225,9 @@ export default function Today() {
   // Home order (design laws plan #11, Yusuf's pick): on a training day the
   // Today ticks (water, meals) come before the weight; on a rest day the
   // weight leads. The week strip stays next to the plan it shows.
+  // Today's session as it will open on Start: how many moves, how long.
+  const planned = sessionDue ? safeSession(data, plannedDay(data, effectiveDay(next.key, T, data), today), today, content.training) : null;
+  const size = planned?.exercises?.length ? { moves: planned.exercises.length, minutes: sessionMinutes(planned) } : null;
   const weightFirst = homeOrder({ trainingDay: Boolean(next && !next.isRestToday) }) === 'weight';
   const weightBlock = (
     <>
@@ -236,42 +237,34 @@ export default function Today() {
   // The week at a glance (DV-04): position carries the meaning; a day opens it on Plan.
   const weekBlock = (
     <section className="home-week" aria-labelledby="home-week-title">
-      <div className="card-head">
-        <h2 className="card-title" id="home-week-title">{t('home.weekAria')}</h2>
-      </div>
-      <WeekStrip week={weekView(today, T, data.session_moves || [], data)} doneDates={glance.done} onPick={(d) => navigate(`/plan?day=${d.date}`)} />
+      <h2 className="sr-only" id="home-week-title">{t('home.weekAria')}</h2>
+      <WeekDots week={weekView(today, T, data.session_moves || [], data)} doneDates={glance.done} onPick={(d) => navigate(`/plan?day=${d.date}`)} />
     </section>
   );
-  // Today's activity (Home simplify): one grid of the same tiles. Water is
-  // wide for its buttons; an odd last tile takes the whole row.
-  const halves = [];
-  if (D.moduleOn(data, 'meals')) halves.push(<StatTile key="meals" to="/meals" icon="meals" tone="meals" glow={light === 'meals'} value={mealsDone} of={mealSlots} label={`${t('home.meals')} · ${mealDay.label}`} />);
-  if (steps) halves.push(<StatTile key="steps" to="/stats?tab=body" icon="steps" tone="steps" value={steps.value} label={t('home.tile.steps')} />);
-  if (questsOn(data)) halves.push(<StatTile key="quests" to="/quests" icon="star" tone="quests" value={questsDone} of={dailyQuests.length} label={t('home.quests')} />);
+  // Today's activity: water, then meals and habits as rings, then the watch
+  // numbers in one row. A lone ring takes the whole row.
   const waterOn = D.moduleOn(data, 'water');
+  const mealsOn = D.moduleOn(data, 'meals');
+  const habitsOn = questsOn(data);
+  const meal = mealLine(mealSlotTimes, nowMin);
   // Nothing to show (modules off, no watch): no empty heading.
-  const todayBlock = !waterOn && !halves.length && !watchLine ? null : (
+  const todayBlock = !waterOn && !mealsOn && !habitsOn && !tiles.length ? null : (
     <>
       <div className="section-head">
-        <h2 className="section-title">{t('home.quickStats')}</h2>
+        <h2 className="section-title">{t('home.today')}</h2>
         {streak > 0 && questsOn(data) && (!back || pauseHolds(data, today)) ? <span className="chip accent" aria-label={t('home.streakAria', { n: streak, done: weeks.week.done, need: weeks.week.need })}><Icon name="bolt" className="icon" /> {t('home.streak', { n: streak })}</span> : null}
       </div>
       <div className="tile-grid" data-tour="today">
-        {waterOn ? (
-          <StatTile wide icon="drop" tone="water" glow={light === 'water'} value={water} of={`${D.waterGoal(data)} ml`} label={t('home.water')}>
-            <div className="row" style={{ gap: 8 }}>
-              <button type="button" className="mini-btn water-add" aria-label={t('home.addWater', { ml: 250 })} onClick={() => addWater(250)}>{t('home.add250')}</button>
-              <button type="button" className="mini-btn" aria-label={t('home.addWater', { ml: 500 })} onClick={() => addWater(500)}>{t('home.add500')}</button>
-              {water > 0 ? <button type="button" className="mini-btn" aria-label={t('home.undoWater')} onClick={(e) => { if (water <= 250) e.currentTarget.closest('.row')?.querySelector('.water-add')?.focus(); update((d) => D.addWater(d, today, -250)); }}><Icon name="undo" className="icon" /></button> : null}
-            </div>
-          </StatTile>
-        ) : null}
-        {halves.length % 2 ? [...halves.slice(0, -1), cloneElement(halves[halves.length - 1], { wide: true })] : halves}
+        {waterOn ? <WaterTile ml={water} goal={D.waterGoal(data)} glow={light === 'water'} onAdd={(ml) => (ml > 0 ? addWater(ml) : update((d) => D.addWater(d, today, ml)))} /> : null}
+        {mealsOn ? <CountTile tile="meals" to="/meals" tone="guava" glow={light === 'meals'} wide={!habitsOn} done={mealsDone} of={mealSlots} name={t('home.meals')} sub={t(`home.meal.${meal.kind}`, { time: meal.time, n: meal.n })} /> : null}
+        {habitsOn ? <CountTile tile="habits" to="/quests" tone="accent" wide={!mealsOn} done={questsToday.done} of={questsToday.of} name={t('home.quests')} sub={t('stats.todayShort')} /> : null}
       </div>
-      {watchLine ? <Link to="/stats?tab=body" className="watch-line"><span className="grow">{watchLine}</span><Icon name="chev" className="icon chev" /></Link> : null}
+      <WatchRow tiles={tiles} />
     </>
   );
 
+  const restDay = !next || Boolean(next.isRestToday);
+  const deck = <SessionDeck sessions={SESSIONS} restDay={restDay} logged={otherToday} onStart={setLogging} />;
   const endRecheck = () => { setRechecking(false); window.scrollTo?.(0, 0); };
   if (rechecking) return <Screening onDone={() => { endRecheck(); announce(t('recheck.saved')); }} onCancel={endRecheck} />;
 
@@ -327,21 +320,18 @@ export default function Today() {
         readyText={readyText}
         glow={light === 'workout'}
         again={(() => { const a = activeId ? null : lastAgain(data.workouts, T, { today, exclude: next && !next.isRestToday ? next.key : null }); return a ? { label: a.label, go: () => navigate(a.path) } : null; })()}
+        size={size}
+        still={still ? {
+          move: still.moveTo ? { short: still.moveTo === addDays(today, 1) ? t('still.tomorrowShort') : longWeekday(still.moveTo), label: still.moveTo === addDays(today, 1) ? t('still.tomorrow') : t('still.moveTo', { day: longWeekday(still.moveTo) }), go: () => { const before = data.session_moves || []; update((d) => moveSession(d, T, today, still.moveTo)); offerUndo(t('still.moved', { day: longWeekday(still.moveTo) }), (d) => ({ ...d, session_moves: before })); } } : null,
+          skip: () => { const was = data.settings?.still_skip; update((d) => skipToday(d, today)); offerUndo(t('still.skipped'), (d) => ({ ...d, settings: { ...d.settings, still_skip: was } })); },
+        } : null}
         onChange={() => setPicking(true)}
         onStart={() => navigate('/workout', { state: { go: true } })}
         onStartShort={() => navigate('/workout', { state: { short: true, go: true } })}
       />
-      {/* Other sessions (Dec 2026): a fanned deck right under today's workout. */}
-      <SessionDeck sessions={SESSIONS} restDay={!next || Boolean(next.isRestToday)} logged={otherToday} onStart={setLogging} />
+      {/* Other sessions: right here on a rest day, under the weight on a training day. */}
+      {restDay ? deck : null}
       {paused ? <div className="backup-line back-line" role="status" style={{ paddingInlineEnd: 12 }}><span className="grow small">{t('pause.home')}</span></div> : null}
-      {still ? (
-        <div className="still-row" role="group" aria-label={t('still.title')}>
-          <span className="grow small"><strong>{t('still.title')}</strong></span>
-          <button type="button" className="btn small" style={{ width: 'auto' }} onClick={() => navigate('/workout')}>{t('still.start')}</button>
-          {still.moveTo ? <button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={() => update((d) => moveSession(d, T, today, still.moveTo))}>{still.moveTo === addDays(today, 1) ? t('still.tomorrow') : t('still.moveTo', { day: longWeekday(still.moveTo) })}</button> : null}
-          <button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={() => update((d) => skipToday(d, today))}>{t('still.skip')}</button>
-        </div>
-      ) : null}
       {missed ? (
         <div className="still-row" role="group" aria-label={t('missed.title', { label: missedLabel })}>
           <span className="grow small"><strong>{t('missed.title', { label: missedLabel })}</strong></span>
@@ -364,8 +354,8 @@ export default function Today() {
           <button type="button" className="icon-btn" aria-label={t('recheck.later')} onClick={() => update((d) => hideRecheck(d, today))}><Icon name="x" /></button>
         </div>
       ) : null}
-      {!still && !missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}
-      {!still && !missed && !chalOpen && habit ? <HabitLine habit={habit} today={today} quests={content.quests} update={update} /> : null}
+      {!missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}
+      {!missed && !chalOpen && habit ? <HabitLine habit={habit} today={today} quests={content.quests} update={update} /> : null}
       {card === 'goal' ? (
         <GoalReachedCard targets={targets} showKcal={!kcalHidden(data) && targets?.source !== 'plan'} onStart={beginMaintenance} onLater={() => update(hideGoalReached)} />
       ) : null}
@@ -397,6 +387,7 @@ export default function Today() {
       {/* The week at a glance (DV-04), Today's stats and the weight: in the
           person's own order when they set one (Settings > Look > Home layout). */}
       {homeBlocks(data, weightFirst).map((k) => <Fragment key={k}>{k === 'week' ? weekBlock : k === 'stats' ? todayBlock : weightBlock}</Fragment>)}
+      {restDay ? null : deck}
       {showHabitsInvite(data, today) ? <HabitsInviteCard onOpen={() => { update(openHabits); announce(t('invite.on')); navigate('/quests'); }} onHide={() => { update(hideHabitsInvite); announce(t('invite.hidden')); document.querySelector('.workout-card button, .workout-card a')?.focus({ preventScroll: true }); }} /> : null}
       {/* Not over the tour: What's new waits until it ends. */}
       {(newsMode === 'sheet' && !tourDue(data, { workoutActive: Boolean(activeId) })) || (newsOpen && news.length) ? <WhatsNewSheet notes={news} onClose={() => { setNewsOpen(false); update((d) => markSeen(d, APP.version)); }} /> : null}

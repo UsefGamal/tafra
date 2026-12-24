@@ -3,18 +3,22 @@ import { Link, useNavigate, useParams } from 'react-router';
 import AddToWorkout from '../components/AddToWorkout.jsx';
 import Alternatives from '../components/Alternatives.jsx';
 import BodyMap from '../components/BodyMap.jsx';
-import ExercisePhotos from '../components/ExercisePhotos.jsx';
+import ExercisePicture from '../components/ExercisePicture.jsx';
 import Icon from '../components/Icon.jsx';
+import OwnMediaEditor from '../components/OwnMediaEditor.jsx';
 import { capitalize, groupOf, isStretch } from '../lib/catalogue.js';
 import { t } from '../lib/i18n.js';
+import { hasFiles } from '../lib/exerciseMedia.js';
+import { exercisePicture } from '../lib/movePicture.js';
 import { ANGLES, MUSCLE, angleOf, helpersOf, musclesOf } from '../lib/muscles.js';
 
 export const labels = (keys) => keys.map((m) => MUSCLE[m]?.label || capitalize(m)).join(', ');
 import * as D from '../lib/data.js';
 import { useCatalogue } from '../store/catalogue.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import { isAdvanced } from '../lib/levels.js';
 import { trainingSettings } from '../lib/training.js';
-import { useData } from '../store/useData.js';
+import { content, useData } from '../store/useData.js';
 import useViewState from '../components/useViewState.js';
 
 const TABS = ['target', 'howto', 'equipment'];
@@ -75,18 +79,21 @@ export default function CatalogueDetail() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const { catalogue, error } = useCatalogue();
+  const { files, read } = useMediaFiles();
   const back = <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>;
   if (error) return <div className="page">{back}<div className="card empty">The exercise photos aren't in this build.</div></div>;
   if (!catalogue) return <div className="page">{back}<div className="card empty">Loading…</div></div>;
   const entry = catalogue.byId.get(id);
   if (!entry) return <div className="page">{back}<div className="card empty">Exercise not found.</div></div>;
   const mine = D.exerciseByName(data, entry.name);
+  const here = Boolean(mine?.media) && hasFiles(mine.media, files);
 
   return (
     <div className="page">
       {back}
       <h1 className="page-title" style={{ marginTop: 4 }}>{entry.name}</h1>
-      <ExercisePhotos entry={entry} />
+      <ExercisePicture picture={exercisePicture({ name: entry.name, entry, media: here ? mine.media : null, training: content.training })} name={entry.name} />
+      <OwnMediaEditor key={entry.id} ex={mine} add={{ name: entry.name, muscle_group: groupOf(entry), equipment: entry.equipment }} missing={read && Boolean(mine?.media) && !here} />
       <ExerciseTabs
         entry={entry}
         map={<BodyMap primary={musclesOf(entry)} secondary={helpersOf(entry)} focus={angleOf(entry)} label={t('muscles.mapLabel', { muscles: labels(musclesOf(entry)) })} />}

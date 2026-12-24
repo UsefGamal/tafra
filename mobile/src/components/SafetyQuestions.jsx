@@ -1,8 +1,8 @@
 import { t } from '../lib/i18n.js';
 import { areaOfOutline, flipArea } from '../lib/injuryMap.js';
 import { INJURY_AREAS, questionsFor } from '../lib/safety.js';
-import BodyMap from './BodyMap.jsx';
-import Icon from './Icon.jsx';
+import InjuryMap from './InjuryMap.jsx';
+import Switch from './Switch.jsx';
 
 const PICKED = 'color-mix(in srgb, var(--orange) 80%, transparent)';
 
@@ -28,9 +28,9 @@ export default function SafetyQuestions({ answers, onChange, gender = null }) {
       ))}
       {/* Not a question, so answeredAll and SCREEN_VERSION stay as they are.
           Only a tick turns it on (lib/safety.js applyScreening). */}
-      <button type="button" role="checkbox" aria-checked={answers.low_impact === true} className="safety-q safety-tick" onClick={() => onChange({ ...answers, low_impact: answers.low_impact !== true })}>
+      <button type="button" role="switch" aria-checked={answers.low_impact === true} className="safety-q safety-tick" onClick={() => onChange({ ...answers, low_impact: answers.low_impact !== true })}>
         <span className="grow"><span className="safety-text">{t('safety.lowImpact')}</span><span className="meta">{t('safety.lowImpactNote')}</span></span>
-        <span className={`check${answers.low_impact === true ? ' on' : ''}`} aria-hidden="true">{answers.low_impact === true ? <Icon name="check" /> : null}</span>
+        <Switch on={answers.low_impact === true} />
       </button>
     </div>
   );
@@ -43,7 +43,7 @@ export function InjuryAreas({ picked, onFlip }) {
   return (
     <div className="safety-areas">
       <div className="safety-map">
-        <BodyMap bare size={220} areaOf={areaOfOutline} areaFill={fill} onArea={onFlip} hidden />
+        <InjuryMap areaOf={areaOfOutline} areaFill={fill} onArea={onFlip} />
       </div>
       <div className="story-chips" role="group" aria-label={t('story.areasTitle')}>
         {INJURY_AREAS.map((area) => {

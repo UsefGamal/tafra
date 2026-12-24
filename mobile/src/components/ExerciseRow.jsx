@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { t } from '../lib/i18n.js';
 import { tagGroups, targetLabel } from '../lib/muscles.js';
+import { repsLeft } from '../lib/repsLeft.js';
 import BodyMap from './BodyMap.jsx';
 import Icon from './Icon.jsx';
 import MuscleTags from './MuscleTags.jsx';
@@ -15,9 +16,7 @@ export default function ExerciseRow({ ex, target, to }) {
   // The muscle names say the group (Home and Plan simplify): with names,
   // the tags shrink to their coloured shapes; without, the tag words stay.
   const showDetail = detail && !(groups.length === 1 && detail === groups[0]);
-  // Each part stays whole, so a narrow row breaks between them, not inside "in the tank".
-  const meta = [t('plan.meta', { sets: ex.sets, reps: ex.reps }), ex.rir ? t('plan.tank', { rir: ex.rir }) : null].filter(Boolean)
-    .map((part, i, all) => <span key={part}><span className="nowrap">{part}{i < all.length - 1 ? ' ·' : ''}</span>{i < all.length - 1 ? ' ' : ''}</span>);
+  const left = repsLeft(ex.rir);
   const body = (
     <>
       <div className="ex-thumb map" aria-hidden="true">
@@ -26,7 +25,7 @@ export default function ExerciseRow({ ex, target, to }) {
       <div className="grow">
         <div className="ex-name">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{ex.name}</div>
         {target ? <div className="ex-target"><MuscleTags groups={groups} shapes={Boolean(showDetail)} />{showDetail ? <span className="ex-detail">{detail}</span> : null}</div> : null}
-        <div className="ex-meta">{meta}</div>
+        <div className="ex-meta ex-dose"><strong className="nowrap">{t('plan.meta', { sets: ex.sets, reps: ex.reps })}</strong>{left ? <span className="chip">{left}</span> : null}</div>
         {ex.low_impact ? <div className="ex-meta"><span className="chip small">{t('safety.lowImpactSwap')}</span></div> : null}
         {ex.swapped_from ? <div className="ex-meta">{t('plan.instead', { name: ex.swapped_from })}</div> : null}
         {ex.note ? <div className="ex-note"><Icon name="info" className="icon" /> {ex.note}</div> : null}

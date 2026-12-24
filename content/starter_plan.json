@@ -7,7 +7,7 @@
  "tempo": "2010",
  "tempo_note": "Every exercise: 2 s down, no pause, 1 s up, no pause at the top.",
  "glossary": {
-  "RIR": "Reps in reserve: how many more good reps you could have done. RIR 2-3 means stop with 2-3 left.",
+  "RIR": "How many more good reps you could still do when you stop a set. Stop each set with 2-3 left.",
   "tempo": "Seconds for each part of a rep: down, pause, up, pause."
  },
  "general_notes": [

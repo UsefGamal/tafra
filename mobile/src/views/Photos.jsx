@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import { clearCameraPhotos } from '../store/native.js';
 import Icon from '../components/Icon.jsx';
+import Switch from '../components/Switch.jsx';
 import { formatDate } from '../lib/dates.js';
 import { addPhoto, beforeAfter, lastOfPose, POSES, removePhoto, timeline } from '../lib/photos.js';
 import { photoLockOn, setPhotoLock } from '../lib/photoLock.js';
@@ -167,9 +168,9 @@ function PhotosBody({ hasLock }) {
 
       {hasLock === true ? (
         <div className="list" style={{ marginTop: 12 }}>
-          <button type="button" className="list-row" aria-pressed={photoLockOn(data)} onClick={() => update((d) => setPhotoLock(d, !photoLockOn(d)))}>
+          <button type="button" className="list-row" role="switch" aria-checked={Boolean(photoLockOn(data))} onClick={() => update((d) => setPhotoLock(d, !photoLockOn(d)))}>
             <Icon name="lock" /><div className="grow"><div>{t('photoLock.toggle')}</div><div className="meta">{t('photoLock.toggleNote')}</div></div>
-            <span className={`check${photoLockOn(data) ? ' on' : ''}`}>{photoLockOn(data) ? <Icon name="check" /> : null}</span>
+            <Switch on={photoLockOn(data)} />
           </button>
         </div>
       ) : hasLock === false ? <p className="muted small" style={{ margin: '12px 4px 0' }}>{t('photoLock.noLock')}</p> : null}
@@ -179,7 +180,7 @@ function PhotosBody({ hasLock }) {
           <div className="section-label">Before and after</div>
           <section className="card"><Compare key={`${pair.before.id}-${pair.after.id}`} pair={pair} /><p className="muted small" style={{ margin: '8px 0 0', textAlign: 'center' }}>Drag across the photo to compare.</p></section>
         </>
-      ) : <div className="card muted small" style={{ marginTop: 12 }}>Two {pose} photos on different days and a before/after slider shows up here.</div>}
+      ) : <div className="card muted small" style={{ marginTop: 12 }}>Take {pose} photos on two days. A before/after slider then shows up here.</div>}
 
       {days.length ? <div className="section-label">Timeline</div> : null}
       {days.map((d) => (

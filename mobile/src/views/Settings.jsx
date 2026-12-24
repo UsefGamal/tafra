@@ -1,20 +1,22 @@
 import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 
 import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
 import { GymSettings } from '../components/GymPicker.jsx';
 import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock } from '../lib/homeLayout.js';
 import Icon from '../components/Icon.jsx';
+import Switch from '../components/Switch.jsx';
 import ImportSheet from '../components/ImportSheet.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
-import { fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
+import { CC_BY_SA_URL, fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
 import InstallGuide from '../components/InstallGuide.jsx';
 import HelpPage from '../components/HelpPage.jsx';
 import PrivacyPage from '../components/PrivacyPage.jsx';
 import AutoBackup from '../components/AutoBackup.jsx';
 import { DataHealth } from '../components/DataHealth.jsx';
+import Fold from '../components/Fold.jsx';
 import { dateRange } from '../lib/autoBackup.js';
 import { recordKeyFor } from '../lib/health.js';
 import { longDate, todayISO } from '../lib/dates.js';
@@ -54,6 +56,7 @@ import { flagOn } from '../lib/flags.js';
 import { activePlan } from '../lib/plan.js';
 import { notesUpTo } from '../lib/whatsNew.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
+import ClipCreditsSheet from '../components/ClipCreditsSheet.jsx';
 import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
 import { shareText, shareTextFiles } from '../store/share.js';
 import ReportSheet from '../components/ReportSheet.jsx';
@@ -94,6 +97,7 @@ export default function Settings() {
   const [msg, setMsg] = useState('');
   const [report, setReport] = useState(false);
   const [news, setNews] = useState(false);
+  const [credits, setCredits] = useState(false);
   const [screening, setScreening] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -341,6 +345,7 @@ export default function Settings() {
       <h1 className="page-title" style={{ marginTop: 4 }}>{page ? t(page.title) : t('settings.title')}</h1>
       {msg ? <div className="card small" role="status">{msg}</div> : null}
       {report ? <ReportSheet onClose={() => setReport(false)} /> : null}
+      {credits ? <ClipCreditsSheet credits={content.training.clip_credits} onClose={() => setCredits(false)} /> : null}
       {news ? <WhatsNewSheet notes={notesUpTo(APP.version, WHATS_NEW)} max={Infinity} onClose={() => setNews(false)} /> : null}
 
       {!page ? <Hub navigate={navigate} /> : null}
@@ -418,10 +423,10 @@ export default function Settings() {
       <div className="list">
         {hcStatus === 'available' ? (
           <>
-            <button type="button" className="list-row" onClick={toggleHealth} aria-pressed={health.enabled}>
+            <button type="button" className="list-row" onClick={toggleHealth} role="switch" aria-checked={Boolean(health.enabled)}>
               <Icon name="scale" />
               <div className="grow"><div>Sync with Health Connect</div><div className="meta">Read weigh-ins from your scale, share finished workouts</div></div>
-              <span className={`check${health.enabled ? ' on' : ''}`}>{health.enabled ? <Icon name="check" /> : null}</span>
+              <Switch on={health.enabled} />
             </button>
             {health.enabled && hcGranted === false ? (
               <button type="button" className="list-row" onClick={allowAgain}>
@@ -437,15 +442,15 @@ export default function Settings() {
                   <div className="grow"><div>Steps, sleep and heart rate</div><div className="meta">{hcExtras.length ? `Reading ${extrasText(hcExtras)}. Tap to change.` : 'Optional, from your phone or watch. Tap to allow.'}</div></div>
                   <Icon name="chev" className="icon chev" />
                 </button>
-                <button type="button" className="list-row" aria-pressed={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
+                <button type="button" className="list-row" role="switch" aria-checked={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
                   <Icon name="heart" />
                   <div className="grow"><div>{t('health.setHr')}</div><div className="meta">{health.set_hr === true && hcHeart === false ? t('health.setHrRemoved') : t('health.setHrNote')}</div></div>
-                  <span className={`check${health.set_hr === true && hcHeart !== false ? ' on' : ''}`}>{health.set_hr === true && hcHeart !== false ? <Icon name="check" /> : null}</span>
+                  <Switch on={health.set_hr === true && hcHeart !== false} />
                 </button>
-                <button type="button" className="list-row" aria-pressed={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
+                <button type="button" className="list-row" role="switch" aria-checked={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
                   <Icon name="flame" />
                   <div className="grow"><div>Calorie target follows activity</div><div className="meta">Uses the last week's active calories, only on days with 2,000+ steps. Off: the activity level in Profile.</div></div>
-                  <span className={`check${health.adaptive === true ? ' on' : ''}`}>{health.adaptive === true ? <Icon name="check" /> : null}</span>
+                  <Switch on={health.adaptive === true} />
                 </button>
                 <button type="button" className="list-row" onClick={syncNow}><Icon name="download" /><div className="grow">Sync now</div><Icon name="chev" className="icon chev" /></button>
               </>
@@ -488,8 +493,8 @@ export default function Settings() {
           const shown = !isHidden(data, k);
           return (
             <div key={k} className="list-row layout-row">
-              <button type="button" className="grow layout-show" aria-pressed={shown} onClick={() => update((d) => toggleBlock(d, k))}>
-                <span className={`check${shown ? ' on' : ''}`}>{shown ? <Icon name="check" /> : null}</span>
+              <button type="button" className="grow layout-show" role="switch" aria-checked={shown} onClick={() => update((d) => toggleBlock(d, k))}>
+                <Switch on={shown} />
                 <span>{t(`layout.${k}`)}</span>
               </button>
               <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name: t(`layout.${k}`) })} onClick={() => update((d) => moveBlock(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>
@@ -505,10 +510,10 @@ export default function Settings() {
         {MODULES.filter((m) => m.key !== 'activity' || data.settings?.health?.enabled).map((m) => {
           const on = data.settings?.modules?.[m.key] !== false;
           return (
-            <button key={m.key} type="button" className="list-row" aria-pressed={on}
+            <button key={m.key} type="button" className="list-row" role="switch" aria-checked={on}
               onClick={() => update((d) => ({ ...d, settings: { ...d.settings, modules: { ...(d.settings?.modules || {}), [m.key]: !on } } }))}>
               <div className="grow"><div>{m.label}</div><div className="meta">{m.note}</div></div>
-              <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+              <Switch on={on} />
             </button>
           );
         })}
@@ -555,12 +560,12 @@ export default function Settings() {
       <div className="list">
         <button type="button" className="list-row" onClick={() => navigate('/settings/help')}><Icon name="info" /><div className="grow"><div>{t('settings.help')}</div><div className="meta">{t('settings.helpNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={() => navigate('/settings/privacy')}><Icon name="lock" /><div className="grow"><div>{t('settings.privacy')}</div><div className="meta">{t('settings.privacyNote')}</div></div><Icon name="chev" className="icon chev" /></button>
-        <button type="button" className="list-row" onClick={() => navigate('/settings/install')}><Icon name="info" /><div className="grow"><div>{t('about.help')}</div><div className="meta">{t('about.helpNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <button type="button" className="list-row" onClick={() => navigate('/settings/install')}><Icon name="info" /><div className="grow">{t('about.help')}</div><Icon name="chev" className="icon chev" /></button>
       </div>
       <div className="section-label">{t('set.groupUpdates')}</div>
       <div className="list">
         <div className="list-row"><div className="grow"><div>Version</div><div className="meta">{APP.version} ({APP.build}) · {t('about.data', { schema: data.schemaVersion })}</div></div></div>
-        <a className="list-row" href={safeOutside(updateUrl(from))} target="_blank" rel="noreferrer"><Icon name="upload" /><div className="grow"><div>{t('about.update')}</div><div className="meta">{t(fromPlay(from) ? 'about.updateNotePlay' : 'about.updateNote')} {t('about.updateHave', { version: APP.version })}</div></div><Icon name="chev" className="icon chev" /></a>
+        <a className="list-row" href={safeOutside(updateUrl(from))} target="_blank" rel="noreferrer"><Icon name="upload" /><div className="grow"><div>{t('about.update')}</div><div className="meta">{t(fromPlay(from) ? 'about.updateNotePlay' : 'about.updateNote')}</div></div><Icon name="chev" className="icon chev" /></a>
         {notesUpTo(APP.version, WHATS_NEW).length ? <button type="button" className="list-row" onClick={() => setNews(true)}><Icon name="star" /><div className="grow"><div>{t('whatsNew.title')}</div><div className="meta">{t('whatsNew.note')}</div></div><Icon name="chev" className="icon chev" /></button> : null}
         <div className="list-row"><div className="grow">Plan</div><span className="meta">{activePlan(data, content).trainer_plan.name}</span></div>
         <div className="list-row"><div className="grow"><div>{t('about.signing')}</div><div className="meta">{t('about.signingNote')} {t('about.signingSame')}</div></div><span className="meta code">{signing || '-'}</span></div>
@@ -572,9 +577,16 @@ export default function Settings() {
         <button type="button" className="list-row" onClick={() => setReport(true)}><Icon name="upload" /><div className="grow"><div>{t('about.report')}</div><div className="meta">{t('about.reportNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <button type="button" className="list-row" onClick={shareApp}><Icon name="upload" /><div className="grow"><div>{t('settings.share')}</div><div className="meta">{t('settings.shareNote')}</div></div><Icon name="chev" className="icon chev" /></button>
       </div>
-      <div className="section-label">{t('about.pictures')}</div>
+      <div className="list">
+        <button type="button" className="list-row" onClick={() => navigate('/settings/credits')}><Icon name="camera" /><div className="grow">{t('settings.credits')}</div><Icon name="chev" className="icon chev" /></button>
+      </div>
+      </>) : null}
+
+      {show('credits') ? (<>
       <div className="list">
         <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
+        <button type="button" className="list-row" onClick={() => setCredits(true)}><div className="grow"><div>{t('about.clips')}</div><div className="meta">{t('about.clipsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <a className="list-row" href={safeOutside(CC_BY_SA_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.bodyMap')}</div><div className="meta">{t('about.bodyMapNote')}</div></div><Icon name="chev" className="icon chev" /></a>
         <a className="list-row" href={safeOutside(PEXELS_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.movePhotos')}</div><div className="meta">{t('about.movePhotosNote', { names: [...new Set([...(content.training.move_photographers || []), ...(content.training.move_videographers || [])])].sort().join(', ') })}</div></div><Icon name="chev" className="icon chev" /></a>
       </div>
       </>) : null}
@@ -582,12 +594,14 @@ export default function Settings() {
   );
 }
 
-function Toggle({ on, onClick, title, note, icon }) {
+/** A setting that is on or off; `pick` is a line in a list you tick. */
+function Toggle({ on, onClick, title, note, icon, pick = false }) {
+  const role = pick ? { 'aria-pressed': on } : { role: 'switch', 'aria-checked': Boolean(on) };
   return (
-    <button type="button" className="list-row" onClick={onClick} aria-pressed={on}>
+    <button type="button" className="list-row" onClick={onClick} {...role}>
       {icon ? <Icon name={icon} /> : null}
       <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
-      <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+      {pick ? <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span> : <Switch on={on} />}
     </button>
   );
 }
@@ -654,7 +668,7 @@ function CsvSheet({ onClose, onExport }) {
       <div className="list">
         {['workouts', 'body', 'meals', 'cardio'].map((k) => {
           const cap = k[0].toUpperCase() + k.slice(1);
-          return <Toggle key={k} on={kinds.includes(k)} onClick={() => flip(k)} title={tr(`set.csv${cap}`)} note={tr(`set.csv${cap}Note`)} />;
+          return <Toggle key={k} pick on={kinds.includes(k)} onClick={() => flip(k)} title={tr(`set.csv${cap}`)} note={tr(`set.csv${cap}Note`)} />;
         })}
       </div>
       <button type="button" className="btn" style={{ marginTop: 12 }} disabled={!kinds.length}
@@ -666,19 +680,6 @@ function CsvSheet({ onClose, onExport }) {
 }
 
 /** A section that folds open and shut, with its state for TalkBack. */
-function Fold({ id, title, open, onToggle, children }) {
-  return (
-    <section className="fold">
-      <h2 className="fold-head">
-        <button type="button" className="list-row" aria-expanded={open} aria-controls={`fold-${id}`} onClick={onToggle}>
-          <div className="grow">{title}</div><Icon name="chev" className={`icon chev${open ? ' open' : ''}`} />
-        </button>
-      </h2>
-      {open ? <div id={`fold-${id}`}>{children}</div> : null}
-    </section>
-  );
-}
-
 /** A value row that opens a sheet to pick from a list (rest times). */
 function PickRow({ label, value, options, onChange }) {
   const [open, setOpen] = useState(false);
@@ -706,8 +707,8 @@ function PickRow({ label, value, options, onChange }) {
   );
 }
 
-/** Settings → Training, in four sections that fold: Rest & workout (open),
- * Equipment & experience, Sounds & vibration, Advanced. */
+/** Settings → Training, in five sections that fold: Rest & workout (open),
+ * Training times, Equipment & experience, Sounds & vibration, Advanced. */
 function TrainingSettings({ data, update }) {
   const navigate = useNavigate();
   const t = trainingSettings(data);
@@ -731,6 +732,8 @@ function TrainingSettings({ data, update }) {
         <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{tr('set.restNote')}</p>
         <LiveUpdateRow />
       </Fold>
+
+      <Fold title={tr('set.trainingTimes')} {...fold('times')}><SessionTimes data={data} update={update} /></Fold>
 
       <Fold title={tr('set.equipExp')} {...fold('equip')}>
         <div className="section-label">{tr('levels.title')}</div>
@@ -836,7 +839,25 @@ function DayTimes({ t, update }) {
   );
 }
 
-/** Settings → Times and reminders: when you train and eat, and how early
+/** Settings → Training → Training times: the week's first day and when you
+ * train. Reminders reschedule themselves after a change. */
+function SessionTimes({ data, update }) {
+  const t = timesOf(data, content);
+  const set = (changes) => update((d) => setTimes(d, changes));
+  return (
+    <>
+      <div className="list">
+        <Choice label={tr('week.startsOn')} value={data.profile?.week_start === 'mon' ? 'mon' : 'sun'} onChange={(v) => update((d) => ({ ...d, profile: { ...d.profile, week_start: v } }))} options={[['sun', tr('week.sunday')], ['mon', tr('week.monday')]]} />
+        <Toggle on={t.session_varies} onClick={() => set({ session_varies: !t.session_varies })} title={tr('times.varies')} note={tr(t.session_varies ? 'times.variesOn' : 'times.variesOff')} />
+        {t.session_varies ? null : <TimeRow label={tr('times.morning')} note={tr('times.morningNote')} value={t.session_time} onChange={(v) => set({ session_time: v })} />}
+        <TimeRow label={tr('times.evening')} note={tr('times.eveningNote')} value={t.evening_time} onChange={(v) => set({ evening_time: v })} />
+      </div>
+      <DayTimes t={t} update={update} />
+    </>
+  );
+}
+
+/** Settings → Meals & reminders: when you eat, and how early
  * the reminders come. Reminders reschedule themselves after a change. */
 function TimesSettings({ data, update, toggleReminders }) {
   const t = timesOf(data, content);
@@ -848,15 +869,6 @@ function TimesSettings({ data, update, toggleReminders }) {
       <div className="list">
         {Object.entries(t.meal_times).map(([slot, v]) => <TimeRow key={slot} label={slotLabel(slot)} value={v} onChange={(x) => set({ meal_times: { [slot]: x } })} />)}
       </div>
-      <div className="section-label">Training times</div>
-      <div className="list">
-        <Choice label={tr('week.startsOn')} value={data.profile?.week_start === 'mon' ? 'mon' : 'sun'} onChange={(v) => update((d) => ({ ...d, profile: { ...d.profile, week_start: v } }))} options={[['sun', tr('week.sunday')], ['mon', tr('week.monday')]]} />
-        <Toggle on={t.session_varies} onClick={() => set({ session_varies: !t.session_varies })} title={tr('times.varies')} note={tr(t.session_varies ? 'times.variesOn' : 'times.variesOff')} />
-        {t.session_varies ? null : <TimeRow label="Morning session" note="Every training day in the plan" value={t.session_time} onChange={(v) => set({ session_time: v })} />}
-        <TimeRow label="Evening session" note="The optional slot you fill on Plan" value={t.evening_time} onChange={(v) => set({ evening_time: v })} />
-      </div>
-      <DayTimes t={t} update={update} />
-
       <div className="section-label">Reminders</div>
       <div className="list">
         <Toggle icon="bell" on={on} onClick={toggleReminders} title="Reminders" note={on ? 'On for the next two weeks, kept up to date' : 'Off: nothing is scheduled'} />
@@ -866,11 +878,12 @@ function TimesSettings({ data, update, toggleReminders }) {
             {t.session_varies && !Object.values(t.day_times).some(isTime) ? null : <Toggle on={t.remind_workouts !== false} onClick={() => set({ remind_workouts: t.remind_workouts === false })} title="Morning session" note={Object.keys(t.day_times).length ? tr('times.remindPerDay', { lead: leadText(t.remind_before) }) : `${leadText(t.remind_before)} ${t.session_time} on training days`} />}
             <Toggle on={t.remind_evening !== false} onClick={() => set({ remind_evening: t.remind_evening === false })} title="Evening session" note={`${leadText(t.remind_before)} ${t.evening_time} when one is planned`} />
             <Toggle on={t.remind_bedtime === true} onClick={() => set({ remind_bedtime: t.remind_bedtime !== true })} title={tr('times.bedtime')} note={t.session_varies || Object.keys(t.day_times).length ? tr('times.bedtimeNoteDays') : tr('times.bedtimeNote', { at: shiftTime(t.session_time, -BEDTIME_LEAD).time, time: t.session_time })} />
-            <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time below" />
+            <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time above" />
             <ReminderCheck />
           </>
         ) : null}
       </div>
+      <Link to="/settings/training" className="muted small" style={{ display: 'flex', alignItems: 'center', minHeight: 44, margin: '0 16px' }}>{tr('settings.timesLink')}</Link>
 
     </>
   );

@@ -5,6 +5,7 @@ import BodyMap from '../components/BodyMap.jsx';
 import ConfirmSheet from '../components/ConfirmSheet.jsx';
 import DayPicker from '../components/DayPicker.jsx';
 import Icon from '../components/Icon.jsx';
+import Switch from '../components/Switch.jsx';
 import ExerciseRow from '../components/ExerciseRow.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
 import MyWeek from '../components/MyWeek.jsx';
@@ -23,9 +24,9 @@ import { t } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
-import { activeBlock, activePlan, planOverview, planRule } from '../lib/plan.js';
+import { activeBlock, activePlan, planRule, shortPlanName } from '../lib/plan.js';
 import { holdRange, RULES } from '../lib/progression.js';
-import { checkInDue, snoozeCheckIn } from '../lib/checkIn.js';
+import { checkInDue, snoozeCheckIn, weeksOnPlan } from '../lib/checkIn.js';
 import { dismissSplitTip, splitTip } from '../lib/splitFit.js';
 import { isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
 import { sessionIcs, sessionMinutes } from '../lib/calendar.js';
@@ -39,7 +40,7 @@ import { useCatalogue } from '../store/catalogue.js';
 import { saveExport } from '../store/mirror.js';
 import { dataUrlOf, shareFile, shareText, shareTextFile } from '../store/share.js';
 import { content, useData } from '../store/useData.js';
-import { safeDay } from '../lib/safety.js';
+import { safeSession } from '../lib/madeWorkout.js';
 import { perSide, perSideByName, stepsDiffer, stepsOf } from '../lib/setPlan.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import { trainingSettings } from '../lib/training.js';
@@ -210,7 +211,7 @@ export default function Plan() {
   // Which options sheet is open: 'move' | 'week' | 'evening' | 'terms'.
   const [opt, setOpt] = useState(null);
   const navigate = useNavigate();
-  const day = picked.key === 'rest' ? null : safeDay(data, plannedDay(data, P.effectiveDay(picked.key, T, data), picked.date), today, content.training.safety_swaps?.swaps);
+  const day = picked.key === 'rest' ? null : safeSession(data, plannedDay(data, P.effectiveDay(picked.key, T, data), picked.date), today, content.training);
   const dayHits = dayMuscles(day?.exercises, T);
   const moves = activeMoves(data.session_moves || [], T);
   const movedHere = moves.find((m) => m.to === picked.date && m.from);
@@ -225,7 +226,7 @@ export default function Plan() {
   const [shareMsg, setShareMsg] = useState('');
   const night = eveningOn(data, picked.date);
   const trainingDays = T.trainer_plan.schedule.filter((e) => e.session !== 'rest').length;
-  const typical = sessionMinutes(day || safeDay(data, P.effectiveDay(firstTraining.key, T, data), today, content.training.safety_swaps?.swaps));
+  const typical = sessionMinutes(day || safeSession(data, P.effectiveDay(firstTraining.key, T, data), today, content.training));
   const weekDays = () => week.map((w) => ({ date: w.date, day: w.key === 'rest' ? null : P.effectiveDay(w.key, T, data), evening: eveningOn(data, w.date) }));
   const shareWeek = async () => {
     const r = await shareText('My training week', weekText(weekDays(), { time: sessionAt(times) || '', eveningTime: times.evening_time }));
@@ -297,14 +298,14 @@ export default function Plan() {
         <h1 className="page-title tab-title">{t('tab.plan')}</h1>
         <MoreMenu title={t('plan.options')} actions={options} />
       </div>
-      {/* One line, nothing twice (Home and Plan simplify); Tempo is in the terms sheet and the workout. */}
-      <p className="plan-sub">{planOverview({ name: T.trainer_plan.name, days: trainingDays, min: typical, time: sessionAt(times) ? times.session_time : null }, t)}</p>
+      {/* The plan's name and two tags; the week strip shows the days. */}
+      <div className="plan-sub"><span>{shortPlanName(T.trainer_plan.name, trainingDays)}</span><span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: typical })}</span>{sessionAt(times) ? <span className="chip">{times.session_time}</span> : null}</div>
 
       {checkInDue(data, today) ? (
         <div className="backup-line" role="status">
           <Link className="grow backup-link" to="/plan/checkin">
             <Icon name="trend" className="icon tone-accent" />
-            <span><strong>{t('checkin.cardTitle')}</strong> <span className="muted">{t('checkin.cardNote')}</span></span>
+            <span><strong>{t('checkin.cardTitle', { n: weeksOnPlan(data, today) })}</strong> <span className="muted">{t('checkin.cardNote')}</span></span>
           </Link>
           <button type="button" className="mini-btn" onClick={() => update((d) => snoozeCheckIn(d, today))}>{t('checkin.later')}</button>
         </div>
@@ -352,7 +353,7 @@ export default function Plan() {
               <details className="warm-more">
                 <summary>
                   <Icon name="flame" className="icon" />
-                  <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('plan.warmSub', { what: warm.opener, n: warm.lines.length - (warm.opener ? 1 : 0) })}</span></span>
+                  <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('warmStep.moves', { n: warm.lines.length })}</span></span>
                   <Icon name="chev" className="icon chev" />
                 </summary>
                 <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="warm-line"><MovePicture picture={pictureFor(line, T, catalogue?.byId)} size="thumb" /><span className="muted small">{line}</span></div>)}</div>
@@ -426,7 +427,7 @@ export default function Plan() {
         <Sheet title={t('plan.opt.terms')} onClose={() => setOpt(null)}>
           <div className="stack small">
             {T.trainer_plan.tempo ? <div><strong>{t('plan.tempo', { tempo: T.trainer_plan.tempo })}:</strong> <span className="muted">{t('plan.tempoNote')}</span></div> : null}
-            {Object.entries(T.trainer_plan.glossary).map(([k, v]) => <div key={k}><strong>{k.replace(/_/g, ' ')}:</strong> <span className="muted">{v}</span></div>)}
+            {Object.entries(T.trainer_plan.glossary).map(([k, v]) => <div key={k}><strong>{k.toLowerCase() === 'rir' ? t('terms.repsLeft') : k.replace(/_/g, ' ')}:</strong> <span className="muted">{v}</span></div>)}
             <div className="muted">{T.progression_note}</div>
           </div>
         </Sheet>
@@ -438,9 +439,9 @@ export default function Plan() {
 /** A quiet on/off row inside an exercise card (pyramid sets, each side). */
 function PlanToggle({ on, onClick, title, note }) {
   return (
-    <button type="button" className="list-row plan-toggle" onClick={onClick} aria-pressed={on}>
+    <button type="button" className="list-row plan-toggle" onClick={onClick} role="switch" aria-checked={Boolean(on)}>
       <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
-      <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+      <Switch on={on} />
     </button>
   );
 }

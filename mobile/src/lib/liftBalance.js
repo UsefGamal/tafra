@@ -3,9 +3,9 @@
 // one-rep max (records.js, work sets of 12 reps or fewer) is compared with
 // the others against common ranges, and with the latest body weight.
 // Worked out from the logs every time, never stored. Pure; liftBalance.test.js.
-import { daysBetween } from './dates.js';
+import { addDays, daysBetween } from './dates.js';
 import { latestWeight } from './data.js';
-import { records } from './records.js';
+import { records, SIZE_DAYS } from './records.js';
 
 /** The main lifts, in the order they show. `match` finds the lift by name;
  * `skip` leaves out variants that load differently (a Romanian deadlift,
@@ -55,14 +55,14 @@ export function mainLiftOf(name) {
 /** Best estimated one-rep max per main lift: { squat: { id, name, kg, date }, ... }.
  * When two exercises are the same lift (Back Squat and Barbell Squat),
  * the higher best wins.
- * @param {import('../types').Data} data */
-export function mainLiftBests(data) {
+ * @param {import('../types').Data} data @param {string | null} [from] only sets from this day on */
+export function mainLiftBests(data, from = null) {
   /** @type {Record<string, { id: number, name: string, kg: number, date: string }>} */
   const out = {};
   for (const ex of data.exercises || []) {
     const key = mainLiftOf(ex.name);
     if (!key) continue;
-    const best = records(data, ex.id)?.e1rm;
+    const best = records(data, ex.id, from)?.e1rm;
     if (!best || !(best.kg > 0)) continue;
     if (!out[key] || best.kg > out[key].kg) out[key] = { id: ex.id, name: ex.name, kg: best.kg, date: best.date };
   }
@@ -98,14 +98,15 @@ export function liftBalance(data, limits = []) {
   return { bests, have, missing, pairs, ready: have.length >= 2 };
 }
 
-/** Each logged main lift's best one-rep max as a share of the latest body
- * weight: { bw, rows: [{ key, id, name, kg, times }] } with times = kg / bw to
+/** Each main lift's best one-rep max of the last 12 weeks as a share of the
+ * latest body weight, the same two numbers as the exercise page's strength
+ * level: { bw, rows: [{ key, id, name, kg, times }] } with times = kg / bw to
  * two places. null without a weigh-in or any main lift.
- * @param {import('../types').Data} data */
-export function liftsForSize(data) {
+ * @param {import('../types').Data} data @param {string} today */
+export function liftsForSize(data, today) {
   const bw = latestWeight(data)?.weight_kg;
   if (!(bw > 0)) return null;
-  const bests = mainLiftBests(data);
+  const bests = mainLiftBests(data, addDays(today, -SIZE_DAYS));
   const rows = MAIN_LIFTS.filter((l) => bests[l.key]).map((l) => ({ key: l.key, id: bests[l.key].id, name: bests[l.key].name, kg: bests[l.key].kg, times: round2(bests[l.key].kg / bw) }));
   return rows.length ? { bw, rows } : null;
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { fromPlay, PLAY_URL, RELEASES_URL, PEXELS_URL, safeOutside, safeVideo, SHARE_APP_TEXT, shareAppText, updateUrl } from './links.js';
+import { CC_BY_SA_URL, fromPlay, PLAY_URL, RELEASES_URL, PEXELS_URL, safeOutside, safeVideo, SHARE_APP_TEXT, shareAppText, updateUrl, wgerUrl } from './links.js';
 
 test('safeVideo keeps https links to the video sites', () => {
   assert.equal(safeVideo('https://www.youtube.com/watch?v=abc'), 'https://www.youtube.com/watch?v=abc');
@@ -39,7 +39,7 @@ test('the update page and the share text are exactly the fixed strings (UPD-1)',
   }
 });
 
-test('no new network code: only the two fetches of files inside the app (UPD-1)', () => {
+test('no new network code: only the three fetches of files inside the app (UPD-1)', () => {
   const root = new URL('../', import.meta.url);
   const hits = [];
   for (const name of readdirSync(root, { recursive: true })) {
@@ -47,13 +47,18 @@ test('no new network code: only the two fetches of files inside the app (UPD-1)'
     if (!/\.(js|jsx)$/.test(file) || /\.test\.js$/.test(file)) continue;
     if (/\bfetch\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource\(/.test(readFileSync(new URL(file, root), 'utf8'))) hits.push(file.replaceAll('\\', '/'));
   }
-  assert.deepEqual(hits.sort(), ['store/catalogue.js', 'store/share.js']);
+  assert.deepEqual(hits.sort(), ['components/Body3DSheet.jsx', 'store/catalogue.js', 'store/share.js']);
+  // The 3D body reads its one file from the app's own folder.
+  assert.deepEqual(readFileSync(new URL('components/Body3DSheet.jsx', root), 'utf8').match(/\bfetch\([^)]*\)/g), ["fetch('body3d/body-v1.bin')"]);
 });
 
 test('a copy from Google Play updates and shares through Play; any other copy through GitHub (PLAY-1)', () => {
   assert.equal(PLAY_URL, 'https://play.google.com/store/apps/details?id=com.usefgamal.fitnessos');
   assert.equal(safeOutside(PLAY_URL), PLAY_URL);
   assert.equal(safeOutside(PEXELS_URL), 'https://www.pexels.com');
+  assert.equal(safeOutside(CC_BY_SA_URL), CC_BY_SA_URL);
+  assert.equal(wgerUrl(92), 'https://wger.de/en/exercise/92/view/');
+  assert.equal(wgerUrl('92/../x'), null);
   assert.equal(fromPlay('com.android.vending'), true);
   assert.equal(updateUrl('com.android.vending'), PLAY_URL);
   assert.equal(shareAppText('com.android.vending'), `Tafra: a free training and meal plan app that keeps your data on your phone. Download: ${PLAY_URL}`);

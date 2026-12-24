@@ -25,7 +25,8 @@ import { targetFor } from './muscles.js';
 import { worn } from './activity.js';
 import { HARD_WEEKS, isRecoveryWeek } from './recovery.js';
 import { CARDIO_GUIDE_MIN } from './sessionLoad.js';
-import { liftOf, STANDARDS, WINDOW_DAYS } from './strengthLevel.js';
+import { SIZE_DAYS } from './records.js';
+import { liftOf, STANDARDS } from './strengthLevel.js';
 import { GUIDE, HELPER_SHARE } from './weeklySets.js';
 import { firstLogged } from './weighIns.js';
 import { AEROBIC_TYPES, STRETCH_TYPES } from './guidedSessions.js';
@@ -141,7 +142,7 @@ function strengthAt(data, index, date, training) {
     const weighed = (data.body_logs || []).filter((b) => b?.weight_kg > 0 && b.log_date <= date).sort((a, b) => (a.log_date < b.log_date ? -1 : 1));
     const lifts = new Map((data.exercises || []).map((e) => [e.id, liftOf(e)]).filter(([, l]) => l));
     const best = {};
-    for (const w of between(index, addDays(date, -WINDOW_DAYS), date)) {
+    for (const w of between(index, addDays(date, -SIZE_DAYS), date)) {
       for (const s of w.sets || []) {
         const lift = lifts.get(s.exercise_id);
         if (lift && isLoadSet(s)) best[lift] = Math.max(best[lift] || 0, e1rm(s.weight_kg, s.reps));
@@ -151,12 +152,14 @@ function strengthAt(data, index, date, training) {
     if (done.length && !STANDARDS[sex]) missing = 'sex';
     else if (done.length && !weighed.length) missing = 'weight';
     else if (done.length) {
-      // The heavier of the first and latest weigh-in: losing weight alone never raises it.
-      const bw = Math.max(firstLogged(weighed).weight_kg, weighed[weighed.length - 1].weight_kg);
+      // Scored on the heavier of the first and latest weigh-in, so losing weight alone never raises it;
+      // the ratio shown is over the latest one, as on the exercise page and Stats > Strength.
+      const latest = weighed[weighed.length - 1].weight_kg;
+      const bw = Math.max(firstLogged(weighed).weight_kg, latest);
       const order = ['squat', 'bench', 'deadlift', 'ohp'].filter((l) => done.includes(l));
       const each = order.map((l) => ratioScore(best[l] / bw, STANDARDS[sex][l]));
       const value = round(each.reduce((a, b) => a + b, 0) / each.length);
-      return { value, basis: { kind: 'lifts', lifts: order, parts: order.map((l, i) => ({ key: l, value: round(each[i]), ratio: Math.round((best[l] / bw) * 100) / 100 })) }, missing: null };
+      return { value, basis: { kind: 'lifts', lifts: order, parts: order.map((l, i) => ({ key: l, value: round(each[i]), ratio: Math.round((best[l] / latest) * 100) / 100 })) }, missing: null };
     }
   }
   // Fallback: the latest fitness test on or before the date.

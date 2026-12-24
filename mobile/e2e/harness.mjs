@@ -4,6 +4,8 @@
 //   axe      WCAG 2 A/AA problems from axe-core (contrast included)
 //   taps     buttons, links and fields smaller than 44 x 44 px
 //   overflow pages that scroll sideways
+//   words    words over 60 on the first screen (360 px, wordCheck.mjs)
+//   long     sentences over 12 words
 // Like the i18n lint, the counts may only go down: e2e/baseline.json holds
 // today's numbers and a PR that raises one fails.
 //
@@ -25,6 +27,7 @@ import { addExercise, createSession, setDays } from '../src/lib/myRoutine.js';
 import { startRoutine } from '../src/lib/routines.js';
 import { toDataFile } from '../src/lib/dataFile.js';
 import { fillSet, kgCell } from './setPick.mjs';
+import { LINE_MAX, READING, WORDS_MAX, wordCounts } from './wordCheck.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -53,7 +56,7 @@ const APPLE_ZIP = { name: 'export.zip', mimeType: 'application/zip', buffer: rea
 const pickApple = async (p) => { await openImport(p); await p.locator('input[type=file][data-import]').setInputFiles(APPLE_ZIP); await p.getByRole('button', { name: en['import.addAll'] }).waitFor(); };
 const importedBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9700, log_date: '2024-03-05', workout_type: 'gym', notes: 'Push', session_key: null, started_at: null, finished_at: null, imported: true, import_id: `strong-${NOW.getTime() - 86400000}`, sets: [{ id: 97001, exercise_id: d.exercises[0].id, set_number: 1, reps: 8, weight_kg: 60, rpe: null }], checklist_items: [] }] });
 
-export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
+export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/plan/make', '/plan/build', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
 export const MIN_TAP = 44;
@@ -313,6 +316,20 @@ const withScores = (d) => {
   return { ...d, workouts: [...extra, ...d.workouts], body_logs: [{ id: 6999, log_date: day(145), weight_kg: 95 }, ...d.body_logs] };
 };
 
+/** Eight weeks of losing while the lifts go up, with a phone sending steps. */
+const losingAndLifting = (d) => {
+  const day = (i) => new Date(Date.UTC(2026, 10, 6 - i)).toISOString().slice(0, 10);
+  const s = withScores(d);
+  return {
+    ...s,
+    settings: { ...s.settings, health: { ...s.settings?.health, enabled: true } },
+    body_logs: Array.from({ length: 19 }, (_, i) => ({ id: 6800 + i, log_date: day(54 - i * 3), weight_kg: 94 - i * 0.25 })),
+    health_daily: Object.fromEntries(Array.from({ length: 14 }, (_, i) => [day(13 - i), { steps: 7000 + i * 200, sleep_min: 410 + i }])),
+  };
+};
+/** Stats > Overview: open the fold at the end. */
+const openMore = (p) => p.getByRole('button', { name: en['ov.more'], exact: true }).click();
+
 /** withScores plus kept ranks (settings.ranks, lib/ranks.js). */
 const withRanks = (d) => {
   const s = withScores(d);
@@ -345,6 +362,19 @@ export const startSession = async (p) => {
 // Your own photo or video (lib/exerciseMedia.js): a small PNG, a 2 s clip.
 export const OWN_PHOTO = { name: 'mine.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
 export const OWN_VIDEO = { name: 'mine.webm', mimeType: 'video/webm', buffer: readFileSync(new URL('./fixtures/own-video.webm', import.meta.url)) };
+// A move with a bundled clip (content/move_clips.py). CI has no downloaded
+// clips or photos, so every clip is the 2 s fixture and a one-move catalogue
+// stands in. The harness runs with Reduce motion on; `still` keeps it so.
+const clipMove = (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'Jumping jacks', muscle_group: 'Legs', equipment: null }] });
+const picLabel = (key, name) => en[key].replace('{name}', name);
+const withClip = ({ still = false, broken = false } = {}) => async (p) => {
+  await p.route('**/move-clips/*.webm', (r) => (broken ? r.fulfill({ status: 404 }) : r.fulfill({ contentType: OWN_VIDEO.mimeType, body: OWN_VIDEO.buffer })));
+  await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: [{ ...climber('Jumping_Jacks', 'Jumping Jacks', 'body only', 'push', ['calves']), photos: ['a/0.webp', 'a/1.webp'], instructions: ['Jump.'] }] } }));
+  if (!still) await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.reload();
+  await p.waitForTimeout(700);
+};
+const clipPlays = (p) => p.waitForFunction(() => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime > 0; });
 export const ownMove = (d) => ({ ...d, exercises: [...d.exercises, { id: 9401, name: 'Cable Y raise', muscle_group: 'Shoulders', equipment: null, custom: true }] });
 const ownMissing = (d) => ({ ...ownMove(d), exercises: ownMove(d).exercises.map((e) => (e.id === 9401 ? { ...e, media: { kind: 'photo', file: 'exercise-media/9401-1.jpg', thumb: 'exercise-media/9401-1-t.jpg', w: 4, h: 3, bytes: 1 } } : e)) });
 // The first lift of the session Start offers, as one you added yourself.
@@ -357,11 +387,75 @@ export const pickOwn = async (p, file) => {
 };
 export const addOwn = async (p, file) => { await pickOwn(p, file); await p.locator('.own-media').waitFor(); };
 
+/** A fat-loss goal whose range the last weigh-in is already under. */
+const pastGoal = (d) => ({ ...d, goals: [{ ...(d.goals?.[0] || { id: 'g1' }), direction: 'lose', start_weight_kg: 90, target_low_kg: 80, target_high_kg: 82 }], body_logs: [{ id: 1, log_date: '2026-10-01', weight_kg: 85 }, { id: 2, log_date: '2026-11-05', weight_kg: 79 }] });
+
 /** TEST-1 part B: sheets and states a route alone never shows. Each runs
  * at 360 and 412 px, left to right, with the same checks as the routes.
  * Not here: the permissions sheet (only on a phone) and DaySheet (no
  * screen opens it today). */
+// "Build a workout for me": a sheet from one of its three chips, or a row's.
+const makeSheet = (icon) => async (p) => { await p.locator(`.make-chips .chip-btn:has([data-icon="${icon}"])`).click(); await p.locator('.sheet').waitFor(); };
+const makeRow = async (p, n = 0) => { await p.locator('.make-row').nth(n).click(); await p.locator('.sheet').waitFor(); };
+const inSheet = async (p, name) => { await p.locator('.sheet').getByRole('button', { name }).first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); };
+const kitIs = (equipment) => (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), equipment } } });
+const safetyIs = (gates, more = {}) => (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, ...gates }, ...more } });
+const allWorked = (d) => ({ ...d, workouts: [...d.workouts, { id: 9900, log_date: '2026-11-05', workout_type: 'gym', notes: 'Everything', session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: d.exercises.filter((x) => ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].includes(x.muscle_group)).slice(0, 40).flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 99000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 8, weight_kg: 30, rpe: 8 }))) }] });
+const skilled = (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), level: 'intermediate' } } });
+const knownLifts = (d) => ({ ...d, workouts: [2, 9, 16, 23, 30].map((n, i) => ({ id: 9800 + i, log_date: new Date(NOW.getTime() - n * 86400000).toISOString().slice(0, 10), workout_type: 'gym', notes: 'Gym', session_key: null, started_at: null, finished_at: '2026-10-01T08:00:00', sets: d.exercises.map((e, k) => ({ id: 980000 + i * 1000 + k, exercise_id: e.id, set_number: 1, reps: 6, weight_kg: 40, rpe: null })), checklist_items: [] })) });
+const buildReady = (p) => p.locator('.build-day').first().waitFor();
+const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').first().click(); await p.locator('.sheet .make-row').first().waitFor(); };
+const makeHead = (p) => p.locator('.make-head').waitFor();
+const makeNone = (p) => p.locator('.make-none').waitFor();
+
+const open3d = (p) => p.getByRole('button', { name: en['body3d.open'] }).click();
+const shown3d = (p) => p.waitForFunction(() => document.querySelector('.body3d canvas') && !document.querySelector('.body3d-flat'));
+const tapChest3d = async (p) => { const b = await p.locator('.body3d canvas').boundingBox(); await p.mouse.click(b.x + b.width / 2 + 14, b.y + b.height * 0.25); };
+
 export const STATES = [
+  // Build a workout for me (Dec 2026).
+  { name: 'make: light', route: '/plan/make', data: lightTheme, check: makeHead },
+  { name: 'make: time sheet', route: '/plan/make', act: makeSheet('timer') },
+  { name: 'make: muscle sheet', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); await p.locator('.sheet .chip-btn').first().click(); } },
+  { name: 'make: equipment sheet', route: '/plan/make', data: twoGyms, act: makeSheet('dumbbell') },
+  { name: 'make: two muscles', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); for (const m of ['Shoulders', 'Arms']) await p.locator('.sheet .chip-btn', { hasText: m }).click(); await inSheet(p, en['make.useMuscles']); }, check: makeHead },
+  { name: 'make: exercise sheet', route: '/plan/make', act: (p) => makeRow(p) },
+  { name: 'light: make: exercise sheet', route: '/plan/make', data: lightTheme, act: (p) => makeRow(p, 1) },
+  { name: 'make: kept and swapped', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.another'] }).click(); }, check: (p) => p.locator('.make-row [data-icon="lock"]').waitFor() },
+  { name: 'make: saved', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.save'], exact: true }).click(), check: async (p) => { await p.locator('.toast').waitFor({ state: 'attached' }); await p.locator('.toast').waitFor({ state: 'detached' }); } },
+  { name: 'make: started', route: '/plan/make', act: (p) => p.getByRole('button', { name: en['make.start'], exact: true }).click(), check: (p) => p.locator('.head-line').waitFor() },
+  { name: 'make: undo right after start', route: '/plan/make', act: async (p) => { await makeRow(p); const to = await p.locator('.sheet .list-row .grow').first().innerText(); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.start'], exact: true }).click(); await p.locator('.undo-toast .undo').dispatchEvent('click'); await p.locator('.make-row', { hasText: to }).waitFor(); }, check: makeHead },
+  { name: 'make: answers changed since it was saved', route: '/plan/make', act: async (p) => {
+    await p.getByRole('button', { name: en['make.save'], exact: true }).click();
+    await p.getByText(en['make.savedShort'], { exact: true }).waitFor();
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { const k = 'fitness-os-data-v1'; const d = JSON.parse(localStorage.getItem(k)); d.safety = { ...d.safety, gates: { ...d.safety.gates, needs_clearance: true, beginner_only: true } }; localStorage.setItem(k, JSON.stringify(d)); location.hash = '#/workout?session=made_1'; location.reload(); });
+  }, check: (p) => p.getByText(en['make.doctor']).waitFor() },
+  { name: 'make: too few for the equipment', route: '/plan/make', data: (d) => kitIs([])(safetyIs({}, { injury_areas: ['lower_back'] })(d)), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.upper']); }, check: makeNone },
+  { name: 'make: limits leave too few', route: '/plan/make', data: safetyIs({ pregnancy_safe: true, beginner_only: true }, { injury_areas: ['shoulder', 'elbow_wrist', 'lower_back', 'hip', 'knee', 'ankle'] }), act: async (p) => { await makeSheet('person')(p); await inSheet(p, en['make.focus.lower']); } },
+  { name: 'make: everything recovering', route: '/plan/make', data: allWorked, check: makeNone },
+  { name: 'make: doctor and breathing', route: '/plan/make', data: safetyIs({ needs_clearance: true, beginner_only: true }), check: makeHead },
+  { name: 'make: birth question', route: '/plan/make', data: safetyIs({ nursing_extra: true }), check: (p) => p.getByText(en['make.birthQ']).waitFor() },
+  { name: 'make: injury spot not picked', route: '/plan/make', data: safetyIs({ beginner_only: true }, { injury_no_spot: true }), check: (p) => p.getByText(en['make.spotNote']).waitFor() },
+  { name: 'make: pain last time', route: '/plan/make', data: painData, check: (p) => p.getByText('Knee again').waitFor() },
+  { name: 'make: a workout is running', route: '/workout', act: async (p) => { await startSession(p); await p.evaluate(() => { location.hash = '#/plan/make'; }); }, check: (p) => p.getByText(en['make.running']).waitFor() },
+  { name: 'build: light', route: '/plan/build', data: lightTheme, check: buildReady },
+  { name: 'build: days sheet, five days', route: '/plan/build', data: skilled, act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); await p.locator('.build-day').nth(4).waitFor(); await makeSheet('calendar')(p); } },
+  { name: 'build: goal sheet', route: '/plan/build', act: makeSheet('trend') },
+  { name: 'build: time sheet', route: '/plan/build', act: makeSheet('timer') },
+  { name: 'build: equipment sheet', route: '/plan/build', act: makeSheet('dumbbell') },
+  { name: 'build: a day', route: '/plan/build', act: buildDay },
+  { name: 'light: build: a day', route: '/plan/build', data: lightTheme, act: buildDay },
+  { name: 'build: short, light on some muscles', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '2')); }, check: (p) => p.getByText(en['build.low'].split('{list}')[1].trim()).waitFor() },
+  { name: 'build: get stronger, nothing logged yet', route: '/plan/build', data: (d) => skilled({ ...d, workouts: [] }), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.noHeavy']).first().waitFor() },
+  { name: 'build: too few exercises for five days', route: '/plan/build', data: (d) => skilled(kitIs([])(d)), act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); }, check: makeNone },
+  { name: 'build: too little time', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); }, check: makeNone },
+  { name: 'build: get stronger, lifts known', route: '/plan/build', data: (d) => skilled(knownLifts(d)), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.heavy'].split('{n}')[0].trim()).first().waitFor() },
+  { name: 'build: easier training', route: '/plan/build', data: safetyIs({ needs_clearance: true, beginner_only: true }), act: makeSheet('calendar'), check: (p) => p.getByText(en['build.daysNote']).waitFor() },
+  { name: 'build: use this plan', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await p.locator('.sheet').waitFor(); } },
+  { name: 'build: in use, under Your plans', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await inSheet(p, en['routines.use']); await p.waitForURL(/#\/plan$/); await p.evaluate(() => { location.hash = '#/plan/routines'; }); }, check: (p) => p.getByText(en['routines.running']).first().waitFor() },
+  { name: 'start: build a workout on a rest day', route: '/workout', data: restWeek, act: (p) => p.getByText(en['make.open']).scrollIntoViewIfNeeded() },
+  { name: 'text 160%: make', route: '/plan/make', data: hugeText, check: makeHead },
   { name: 'sheet: weigh-in', route: '/', act: (p) => btnNamed(p, new RegExp(`${en['home.weightLog']}|${en['home.weightFirst']}`)).first().click() },
   { name: 'meals: extra foods', route: '/meals', data: withExtras, act: (p) => p.getByText('+ Protein shake').scrollIntoViewIfNeeded() },
   { name: 'sheet: add something else', route: '/meals', data: withExtras, act: (p) => addElse(p), check: (p) => p.locator('.msheet-act', { hasText: en['repeat.open'] }).waitFor() },
@@ -391,14 +485,15 @@ export const STATES = [
   // T-09: typed text, then the backdrop: asks before throwing it away.
   { name: 'sheet: discard what you typed?', route: '/meals', act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['other.name'] }).fill('Koshari'); await p.locator('.sheet-x').click(); }, check: async (p) => { await p.getByText(en['sheet.discardQ']).first().waitFor(); await p.getByRole('button', { name: en['sheet.keep'] }).click(); if ((await p.getByRole('textbox', { name: en['other.name'] }).inputValue()) !== 'Koshari') throw new Error('typed text lost'); await p.locator('.sheet-x').click(); } },
   // T-08: set up at 21:00 today, session 07:00: Home is calm.
-  { name: 'home: setup day, after the session time', route: '/', now: new Date('2026-11-06T19:30:00Z'), data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-06', done_min: 21 * 60 }, workouts: d.workouts.filter((w) => w.log_date !== '2026-11-06'), settings: { ...d.settings, habits_invite: {}, modules: { ...(d.settings?.modules || {}), quests: false } } }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['invite.title']).count()) throw new Error('habits invite on setup day'); if (await p.getByText(en['still.title']).count()) throw new Error('Still time today? on setup day'); } },
+  { name: 'home: setup day, after the session time', route: '/', now: new Date('2026-11-06T19:30:00Z'), data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: '2026-11-06', done_min: 21 * 60 }, workouts: d.workouts.filter((w) => w.log_date !== '2026-11-06'), settings: { ...d.settings, habits_invite: {}, modules: { ...(d.settings?.modules || {}), quests: false } } }), check: async (p) => { await p.locator('.page').first().waitFor(); if (await p.getByText(en['invite.title']).count()) throw new Error('habits invite on setup day'); if (await p.locator('.today-move').count()) throw new Error('Still time today? on setup day'); } },
   // T-02: Hide calories on, the sheet shows no kcal at all (saved foods too).
   { name: 'sheet: ate something else, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => mealAction(p, en['other.open']), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
   // T-04: no profile yet, no plan-default "/ 1970 kcal" as if it were theirs.
   { name: 'meals: empty profile', route: '/meals', data: (d) => ({ ...d, profile: {}, body_logs: [] }), check: async (p) => { await p.getByText(en['meals.setTargets']).waitFor(); if (await p.locator('.meals-top').getByText(/\/ \d+ kcal/).count()) throw new Error('plan kcal shown as a target'); } },
   // T-03: photos due, but weight hidden: no photo card on Home.
   { name: 'home: start menu, last workout again', route: '/', now: new Date('2026-11-08T04:30:00Z'), data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9851, log_date: '2026-11-05', workout_type: 'gym', session_key: 'full_b', notes: 'Full body B', started_at: 1, checklist_items: [], finished_at: Date.parse('2026-11-05T08:00:00Z'), sets: [] }] }), act: async (p) => { await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByText(en['home.startAgain']).waitFor() },
-  { name: 'home: weight split button', route: '/', act: (p) => p.locator('.split-log').scrollIntoViewIfNeeded(), check: (p) => p.getByRole('link', { name: en['home.weightPhoto'] }).waitFor() },
+  { name: 'home: water goal met, big text', route: '/', data: (d) => bigText({ ...d, hydration_logs: [...d.hydration_logs, { id: 9901, log_date: '2026-11-06', ml: 4000 }] }), check: (p) => p.locator('[data-tile="water"] .tone-water').waitFor() },
+  { name: 'home: weight card', route: '/', act: (p) => p.locator('.weight-card').scrollIntoViewIfNeeded(), check: (p) => p.getByRole('link', { name: en['home.weightPhoto'] }).waitFor() },
   { name: 'home: split start menu', route: '/', now: new Date('2026-11-08T04:30:00Z'), act: async (p) => { await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: en['home.startShortTime'] }).waitFor() },
   { name: 'home: night look', route: '/', now: new Date('2026-11-07T21:30:00Z'), check: (p) => p.locator('.night-card').waitFor() },
   { name: 'home: next thing light', route: '/', now: new Date('2026-11-07T14:00:00Z'), check: (p) => p.locator('.stat-tile.card-glow').waitFor() },
@@ -412,7 +507,7 @@ export const STATES = [
   // T-31: swapping a meal: every row says how it differs from the meal now.
   { name: 'library: swap shows the difference', route: '/meals/library?slot=lunch&date=2026-11-06', check: (p) => p.getByText(/ vs now$|^About the same as now$/).first().waitFor() },
   { name: 'meals: undo something else', route: '/meals', data: cookedThenOther, act: async (p) => { await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.getByRole('button', { name: 'Lunch eaten' }).click(); }, check: (p) => p.locator('.undo-toast .undo').waitFor() },
-  { name: 'stats: meals last 7 days', route: '/stats', check: (p) => p.getByText(en['mweek.title']).waitFor() },
+  { name: 'stats: meals last 7 days', route: '/stats', act: openMore, check: (p) => p.getByText(en['mweek.title']).waitFor() },
   { name: "sheet: what's new", route: '/settings/about', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['whatsNew.title']}`) }).first().click() },
   { name: 'settings: search', route: '/settings', act: async (p) => { await p.getByRole('button', { name: en['settings.search'] }).click(); await p.getByRole('searchbox').fill('rest'); } },
   { name: 'settings: training all open', route: '/settings/training', act: async (p) => { for (const k of ['set.equipExp', 'set.soundsVib', 'set.advanced']) await p.getByRole('button', { name: en[k] }).click(); } },
@@ -460,11 +555,11 @@ export const STATES = [
   { name: 'session: jump rope, no jumping on', route: '/session/rope', data: (d) => ({ ...d, safety: { ...(d.safety || {}), low_impact: true } }), check: (p) => p.getByText(en['guided.low']).waitFor() },
   { name: 'session: another sport, match result', route: '/session/sport', check: (p) => p.getByRole('button', { name: 'Win' }).waitFor() },
   { name: 'follow: shadow boxing', route: '/follow?src=guided:boxing.0' },
-  { name: 'follow: wake-up, playing (photo)', route: '/follow?src=guided:wake.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); }, check: (p) => p.locator('.timer-full .move-pic img').first().waitFor() },
-  { name: 'follow: yoga, playing (pose photo)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); for (let i = 0; i < 8 && !(await p.locator('.timer-full .move-pic img[src*="move-"]').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.timer-full .move-pic img[src*="move-"]').first().waitFor() },
+  { name: 'follow: wake-up, playing (photo)', route: '/follow?src=guided:wake.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); }, check: (p) => p.locator('.timer-full .move-pic :is(img, video)').first().waitFor() },
+  { name: 'follow: yoga, playing (pose photo)', route: '/follow?src=guided:yoga.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); for (let i = 0; i < 8 && !(await p.locator('.timer-full .move-pic :is(img, video)[src*="move-"]').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.timer-full .move-pic :is(img, video)[src*="move-"]').first().waitFor() },
   { name: 'follow: core, playing (photo)', route: '/follow?src=guided:core.0', act: async (p) => { await p.getByRole('button', { name: /^Start/ }).click(); } },
   { name: 'home: session deck, second card brought up', route: '/', act: async (p) => { const d = p.locator('.session-deck'); await d.scrollIntoViewIfNeeded(); await d.locator('.deck-pos-1').dispatchEvent('click'); await d.locator('.deck-pos-0').waitFor(); } },
-  { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
+  { name: 'sheet: stats tiles', route: '/stats', act: async (p) => { await openMore(p); await p.getByRole('button', { name: en['tiles.edit'] }).click(); await p.getByRole('dialog', { name: en['tiles.title'] }).waitFor(); } },
   { name: 'stats: tiles chosen', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, stats_tiles: { order: ['weight', 'week'], hidden: ['sleep'] } } }), check: (p) => p.locator('.bento').waitFor() },
   { name: 'library: one group', route: '/library', act: (p) => p.getByRole('button', { name: 'Shoulders', exact: true }).first().click() },
   { name: 'library: equipment filter', route: '/library', act: async (p) => { const s = p.getByRole('combobox', { name: 'Equipment' }); await s.waitFor(); await s.selectOption('dumbbell'); } },
@@ -493,10 +588,16 @@ export const STATES = [
   // S-JRN-6: done this week / not done yet on Start's list.
   { name: 'start: short on time', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); }, check: (p) => p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).waitFor() },
   { name: 'start: short on time, started', route: '/workout', act: async (p) => { await openFullA(p); await btnNamed(p, en['home.startMore']).click(); await p.locator('.split-menu').getByRole('button', { name: new RegExp(en['home.startShortTime']) }).click(); } },
-  { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: (p) => p.getByText(en['start.notDone'], { exact: false }).first().waitFor() },
+  { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: async (p) => { const done = p.getByText(en['start.doneWeek'], { exact: true }); await done.first().waitFor(); if (await done.count() !== 1) throw new Error('only the session done this week says so'); } },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
   { name: 'library: search in Arabic', route: '/library', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'سكوات خلفي', muscle_group: 'Legs', equipment: null, custom: true }] }), act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('سكوات'), check: async (p) => { await p.getByText('سكوات خلفي').first().waitFor(); if (await p.getByText('Back Squat', { exact: true }).count()) throw new Error('an Arabic search lists every exercise'); } },
+  { name: 'quests: weekly and milestones unfold', route: '/quests', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['quests.group.once']}`) }).click(); }, check: (p) => p.locator('#fold-once .list-row').first().waitFor() },
+  { name: 'intervals: adjust open', route: '/intervals', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['intervals.adjust']}`) }).click(); }, check: (p) => p.locator('#fold-adjust input').first().waitFor() },
+  { name: 'settings: photo and clip credits', route: '/settings/credits', check: (p) => p.getByText(en['about.photos']).waitFor() },
+  { name: 'settings: other data checks open', route: '/settings/data', act: async (p) => { const b = p.getByRole('button', { name: new RegExp(`^${en['dh.good']}`) }); if (await b.count()) await b.click(); } },
+  { name: 'session: cardio targets open', route: '/session/cardio', act: (p) => p.getByText(en['cardioLog.about']).click() },
+  { name: 'session: recovery timed', route: '/session/recovery', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.locator('.live-session .live-clock').waitFor(); } },
   { name: 'profile: Arabic digits', route: '/profile', act: async (p) => { const h = p.getByLabel('Height (cm)'); await h.fill(''); await h.focus(); await p.keyboard.insertText('١٧٨٫٥'); }, check: async (p) => { const h = p.getByLabel('Height (cm)'); if (await h.inputValue() !== '١٧٨٫٥') throw new Error('shows what was typed'); await h.blur(); if (await h.inputValue() !== '178.5') throw new Error(`Arabic digits were not read: ${await h.inputValue()}`); } },
   { name: 'library: search by a short name', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('rdl') },
   // BeFit item 10: Swap by muscle (the chips work without the catalogue).
@@ -514,6 +615,13 @@ export const STATES = [
   // X-style bars (AppBar.jsx): scrolled down both bars slide away; a scroll back up brings them back.
   { name: 'bars: scrolled away', route: '/stats', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForFunction(() => document.documentElement.classList.contains('bars-hidden')); } },
   { name: 'bars: scrolled back up', route: '/plan', act: async (p) => { await p.mouse.wheel(0, 700); await p.waitForTimeout(200); await p.mouse.wheel(0, -120); await p.waitForFunction(() => !document.documentElement.classList.contains('bars-hidden') && window.scrollY > 100); } },
+  { name: 'stats: one group of muscles', route: '/stats?tab=muscles', act: async (p) => { await p.locator('[data-group="Legs"]').click(); await p.locator('.sheet .mvol-row').first().click(); }, check: (p) => p.locator('.sheet .mvol-ex .list-row').first().waitFor() },
+  { name: 'light: one group of muscles', route: '/stats?tab=muscles', data: lightTheme, act: (p) => p.locator('[data-group="Back"]').click(), check: (p) => p.locator('.sheet .mvol-row').first().waitFor() },
+  { name: 'stats: recovery of one group', route: '/stats?tab=muscles', act: async (p) => { await p.getByRole('button', { name: 'Recovery' }).click(); await p.locator('[data-group="Arms"]').click(); }, check: (p) => p.locator('.sheet .rec-row').first().waitFor() },
+  { name: 'stats: every leg muscle recovering, big text', route: '/stats?tab=muscles', data: (d) => { const x = bigText(mainLifts({ 'Back Squat': 100, Deadlift: 120, 'Leg Extension': 40, 'Seated Leg Curl': 40, 'Seated Calf Raise': 40 })(d)); return x; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click(), check: (p) => p.locator('[data-group="Legs"] .chip .icon').waitFor() },
+  { name: 'stats: muscles low in the plan', route: '/stats?tab=muscles', act: (p) => p.locator('[data-row="plan-low"]').click(), check: (p) => p.locator('.sheet').getByText(en['mvol.openPlan']).waitFor() },
+  { name: 'stats: strength records', route: '/stats?tab=strength', act: (p) => p.locator('[data-row="records"]').click(), check: (p) => p.locator('.sheet .list-row').first().waitFor() },
+  { name: 'stats: bodyweight bests', route: '/stats?tab=strength', data: bodyOnly, act: (p) => p.locator('[data-row="records"]').click(), check: (p) => p.locator('.sheet .list-row').first().waitFor() },
   { name: 'stats: recovery by group', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   // The typed welcome line (PR 6): the first Home after setup. The harness
   // runs with reduced motion, so this one shows the whole line at once.
@@ -537,34 +645,54 @@ export const STATES = [
     await p.locator('input[type=file]').setInputFiles({ name: 'new.png', mimeType: 'image/png', buffer: png });
     await p.getByRole('dialog', { name: en['photos.checkTitle'] }).waitFor();
   } },
-  { name: 'stats: body scores', route: '/stats', data: withScores, check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
+  { name: 'stats: body scores', route: '/stats', data: withScores, check: (p) => p.locator('[data-score="strength"] .p-ring-fill').waitFor() },
   { name: 'stats: body scores not enough data', route: '/stats', data: firstWeek, check: (p) => p.locator('[data-score="strength"]').getByText(en['scores.notEnough']).waitFor() },
   { name: 'stats: score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="stamina"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
   { name: 'stats: recovery score sheet', route: '/stats', data: withScores, act: async (p) => { await p.locator('[data-score="recovery"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).waitFor(); } },
-  { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .score-num').waitFor() },
-  { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"] .score-rank').waitFor() },
+  { name: 'light: body scores', route: '/stats', data: (d) => lightTheme(withScores(d)), check: (p) => p.locator('[data-score="strength"] .p-ring-fill').waitFor() },
+  { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"]').getByText(en['rank.letter'].replace('{letter}', 'C')).waitFor() },
   { name: 'stats: rank sheet', route: '/stats', data: withRanks, act: async (p) => { await p.locator('[data-score="strength"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).locator('.rank-bands').waitFor(); } },
   { name: 'quests: no level line', route: '/quests', check: async (p) => { await p.getByText(en['quests.points'], { exact: true }).waitFor(); if (await p.getByText(/^Level \d+/).count()) throw new Error('Level N is back on Quests'); } },
+  // Weight to go: the same words on Home and Stats, also past the goal range.
+  { name: 'home: past the goal range', route: '/', data: pastGoal, act: (p) => p.locator('[data-tour="weight"]').scrollIntoViewIfNeeded(), check: (p) => p.getByText(en['body.pastGoal']).waitFor() },
+  { name: 'stats: past the goal range', route: '/stats?tab=body', data: pastGoal, check: (p) => p.getByText(en['body.pastGoal']).waitFor() },
   { name: 'stats: weight milestones', route: '/stats?tab=body', check: (p) => p.getByText(/^Milestones \d+ of \d+$/).first().waitFor() },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
   { name: 'stats: badges', route: '/stats?tab=badges' },
   { name: 'stats: strength, bodyweight only', route: '/stats?tab=strength', data: bodyOnly, check: (p) => p.locator('[data-card="body-movers"] .mover-row').first().waitFor() },
+  // The 3D body: the browser's own software drawing stands in for the phone's.
+  { name: 'stats: 3D body', route: '/stats?tab=muscles', act: open3d, check: shown3d },
+  { name: 'light: 3D body, a muscle picked', route: '/stats?tab=muscles', data: lightTheme, act: async (p) => { await open3d(p); await shown3d(p); await tapChest3d(p); }, check: (p) => p.locator('.body3d-fact strong', { hasText: 'Chest' }).waitFor() },
+  { name: 'stats: 3D body, recovery from the back', route: '/stats?tab=muscles', act: async (p) => { await open3d(p); await shown3d(p); await p.locator('.sheet').getByRole('button', { name: 'Recovery' }).click(); await p.locator('.sheet').getByRole('button', { name: en['body3d.back'], exact: true }).click(); }, check: (p) => p.locator('.sheet .seg button.on', { hasText: en['body3d.back'] }).waitFor() },
+  { name: 'stats: 3D body, big text', route: '/stats?tab=muscles', data: bigText, act: async (p) => { await open3d(p); await shown3d(p); await tapChest3d(p); }, check: (p) => p.locator('.body3d-fact strong', { hasText: 'Chest' }).waitFor() },
+  { name: 'stats: 3D body not available', route: '/stats?tab=muscles', act: async (p) => { await p.evaluate(() => { HTMLCanvasElement.prototype.getContext = ((real) => function get(kind, ...rest) { return kind === 'webgl2' ? null : real.call(this, kind, ...rest); })(HTMLCanvasElement.prototype.getContext); }); await open3d(p); }, check: (p) => p.getByText(en['body3d.off']).waitFor() },
+  { name: 'light: muscle map, a tapped group', route: '/stats?tab=muscles', data: lightTheme, act: (p) => p.locator('svg[role="img"] path', { has: p.locator('title', { hasText: /^Chest$/ }) }).nth(2).click(), check: (p) => p.locator('.sheet .mvol-row', { hasText: 'Chest' }).first().waitFor() },
   { name: 'light: strength, bodyweight only', route: '/stats?tab=strength', data: (d) => lightTheme(bodyOnly(d)), check: (p) => p.locator('[data-card="body-chart"] .seg').waitFor() },
   { name: 'stats: overview, bodyweight week', route: '/stats', data: bodyOnly, check: (p) => p.getByText(en['bento.weekSets']).first().waitFor() },
-  { name: 'stats: strength, lift balance and body weight', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100, 'Bench Press': 60, Deadlift: 125, 'Overhead Press': 45, 'Bent-over Row': 55 }), check: (p) => p.locator('[data-card="balance"] .balance-line').first().waitFor() },
-  { name: 'light: strength, lift balance', route: '/stats?tab=strength', data: (d) => lightTheme(mainLifts({ 'Back Squat': 100, 'Bench Press': 75, Deadlift: 120 })(d)), check: (p) => p.locator('[data-card="size"]').waitFor() },
-  { name: 'stats: strength, lift balance with a sore shoulder', route: '/stats?tab=strength', data: (d) => { const x = mainLifts({ 'Back Squat': 100, 'Bench Press': 60 })(d); return { ...x, safety: { ...x.safety, injury_areas: ['shoulder'] } }; }, check: (p) => p.getByText(en['balance.below']).waitFor() },
-  { name: 'stats: strength, lift balance waiting', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100 }), check: (p) => p.getByText(/to see how your main lifts balance/).waitFor() },
+  { name: 'stats: strength, lift balance and body weight', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100, 'Bench Press': 60, Deadlift: 125, 'Overhead Press': 45, 'Bent-over Row': 55 }), act: (p) => p.locator('[data-row="balance"]').click(), check: (p) => p.locator('[data-card="balance"] .balance-line').first().waitFor() },
+  { name: 'light: strength, lift balance', route: '/stats?tab=strength', data: (d) => lightTheme(mainLifts({ 'Back Squat': 100, 'Bench Press': 75, Deadlift: 120 })(d)), act: (p) => p.locator('[data-row="balance"]').click(), check: (p) => p.locator('[data-card="size"]').waitFor() },
+  { name: 'stats: strength, lift balance with a sore shoulder', route: '/stats?tab=strength', data: (d) => { const x = mainLifts({ 'Back Squat': 100, 'Bench Press': 60 })(d); return { ...x, safety: { ...x.safety, injury_areas: ['shoulder'] } }; }, act: (p) => p.locator('[data-row="balance"]').click(), check: (p) => p.getByText(en['balance.below']).waitFor() },
+  { name: 'stats: strength, lift balance waiting', route: '/stats?tab=strength', data: mainLifts({ 'Back Squat': 100 }), act: (p) => p.locator('[data-row="balance"]').click(), check: (p) => p.getByText(/to see how your main lifts balance/).waitFor() },
   { name: 'sheet: earned badge, holo card', route: '/stats?tab=badges', data: withScores, act: async (p) => { await p.locator('.badge.b-earned').first().click(); }, check: (p) => p.locator('.holo').waitFor() },
-  { name: 'stats: pause a week sheet', route: '/stats', act: (p) => p.getByRole('button', { name: 'Pause a week' }).click() },
+  { name: 'stats: pause a week sheet', route: '/stats', act: async (p) => { await p.locator('.week-card').click(); await p.getByRole('dialog').getByRole('button', { name: en['pause.open'] }).click(); await p.getByRole('dialog', { name: en['pause.title'] }).waitFor(); } },
+  { name: 'stats: week paused', route: '/stats', data: (d) => ({ ...d, workouts: d.workouts.slice(0, -1), settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['week.paused'], { exact: true }).waitFor() },
+  { name: 'stats: week not kept yet', route: '/stats', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-01').concat(d.workouts.filter((w) => w.log_date >= '2026-11-01').slice(0, 1)) }), check: (p) => p.locator('.week-card').getByText(en['week.open']).waitFor() },
+  { name: 'stats: 12 weeks sheet', route: '/stats', act: (p) => p.locator('.week-card').click(), check: (p) => p.getByRole('dialog', { name: en['ov.weeksTitle'] }).waitFor() },
+  { name: 'stats: stronger while losing', route: '/stats', data: losingAndLifting, act: (p) => p.locator('.kept-card').click(), check: (p) => p.getByRole('dialog').locator('.kept-chart').waitFor() },
+  { name: 'stats: chart card and More', route: '/stats', data: losingAndLifting, act: openMore, check: (p) => p.locator('.kept-mini').waitFor() },
+  { name: 'stats: your pace', route: '/stats?tab=body', act: (p) => p.getByRole('button', { name: en['info.about'].replace('{title}', en['body.paceTitle']) }).click(), check: (p) => p.getByRole('dialog').waitFor() },
+  { name: 'stats: weekly averages', route: '/stats?tab=body', act: (p) => p.locator('.tap-card').click(), check: (p) => p.getByRole('dialog', { name: en['wavg.title'] }).waitFor() },
+  { name: 'stats: steps chart', route: '/stats?tab=body', data: losingAndLifting, act: (p) => p.locator('.metric-tiles button').first().click(), check: (p) => p.getByRole('dialog').locator('.chart').waitFor() },
   // T-24: this week paused: Home says so and doesn't nag about the session.
   { name: 'home: paused week', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, streak_pauses: ['2026-11-04'] } }), check: (p) => p.getByText(en['pause.home']).waitFor() },
   // STR-1: the stretch card on a finished session, and its follow-along.
+  // The first run of a session has nothing to compare with: no "new" on every exercise.
+  { name: 'history: first run of a session', route: '/history/9001', data: (d) => { const n = doneBefore(d); return { ...n, workouts: n.workouts.map((w) => (w.id === 9001 ? { ...w, session_key: 'first_ever' } : w)) }; }, check: async (p) => { await p.locator('.set-row').first().waitFor(); if (await p.getByText(en['compare.new'], { exact: true }).count()) throw new Error('a first run is tagged as new'); } },
   { name: 'history: stretch what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['cooldown.title']).first().waitFor() },
   // Trendy pack: muscle map, monthly recap, voice logging, home layout, icon shortcuts.
   { name: 'history: muscle map of what you trained', route: '/history/9001', data: doneBefore, check: (p) => p.getByText(en['history.trained']).first().waitFor() },
-  { name: 'stats: monthly recap link', route: '/stats', data: doneBefore, check: (p) => p.locator('.recap-link').first().waitFor() },
+  { name: 'stats: monthly recap link', route: '/stats', data: doneBefore, act: openMore, check: (p) => p.locator('.recap-link').first().waitFor() },
   { name: 'recap: first card', route: '/recap/2026-11', data: doneBefore, check: (p) => p.locator('.recap-card').waitFor() },
   { name: 'recap: last card', route: '/recap/2026-11', data: doneBefore, act: async (p) => { const next = p.getByRole('button', { name: en['recap.next'] }); while (await next.isEnabled()) await next.click(); }, check: (p) => p.getByText(en['recap.endBig']).last().waitFor() },
   { name: 'workout: set said out loud', route: '/workout', data: doneBefore, act: async (p) => { await p.evaluate(() => { globalThis.__tafraVoice = () => '60 kilos for 8'; }); await startSession(p); await p.getByRole('button', { name: en['voice.setAria'].replace('{n}', 1) }).click(); }, check: (p) => p.locator('.voice-heard').waitFor() },
@@ -620,12 +748,28 @@ export const STATES = [
       const mine = setDays(addExercise(made.data, made.key, { name: 'Hammer Curl', group: 'Arms' }), made.key, ['saturday']);
       return startRoutine(mine, CONTENT, 'ppl-3', '2026-11-05');
     },
-    act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
+    act: (p) => p.locator('.routine-row').first().click(),
+    check: (p) => p.locator('.sheet .routine-days').waitFor(),
   },
+  { name: 'exercise: records sheet', route: `/library/${SQUAT}`, data: squatDays, act: (p) => p.locator('[data-row="records"]').click(), check: (p) => p.locator('.sheet .records-table').waitFor() },
   { name: 'exercise: records without weight', route: '/library/9301', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9301, name: 'Plank', muscle_group: 'Core', equipment: 'Body Only' }], workouts: [...d.workouts, { id: 9302, log_date: '2026-11-04', workout_type: 'gym', session_key: null, notes: 'Core', started_at: 1, finished_at: Date.parse('2026-11-04T08:00:00Z'), sets: [{ id: 93021, exercise_id: 9301, set_number: 1, weight_kg: 0, reps: 75, track: 'time', duration_s: 75, is_warmup: false }] }] }), check: (p) => p.getByText(en['records.longestHold']).waitFor() },
   // Your own photo or video on an exercise you added (Dec 2026).
   { name: 'exercise: own photo', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },
   { name: 'exercise: own video', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_VIDEO), check: (p) => p.locator('.own-media video').waitFor() },
+  // Clips of a move (lib/movePicture.js).
+  { name: 'exercise: clip', route: '/library/9402', data: clipMove, act: withClip(), check: clipPlays },
+  { name: 'light: exercise clip', route: '/library/9402', data: (d) => lightTheme(clipMove(d)), act: withClip(), check: clipPlays },
+  { name: 'exercise: clip waits for a tap', route: '/library/9402', data: clipMove, act: withClip({ still: true }), check: async (p) => { await btnNamed(p, picLabel('pic.play', 'Jumping jacks')).click(); await clipPlays(p); } },
+  { name: 'exercise: clip file missing', route: '/library/9402', data: clipMove, act: withClip({ broken: true }), check: async (p) => { await btnNamed(p, picLabel('pic.pause', 'Jumping jacks')).waitFor(); if (await p.locator('video').count()) throw new Error('the broken clip still shows'); } },
+  { name: 'catalogue: clip', route: '/catalogue/Jumping_Jacks', act: withClip(), check: clipPlays },
+  { name: 'follow: clip', route: '/follow?src=guided:boxing.1', act: async (p) => { await withClip()(p); await p.getByRole('button', { name: /^Start / }).click(); for (let i = 0; i < 12 && !(await p.locator('.move-pic.big video').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(250); } }, check: clipPlays },
+  { name: 'workout: clip', route: '/workout', act: async (p) => { await withClip()(p); await startSession(p); await btnNamed(p, en['workout.showPhoto']).first().click(); }, check: clipPlays },
+  // Your own picture on any exercise, not only ones you added.
+  { name: 'exercise: own photo on a built-in one', route: `/library/${SQUAT}`, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },
+  { name: 'catalogue: own photo adds it to the Library', route: '/catalogue/Jumping_Jacks', act: async (p) => { await withClip()(p); await addOwn(p, OWN_PHOTO); }, check: async (p) => { await p.locator('.own-media img').waitFor(); await p.getByRole('link', { name: 'In your Library' }).waitFor(); } },
+  { name: 'follow: own video', route: '/catalogue/Jumping_Jacks', act: async (p) => { await withClip()(p); await addOwn(p, OWN_VIDEO); await p.waitForTimeout(1200); await p.goto(p.url().replace(/#.*/, '#/follow?src=guided:sweat.0')); await p.getByRole('button', { name: /^Start / }).click(); for (let i = 0; i < 30 && !(await p.locator('.move-own video').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.move-own video').waitFor() },
+  { name: 'exercise: absent files take no room', route: '/library/9401', data: (d) => ({ ...ownMove(d), exercises: ownMove(d).exercises.map((e) => (e.id === SQUAT ? { ...e, media: { kind: 'video', file: 'exercise-media/1-1.mp4', thumb: 'exercise-media/1-1-t.jpg', w: 4, h: 3, bytes: 500 * 1024 * 1024 } } : e)) }), act: async (p) => { await addOwn(p, OWN_PHOTO); }, check: (p) => p.locator('.own-media img').waitFor() },
+  { name: 'sheet: exercise clip credits', route: '/settings/credits', act: (p) => p.getByRole('button', { name: new RegExp(`^${en['about.clips']}`) }).click(), check: (p) => p.getByRole('dialog').getByText('CC BY-SA 4.0', { exact: false }).first().waitFor() },
   { name: 'light: own video', route: '/library/9401', data: (d) => lightTheme(ownMove(d)), act: (p) => addOwn(p, OWN_VIDEO), check: (p) => p.locator('.own-media video').waitFor() },
   { name: 'exercise: own picture not on this phone', route: '/library/9401', data: ownMissing, check: (p) => p.getByText(en['own.missing']).waitFor() },
   { name: 'exercise: own file not a photo', route: '/library/9401', data: ownMove, act: (p) => pickOwn(p, { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }), check: (p) => p.getByText(en['own.err.type']).waitFor() },
@@ -801,7 +945,8 @@ export const STATES = [
   { name: 'recheck: answers 6 months old', route: '/', data: (d) => ({ ...d, safety: { ...d.safety, screened_on: '2026-04-01' } }), check: (p) => p.getByRole('button', { name: en['recheck.same'] }).waitFor() },
   { name: 'recheck: after a long break', route: '/', data: (d) => ({ ...d, workouts: [{ id: 9821, log_date: '2026-09-10', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', pain_note: null, started_at: 1, finished_at: Date.parse('2026-09-10T08:00:00Z'), sets: [] }], safety: { ...d.safety, screened_on: '2026-09-01' } }), check: (p) => p.getByRole('button', { name: en['recheck.check'] }).waitFor() },
   { name: 'missed yesterday on Home', route: '/', data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-05'), session_moves: [{ from: null, to: '2026-11-05', key: 'full_a' }, { from: null, to: '2026-11-06', key: 'rest' }] }), check: (p) => p.getByRole('button', { name: en['missed.today'] }).waitFor() },
-  { name: 'still time today on Home', route: '/', now: AFTERNOON, data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-06'), session_moves: [{ from: null, to: '2026-11-06', key: 'full_a' }] }), check: (p) => p.getByText(en['still.title']).first().waitFor() },
+  { name: 'still time today on Home', route: '/', now: AFTERNOON, data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-06'), session_moves: [{ from: null, to: '2026-11-06', key: 'full_a' }] }), check: (p) => p.locator('.today-move').waitFor() },
+  { name: 'still time today: skip in the menu', route: '/', now: AFTERNOON, data: (d) => ({ ...d, workouts: d.workouts.filter((w) => w.log_date < '2026-11-06'), session_moves: [{ from: null, to: '2026-11-06', key: 'full_a' }] }), act: (p) => p.locator('.today-card .split-more').click(), check: (p) => p.getByText(en['still.skip']).waitFor() },
   // WRAP-1: Sunday, the week that ended on Saturday (trained Friday, so
   // it isn't a welcome back).
   { name: 'wrap-up card on Home', route: '/', now: SUNDAY, data: trainedFriday, check: (p) => p.getByRole('button', { name: new RegExp(en['wrap.open']) }).waitFor() },
@@ -825,12 +970,14 @@ export const STATES = [
   { name: 'challenge: running', route: '/challenge', data: withChallenge('2026-11-01') },
   { name: 'challenge: finished', route: '/challenge', data: withChallenge('2026-10-14'), check: (p) => p.locator('.chal-done').waitFor() },
   { name: 'challenge: Home line', route: '/', data: withChallenge('2026-11-01'), check: (p) => p.locator('.challenge-line').waitFor() },
-  { name: 'quests off: score sheet without ranks', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }), act: async (p) => { await p.locator('.score-row').first().click(); await p.locator('.sheet').first().waitFor(); } },
+  { name: 'quests off: score sheet without ranks', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }), act: async (p) => { await p.locator('.score-ring').first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'quests off: Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings?.modules, quests: false } } }) },
   { name: 'safety limits on: Home', route: '/', data: gated },
   // No jumping for now (PR 4): the Settings switch on, a jump in the plan
   // swapped and labelled, and the HIIT preset's jumps swapped.
-  { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
+  // The "i" beside a title (InfoButton) opens its explanation in a sheet.
+  { name: 'stats: how sets are counted', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: en['info.about'].replace('{title}', en['stats.howCounted']) }).click(), check: (p) => p.getByRole('dialog').getByText(en['mvol.dots']).waitFor() },
+  { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[role="switch"][aria-checked="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
   { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   { name: 'session: home timing', route: '/session/home', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.locator('.live-session .live-clock').waitFor(); } },
   { name: 'session: pill on home', route: '/session/cardio', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.evaluate(() => { window.location.hash = '#/'; }); }, check: (p) => p.getByRole('button', { name: en['session.pillOpen'] }).waitFor() },
@@ -879,8 +1026,8 @@ export const STATES = [
   { name: 'light: my week in rotation', route: '/plan', data: (d) => lightTheme(rotationOn(d)), act: async (p) => { await btnNamed(p, en['more.label']).first().click(); await p.getByRole('button', { name: new RegExp(en['plan.opt.week']) }).first().click(); }, check: (p) => p.getByText(en['week.modeRotationNote']).waitFor() },
   { name: 'light: workout backup offered', route: '/workout', data: (d) => lightTheme(withBackup(rotationOn(d))), act: (p) => startSession(p), check: (p) => p.getByRole('button', { name: /^Machine taken\? Use / }).first().waitFor() },
   // openGym gaps 3, 5, 9: pyramid sets, reps each side, cardio by speed.
-  { name: 'plan: pyramid sets and each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('button', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('button', { name: /^Reps each side/ }).first().click(); }, check: (p) => p.getByRole('group', { name: /^Reps and rest per set/ }).first().waitFor() },
-  { name: 'workout: pyramid set, each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('button', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('button', { name: /^Reps each side/ }).first().click(); await p.evaluate(() => { window.location.hash = '#/workout'; }); await startSession(p); }, check: (p) => p.getByText(/each side/).first().waitFor() },
+  { name: 'plan: pyramid sets and each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('switch', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('switch', { name: /^Reps each side/ }).first().click(); }, check: (p) => p.getByRole('group', { name: /^Reps and rest per set/ }).first().waitFor() },
+  { name: 'workout: pyramid set, each side', route: '/plan', act: async (p) => { await btnNamed(p, en['plan.edit']).first().click(); await p.getByRole('switch', { name: /^Different reps per set/ }).first().click(); await p.getByRole('textbox', { name: 'Set 1 reps' }).first().fill('15'); await p.getByRole('switch', { name: /^Reps each side/ }).first().click(); await p.evaluate(() => { window.location.hash = '#/workout'; }); await startSession(p); }, check: (p) => p.getByText(/each side/).first().waitFor() },
   { name: 'session: cardio speed and distance', route: '/session/cardio', act: async (p) => { await p.getByRole('textbox', { name: en['cardioLog.speed'] }).fill('6.5'); await p.getByRole('textbox', { name: en['cardioLog.incline'] }).scrollIntoViewIfNeeded(); }, check: (p) => p.getByRole('textbox', { name: en['cardioLog.distance'] }).waitFor() },
   { name: 'history: cardio with speed and distance', route: '/history/9990', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9990, log_date: '2026-11-05', workout_type: 'cardio', duration_min: 30, notes: 'Treadmill', session_rpe: 6, is_deload: false, pain_note: null, result: null, session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T17:00:00Z'), checklist_items: [], sets: [], cardio: { speed_kmh: 6.5, incline_pct: 8, distance_km: 3.25 } }] }), check: (p) => p.getByText(/3\.25 km/).first().waitFor() },
   { name: 'plan: edit with limits', route: '/plan', data: (d) => noJumps(withKnee(d)), act: (p) => btnNamed(p, en['plan.edit']).first().click(), check: (p) => p.getByText(/Swap for/).first().waitFor() },
@@ -995,13 +1142,14 @@ export const STATES = [
     { name: `palette ${p}: Plan, light`, route: '/plan', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }) },
     { name: `palette ${p}: workout, light`, route: '/workout', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }), act: startSession },
   ]),
-  { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(en['checkin.cardTitle']).first().waitFor() },
+  { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(/^\d+ weeks on this plan/).first().waitFor() },
   // T-01: beginner-only on, Best fit marks a starter routine only.
   { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.why.safety']).first().waitFor() },
   { name: 'plan check-in', route: '/plan/checkin', data: eightWeeks, check: (p) => p.getByRole('heading', { name: en['checkin.title'] }).waitFor() },
   { name: 'monday week on Plan', route: '/plan', data: (d) => ({ ...d, profile: { ...d.profile, week_start: 'mon' } }) },
   { name: 'time varies on Home', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }) },
-  { name: 'time varies: settings', route: '/settings/times', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }), check: (p) => p.getByText(en['times.varies']).first().waitFor() },
+  { name: 'time varies: settings', route: '/settings/training', data: (d) => ({ ...d, settings: { ...d.settings, times: { ...d.settings?.times, session_varies: true } } }), act: (p) => p.getByText(en['set.trainingTimes']).click(), check: (p) => p.getByText(en['times.varies']).first().waitFor() },
+  { name: 'settings: training times', route: '/settings/training', act: (p) => p.getByText(en['set.trainingTimes']).click(), check: (p) => p.getByText(en['times.evening']).waitFor() },
   { name: 'ramadan: Home', route: '/', data: fasting, check: (p) => p.getByText(en['ramadan.chip']).first().waitFor() },
   { name: 'ramadan: Meals', route: '/meals', data: fasting, check: (p) => p.getByText(en['ramadan.meal.breakfast']).first().waitFor() },
   { name: 'ramadan: meal sheet', route: '/meals', data: fasting, act: (p) => openMeal(p, 0), check: (p) => p.getByRole('dialog').getByText(new RegExp(`^${en['ramadan.meal.breakfast']} · `)).waitFor() },
@@ -1052,6 +1200,18 @@ export const STATES = [
   { name: 'goal reached on Home', route: '/', data: goalReached, check: (p) => p.getByText(en['maint.title']).waitFor() },
   { name: 'maintenance week on Meals', route: '/meals', data: maintaining },
   // UX compare: staples always at home leave the list (lib/pantry.js).
+  // A group finished before the page opens is folded; it opens with a tap.
+  { name: 'shopping: finished group folded', route: '/shopping', act: async (p) => {
+    for (const g of [0, 1]) {
+      const rows = p.locator('.page > div > .list').nth(g).locator('.list-row');
+      const n = await rows.count();
+      for (let i = 0; i < n; i += 1) await rows.nth(i).click();
+    }
+    await p.evaluate(() => { window.location.hash = '#/meals'; });
+    // Really off the page first: both pages have rows.
+    await p.locator('.page-title', { hasText: en['shop.title'] }).waitFor({ state: 'detached' });
+    await p.evaluate(() => { window.location.hash = '#/shopping'; });
+  }, check: (p) => p.locator('.fold .chip').nth(1).waitFor() },
   { name: 'shopping: marking staples', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.locator('.list .list-row[aria-pressed="true"]').first().waitFor(); } },
   { name: 'shopping: staples at home', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.getByRole('button', { name: en['shop.staplesDone'] }).click(); await p.getByText(en['shop.atHome']).waitFor(); } },
   { name: 'target check on Home', route: '/', data: flatWeeks, check: (p) => p.getByText(en['tcheck.title']).waitFor() },
@@ -1304,6 +1464,13 @@ export async function run({ shots = false } = {}) {
           if (dir === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar'; });
           const key = `${route} ${width} ${dir}`;
           rows[key] = await measure(page, errors, key, shots && `${route.replace(/\W+/g, '_') || 'home'}-${width}-${dir}`);
+          // Text is the same at every width, so it is counted once, after
+          // measure(): the page has long settled and is back at the top.
+          if (width === 360 && dir === 'ltr' && !READING.includes(route)) {
+            const { first, long } = await page.evaluate(wordCounts, { lineMax: LINE_MAX });
+            Object.assign(rows[key], { words: Math.max(0, first - WORDS_MAX), long: long.length });
+            Object.assign(rows[key].where, { words: [`${first} words`], long });
+          }
         }
         await ctx.close();
         return rows;
@@ -1362,29 +1529,35 @@ export async function run({ shots = false } = {}) {
   }
 }
 
-const CHECKS = ['axe', 'taps', 'overflow', 'bars', 'ring', 'errors'];
+const CHECKS = ['axe', 'taps', 'overflow', 'bars', 'ring', 'errors', 'words', 'long'];
 
 export function compare(now, base) {
   const worse = [];
   for (const [key, row] of Object.entries(now)) {
     const was = base[key] || {};
-    for (const c of CHECKS) if (row[c] > (was[c] ?? 0)) worse.push(`${key}: ${c} ${was[c] ?? 0} -> ${row[c]}${c === 'axe' ? ` ${JSON.stringify(row.rules)}` : ''}${row.where?.[c]?.length ? ` at ${row.where[c].slice(0, 4).join('; ')}` : ''}`);
+    for (const c of CHECKS) if ((row[c] ?? 0) > (was[c] ?? 0)) worse.push(`${key}: ${c} ${was[c] ?? 0} -> ${row[c]}${c === 'axe' ? ` ${JSON.stringify(row.rules)}` : ''}${row.where?.[c]?.length ? ` at ${row.where[c].slice(0, 4).join('; ')}` : ''}`);
   }
   return worse;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const report = await run({ shots: process.argv.includes('--shots') });
-  const totals = Object.fromEntries(CHECKS.map((c) => [c, Object.values(report).reduce((n, r) => n + r[c], 0)]));
+  const totals = Object.fromEntries(CHECKS.map((c) => [c, Object.values(report).reduce((n, r) => n + (r[c] ?? 0), 0)]));
   console.log(`Phone harness: ${Object.keys(report).length} screens.`, totals);
+  let base = {};
+  try { base = JSON.parse(readFileSync(BASELINE, 'utf8')); } catch { /* none yet */ }
+  const worse = compare(report, base);
+  for (const w of worse) console.log(`WORSE ${w}`);
   if (process.argv.includes('--update')) {
-    writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.map((c) => [c, r[c]]))])), null, 1)}\n`);
+    // The counts only go down: a part run would drop the other rows, and a
+    // worse count needs a decision, not a new record.
+    if (process.env.E2E_ONLY || process.env.E2E_STATES_ONLY || (worse.length && !process.argv.includes('--allow-worse'))) {
+      console.log('Baseline not updated: run every screen, and fix what got worse (or pass --allow-worse).');
+      process.exit(1);
+    }
+    writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.filter((c) => r[c] || (c !== 'words' && c !== 'long')).map((c) => [c, r[c]]))])), null, 1)}\n`);
     console.log('Baseline updated.');
   } else {
-    let base = {};
-    try { base = JSON.parse(readFileSync(BASELINE, 'utf8')); } catch { /* none yet */ }
-    const worse = compare(report, base);
-    for (const w of worse) console.log(`WORSE ${w}`);
     if (worse.length) process.exit(1);
     console.log('No screen got worse.');
   }

@@ -1,23 +1,28 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { activeDays, badgeCounts, badgeGroups, badgeSections, badgeState, daysSince, firstLoadDates, groupStatus, groupVolume, latestBadge, recordSummary, seriesChange, sessionsLast7, SPECIAL_BADGES, statsTabs } from './statsView.js';
+import { GROUPS16 } from './muscleGroups.js';
+import { activeDays, badgeCounts, badgeGroups, badgeSections, badgeState, daysSince, firstLoadDates, groupStatus, latestBadge, recordSummary, recoveryTag, seriesChange, sessionsLast7, SIX, sixOf, SPECIAL_BADGES, statsTabs, volumeRows } from './statsView.js';
 
-const rows = [
-  { key: 'chest', group: 'Chest', done: 6, planned: 6 },
-  { key: 'lats', group: 'Back', done: 4, planned: 8 },
-  { key: 'middle back', group: 'Back', done: 10.5, planned: 6 },
-  { key: 'biceps', group: 'Arms', done: 0, planned: 4 },
-];
+test('six groups hold every one of the 16 once, and count muscles in range', () => {
+  assert.deepEqual(Object.values(SIX).flat().sort(), GROUPS16.map((g) => g.key).sort());
+  const vol = Object.fromEntries(GROUPS16.map((g) => [g.key, { avg: 0, soFar: 0, band: 'none' }]));
+  vol.back = { avg: 12, soFar: 0, band: 'good' };
+  vol.traps = { avg: 24, soFar: 0, band: 'high' };
+  const back = volumeRows(vol).find((r) => r.group === 'Back');
+  assert.deepEqual(back, { group: 'Back', keys: ['back', 'traps', 'lower_back'], inRange: 1 });
+  const legs = (p) => volumeRows(vol, p).find((r) => r.group === 'Legs').keys.includes('abductors');
+  assert.equal(legs(), false); // quiet until something trains it
+  assert.equal(legs({ abductors: 3 }), true);
+  assert.equal(sixOf('glutes'), 'Legs');
+});
 
-test('groupVolume adds muscles per group, in body order, and counts muscles in range', () => {
-  const g = groupVolume(rows);
-  assert.deepEqual(g.map((x) => x.group), ['Chest', 'Back', 'Arms']);
-  const back = g.find((x) => x.group === 'Back');
-  assert.equal(back.done, 14.5);
-  assert.equal(back.planned, 14);
-  assert.equal(back.inRange, 1);
-  assert.equal(back.muscles.length, 2);
+test('a big group is recovering while any of its muscles is', () => {
+  assert.deepEqual(recoveryTag(['ready', 'recovering', 'recovering']), { state: 'recovering', n: 2 });
+  assert.deepEqual(recoveryTag(['ready', 'ready']), { state: 'ready', n: 2 });
+  assert.deepEqual(recoveryTag(['untrained', 'ready']), { state: 'part', n: 1 });
+  assert.deepEqual(recoveryTag(['untrained', 'none']), { state: 'untrained', n: 0 });
+  assert.deepEqual(recoveryTag(['none']), { state: 'none', n: 0 });
 });
 
 test('groupStatus is none without any training', () => {
@@ -55,18 +60,6 @@ test('Stats tabs start with Overview and hide Body when weight is off (UX-21)', 
   assert.deepEqual(statsTabs(true), ['overview', 'muscles', 'strength', 'body', 'badges']);
   assert.deepEqual(statsTabs(false), ['overview', 'muscles', 'strength', 'badges']);
   assert.deepEqual(statsTabs(true, false), ['overview', 'muscles', 'strength', 'body'], 'Quests off: no Badges tab');
-});
-
-test('a group reads Low, On track or High from what the plan gives its muscles (UX-22)', async () => {
-  const { groupState } = await import('./statsView.js');
-  const m = (...planned) => planned.map((p) => ({ planned: p }));
-  assert.equal(groupState(m(12, 14)), 'on_track');
-  assert.equal(groupState(m(12, 4)), 'on_track'); // half in range is enough
-  assert.equal(groupState(m(4, 0, 12)), 'low');
-  assert.equal(groupState(m(0)), 'low');
-  assert.equal(groupState(m(24, 26, 12)), 'high');
-  assert.equal(groupState(m(24, 4, 3)), 'low'); // more under than over
-  assert.equal(groupState([]), 'low');
 });
 
 test('firstLoadDates skips warm-ups, holds and unloaded sets (CHART-1)', () => {

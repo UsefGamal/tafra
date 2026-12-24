@@ -1,19 +1,20 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import AddToWorkout from '../components/AddToWorkout.jsx';
 import Alternatives from '../components/Alternatives.jsx';
 import BodyMap from '../components/BodyMap.jsx';
-import ExercisePhotos from '../components/ExercisePhotos.jsx';
+import ExercisePicture from '../components/ExercisePicture.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
+import Sheet from '../components/Sheet.jsx';
 import Ladder from '../components/Ladder.jsx';
 import LineChart from '../components/LineChart.jsx';
 import { formatDate } from '../lib/dates.js';
 import { safeVideo } from '../lib/links.js';
 import { entryFor } from '../lib/catalogue.js';
-import { pictureFor } from '../lib/movePicture.js';
-import MovePicture from '../components/MovePicture.jsx';
-import OwnMedia from '../components/OwnMedia.jsx';
+import { exercisePicture } from '../lib/movePicture.js';
 import OwnMediaEditor from '../components/OwnMediaEditor.jsx';
 import { hasFiles } from '../lib/exerciseMedia.js';
 import { useMediaFiles } from '../store/exerciseMedia.js';
@@ -23,13 +24,17 @@ import { useToday } from '../store/today.js';
 import useViewState from '../components/useViewState.js';
 import { bodyRecords, records } from '../lib/records.js';
 import { LEVELS, strengthLevel } from '../lib/strengthLevel.js';
+import { hiddenMade } from '../lib/madeWorkout.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
 import { t } from '../lib/i18n.js';
 import { targetFor } from '../lib/muscles.js';
+import { repsLeft } from '../lib/repsLeft.js';
 import { ExerciseTabs, labels } from './CatalogueDetail.jsx';
+
+const RECENT = 5; // sessions listed before "See all"
 
 export default function ExerciseDetail() {
   const { id } = useParams();
@@ -38,54 +43,51 @@ export default function ExerciseDetail() {
   const { catalogue } = useCatalogue();
   const today = useToday();
   const { files, read } = useMediaFiles();
+  const [all, setAll] = useViewState('ex-all', false);
   const ex = data.exercises.find((e) => e.id === Number(id));
   if (!ex) return <div className="page"><div className="card empty">Exercise not found.</div></div>;
   const history = D.exerciseHistory(data, ex.id);
   const best = D.personalBests(data).get(ex.id);
   const plan = activePlan(data, content);
-  const inPlan = plan.program
+  const inPlan = plan.program.filter((d) => !hiddenMade(d))
     .map((d) => ({ d, x: effectiveDay(d.key, plan, data).exercises.find((e) => e.name === ex.name) }))
     .filter((r) => r.x);
   const photo = ex && catalogue ? entryFor(ex.name, content.training, catalogue.byId) : null;
   const target = targetFor(ex.name, plan, photo);
-  // No catalogue photo: the move's own photo (content/move_photos.py), if any.
-  const drawn = ex && !photo ? pictureFor(ex.name, content.training, catalogue?.byId) : null;
   const video = inPlan.map((r) => safeVideo(r.x.video)).find(Boolean);
 
   const here = Boolean(ex.media) && hasFiles(ex.media, files);
-  const stock = photo ? (
-    <>
-      <ExercisePhotos entry={photo} />
-      {photo.name.toLowerCase() !== ex.name.toLowerCase() ? <p className="muted small" style={{ margin: '-6px 4px 12px' }}>Photos show {photo.name}, the closest match.</p> : null}
-    </>
-  ) : drawn ? <div style={{ margin: '0 0 12px' }}><MovePicture picture={drawn} /></div> : null;
+  const picture = exercisePicture({ name: ex.name, entry: photo, media: here ? ex.media : null, training: content.training });
 
   return (
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>{ex.name}</h1>
       <p className="page-sub">{ex.muscle_group}{ex.equipment ? ` · ${ex.equipment}` : ''}</p>
-      {here ? <OwnMedia media={ex.media} name={ex.name} fallback={stock} /> : stock}
-      {ex.custom || ex.media ? <OwnMediaEditor key={ex.id} ex={ex} missing={read && Boolean(ex.media) && !here} /> : null}
+      <ExercisePicture picture={picture} name={ex.name} />
+      {/* What you did with it comes first; what it is comes after. */}
+      {best && best.weight_kg > 0 ? (
+        <div className="stat-grid">
+          <div className="stat"><div className="label">{t('ex.bestSet')}</div><div className="value">{best.weight_kg}×{best.reps}</div></div>
+          <div className="stat"><div className="label">{t('ex.oneRm')}</div><div className="value">{D.oneRm(best.score)}<span className="unit">{t('home.kg')}</span></div></div>
+        </div>
+      ) : null}
+      <StrengthLevel level={strengthLevel(data, ex, today)} />
+      {history.length > 1 ? <ExerciseChart data={data} ex={ex} /> : null}
+      <Records rec={records(data, ex.id)} />
+      <BodyRecords rec={bodyRecords(data, ex.id)} />
+      <AddToWorkout name={ex.name} group={ex.muscle_group} equipment={ex.equipment} />
       <ExerciseTabs
         entry={photo}
         target={target}
         map={target ? <BodyMap primary={target.main} secondary={target.helpers} focus={target.angle} label={t('muscles.mapLabel', { muscles: labels(target.main) })} /> : <BodyMap hit={new Set([ex.muscle_group])} label={t('muscles.mapLabel', { muscles: ex.muscle_group })} />}
         others={<Alternatives key={ex.id} entry={photo} group={ex.muscle_group} catalogue={catalogue} />}
       />
-      <AddToWorkout name={ex.name} group={ex.muscle_group} equipment={ex.equipment} />
-      <div className="stat-grid">
-        <div className="stat"><div className="label">Best set</div><div className="value">{best ? `${best.weight_kg}×${best.reps}` : '–'}</div></div>
-        <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? Math.round(best.score) : '–'}<span className="unit">kg</span></div></div>
-      </div>
-      <StrengthLevel level={strengthLevel(data, ex, today)} />
-      <Records rec={records(data, ex.id)} />
-      <BodyRecords rec={bodyRecords(data, ex.id)} />
-      {history.length > 1 ? <ExerciseChart data={data} ex={ex} /> : null}
+      <OwnMediaEditor key={ex.id} ex={ex} missing={read && Boolean(ex.media) && !here} />
       {inPlan.length ? (
         <div className="card small">
           <div className="muted">In your plan</div>
-          {inPlan.map(({ d, x }) => <div key={d.key}>{d.label}: {x.sets} × {x.reps}{x.rir ? `, RIR ${x.rir}` : ''}</div>)}
+          {inPlan.map(({ d, x }) => <div key={d.key}>{d.label}: {x.sets} × {x.reps}{x.rir ? `, ${repsLeft(x.rir)}` : ''}</div>)}
           {video ? <a href={video} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8 }}><Icon name="video" className="icon" /> Form video</a> : null}
         </div>
       ) : null}
@@ -93,12 +95,13 @@ export default function ExerciseDetail() {
       <div className="section-label">History</div>
       {history.length ? (
         <div className="list">
-          {history.map((h) => (
+          {(all ? history : history.slice(0, RECENT)).map((h) => (
             <Link key={h.workoutId} to={`/history/${h.workoutId}`} className="list-row">
               <div className="grow"><div>{formatDate(h.log_date)}</div><div className="meta">{h.sets.map((s) => `${s.weight_kg}×${s.reps}`).join(' · ')}</div></div>
               <Icon name="chev" className="icon chev" />
             </Link>
           ))}
+          {!all && history.length > RECENT ? <button type="button" className="list-row see-more" onClick={() => setAll(true)}>{t('ex.allSessions', { n: history.length })}</button> : null}
         </div>
       ) : <EmptyState art="chart" title={t('empty.notLogged')} note={t('empty.notLoggedNote')} />}
     </div>
@@ -112,7 +115,7 @@ function StrengthLevel({ level: s }) {
   const name = LEVELS[s.level];
   return (
     <div className="card strength-level">
-      <div className="muted small">{t('strength.title')}</div>
+      <div className="row info-head"><span className="muted small">{t('strength.title')}</span><InfoButton title={t('strength.title')}><p>{t('strength.from')}</p></InfoButton></div>
       <div className="row strength-head">
         <strong>{t(`strength.level.${name}`)}</strong>
         <span>{t('strength.ratio', { ratio: s.ratio.toFixed(2) })}</span>
@@ -121,7 +124,7 @@ function StrengthLevel({ level: s }) {
         {LEVELS.map((l, i) => <span key={l} className={i <= s.level ? 'on' : ''} />)}
       </div>
       <p className="muted small strength-note">
-        {s.next ? t('strength.next', { level: t(`strength.level.${LEVELS[s.next.level]}`), ratio: s.next.ratio, kg: s.next.kg }) : t('strength.top')} {t('strength.from')}
+        {s.next ? t('strength.next', { level: t(`strength.level.${LEVELS[s.next.level]}`), ratio: s.next.ratio, kg: s.next.kg }) : t('strength.top')}
       </p>
     </div>
   );
@@ -151,17 +154,23 @@ function BodyRecords({ rec }) {
 
 /** The Records card (F-03): this exercise's bests, from work sets only. */
 function Records({ rec }) {
+  const [open, setOpen] = useState(false);
   if (!rec) return null;
   const rows = [
     [t('records.heaviest'), `${rec.heaviest.kg} kg × ${rec.heaviest.reps}`, rec.heaviest.date],
-    rec.e1rm ? [t('records.e1rm'), `${rec.e1rm.kg} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
+    rec.e1rm ? [t('records.e1rm'), `${D.oneRm(rec.e1rm.kg)} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
     [t('records.bestSet'), `${rec.setVolume.kg} kg`, rec.setVolume.date, `${rec.setVolume.from.kg} × ${rec.setVolume.from.reps}`],
     [t('records.bestSession'), `${rec.session.kg} kg`, rec.session.date],
   ].filter(Boolean);
   return (
     <>
-      <div className="section-label">{t('records.title')}</div>
-      <div className="list">
+      <button type="button" className="card tap-card" data-row="records" onClick={() => setOpen(true)}>
+        <Icon name="star" className="icon" /><span className="grow"><strong>{t('records.title')}</strong></span>
+        <span className="chip">{t('records.heaviestN', { kg: rec.heaviest.kg })}</span><Icon name="chev" className="icon chev" />
+      </button>
+      {open ? (
+      <Sheet title={t('records.title')} onClose={() => setOpen(false)} focusBody>
+      <div className="list inset">
         {rows.map(([label, value, date, from]) => (
           <div key={label} className="list-row">
             <div className="grow"><div>{label}</div><div className="meta">{formatDate(date)}{from ? ` · ${from}` : ''}</div></div>
@@ -181,6 +190,8 @@ function Records({ rec }) {
         </table>
         <p className="muted" style={{ margin: '8px 0 0' }}>{t('records.note')}</p>
       </details>
+      </Sheet>
+      ) : null}
     </>
   );
 }

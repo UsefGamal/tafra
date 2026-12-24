@@ -1,6 +1,6 @@
 
 import { dateTicks, weightFrame } from '../lib/bodyStats.js';
-import { dateScale } from '../lib/chartScale.js';
+import { CHART_LABEL as LABEL, dateScale, thinTicks } from '../lib/chartScale.js';
 import { formatDate, fromISO, LOCALE } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import useViewState from './useViewState.js';
@@ -8,7 +8,7 @@ import useViewState from './useViewState.js';
 const RANGE_KEYS = ['m1', 'm3', 'all'];
 const W = 340;
 const H = 184;
-const L = 34; // room for the kg labels
+const L = 44; // room for the kg labels
 const R = 8;
 const T = 10;
 const B = 22; // room for the date labels
@@ -35,7 +35,7 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
       ))}
     </div>
   );
-  if (pts.length < 2) return <>{seg}<div className="empty small">{t('wchart.empty')}</div></>;
+  if (pts.length < 2) return <>{seg}<div className="empty small">{goal ? <>{t('body.goal', { low: goalLow, high: goalHigh })}<br /></> : null}{t('wchart.empty')}</div></>;
 
   const first = pts[0].date;
   const last = pts[pts.length - 1].date;
@@ -45,7 +45,8 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
   const y = (v) => T + ((f.hi - v) / (f.hi - f.lo)) * (H - T - B);
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${at(p.date).toFixed(1)},${y(p.trend).toFixed(1)}`).join(' ');
   const now = pts[pts.length - 1];
-  const ticks = dateTicks(first, end).filter((tk) => at(tk.date) > L + 12 || tk.date === first);
+  const all = dateTicks(first, end).filter((tk) => at(tk.date) > L + 12 || tk.date === first);
+  const ticks = thinTicks(all, all[0]?.kind === 'month' ? 7 : 4);
   const band = f.goal === 'in' ? [Math.min(goalHigh, f.hi), Math.max(goalLow, f.lo)] : null;
 
   return (
@@ -56,11 +57,11 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
         {f.ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--surface3)" strokeWidth="1" />
-            <text x={L - 6} y={y(v) + 3.5} textAnchor="end" fontSize="10" fill="var(--chart-label)">{v}</text>
+            <text x={L - 6} y={y(v) + 5} textAnchor="end" fontSize={LABEL} fill="var(--chart-label)">{v}</text>
           </g>
         ))}
         {ticks.map((tk) => (
-          <text key={tk.date} x={at(tk.date)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--chart-label)">{tickLabel(tk)}</text>
+          <text key={tk.date} x={at(tk.date)} y={H - 6} textAnchor={at(tk.date) > W - R - 20 ? 'end' : 'middle'} fontSize={LABEL} fill="var(--chart-label)">{tickLabel(tk)}</text>
         ))}
         {/* Milestones (UX compare item 18): a faint line for each stop still ahead, a ringed dot where the trend passed one. */}
         {(marks || []).filter((m) => m.kg > f.lo && m.kg < f.hi && (!m.date || (m.date >= first && m.date <= end))).map((m) => (m.date
@@ -73,7 +74,7 @@ export default function WeightChart({ logs, today, goalLow, goalHigh, marks = nu
       <div className="chart-key">
         <span><i className="key-line" aria-hidden="true" />{t('wchart.trend')}</span>
         <span><i className="key-dot" aria-hidden="true" />{t('wchart.weighIn')}</span>
-        {band ? <span><i className="key-band" aria-hidden="true" />{t('wchart.goal')}</span> : null}
+        {band ? <span><i className="key-band" aria-hidden="true" />{t('body.goal', { low: goalLow, high: goalHigh })}</span> : null}
         {marks?.length ? <span><i className="key-milestone" aria-hidden="true" />{t('wchart.milestones', { n: marks.filter((m) => m.date).length, all: marks.length })}</span> : null}
         {f.goal === 'below' || f.goal === 'above' ? <span className="muted">{t(f.goal === 'below' ? 'wchart.goalBelow' : 'wchart.goalAbove', { low: goalLow, high: goalHigh })}</span> : null}
       </div>

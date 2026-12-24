@@ -6,13 +6,14 @@
 // groups when they are read: nothing stored changes. Pure helpers.
 import { hardSetValue } from './data.js';
 import { addDays, daysBetween } from './dates.js';
+import { t } from './i18n.js';
 import { MUSCLE, targetFor } from './muscles.js';
 
 export const GROUPS16 = [
   { key: 'chest', label: 'Chest', muscles: ['chest'] },
-  { key: 'back', label: 'Back', muscles: ['lats', 'middle back'] },
-  { key: 'traps', label: 'Trapezius', muscles: ['traps', 'neck'] },
-  { key: 'lower_back', label: 'Lower back', muscles: ['lower back'] },
+  { key: 'back', label: t('mgroup.upperBack'), muscles: ['lats', 'middle back'] },
+  { key: 'traps', label: 'Traps', muscles: ['traps', 'neck'] },
+  { key: 'lower_back', label: MUSCLE['lower back'].label, muscles: ['lower back'] },
   { key: 'shoulders', label: 'Shoulders', muscles: ['front delts', 'side delts', 'rear delts', 'rotator cuff'] },
   { key: 'biceps', label: 'Biceps', muscles: ['biceps'] },
   { key: 'triceps', label: 'Triceps', muscles: ['triceps'] },
@@ -23,8 +24,8 @@ export const GROUPS16 = [
   { key: 'hamstrings', label: 'Hamstrings', muscles: ['hamstrings'] },
   { key: 'glutes', label: 'Glutes', muscles: ['glutes'] },
   { key: 'calves', label: 'Calves', muscles: ['calves', 'shins'] },
-  { key: 'abductors', label: 'Abductors', muscles: ['abductors'] },
-  { key: 'adductors', label: 'Adductors', muscles: ['adductors'] },
+  { key: 'abductors', label: MUSCLE.abductors.label, muscles: ['abductors'] },
+  { key: 'adductors', label: MUSCLE.adductors.label, muscles: ['adductors'] },
 ];
 
 export const GROUP16 = Object.fromEntries(GROUPS16.map((g) => [g.key, g]));
@@ -40,19 +41,18 @@ export function groupOfMuscle(m) {
 
 /** Each body-map outline in exactly one group, for colouring and taps. */
 export const GROUP_OF_OUTLINE = {
-  chest: 'chest',
+  'chest-upper': 'chest', chest: 'chest',
   lats: 'back', 'upper-back': 'back',
   trapezius: 'traps', 'trapezius-mid': 'traps', neck: 'traps',
   'lower-back': 'lower_back',
-  'front-deltoids': 'shoulders', 'back-deltoids': 'shoulders',
-  'biceps-long': 'biceps', 'biceps-short': 'biceps',
-  'triceps-long': 'triceps', 'triceps-lateral': 'triceps',
+  'front-deltoids': 'shoulders', 'side-deltoids': 'shoulders', 'back-deltoids': 'shoulders',
+  'biceps-long': 'biceps', 'biceps-short': 'biceps', brachialis: 'biceps',
+  'triceps-long': 'triceps', 'triceps-lateral': 'triceps', 'triceps-medial': 'triceps',
   forearm: 'forearms',
   abs: 'abs', obliques: 'obliques',
   quadriceps: 'quads', hamstring: 'hamstrings', gluteal: 'glutes',
-  calves: 'calves', 'left-soleus': 'calves', 'right-soleus': 'calves',
-  // The drawing's 'abductors' outline is on the inner thigh.
-  'hip-abductor': 'abductors', abductors: 'adductors', adductor: 'adductors',
+  calves: 'calves', soleus: 'calves', shins: 'calves',
+  'hip-abductor': 'abductors', adductor: 'adductors',
 };
 
 /** The outlines of a group. */
