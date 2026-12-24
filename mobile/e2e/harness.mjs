@@ -47,7 +47,7 @@ const openImport = async (p) => { await p.getByRole('button', { name: new RegExp
 const pickImport = (p, text) => p.locator('input[type=file][data-import]').setInputFiles({ name: 'export.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
 const importedBefore = (d) => ({ ...d, workouts: [...d.workouts, { id: 9700, log_date: '2024-03-05', workout_type: 'gym', notes: 'Push', session_key: null, started_at: null, finished_at: null, imported: true, import_id: `strong-${NOW.getTime() - 86400000}`, sets: [{ id: 97001, exercise_id: d.exercises[0].id, set_number: 1, reps: 8, weight_kg: 60, rpe: null }], checklist_items: [] }] });
 
-export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/plan/make', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
+export const ROUTES = ['/', '/plan', '/plan/routines', '/plan/mine', '/plan/make', '/plan/build', '/workout', '/meals', '/stats', '/history', '/library', '/settings', '/settings/data', '/settings/training', '/settings/times', '/settings/prefs', '/settings/about', '/settings/install', '/settings/help', '/settings/privacy', '/shopping', '/quests', '/challenges', '/profile', '/snapshots', '/photos', '/intervals', '/session/home', '/session/recovery', '/session/boxing', '/session/sport'];
 export const WIDTHS = [360, 390, 412];
 export const DIRS = ['ltr', 'rtl'];
 export const MIN_TAP = 44;
@@ -362,6 +362,9 @@ const inSheet = async (p, name) => { await p.locator('.sheet').getByRole('button
 const kitIs = (equipment) => (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), equipment } } });
 const safetyIs = (gates, more = {}) => (d) => ({ ...d, safety: { ...SCREENED, gates: { ...SCREENED.gates, ...gates }, ...more } });
 const allWorked = (d) => ({ ...d, workouts: [...d.workouts, { id: 9900, log_date: '2026-11-05', workout_type: 'gym', notes: 'Everything', session_key: null, started_at: null, finished_at: Date.parse('2026-11-05T08:00:00Z'), checklist_items: [], sets: d.exercises.filter((x) => ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'].includes(x.muscle_group)).slice(0, 40).flatMap((x, i) => [1, 2, 3].map((n) => ({ id: 99000 + i * 3 + n, exercise_id: x.id, set_number: n, reps: 8, weight_kg: 30, rpe: 8 }))) }] });
+const skilled = (d) => ({ ...d, settings: { ...d.settings, training: { ...(d.settings?.training || {}), level: 'intermediate' } } });
+const buildReady = (p) => p.locator('.build-day').first().waitFor();
+const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').first().click(); await p.locator('.sheet .make-row').first().waitFor(); };
 const makeHead = (p) => p.locator('.make-head').waitFor();
 const makeNone = (p) => p.locator('.make-none').waitFor();
 
@@ -392,6 +395,19 @@ export const STATES = [
   { name: 'make: injury spot not picked', route: '/plan/make', data: safetyIs({ beginner_only: true }, { injury_no_spot: true }), check: (p) => p.getByText(en['make.spotNote']).waitFor() },
   { name: 'make: pain last time', route: '/plan/make', data: painData, check: (p) => p.getByText('Knee again').waitFor() },
   { name: 'make: a workout is running', route: '/workout', act: async (p) => { await startSession(p); await p.evaluate(() => { location.hash = '#/plan/make'; }); }, check: (p) => p.getByText(en['make.running']).waitFor() },
+  { name: 'build: light', route: '/plan/build', data: lightTheme, check: buildReady },
+  { name: 'build: days sheet, five days', route: '/plan/build', data: skilled, act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); await p.locator('.build-day').nth(4).waitFor(); await makeSheet('calendar')(p); } },
+  { name: 'build: goal sheet', route: '/plan/build', act: makeSheet('trend') },
+  { name: 'build: time sheet', route: '/plan/build', act: makeSheet('timer') },
+  { name: 'build: equipment sheet', route: '/plan/build', act: makeSheet('dumbbell') },
+  { name: 'build: a day', route: '/plan/build', act: buildDay },
+  { name: 'light: build: a day', route: '/plan/build', data: lightTheme, act: buildDay },
+  { name: 'build: short, light on some muscles', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '2')); }, check: (p) => p.getByText(en['build.low'].split('{list}')[1].trim()).waitFor() },
+  { name: 'build: get stronger, nothing logged yet', route: '/plan/build', data: (d) => skilled({ ...d, workouts: [] }), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.noHeavy']).waitFor() },
+  { name: 'build: too few exercises for five days', route: '/plan/build', data: (d) => skilled(kitIs([])(d)), act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); }, check: makeNone },
+  { name: 'build: easier training', route: '/plan/build', data: safetyIs({ needs_clearance: true, beginner_only: true }), act: makeSheet('calendar'), check: (p) => p.getByText(en['build.daysNote']).waitFor() },
+  { name: 'build: use this plan', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await p.locator('.sheet').waitFor(); } },
+  { name: 'build: in use, under Your plans', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await inSheet(p, en['routines.use']); await p.waitForURL(/#\/plan$/); await p.evaluate(() => { location.hash = '#/plan/routines'; }); }, check: (p) => p.getByText(en['routines.running']).first().waitFor() },
   { name: 'start: build a workout on a rest day', route: '/workout', data: restWeek, act: (p) => p.getByText(en['make.open']).scrollIntoViewIfNeeded() },
   { name: 'text 160%: make', route: '/plan/make', data: hugeText, check: makeHead },
   { name: 'sheet: weigh-in', route: '/', act: (p) => btnNamed(p, new RegExp(`${en['home.weightLog']}|${en['home.weightFirst']}`)).first().click() },

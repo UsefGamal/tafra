@@ -96,7 +96,7 @@ export default function BuildPlan() {
       <h1 className="page-title">{t('build.title')}</h1>
       <div className="chip-row make-chips">
         <Choice icon="calendar" label={t('build.daysN', { n })} aria={t('build.daysAria', { n })} onClick={() => setSheet('days')} />
-        <Choice icon="target" label={t(`build.goal.${plan.asked.goal}`)} aria={t('build.goalAria', { name: t(`build.goal.${plan.asked.goal}`) })} onClick={() => setSheet('goal')} />
+        <Choice icon="trend" label={t(`build.goal.${plan.asked.goal}`)} aria={t('build.goalAria', { name: t(`build.goal.${plan.asked.goal}`) })} onClick={() => setSheet('goal')} />
         <Choice icon="timer" label={t('make.min', { n: plan.asked.minutes })} aria={t('make.timeAria', { n: plan.asked.minutes })} onClick={() => setSheet('time')} />
         <Choice icon="dumbbell" label={kit.label} aria={t('make.kitAria', { name: kit.label })} onClick={() => setSheet('kit')} />
       </div>
