@@ -353,6 +353,9 @@ export const pickOwn = async (p, file) => {
 };
 export const addOwn = async (p, file) => { await pickOwn(p, file); await p.locator('.own-media').waitFor(); };
 
+/** A fat-loss goal whose range the last weigh-in is already under. */
+const pastGoal = (d) => ({ ...d, goals: [{ ...(d.goals?.[0] || { id: 'g1' }), direction: 'lose', start_weight_kg: 90, target_low_kg: 80, target_high_kg: 82 }], body_logs: [{ id: 1, log_date: '2026-10-01', weight_kg: 85 }, { id: 2, log_date: '2026-11-05', weight_kg: 79 }] });
+
 /** TEST-1 part B: sheets and states a route alone never shows. Each runs
  * at 360 and 412 px, left to right, with the same checks as the routes.
  * Not here: the permissions sheet (only on a phone) and DaySheet (no
@@ -595,6 +598,9 @@ export const STATES = [
   { name: 'stats: ranks', route: '/stats', data: withRanks, check: (p) => p.locator('[data-score="strength"] .score-rank').waitFor() },
   { name: 'stats: rank sheet', route: '/stats', data: withRanks, act: async (p) => { await p.locator('[data-score="strength"]').click(); await p.getByRole('dialog', { name: en['scores.sheetTitle'] }).locator('.rank-bands').waitFor(); } },
   { name: 'quests: no level line', route: '/quests', check: async (p) => { await p.getByText(en['quests.points'], { exact: true }).waitFor(); if (await p.getByText(/^Level \d+/).count()) throw new Error('Level N is back on Quests'); } },
+  // Weight to go: the same words on Home and Stats, also past the goal range.
+  { name: 'home: past the goal range', route: '/', data: pastGoal, act: (p) => p.locator('[data-tour="weight"]').scrollIntoViewIfNeeded(), check: (p) => p.getByText(en['body.pastGoal']).waitFor() },
+  { name: 'stats: past the goal range', route: '/stats?tab=body', data: pastGoal, check: (p) => p.getByText(en['body.pastGoal']).waitFor() },
   { name: 'stats: weight milestones', route: '/stats?tab=body', check: (p) => p.getByText(/^Milestones \d+ of \d+$/).first().waitFor() },
   { name: 'stats: recovery counts hard sets', route: '/stats?tab=muscles', data: (d) => { for (const w of d.workouts) if (w.id === 3) { w.log_date = '2026-11-05'; w.sets = [...w.sets, ...w.sets, ...w.sets, ...w.sets, ...w.sets].map((s, i) => ({ ...s, id: 9000 + i })); } return d; }, act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   { name: 'stats: body', route: '/stats?tab=body' },
@@ -1043,7 +1049,7 @@ export const STATES = [
     { name: `palette ${p}: Plan, light`, route: '/plan', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }) },
     { name: `palette ${p}: workout, light`, route: '/workout', data: (d) => ({ ...d, settings: { ...d.settings, palette: p, theme: 'light' } }), act: startSession },
   ]),
-  { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(en['checkin.cardTitle']).first().waitFor() },
+  { name: 'check-in card on Plan', route: '/plan', data: eightWeeks, check: (p) => p.getByText(/^\d+ weeks on this plan/).first().waitFor() },
   // T-01: beginner-only on, Best fit marks a starter routine only.
   { name: 'routines: beginner only', route: '/plan/routines', data: (d) => ({ ...d, setup: { ...(d.setup || {}), days: 4, experience: 'some' }, safety: { ...(d.safety || {}), gates: { ...(d.safety?.gates || {}), beginner_only: true } } }), check: (p) => p.getByText(en['split.why.safety']).first().waitFor() },
   { name: 'plan check-in', route: '/plan/checkin', data: eightWeeks, check: (p) => p.getByRole('heading', { name: en['checkin.title'] }).waitFor() },

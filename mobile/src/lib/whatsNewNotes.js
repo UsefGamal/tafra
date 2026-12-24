@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.193',
+    items: [
+      { icon: 'check', text: 'The same number now reads the same on every page: weight to go, start weight, sleep, one-rep max and days trained.' },
+      { icon: 'trend', text: 'Weight to go counts from your last weigh-in to your goal range, on Home and in Stats.' },
+      { icon: 'dumbbell', text: 'Muscle names match everywhere: Upper back, Traps, Inner thighs, Outer thighs.' },
+    ],
+  },
+  {
     version: '1.1.192',
     items: [
       { icon: 'calendar', text: 'New: Build a plan for me. Pick your days, goal, time and equipment, and get a whole week.' },

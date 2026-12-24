@@ -5,7 +5,7 @@ import { trendChange, sparkPath } from '../lib/home.js';
 import { t } from '../lib/i18n.js';
 import { currentGoal } from '../lib/macros.js';
 import { paceRange } from '../lib/pace.js';
-import { adviceKey, changeGood, goalProgress } from '../lib/progress.js';
+import { adviceKey, atGoal, changeGood, goalLeftKey, goalProgress } from '../lib/progress.js';
 import Icon from './Icon.jsx';
 import RollNumber from './RollNumber.jsx';
 import { milestones } from '../lib/milestones.js';
@@ -31,17 +31,15 @@ export default function WeightCard({ data, today, onLog }) {
     );
   }
   const pr = paceRange(data.body_logs, goal, today);
-  const status = p.status === 'reached' ? 'reached' : pr.ready ? pr.status : 'early';
+  const status = atGoal(p) ? 'reached' : pr.ready ? pr.status : 'early';
   const change = trendChange(p.series);
   const spark = sparkPath(p.series, { w: W, h: H, pad: 6 });
   const good = change && changeGood(p.mode, change.kg, status);
-  // "To go" and "next stop" count from the trend, not the last weigh-in in
-  // big type, so say so when the two differ (red-team U-F5).
-  const trendKg = p.trend != null ? Math.round(p.trend * 10) / 10 : null;
-  const trendDiffers = trendKg != null && Math.abs(trendKg - p.latest) >= 0.5;
-  const leftText = status === 'reached' ? t('body.inGoal') : p.mode !== 'maintain' ? t('body.toGo', { kg: p.left_kg }) : null;
+  // "To go" and "next stop" count from the last weigh-in, the big number
+  // above them, and to the goal range, as Stats > Body does.
+  const leftText = p.left_kg == null ? null : t(goalLeftKey(p), { kg: p.left_kg });
   const share = Math.round((p.share_done ?? 0) * 100);
-  const ms = status === 'reached' ? null : milestones(p, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) });
+  const ms = milestones(p, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) });
   return (
     <section className="card hero-card" data-tour="weight">
       <div className="card-head">
@@ -74,14 +72,13 @@ export default function WeightCard({ data, today, onLog }) {
             <span style={{ transform: `scaleX(${share / 100})` }} />
           </div>
           <div className="row between small">
-            <span className="muted">{t('home.goalKg', { kg: p.target })}</span>
+            <span className="muted">{t('body.goal', { low: p.low, high: p.high })}</span>
             {leftText ? <span className="muted">{leftText}</span> : null}
           </div>
-          {trendDiffers && leftText && status !== 'reached' ? <div className="muted small">{t('body.fromTrend', { kg: trendKg })}</div> : null}
-          {ms && (ms.fresh || ms.next) ? (
+          {ms && (ms.fresh || (ms.next && status !== 'reached')) ? (
             <div className={`small milestone-line${ms.fresh ? ' fresh' : ''}`}>
               <Icon name="medal" className="icon" />
-              <span>{ms.fresh ? t('milestone.fresh', { kg: ms.fresh.kg }) : ms.next ? t('milestone.next', { kg: ms.next.kg, left: Math.round(Math.abs(p.trend - ms.next.kg) * 10) / 10, done: ms.done, all: ms.marks.length }) : null}</span>
+              <span>{ms.fresh ? t('milestone.fresh', { kg: ms.fresh.kg }) : ms.next ? t(ms.left > 0 ? 'milestone.next' : 'milestone.close', { kg: ms.next.kg, left: ms.left }) : null}</span>
             </div>
           ) : null}
         </>

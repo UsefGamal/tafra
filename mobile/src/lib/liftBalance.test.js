@@ -73,9 +73,9 @@ test('bests far apart in time are not judged', () => {
 });
 
 test('lifts for your size use the latest weigh-in', () => {
-  assert.equal(liftsForSize(data([set(2, 80, 1)])), null); // no weigh-in
-  assert.equal(liftsForSize(data([set(6, 80, 1)], [{ log_date: '2026-12-01', weight_kg: 80 }])), null); // no main lift
-  const r = liftsForSize(data([set(2, 80, 1), set(1, 120, 1)], [{ log_date: '2026-11-01', weight_kg: 100 }, { log_date: '2026-12-01', weight_kg: 80 }]));
+  assert.equal(liftsForSize(data([set(2, 80, 1)]), '2026-12-02'), null); // no weigh-in
+  assert.equal(liftsForSize(data([set(6, 80, 1)], [{ log_date: '2026-12-01', weight_kg: 80 }]), '2026-12-02'), null); // no main lift
+  const r = liftsForSize(data([set(2, 80, 1), set(1, 120, 1)], [{ log_date: '2026-11-01', weight_kg: 100 }, { log_date: '2026-12-01', weight_kg: 80 }]), '2026-12-02');
   assert.equal(r.bw, 80);
   assert.deepEqual(r.rows.map((x) => [x.key, x.times]), [['squat', 1.5], ['bench', 1]]);
 });

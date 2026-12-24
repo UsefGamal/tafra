@@ -33,7 +33,7 @@ export function HabitsSection({ data, today, training, quests, update }) {
   const [stopping, setStopping] = useState(null);
   const picked = pickedHabits(data);
   const tr = trainingHabit(data, today, training);
-  const trWeek = tr.planned ? t('habit.trainingWeek', { done: Math.min(tr.done, tr.planned), planned: tr.planned }) : null;
+  const trWeek = tr.planned ? t(tr.done === 1 ? 'habit.trainingWeekOne' : 'habit.trainingWeek', { done: tr.done, planned: tr.planned }) : null;
   const trSub = [trWeek, tr.weeks > 0 ? t('habit.trainingWeeks', { n: tr.weeks }) : null].filter(Boolean).join(' · ');
   let trMark = null;
   if (tr.doneToday) trMark = 'check';

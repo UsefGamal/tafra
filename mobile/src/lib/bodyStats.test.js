@@ -50,7 +50,7 @@ test('dateTicks: weekly for a month, month starts for longer', () => {
 });
 
 test('weightSummary: current, start, change and kg to the goal range', () => {
-  assert.deepEqual(weightSummary([]), { current: null, currentDate: null, start: null, startDate: null, change: null, toGoal: null });
+  assert.deepEqual(weightSummary([]), { current: null, currentDate: null, start: null, startDate: null, change: null, toGoal: null, past: false });
   const one = weightSummary([{ log_date: '2026-11-01', weight_kg: 103 }], { low: 77, high: 79 });
   assert.equal(one.current, 103);
   assert.equal(one.change, null, 'one weigh-in has no change yet');
@@ -62,6 +62,9 @@ test('weightSummary: current, start, change and kg to the goal range', () => {
   assert.equal(weightSummary([{ log_date: '2026-11-01', weight_kg: 78 }], { low: 77, high: 79 }).toGoal, 0);
   assert.equal(weightSummary([{ log_date: '2026-11-01', weight_kg: 60 }], { low: 65, high: 70 }).toGoal, 5, 'gaining counts up to the low end');
   assert.equal(weightSummary([{ log_date: '2026-11-01', weight_kg: 60 }]).toGoal, null);
+  const from = weightSummary([{ log_date: '2026-11-01', weight_kg: 103 }], { low: 77, high: 79, start: 105 });
+  assert.equal(from.start, 105, 'the goal start weight wins over the first weigh-in');
+  assert.equal(from.change, -2);
 });
 
 test('lastTwoWeeks: oldest first with the change, null under two weeks', () => {

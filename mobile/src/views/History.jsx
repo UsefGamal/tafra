@@ -123,7 +123,7 @@ export default function History() {
         <section className="card finish-card" aria-label={t('finish.title')}>
           <div className="finish-tick" aria-hidden="true"><LeapMark size={34} draw /></div>
           <h2 className="finish-title">{t('finish.title')}</h2>
-          <p className="muted" style={{ margin: '2px 0 14px' }}>{t(sum.weekSessions === 1 ? 'finish.weekOne' : 'finish.week', { n: sum.weekSessions })}</p>
+          <p className="muted" style={{ margin: '2px 0 14px' }}>{t(sum.weekDays === 1 ? 'finish.weekOne' : 'finish.week', { n: sum.weekDays })}</p>
           {starterNote ? <p className="starter-line" style={{ margin: '-6px 0 14px' }}>{starterNote}</p> : null}
           {kept ? <p className="finish-kept small">{kept >= 2 ? t('finish.kept', { n: kept }) : t('finish.keptOne')}</p> : null}
           {chips.shown.length ? (

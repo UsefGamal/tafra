@@ -23,7 +23,7 @@ import { hm, READINESS_TEXT, readiness } from '../lib/activity.js';
 import { eveningDone, eveningOn } from '../lib/evening.js';
 import { firstName, partOfDay, watchTiles } from '../lib/home.js';
 import { mealDayFor, mealStart } from '../lib/meals.js';
-import { doneKeys, questsOn } from '../lib/quests.js';
+import { dailyCount, questsOn } from '../lib/quests.js';
 import { activeMoves, isChangedOn, moveSession, moveTargets, programDayFor, sessionKeyOn, weekView } from '../lib/schedule.js';
 import { weekGlance } from '../lib/weekGlance.js';
 import WeekStrip from '../components/WeekStrip.jsx';
@@ -93,8 +93,7 @@ export default function Today() {
   const weeks = weekStreaks(data, today);
   const glance = weekGlance(data, today);
   const streak = weeks.current;
-  const dailyQuests = content.quests.bonus_tasks.filter((q) => q.frequency === 'daily');
-  const questsDone = dailyQuests.filter((q) => doneKeys(data, today, content.quests).has(q.key)).length;
+  const questsToday = dailyCount(data, content.quests, today);
   const otherToday = data.workouts.filter((w) => w.log_date === today && w.workout_type !== 'gym');
   const healthOn = data.settings?.health?.enabled;
   // The watch-numbers module hides the recovery line too (audit AND-2).
@@ -247,7 +246,7 @@ export default function Today() {
   const halves = [];
   if (D.moduleOn(data, 'meals')) halves.push(<StatTile key="meals" to="/meals" icon="meals" tone="meals" glow={light === 'meals'} value={mealsDone} of={mealSlots} label={`${t('home.meals')} · ${mealDay.label}`} />);
   if (steps) halves.push(<StatTile key="steps" to="/stats?tab=body" icon="steps" tone="steps" value={steps.value} label={t('home.tile.steps')} />);
-  if (questsOn(data)) halves.push(<StatTile key="quests" to="/quests" icon="star" tone="quests" value={questsDone} of={dailyQuests.length} label={t('home.quests')} />);
+  if (questsOn(data)) halves.push(<StatTile key="quests" to="/quests" icon="star" tone="quests" value={questsToday.done} of={questsToday.of} label={t('home.quests')} />);
   const waterOn = D.moduleOn(data, 'water');
   // Nothing to show (modules off, no watch): no empty heading.
   const todayBlock = !waterOn && !halves.length && !watchLine ? null : (

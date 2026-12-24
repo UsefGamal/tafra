@@ -1,12 +1,11 @@
 // Bento Stats (Dec 2026, trendy round 2): the numbers behind the tile grid
 // at the top of Stats > Overview. Pure; bento.test.js.
+import { weekAverage } from './activity.js';
+import { startWeight } from './bodyStats.js';
 import { bodyAmount, bodyMeasure, isWorkSet } from './data.js';
 import { addDays, weekStart } from './dates.js';
 import { weekStreaks } from './insights.js';
 import { setSides } from './setPlan.js';
-
-/** Nights a sleep average needs before it shows (as the Sunday wrap-up). */
-const MIN_NIGHTS = 3;
 
 const setKg = (s) => (isWorkSet(s) && s.weight_kg > 0 && s.reps > 0 ? s.weight_kg * s.reps * setSides(s) : 0);
 
@@ -67,17 +66,17 @@ export function bento(data, today, { weightOn = true } = {}) {
     }
   }
 
-  const health = data?.health_daily || {};
-  const nights = Array.from({ length: 7 }, (_, i) => health[addDays(today, -i)]?.sleep_min).filter((v) => v > 0);
-  const sleepH = nights.length >= MIN_NIGHTS ? Math.round((nights.reduce((a, b) => a + b, 0) / nights.length / 60) * 10) / 10 : null;
+  const sleepMin = weekAverage(data?.health_daily, today, 'sleep_min');
+  const sleepH = sleepMin == null ? null : Math.round((sleepMin / 60) * 10) / 10;
 
   let weight = null;
   let sinceStart = null;
   if (weightOn) {
-    // Since the first weigh-in ever, when that is older than the 30 days (else it says the same).
+    // Since the start (the first goal's start weight, else the first weigh-in, as Stats > Body), when the
+    // first weigh-in is older than the 30 days (else it says the same).
     const all = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
-    if (all.length >= 2 && all[0].log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - all[0].weight_kg) * 10) / 10;
+    if (all.length >= 2 && all[0].log_date < from30) sinceStart = Math.round((all[all.length - 1].weight_kg - (startWeight(data) ?? all[0].weight_kg)) * 10) / 10;
     const logs = (data?.body_logs || []).filter((l) => l.weight_kg > 0 && l.log_date >= from30 && l.log_date <= today)
       .sort((a, b) => (a.log_date < b.log_date ? -1 : a.log_date > b.log_date ? 1 : 0));
     if (logs.length >= 2) weight = Math.round((logs[logs.length - 1].weight_kg - logs[0].weight_kg) * 10) / 10;

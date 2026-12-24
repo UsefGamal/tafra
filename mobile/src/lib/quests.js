@@ -29,6 +29,13 @@ export function questList(data, quests, today) {
     .map((t) => (t.key === 'hydration' ? { ...t, label: `Hit your water goal (${Math.round(waterGoal(data) / 100) / 10} L)` } : t));
 }
 
+/** Home's quests tile: today's daily ones done, of those on the Quests page. */
+export function dailyCount(data, quests, today) {
+  const daily = questList(data, quests, today).filter((q) => q.frequency === 'daily');
+  const done = doneKeys(data, today, quests);
+  return { done: daily.filter((q) => done.has(q.key)).length, of: daily.length };
+}
+
 export function totalPoints(data) {
   return data.bonus_logs.reduce((s, b) => s + (b.points || 0), 0);
 }

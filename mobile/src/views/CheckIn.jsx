@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
-import { betterRoutine, checkInExercises, finishCheckIn } from '../lib/checkIn.js';
+import { betterRoutine, checkInExercises, finishCheckIn, weeksOnPlan } from '../lib/checkIn.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
@@ -20,6 +20,7 @@ export default function CheckIn() {
   const today = useToday();
   const navigate = useNavigate();
   const [better] = useState(() => betterRoutine(data, content, today));
+  const [weeks] = useState(() => weeksOnPlan(data, today));
   const [step, setStep] = useState(better ? 'plan' : 0);
   const [swapping, setSwapping] = useState(false);
   const list = checkInExercises(data, content);
@@ -32,7 +33,7 @@ export default function CheckIn() {
       <div className="page">
         {back}
         <h1 className="page-title">{t('checkin.title')}</h1>
-        <p className="page-sub">{t('checkin.planSub')}</p>
+        <p className="page-sub">{t('checkin.planSub', { n: weeks })}</p>
         <div className="card stack">
           <strong>{r.name}</strong>
           <div className="small">{t(`why.${r.id}`)}</div>

@@ -77,7 +77,7 @@ export default function ExerciseDetail() {
       <AddToWorkout name={ex.name} group={ex.muscle_group} equipment={ex.equipment} />
       <div className="stat-grid">
         <div className="stat"><div className="label">Best set</div><div className="value">{best ? `${best.weight_kg}×${best.reps}` : '–'}</div></div>
-        <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? Math.round(best.score) : '–'}<span className="unit">kg</span></div></div>
+        <div className="stat"><div className="label">Est. 1RM</div><div className="value">{best ? D.oneRm(best.score) : '–'}<span className="unit">kg</span></div></div>
       </div>
       <StrengthLevel level={strengthLevel(data, ex, today)} />
       <Records rec={records(data, ex.id)} />
@@ -155,7 +155,7 @@ function Records({ rec }) {
   if (!rec) return null;
   const rows = [
     [t('records.heaviest'), `${rec.heaviest.kg} kg × ${rec.heaviest.reps}`, rec.heaviest.date],
-    rec.e1rm ? [t('records.e1rm'), `${rec.e1rm.kg} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
+    rec.e1rm ? [t('records.e1rm'), `${D.oneRm(rec.e1rm.kg)} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
     [t('records.bestSet'), `${rec.setVolume.kg} kg`, rec.setVolume.date, `${rec.setVolume.from.kg} × ${rec.setVolume.from.reps}`],
     [t('records.bestSession'), `${rec.session.kg} kg`, rec.session.date],
   ].filter(Boolean);

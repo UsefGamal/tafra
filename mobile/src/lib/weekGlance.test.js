@@ -9,7 +9,7 @@ test('weekGlance: distinct days this week and work sets, warm-ups out', () => {
     { log_date: '2026-11-16', sets: [s(), s(), s({ is_warmup: true })] },
     { log_date: '2026-11-16', sets: [s()] }, // same day
     { log_date: '2026-11-18', sets: [], finished_at: 1 }, // a walk, no sets
-    { log_date: '2026-11-17', sets: [] }, // opened, nothing done
+    { log_date: '2026-11-17', started_at: 1, sets: [] }, // opened, nothing done
     { log_date: '2026-11-14', sets: [s()] }, // last week
     { log_date: '2026-11-20', sets: [s()] }, // tomorrow
   ] };

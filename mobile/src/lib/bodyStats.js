@@ -1,7 +1,8 @@
 // Stats > Body (charts step 4, C-1 + BI-21): the weight chart's frame and
 // weekly averages. Pure, tested in bodyStats.test.js.
 import { addDays, daysBetween } from './dates.js';
-import { trendSeries } from './progress.js';
+import { currentGoal } from './macros.js';
+import { goalLeft, trendSeries } from './progress.js';
 import { weekStart } from './dates.js';
 
 /** Days shown for each range of the chart. */
@@ -98,24 +99,35 @@ export function dateTicks(from, to) {
 
 /**
  * Stats > Body's one weight summary (Body review, 22 Nov): the latest
- * weigh-in, the first one, the change between them and how far the goal
- * range is. Every field is null when there is nothing to say yet.
- *   { current, currentDate, start, startDate, change, toGoal }
- * toGoal is kg still to go (always >= 0), 0 inside the range, null with no
- * goal range. `goal` is { low, high } or null.
+ * weigh-in, the start, the change between them and how far the goal range
+ * is. The start is the first goal's start weight when it has one, else the
+ * first weigh-in. Every field is null when there is nothing to say yet.
+ *   { current, currentDate, start, startDate, change, toGoal, past }
+ * toGoal is kg still to go (progress.js goalLeft), 0 inside the range, null
+ * with no goal range; `past` when the weight is beyond it. `goal` is
+ * { low, high, mode, start } or null.
  * @param {import('../types').BodyLog[]} logs */
 export function weightSummary(logs, goal = null) {
   const first = logs[0] || null;
   const last = logs.length ? logs[logs.length - 1] : null;
   const current = last ? last.weight_kg : null;
-  const start = first ? first.weight_kg : null;
-  const change = last && logs.length > 1 ? Math.round((current - start) * 10) / 10 : null;
-  let toGoal = null;
-  if (current != null && goal && goal.low != null && goal.high != null) {
-    toGoal = current > goal.high ? current - goal.high : current < goal.low ? goal.low - current : 0;
-    toGoal = Math.round(toGoal * 10) / 10;
-  }
-  return { current, currentDate: last?.log_date ?? null, start, startDate: first?.log_date ?? null, change, toGoal };
+  const start = first ? goal?.start ?? first.weight_kg : null;
+  const change = last && (logs.length > 1 || goal?.start != null) ? Math.round((current - start) * 10) / 10 : null;
+  const left = goal ? goalLeft(current, goal) : null;
+  return { current, currentDate: last?.log_date ?? null, start, startDate: first?.log_date ?? null, change, toGoal: left ? left.kg : null, past: Boolean(left?.past) };
+}
+
+/** Where the person started: the first goal's start weight, else null (the
+ * first weigh-in then counts). A later goal, such as maintenance, starts
+ * from the weight reached, so it must not wipe the total change. */
+export function startWeight(data) {
+  return data.goals?.[0]?.start_weight_kg ?? null;
+}
+
+/** weightSummary for this person's own goal: what Stats > Body shows. */
+export function bodySummary(data) {
+  const g = currentGoal(data);
+  return weightSummary(data.body_logs, { low: g?.target_low_kg, high: g?.target_high_kg, mode: g?.direction || 'lose', start: startWeight(data) });
 }
 
 /**

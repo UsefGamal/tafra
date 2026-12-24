@@ -6,7 +6,7 @@
 // text are built from this object only, so leaving them out here keeps
 // them out everywhere.
 import { extrasOn, extrasTotals } from './foodExtras.js';
-import { isWorkSet, moduleOn } from './data.js';
+import { isWorkSet, moduleOn, trained } from './data.js';
 import { addDays, fromISO, LOCALE, weekStart } from './dates.js';
 import { t as tr } from './i18n.js';
 import { plannedPerWeek, weekNeed, weekStreaks } from './insights.js';
@@ -53,7 +53,7 @@ export function weekStats(data, content, weekIso) {
   const inWeek = new Set(dates);
   const end = dates[6];
   const workouts = (data.workouts || []).filter((w) => inWeek.has(w.log_date));
-  const trainedDays = new Set(workouts.map((w) => w.log_date));
+  const trainedDays = new Set(workouts.filter(trained).map((w) => w.log_date));
   const workSets = workouts.reduce((n, w) => n + (w.sets || []).filter(isWorkSet).length, 0);
   const planned = plannedPerWeek(blockFor(data, start));
 
