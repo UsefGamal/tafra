@@ -5,6 +5,15 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.184',
+    items: [
+      { icon: 'check', text: 'Two workouts of your own with the same name both stay when you switch plan.' },
+      { icon: 'check', text: 'Switching plans back and forth no longer fills "Your plans" with copies.' },
+      { icon: 'dumbbell', text: 'Old workouts brought in from another app no longer fill in a heavy weight after a long break.' },
+      { icon: 'check', text: 'Backup files are smaller, and bigger ones can be restored.' },
+    ],
+  },
+  {
     version: '1.1.183',
     items: [
       { icon: 'camera', text: 'Scan a food label: a photo of the nutrition table fills in calories, protein, carbs and fat.' },

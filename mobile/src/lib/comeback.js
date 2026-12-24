@@ -18,14 +18,16 @@ export const LEVELS = [
 const SHARE = { easy90: 0.9, easy80: 0.8 };
 
 /** Days since the last workout, any type. A workout still running doesn't
- * count, so the gap holds until the first session back is finished. null
- * when there has never been one (a new person is not "back"). */
+ * count, so the gap holds until the first session back is finished. An
+ * imported gym workout is over even without a finish time; an imported walk
+ * or yoga says nothing about lifting, so it doesn't end the gap. null when
+ * there has never been one (a new person is not "back"). */
 export function awayDays(data, today) {
   let last = null;
   for (const w of data?.workouts || []) {
     if (w.log_date > today) continue;
-    const running = (w.workout_type || 'gym') === 'gym' && !w.finished_at;
-    if (running) continue;
+    const gym = (w.workout_type || 'gym') === 'gym';
+    if (w.imported ? !gym : gym && !w.finished_at) continue;
     if (!last || w.log_date > last) last = w.log_date;
   }
   return last ? daysBetween(last, today) : null;

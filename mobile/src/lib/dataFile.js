@@ -31,7 +31,12 @@ const FILE_KEYS = ['format', 'exported_at', 'saved_at'];
 
 export class ImportError extends Error {}
 
-export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** Room for a one-line backup of all that localStorage holds (about 5
+ * million characters), encrypted or not, and for an old indented one. The
+ * folder plugin's MAX_READ (BackupFolderPlugin.java) must not be lower. */
+export const MAX_FILE_MB = 20;
+export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
+export const TOO_BIG = `That file is too big to be a Tafra backup (over ${MAX_FILE_MB} MB), so nothing was changed.`;
 
 /** Every top-level key the app reads or writes. dataFile.test.js checks that
  * each key the source writes is listed. */
@@ -87,7 +92,7 @@ function isObject(v) {
 /** trusted: a snapshot this install wrote, whose keys stay where they are. */
 export function parseDataFile(text, content, { trusted = false } = {}) {
   if (typeof text === 'string' && text.length > MAX_FILE_BYTES) {
-    throw new ImportError('That file is too big to be a Tafra backup (over 10 MB), so nothing was changed.');
+    throw new ImportError(TOO_BIG);
   }
   let raw;
   try {
@@ -206,11 +211,11 @@ export function summarize(data) {
   };
 }
 
-/** compact: one line, for the automatic backup (BAK-1). The export a
- * person saves by hand stays indented. */
-export function toDataFile(data, now = new Date(), { compact = false } = {}) {
+/** A full backup, on one line: indenting doubled its size, and a long
+ * history could then pass what restore accepts. */
+export function toDataFile(data, now = new Date()) {
   const { version: _v1, saved_at: _saved, ...rest } = data;
-  return JSON.stringify({ format: FILE_FORMAT, schemaVersion: schemaOf(data), exported_at: now.toISOString().slice(0, 19) + 'Z', ...rest }, null, compact ? 0 : 2);
+  return JSON.stringify({ format: FILE_FORMAT, schemaVersion: schemaOf(data), exported_at: now.toISOString().slice(0, 19) + 'Z', ...rest });
 }
 
 /** A copy to share (P14-14): the plan, workouts and meals without the
