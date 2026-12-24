@@ -5,7 +5,7 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.200',
+    version: '1.1.201',
     items: [
       { icon: 'home', text: 'Home is shorter: your week as seven circles, and rings for water, meals and habits.' },
       { icon: 'dumbbell', text: 'The workout card shows how many moves and minutes. Later in the day it offers to move the workout to tomorrow.' },
@@ -15,7 +15,7 @@ export const WHATS_NEW = [
     ],
   },
   {
-    version: '1.1.198',
+    version: '1.1.200',
     items: [
       { icon: 'chart', text: 'Stats > Muscles is one list: six groups with a dot for each muscle. Tap a group for its muscles, and a muscle for its exercises.' },
       { icon: 'calendar', text: 'Muscles that get few sets in your plan are under one line on the same page.' },
@@ -24,12 +24,28 @@ export const WHATS_NEW = [
     ],
   },
   {
-    version: '1.1.197',
+    version: '1.1.199',
     items: [
       { icon: 'chart', text: 'Stats opens on your week, four numbers, four score rings and one chart. Tap any of them for the detail.' },
       { icon: 'calendar', text: 'History, the fitness test, your recaps and the training calendar are under More.' },
       { icon: 'scale', text: 'Stats > Body starts with your weight, three short tags and the chart. The "i" explains your pace.' },
       { icon: 'steps', text: 'Steps, sleep and resting heart rate are three tiles. Tap one for its 30 days.' },
+    ],
+  },
+  {
+    version: '1.1.198',
+    items: [
+      { icon: 'play', text: 'Bodyweight squats and alternating lunges now have a moving clip too.' },
+      { icon: 'check', text: 'No pull-up bar at home? Pull-ups, chin-ups and dips are no longer offered as "body only".' },
+      { icon: 'info', text: 'Some moves had the wrong tag: box jumps are not for beginners, and jumping split squats are not a stretch.' },
+    ],
+  },
+  {
+    version: '1.1.197',
+    items: [
+      { icon: 'play', text: '29 gym moves now show a real person doing the lift, like the bench press, squat, rows, curls and pull-ups.' },
+      { icon: 'camera', text: 'Add your own photo or video to any exercise, not only the ones you made. It shows in guided sessions too.' },
+      { icon: 'info', text: 'See who filmed the clips in Settings, About, Exercise clips.' },
     ],
   },
   {

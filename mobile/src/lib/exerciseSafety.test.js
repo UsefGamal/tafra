@@ -217,3 +217,14 @@ test('knee: exercise bikes and rowing machines stay, like Easy Bike and Easy Row
 test('ankle: the step mill goes', () => {
   assert.ok(blocked(rules({ areas: ['ankle'] }), P.stepMill));
 });
+
+test('moves the catalogue filed under stretches are judged as training (content/catalogue_fixes.py)', () => {
+  const split = cat('Split Squats', 'intermediate', null, 'strength', ['quadriceps']);
+  for (const area of ['knee', 'ankle', 'hip']) assert.equal(allowedFor(rules({ areas: [area] }), 'Split Squats', split), false, area);
+  assert.equal(allowedFor(rules({ low: true }), 'Split Squats', split), false); // its steps jump
+  assert.equal(allowedFor(rules({ low: true }), 'Bulgarian Split Squat', split), true); // ours doesn't
+  assert.equal(allowedFor(rules({ low: true }), 'Frog Hops', cat('Frog Hops', 'intermediate', null, 'plyometrics', ['quadriceps'])), false);
+  assert.equal(allowedFor(rules({ areas: ['lower_back'] }), 'Superman', cat('Superman', 'beginner', 'body only', 'strength', ['lower back'])), false);
+  assert.equal(allowedFor(rules({ areas: ['lower_back'] }), 'Lower Back Curl', cat('Lower Back Curl', 'beginner', 'body only', 'strength', ['lower back'])), false);
+  assert.equal(allowedFor(rules({ areas: ['knee'] }), 'Sit Squats', cat('Sit Squats', 'beginner', null, 'strength', ['quadriceps'])), false);
+});

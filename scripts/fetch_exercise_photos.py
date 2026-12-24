@@ -6,7 +6,8 @@ Downloads free-exercise-db (https://github.com/yuhonas/free-exercise-db,
 Unlicense) at the commit pinned in content/exercise_photos.py and writes:
 
     <out>/index.json        one slim entry per exercise (name, muscles,
-                            equipment, level, instructions, photo paths)
+                            equipment, level, instructions, photo paths),
+                            wrong tags corrected (content/catalogue_fixes.py)
     <out>/img/<id>/<n>.webp the photos (or .jpg when Pillow isn't installed)
     <out>/NOTICE.txt        where the photos come from
 
@@ -16,6 +17,7 @@ commit. Only these public-domain photos are used: openGym's exercise media
 is licensed from Gym visual and must never be fetched (see CLAUDE.md).
 """
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -25,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from content.catalogue_fixes import CATALOGUE_FIXES, apply_fixes  # noqa: E402
 from content.exercise_photos import EXERCISE_DB_COMMIT, EXERCISE_DB_REPO, EXERCISE_PHOTOS  # noqa: E402
 from content.guided_sessions import GUIDED_PHOTOS  # noqa: E402
 from content.move_photos import MOVE_DB_PHOTOS, TIMED_LINE_PHOTOS  # noqa: E402
@@ -80,8 +83,22 @@ def _write_photo(src: Path, dest_stem: Path) -> str:
     return out.name
 
 
+def fixes_key() -> str:
+    """Changes when the corrected tags do, so an older build isn't reused."""
+    return hashlib.sha256(json.dumps(CATALOGUE_FIXES, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def up_to_date(index_file: Path) -> bool:
+    try:
+        index = json.loads(index_file.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False  # a half-written index from an interrupted run: rebuild it
+    return index.get("commit") == EXERCISE_DB_COMMIT and index.get("fixes") == fixes_key()
+
+
 def build(source: Path, out: Path) -> dict:
     exercises = json.loads((source / "dist" / "exercises.json").read_text(encoding="utf-8"))
+    exercises = apply_fixes(exercises)
     known = {e["id"] for e in exercises}
     used = set(EXERCISE_PHOTOS.values()) | set(GUIDED_PHOTOS.values()) | set(MOVE_DB_PHOTOS.values()) | {i for _, i in TIMED_LINE_PHOTOS}
     missing = sorted(used - known)
@@ -122,6 +139,7 @@ def build(source: Path, out: Path) -> dict:
     index = {
         "source": EXERCISE_DB_REPO,
         "commit": EXERCISE_DB_COMMIT,
+        "fixes": fixes_key(),
         "license": "Unlicense (public domain)",
         "exercises": entries,
     }
@@ -137,13 +155,9 @@ def build(source: Path, out: Path) -> dict:
 def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "exercise-db")
     index_file = out / "index.json"
-    if index_file.is_file():
-        try:
-            if json.loads(index_file.read_text(encoding="utf-8")).get("commit") == EXERCISE_DB_COMMIT:
-                print(f"{out} already has free-exercise-db {EXERCISE_DB_COMMIT[:7]}, skipping")
-                return
-        except json.JSONDecodeError:
-            pass  # a half-written index from an interrupted run: rebuild it
+    if index_file.is_file() and up_to_date(index_file):
+        print(f"{out} already has free-exercise-db {EXERCISE_DB_COMMIT[:7]}, skipping")
+        return
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
