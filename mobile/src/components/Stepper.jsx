@@ -60,7 +60,7 @@ export default function Stepper({ value, onChange, step = 1, min = 0, max = 1000
         <button type="button" aria-label={t('aria.less', { label })} onPointerDown={lessDown} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={noMenu} onClick={lessClick}>
           <Icon name="minus" />
         </button>
-        <NumField aria-label={label} value={value} onChange={(e) => set(parseFloat(e.target.value))} onFocus={(e) => e.target.select()} />
+        <NumField inputMode={decimals ? 'decimal' : 'numeric'} aria-label={label} value={value} onChange={(e) => set(parseFloat(e.target.value))} onFocus={(e) => e.target.select()} />
         <button type="button" aria-label={t('aria.more', { label })} onPointerDown={moreDown} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={noMenu} onClick={moreClick}>
           <Icon name="plus" />
         </button>

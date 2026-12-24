@@ -119,7 +119,7 @@ function EditList({ day, sessionKey }) {
               {stepsOf(ex).map((st, k) => (
                 <div key={k} className="row" style={{ alignItems: 'center', gap: 12 }}>
                   <span className="muted small" style={{ width: 52, flex: 'none' }}>{t('picker.title', { n: k + 1 })}</span>
-                  <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: e.target.value }))} />
+                  <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: westernDigits(e.target.value) }))} />
                   <input className="grow" style={{ minWidth: 0 }} type="text" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].rest ?? '' : st.rest || ''} placeholder="1.5m" aria-label={t('pyramid.restAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { rest: westernDigits(e.target.value) }))} />
                 </div>
               ))}

@@ -44,8 +44,9 @@ function fold(text) {
     .replace(/\u0671/g, '\u0627').replace(/[\u0649\u06CC]/g, '\u064A').replace(/\u0629/g, '\u0647').replace(/\u06A9/g, '\u0643');
 }
 
-/** "الضغط" -> "ضغط" (the), when two letters or more are left. */
-const noArticle = (w) => (w.length >= 4 && w.startsWith('\u0627\u0644') ? w.slice(2) : w);
+/** "الضغط", "بالدمبل", "للصدر" -> "ضغط", "دمبل", "صدر" (the, with the, for
+ * the), when three letters or more are left. */
+const noArticle = (w) => w.replace(/^(?:[\u0648\u0628\u0641\u0643]?\u0627\u0644|\u0644\u0644)(?=...)/, '');
 
 /** The words of a text as search sees them, in any alphabet. A text with
  * none ("", "!!") gives []: two texts with no words are not a match, so code

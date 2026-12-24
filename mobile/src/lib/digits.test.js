@@ -15,7 +15,7 @@ test('Arabic and Persian digits become 0-9, the rest stays', () => {
 });
 
 test('a number field hands on a plain number, or nothing yet', () => {
-  for (const [typed, out] of [['٦٢٫٥', '62.5'], ['62,5', '62.5'], ['62.', '62'], ['.5', '0.5'], ['.', ''], ['-', ''], ['', ''], ['abc', ''], ['1.2.3', '1.2'], [' 80 kg', '80'], ['0', '0']]) {
+  for (const [typed, out] of [['٦٢٫٥', '62.5'], ['٦٢،٥', '62.5'], ['62,5', '62.5'], ['62.', '62'], ['.5', '0.5'], ['.', ''], ['-', ''], ['', ''], ['abc', ''], ['1.2.3', '1.2'], [' 80 kg', '80'], ['0', '0']]) {
     assert.equal(cleanNumber(typed), out, typed);
   }
   assert.equal(cleanNumber('1,500', { whole: true }), '1500');
@@ -24,6 +24,7 @@ test('a number field hands on a plain number, or nothing yet', () => {
 
 test('the other places numbers are typed take them too', () => {
   assert.equal(readNumber('٢٢٫٥'), 22.5);
+  assert.equal(readNumber('٢٢،٥'), 22.5);
   assert.equal(cleanBarcode('٥٤٤٩٠٠٠٠٠٠٩٩٦'), cleanBarcode('5449000000996'));
   assert.ok(cleanBarcode('5449000000996'));
   assert.deepEqual(parseStack('٥، ١٠، ١٢٫٥'), parseStack('5, 10, 12.5'));

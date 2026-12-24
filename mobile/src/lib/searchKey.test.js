@@ -18,8 +18,10 @@ test('Arabic is searched by its own letters, not matched to everything', () => {
   assert.equal(matchesSearch('سكوات', 'Bench Press'), false);
   assert.equal(matchesSearch('سكوات', 'سكوات خلفي'), true);
   assert.equal(matchesSearch('سكوات', 'ضغط صدر'), false);
+  assert.equal(matchesSearch('آلات', 'اتزان'), false, 'not every ال is "the"');
   for (const [q, name] of [
     ['ارجل', 'تمرين أرجُل'], ['علوى', 'ضغط علوي'], ['عقله', 'عقلة'], ['ضغط', 'الضغط'], ['الضغط', 'ضغط'], ['الض', 'الضغط'],
+    ['دمبل', 'ضغط بالدمبل'], ['بار', 'سكوات بالبار'], ['صدر', 'تمرين للصدر'],
     ['٢', 'تمرين 2'], ['2', 'تمرين ٢'], ['رجلـــين', 'رجلين'], ['کتف', 'كتف'], ['developpe', 'Développé couché'], ['присед', 'Приседания'],
   ]) assert.ok(matchesSearch(q, name), `${q} -> ${name}`);
 });

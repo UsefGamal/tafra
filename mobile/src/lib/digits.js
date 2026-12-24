@@ -12,11 +12,11 @@ export function westernDigits(text) {
 }
 
 /** What a number field hands on for typed text: a plain number as text, or
- * '' while there is none yet ("", "-", "."). In a decimal field a comma is
- * the decimal sign ("62,5" -> "62.5"); in a whole-number one it groups
+ * '' while there is none yet ("", "-", "."). In a decimal field a comma
+ * (or an Arabic one, ،) is the decimal sign ("62,5" -> "62.5"); in a whole-number one it groups
  * thousands ("1,500" -> "1500"). */
 export function cleanNumber(text, { whole = false } = {}) {
-  const s = westernDigits(text).replace(/,/g, whole ? '' : '.').replace(/[^\d.-]/g, '');
+  const s = westernDigits(text).replace(/[,\u060C]/g, whole ? '' : '.').replace(/[^\d.-]/g, '');
   const [, minus, int, frac] = /^(-?)(\d*)(?:\.(\d*))?/.exec(s);
   if (!int && !frac) return '';
   return `${minus}${int || '0'}${frac ? `.${frac}` : ''}`;

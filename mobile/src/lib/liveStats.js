@@ -72,7 +72,7 @@ export function plannedSet(set) {
  * anything unreadable or negative is null.
  * @param {string} text @param {{ max?: number, whole?: boolean }} [opts] */
 export function readNumber(text, { max = 1000, whole = false } = {}) {
-  const n = Number(westernDigits(text).trim().replace(',', '.'));
+  const n = Number(westernDigits(text).trim().replace(/[,\u060C]/, '.'));
   if (!Number.isFinite(n) || n < 0 || String(text ?? '').trim() === '') return null;
   const v = Math.min(max, whole ? Math.round(n) : Math.round(n * 100) / 100);
   return v;
