@@ -15,6 +15,7 @@ import { useTimer } from '../store/useTimer.js';
 import { useSessionClock } from '../components/SessionRunner.jsx';
 import { GUIDED_KEYS, guidedLow, guidedPlan, guidedSrc, hasJumps, isMatchSport, isRest } from '../lib/guidedSessions.js';
 import { cleanCardio, distanceFrom } from '../lib/setPlan.js';
+import NumField from '../components/NumField.jsx';
 
 const T = content.training;
 
@@ -280,16 +281,16 @@ export function SessionForm({ type, onSaved }) {
 
       <section className="card stack">
         <div className="row">
-          {live ? null : <label className="field grow"><span>Minutes</span><input type="number" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
-          <label className="field grow"><span>Effort, 1-10</span><input type="number" inputMode="numeric" min="1" max="10" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
+          {live ? null : <label className="field grow"><span>Minutes</span><NumField inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
+          <label className="field grow"><span>Effort, 1-10</span><NumField inputMode="numeric" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
         </div>
         {type === 'cardio' ? (
           <>
             <div className="row">
-              <label className="field grow"><span>{t('cardioLog.speed')}</span><input type="text" inputMode="decimal" value={speed} placeholder="6.5" onChange={(e) => setSpeed(e.target.value)} /></label>
-              <label className="field grow"><span>{t('cardioLog.incline')}</span><input type="text" inputMode="decimal" value={incline} placeholder="0" onChange={(e) => setIncline(e.target.value)} /></label>
+              <label className="field grow"><span>{t('cardioLog.speed')}</span><NumField value={speed} placeholder="6.5" onChange={(e) => setSpeed(e.target.value)} /></label>
+              <label className="field grow"><span>{t('cardioLog.incline')}</span><NumField value={incline} placeholder="0" onChange={(e) => setIncline(e.target.value)} /></label>
             </div>
-            <label className="field"><span>{t('cardioLog.distance')}</span><input type="text" inputMode="decimal" value={km} placeholder={distanceFrom(speed, mins) != null ? String(distanceFrom(speed, mins)) : t('cardioLog.optional')} onChange={(e) => setKm(e.target.value)} /></label>
+            <label className="field"><span>{t('cardioLog.distance')}</span><NumField value={km} placeholder={distanceFrom(speed, mins) != null ? String(distanceFrom(speed, mins)) : t('cardioLog.optional')} onChange={(e) => setKm(e.target.value)} /></label>
             <p className="muted small" style={{ margin: 0 }}>{t('cardioLog.note')}</p>
           </>
         ) : null}

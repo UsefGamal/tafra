@@ -4,6 +4,7 @@
 // dumbbell step and machine stacks. settings.training.gym_id picks the gym
 // in use (missing = main), so old data loads unchanged. No location is ever
 // kept. Pure helpers, tested in gyms.test.js.
+import { westernDigits } from './digits.js';
 
 /** The settings each gym keeps for itself. */
 export const GEAR_KEYS = ['bar', 'plates', 'equipment', 'db_step', 'stacks'];
@@ -97,7 +98,7 @@ export const stackKey = (name) => String(name || '').toLowerCase().trim().slice(
  * "4.5, 9, 13.5", or a mix. Sorted, no repeats; null when nothing usable. */
 export function parseStack(text) {
   const out = new Set();
-  const parts = String(text || '').toLowerCase().replace(/kg/g, ' ').split(/[,;\n]+/);
+  const parts = westernDigits(text || '').toLowerCase().replace(/kg/g, ' ').split(/[,;\n\u060C]+/);
   for (const raw of parts) {
     const part = raw.trim();
     if (!part) continue;

@@ -93,9 +93,8 @@ test('Log set & rest offers the rest of the exercise at the load just lifted', (
   assert.equal(chain[0].timed, false);
 });
 
-test('the notification may show your own picture, never the video or another file', () => {
-  assert.equal(shadePhoto('exercise-media/7-1-t.jpg'), 'exercise-media/7-1-t.jpg');
-  for (const bad of ['exercise-media/7-1.mp4', 'exercise-media/../fitness-os-data.json', 'exercise-media/a/b.jpg', 'progress-photos/a.jpg']) assert.equal(shadePhoto(bad), '', bad);
+test('your own picture never shows in the notification (it is on the lock screen)', () => {
+  for (const bad of ['exercise-media/7-1-t.jpg', 'exercise-media/7-1.mp4', 'exercise-media/../fitness-os-data.json', 'exercise-media/a/b.jpg', 'progress-photos/a.jpg']) assert.equal(shadePhoto(bad), '', bad);
 });
 
 test('the notification photo is only a bundled exercise-db file', () => {
@@ -115,7 +114,7 @@ test('a timed hold logs seconds; nothing is offered when done or unknown', () =>
   assert.equal(shadeLogChain({ workoutId: 1, exerciseId: 2, logged: 0, workDone: 0, setsPlanned: 50, reps: 5 }).length, SHADE_LOG_MAX);
 });
 
-test('shade logs are added once each, in order, only to the workout under way', () => {
+test('shade logs are added once each, in order, to the workout under way or just closed', () => {
   const data = { workouts: [{ id: 3, finished_at: null, sets: [{ exercise_id: 7 }, { exercise_id: 7 }] }, { id: 2, finished_at: 99, sets: [] }] };
   const a = { w: 3, e: 7, n: 3, r: 8, kg: 60, s: null };
   // A newer APK stamps when the set was done in the shade (t); an older one doesn't.
@@ -124,7 +123,11 @@ test('shade logs are added once each, in order, only to the workout under way', 
     { workoutId: 3, exerciseId: 7, reps: 8, weightKg: 60, seconds: null, doneAt: null },
     { workoutId: 3, exerciseId: 7, reps: 8, weightKg: 60, seconds: null, doneAt: 1700000000000 },
   ]);
-  assert.deepEqual(shadeLogsToAdd(data, [{ w: 2, e: 7, n: 1, r: 8, kg: 0 }]), [], 'finished workout');
+  assert.deepEqual(shadeLogsToAdd(data, [{ w: 2, e: 7, n: 1, r: 8, kg: 0 }]), [], 'finished workout, and no time');
+  const h = 3600000;
+  const closed = { workouts: [{ id: 2, started_at: 10 * h, finished_at: 11 * h, sets: [] }] };
+  const at = (t) => shadeLogsToAdd(closed, [{ w: 2, e: 7, n: 1, r: 8, kg: 0, t }]).length;
+  assert.deepEqual([at(10 * h - 1), at(10 * h), at(16 * h), at(16 * h + 1)], [0, 1, 1, 0], 'closed since: within 6 h of its start');
   assert.deepEqual(shadeLogsToAdd(data, [{ w: 3, e: 7, n: 2, r: 8, kg: 0 }]), [], 'already logged in the app');
   assert.deepEqual(shadeLogsToAdd(data, ['{bad', null, { w: 3, e: 7, n: 3, r: -1 }, { w: 3, e: 7, n: 3, r: 5000 }]), []);
   assert.deepEqual(shadeLogsToAdd(data, [{ w: 3, e: 8, n: 1, r: 40, kg: 0, s: 40 }]), [{ workoutId: 3, exerciseId: 8, reps: 40, weightKg: 0, seconds: 40, doneAt: null }]);

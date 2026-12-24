@@ -212,6 +212,16 @@ export function shouldStayAwake(lastActivityAt, restRunning, now) {
   return lastActivityAt != null && now - lastActivityAt < AWAKE_IDLE_MS;
 }
 
+/** A set done at `doneAt` was added to a workout closeStaleWorkouts had to
+ * guess an end for: it can't have ended before that set. */
+export function endAfterSet(data, workoutId, doneAt) {
+  return { ...data, workouts: data.workouts.map((w) => {
+    if (w.id !== workoutId || !w.auto_closed || !(doneAt > w.finished_at)) return w;
+    const minutes = Math.round((doneAt - w.started_at - (w.paused_ms || 0)) / 60000);
+    return { ...w, finished_at: doneAt, duration_min: Math.min(MAX_WORKOUT_MIN, Math.max(w.duration_min || 0, minutes)) };
+  }) };
+}
+
 /** A workout left open on an earlier day (audit UX-1). Without this the
  * app reopens it as today's session, and today's sets get the old date.
  * At start, each one started more than STALE_AFTER_H hours ago on an
