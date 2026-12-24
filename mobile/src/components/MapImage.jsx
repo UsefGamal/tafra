@@ -19,19 +19,6 @@ export function svgPicture(svg, readVar) {
   copy.removeAttribute('style');
   copy.removeAttribute('role');
   copy.removeAttribute('aria-label');
-  for (const p of copy.querySelectorAll('.body-under path')) {
-    p.setAttribute('fill', 'var(--body-skin)');
-    p.setAttribute('stroke', 'var(--body-skin)');
-    p.setAttribute('stroke-width', '3.4');
-    p.setAttribute('stroke-linejoin', 'round');
-  }
-  for (const p of copy.querySelectorAll('.body-detail path')) {
-    p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', 'var(--body-line)');
-    p.setAttribute('stroke-width', '0.45');
-    p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('opacity', '0.55');
-  }
   for (const el of copy.querySelectorAll('[class], [style]')) { el.removeAttribute('class'); el.removeAttribute('style'); }
   for (const el of copy.querySelectorAll('title')) el.remove();
   const text = copy.outerHTML.replace(/var\((--[\w-]+)\)/g, (m, name) => readVar(name) || m);

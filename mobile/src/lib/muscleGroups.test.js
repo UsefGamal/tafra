@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { FRONT, BACK } from '../components/muscleShapes.js';
+import { FRONT, BACK } from '../components/bodyShapes.js';
 import { countByGroup, exerciseGroups, GROUP_OF_OUTLINE, GROUP16, GROUPS16, groupOfMuscle, groupStats, groupsOfTarget, inGroup, musclesOfGroup, outlinesOf, recoverDays, recoveryOf, trainedGroups } from './muscleGroups.js';
 import { MUSCLES, musclesOf } from './muscles.js';
 import { smoothPath } from './muscleMap.js';

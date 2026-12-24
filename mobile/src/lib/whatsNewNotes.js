@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.202',
+    items: [
+      { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
+      { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
+    ],
+  },
+  {
     version: '1.1.201',
     items: [
       { icon: 'home', text: 'Home is shorter: your week as seven circles, and rings for water, meals and habits.' },
