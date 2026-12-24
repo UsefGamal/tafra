@@ -6,7 +6,7 @@
 import { addCustomExercise, exerciseByName } from './data.js';
 import { addDays } from './dates.js';
 import { activeBlock } from './plan.js';
-import { saveOnLeave, savedAsRoutine, withOwn } from './savedRoutines.js';
+import { saveOnLeave, savedAsRoutine, withOwn, withUids } from './savedRoutines.js';
 
 /** The plans someone can switch to: the build's own plan first, then the
  * ready-made routines (without a duplicate of the build's plan). */
@@ -52,6 +52,14 @@ function withExercises(data, routine) {
   return out;
 }
 
+/** An earlier block's edits to the routine's own sessions. Those to built
+ * workouts stay behind: they are in the workouts that come along already,
+ * and their keys (my_1) can belong to another workout by now. */
+function planEdits(block, routine) {
+  const keys = new Set(routine.program.map((s) => s.key));
+  return structuredClone(Object.fromEntries(Object.entries(block?.overrides || {}).filter(([k]) => keys.has(k))));
+}
+
 /** Switch to routine `id` from `today` on. The running block ends
  * yesterday (or is replaced when it started today and has no workouts),
  * one-off day changes from today on are dropped, and older blocks stay so
@@ -62,6 +70,7 @@ export function startRoutine(data, content, id, today) {
   if (!routine) return data;
   // The plan being left is saved first when the person made it their own,
   // and the workouts they built come along (lib/savedRoutines.js).
+  data = withUids(data);
   const own = withOwn(data, routine.program);
   data = saveOnLeave(data, content, today);
   const blocks = data.program?.blocks || [];
@@ -82,7 +91,7 @@ export function startRoutine(data, content, id, today) {
     sessions: own.sessions,
     // Back to a plan followed before: its exercise edits come back too
     // (a saved plan has them in its sessions already).
-    overrides: routine.saved ? {} : structuredClone([...blocks].reverse().find((b) => b.template_id === routine.id)?.overrides || {}),
+    overrides: routine.saved ? {} : planEdits([...blocks].reverse().find((b) => b.template_id === routine.id), routine),
     deload_weeks: [],
   };
   if (routine.saved) {
