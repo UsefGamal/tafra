@@ -4,6 +4,8 @@
 //   axe      WCAG 2 A/AA problems from axe-core (contrast included)
 //   taps     buttons, links and fields smaller than 44 x 44 px
 //   overflow pages that scroll sideways
+//   words    words over 60 on the first screen (360 px, wordCheck.mjs)
+//   long     sentences over 12 words
 // Like the i18n lint, the counts may only go down: e2e/baseline.json holds
 // today's numbers and a PR that raises one fails.
 //
@@ -25,6 +27,7 @@ import { addExercise, createSession, setDays } from '../src/lib/myRoutine.js';
 import { startRoutine } from '../src/lib/routines.js';
 import { toDataFile } from '../src/lib/dataFile.js';
 import { fillSet, kgCell } from './setPick.mjs';
+import { LINE_MAX, READING, WORDS_MAX, wordCounts } from './wordCheck.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -1439,7 +1442,14 @@ export async function run({ shots = false } = {}) {
           // the direction itself, so the layout is tested both ways now.
           if (dir === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar'; });
           const key = `${route} ${width} ${dir}`;
-          rows[key] = await measure(page, errors, key, shots && `${route.replace(/\W+/g, '_') || 'home'}-${width}-${dir}`);
+          // Text is the same at every width, so it is counted once.
+          const limits = { wordsMax: WORDS_MAX, lineMax: LINE_MAX };
+          const text = width === 360 && dir === 'ltr' && !READING.includes(route) ? await page.evaluate(wordCounts, limits) : { words: 0, long: 0 };
+          rows[key] = { ...await measure(page, errors, key, shots && `${route.replace(/\W+/g, '_') || 'home'}-${width}-${dir}`), ...text };
+          if (text.words || text.long) {
+            const d = await page.evaluate(wordCounts, { ...limits, detail: true });
+            Object.assign(rows[key].where, { words: [`${d.first} words`], long: d.long });
+          }
         }
         await ctx.close();
         return rows;
@@ -1498,23 +1508,23 @@ export async function run({ shots = false } = {}) {
   }
 }
 
-const CHECKS = ['axe', 'taps', 'overflow', 'bars', 'ring', 'errors'];
+const CHECKS = ['axe', 'taps', 'overflow', 'bars', 'ring', 'errors', 'words', 'long'];
 
 export function compare(now, base) {
   const worse = [];
   for (const [key, row] of Object.entries(now)) {
     const was = base[key] || {};
-    for (const c of CHECKS) if (row[c] > (was[c] ?? 0)) worse.push(`${key}: ${c} ${was[c] ?? 0} -> ${row[c]}${c === 'axe' ? ` ${JSON.stringify(row.rules)}` : ''}${row.where?.[c]?.length ? ` at ${row.where[c].slice(0, 4).join('; ')}` : ''}`);
+    for (const c of CHECKS) if ((row[c] ?? 0) > (was[c] ?? 0)) worse.push(`${key}: ${c} ${was[c] ?? 0} -> ${row[c]}${c === 'axe' ? ` ${JSON.stringify(row.rules)}` : ''}${row.where?.[c]?.length ? ` at ${row.where[c].slice(0, 4).join('; ')}` : ''}`);
   }
   return worse;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const report = await run({ shots: process.argv.includes('--shots') });
-  const totals = Object.fromEntries(CHECKS.map((c) => [c, Object.values(report).reduce((n, r) => n + r[c], 0)]));
+  const totals = Object.fromEntries(CHECKS.map((c) => [c, Object.values(report).reduce((n, r) => n + (r[c] ?? 0), 0)]));
   console.log(`Phone harness: ${Object.keys(report).length} screens.`, totals);
   if (process.argv.includes('--update')) {
-    writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.map((c) => [c, r[c]]))])), null, 1)}\n`);
+    writeFileSync(BASELINE, `${JSON.stringify(Object.fromEntries(Object.entries(report).map(([k, r]) => [k, Object.fromEntries(CHECKS.map((c) => [c, r[c] ?? 0]))])), null, 1)}\n`);
     console.log('Baseline updated.');
   } else {
     let base = {};
