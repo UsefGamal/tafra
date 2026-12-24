@@ -20,7 +20,7 @@ test('a photo comes first, with its start and end pose', () => {
 });
 
 test('line spellings find the same photo', () => {
-  assert.equal(pictureFor('Glute bridges x15', T, byId).entry.id, 'Butt_Lift_Bridge');
+  assert.equal(pictureFor('Glute bridges x15', T, byId).next.entry.id, 'Butt_Lift_Bridge'); // behind its clip
   assert.equal(pictureFor('Arm circles x10 each direction', T, byId).entry.id, 'Arm_Circles');
   assert.equal(pictureFor('Decline Push-up (harder)', T, byId).entry.id, 'Decline_Push-Up');
 });
@@ -107,4 +107,14 @@ test('an exercise shows your own picture, then a clip, then the catalogue photos
 
 test('a clip never stands in for a move with a similar name', () => {
   for (const name of ['Squat', 'Back Squat (pause)', 'Box Back Squat', 'Back Squats']) assert.equal(exercisePicture({ name, entry, training: small }).kind, 'photo', name);
+});
+
+test('gym clips show by plan name and on the catalogue page, and lists keep the catalogue photo', () => {
+  for (const name of ['Bench Press', 'Barbell Bench Press - Medium Grip', 'Pull-up', 'Pullups', 'Romanian Deadlift', 'Leg Press']) assert.equal(exercisePicture({ name, training: T })?.kind, 'clip', name);
+  // Another way of doing it is another picture.
+  for (const name of ['NG Lat Pulldown', 'Pull-up Negative', 'Deadlift', 'Decline Push-up']) assert.notEqual(exercisePicture({ name, training: T })?.kind, 'clip', name);
+  const ids = new Map([['Barbell_Bench_Press_-_Medium_Grip', { id: 'x', name: 'x', photos: ['b/0.webp', 'b/1.webp'] }]]);
+  const row = pictureFor('Bench Press', T, ids);
+  assert.equal(row.kind, 'clip');
+  assert.match(row.thumb, /^exercise-db\//);
 });

@@ -10,7 +10,7 @@ import Switch from '../components/Switch.jsx';
 import ImportSheet from '../components/ImportSheet.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
-import { BODY_MAP_LICENCE_URL, fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
+import { CC_BY_SA_URL, fromPlay, PEXELS_URL, safeOutside, shareAppText, updateUrl } from '../lib/links.js';
 import InstallGuide from '../components/InstallGuide.jsx';
 import HelpPage from '../components/HelpPage.jsx';
 import PrivacyPage from '../components/PrivacyPage.jsx';
@@ -55,6 +55,7 @@ import { flagOn } from '../lib/flags.js';
 import { activePlan } from '../lib/plan.js';
 import { notesUpTo } from '../lib/whatsNew.js';
 import { WHATS_NEW } from '../lib/whatsNewNotes.js';
+import ClipCreditsSheet from '../components/ClipCreditsSheet.jsx';
 import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
 import { shareText, shareTextFiles } from '../store/share.js';
 import ReportSheet from '../components/ReportSheet.jsx';
@@ -95,6 +96,7 @@ export default function Settings() {
   const [msg, setMsg] = useState('');
   const [report, setReport] = useState(false);
   const [news, setNews] = useState(false);
+  const [credits, setCredits] = useState(false);
   const [screening, setScreening] = useState(false);
   const [pendingImport, setPendingImport] = useState(null);
   const [importing, setImporting] = useState(false);
@@ -342,6 +344,7 @@ export default function Settings() {
       <h1 className="page-title" style={{ marginTop: 4 }}>{page ? t(page.title) : t('settings.title')}</h1>
       {msg ? <div className="card small" role="status">{msg}</div> : null}
       {report ? <ReportSheet onClose={() => setReport(false)} /> : null}
+      {credits ? <ClipCreditsSheet credits={content.training.clip_credits} onClose={() => setCredits(false)} /> : null}
       {news ? <WhatsNewSheet notes={notesUpTo(APP.version, WHATS_NEW)} max={Infinity} onClose={() => setNews(false)} /> : null}
 
       {!page ? <Hub navigate={navigate} /> : null}
@@ -576,7 +579,8 @@ export default function Settings() {
       <div className="section-label">{t('about.pictures')}</div>
       <div className="list">
         <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
-        <a className="list-row" href={safeOutside(BODY_MAP_LICENCE_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.bodyMap')}</div><div className="meta">{t('about.bodyMapNote')}</div></div><Icon name="chev" className="icon chev" /></a>
+        <button type="button" className="list-row" onClick={() => setCredits(true)}><div className="grow"><div>{t('about.clips')}</div><div className="meta">{t('about.clipsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
+        <a className="list-row" href={safeOutside(CC_BY_SA_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.bodyMap')}</div><div className="meta">{t('about.bodyMapNote')}</div></div><Icon name="chev" className="icon chev" /></a>
         <a className="list-row" href={safeOutside(PEXELS_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.movePhotos')}</div><div className="meta">{t('about.movePhotosNote', { names: [...new Set([...(content.training.move_photographers || []), ...(content.training.move_videographers || [])])].sort().join(', ') })}</div></div><Icon name="chev" className="icon chev" /></a>
       </div>
       </>) : null}

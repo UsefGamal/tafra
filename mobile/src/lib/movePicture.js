@@ -39,7 +39,10 @@ export function pictureFor(line, training, byId) {
   const name = moveName(line) || line;
   const clip = lookup(training?.move_clips, name);
   const photo = photoFor(line, name, training, byId);
-  return clip ? clipPicture(clip, photo) : photo;
+  if (!clip) return photo;
+  const picture = clipPicture(clip, photo);
+  // A list row keeps the exercise's usual photo; the clip shows where it's big.
+  return photo?.entry ? { ...picture, thumb: photo.thumb } : picture;
 }
 
 /** The picture of an exercise wherever it shows big: its page, its

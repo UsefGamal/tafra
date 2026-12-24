@@ -5,10 +5,18 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.197',
+    version: '1.1.198',
     items: [
       { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
       { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
+    ],
+  },
+  {
+    version: '1.1.197',
+    items: [
+      { icon: 'play', text: '29 gym moves now show a real person doing the lift, like the bench press, squat, rows, curls and pull-ups.' },
+      { icon: 'camera', text: 'Add your own photo or video to any exercise, not only the ones you made. It shows in guided sessions too.' },
+      { icon: 'info', text: 'See who filmed the clips in Settings, About, Exercise clips.' },
     ],
   },
   {

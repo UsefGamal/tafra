@@ -6,6 +6,8 @@ import Icon from '../components/Icon.jsx';
 import { entryFor } from '../lib/catalogue.js';
 import { pictureFor } from '../lib/movePicture.js';
 import MovePicture from '../components/MovePicture.jsx';
+import { mediaOf } from '../lib/exerciseMedia.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import { todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { cooldownLines, workedMuscles } from '../lib/cooldown.js';
@@ -84,6 +86,7 @@ export default function FollowAlong() {
   const data = useData((s) => s.data);
   const update = useData((s) => s.update);
   const { catalogue } = useCatalogue();
+  const files = useMediaFiles((s) => s.files);
   const activeWorkoutId = useData((s) => s.activeWorkoutId);
   // Worked out once per source, so what plays is what is saved, even across
   // midnight or a data change, and not again on every timer tick.
@@ -207,7 +210,9 @@ export default function FollowAlong() {
     }
     const step = steps[at.index];
     const next = steps[at.index + 1];
-    const pic = picture(step.name);
+    const media = mediaOf(data, step.name, files);
+    const stock = picture(step.name);
+    const pic = media ? { kind: 'own', media, next: stock } : stock;
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
         <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
