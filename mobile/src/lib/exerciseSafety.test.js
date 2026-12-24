@@ -225,5 +225,6 @@ test('moves the catalogue filed under stretches are judged as training (content/
   assert.equal(allowedFor(rules({ low: true }), 'Bulgarian Split Squat', split), true); // ours doesn't
   assert.equal(allowedFor(rules({ low: true }), 'Frog Hops', cat('Frog Hops', 'intermediate', null, 'plyometrics', ['quadriceps'])), false);
   assert.equal(allowedFor(rules({ areas: ['lower_back'] }), 'Superman', cat('Superman', 'beginner', 'body only', 'strength', ['lower back'])), false);
+  assert.equal(allowedFor(rules({ areas: ['lower_back'] }), 'Lower Back Curl', cat('Lower Back Curl', 'beginner', 'body only', 'strength', ['lower back'])), false);
   assert.equal(allowedFor(rules({ areas: ['knee'] }), 'Sit Squats', cat('Sit Squats', 'beginner', null, 'strength', ['quadriceps'])), false);
 });

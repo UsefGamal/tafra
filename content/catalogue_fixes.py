@@ -29,7 +29,7 @@ CATALOGUE_FIXES = {
     "Hanging_Leg_Raise": _BAR,
     "Hanging_Pike": _BAR,
     "Gorilla_Chin_Crunch": _BAR,
-    "Wind_Sprints": _BAR,
+    "Wind_Sprints": {**_BAR, **_HARDER},
     "Scapular_Pull-Up": {"equipment": (None, BAR)},
     # Other things to hold on to.
     "Dips_-_Triceps_Version": {"equipment": ("body only", "dip bars"), **_HARDER},
@@ -58,7 +58,7 @@ CATALOGUE_FIXES = {
                      "secondaryMuscles": (["calves", "glutes", "quadriceps"], ["calves", "glutes", "hamstrings"])},
     "Sit_Squats": _TRAINING,
     "Superman": _TRAINING,
-    "Lower_Back_Curl": _TRAINING,
+    "Lower_Back_Curl": {**_TRAINING, "primaryMuscles": (["abdominals"], ["lower back"])},
     "Toe_Touchers": _TRAINING,
     "Scissor_Kick": _TRAINING,
     "Frog_Hops": _JUMP,

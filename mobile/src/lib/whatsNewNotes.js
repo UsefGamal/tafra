@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.198',
+    items: [
+      { icon: 'play', text: 'Bodyweight squats and alternating lunges now have a moving clip too.' },
+      { icon: 'check', text: 'No pull-up bar at home? Pull-ups, chin-ups and dips are no longer offered as "body only".' },
+      { icon: 'info', text: 'Some moves had the wrong tag: box jumps are not for beginners, and jumping split squats are not a stretch.' },
+    ],
+  },
+  {
     version: '1.1.197',
     items: [
       { icon: 'play', text: '29 gym moves now show a real person doing the lift, like the bench press, squat, rows, curls and pull-ups.' },

@@ -3,7 +3,9 @@ import test from 'node:test';
 
 import { needsWeight } from './data.js';
 import { buildSession, buildSwaps, canDo, ownedKinds } from './equipment.js';
+import { maybeDumbbells } from './plates.js';
 import { isBodyweight } from './progression.js';
+import { clusterOf } from './similar.js';
 
 const e = (id, name, equipment, primary, extra = {}) => ({ id, name, equipment, primary, secondary: [], category: 'strength', force: 'push', mechanic: 'compound', ...extra });
 const entries = [
@@ -98,6 +100,8 @@ test('a pull-up needs a bar, and a decline crunch a bench', () => {
   // Still your own body: no weight to type or add.
   assert.equal(isBodyweight(pull), true);
   assert.equal(isBodyweight(e('b', 'Bench Press', 'barbell', ['chest'])), false);
+  assert.equal(maybeDumbbells('Pull-up', pull), true); // another app's kg here may be body weight
+  assert.equal(clusterOf('pull-up bar'), 'Bodyweight');
   assert.equal(needsWeight({ equipment: 'pull-up bar' }), false);
   assert.equal(needsWeight({ equipment: 'Barbell' }), true);
 });
