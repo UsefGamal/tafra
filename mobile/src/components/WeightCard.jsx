@@ -31,12 +31,12 @@ export default function WeightCard({ data, today, onLog }) {
   if (!p) {
     // Nothing logged yet: the card is the button that logs the first one (UX-03).
     return (
-      <>
+      <section data-tour="weight">
         {head}
-        <section className="card" data-tour="weight">
+        <div className="card">
           <button type="button" className="btn secondary" onClick={onLog}><Icon name="plus" /> {t('home.weightFirst')}</button>
-        </section>
-      </>
+        </div>
+      </section>
     );
   }
   const pr = paceRange(data.body_logs, goal, today);
@@ -47,12 +47,12 @@ export default function WeightCard({ data, today, onLog }) {
   const share = Math.round((p.share_done ?? 0) * 100);
   const ms = milestones(p, today, { since: goal?.set_on, celebrate: celebratesWeightLoss(data, today) });
   // One quiet line, only when there is something to do or to know.
-  const note = status === 'early' ? (pr.reason === 'water' ? t('home.weightWater') : t((pr.need || 1) === 1 ? 'home.weighOne' : 'home.weighMore', { n: pr.need }))
+  const note = status === 'early' ? (pr.reason === 'water' ? t('home.weightWater') : t(pr.reason === 'span' ? 'home.weighSpan' : pr.need === 1 ? 'home.weighOne' : 'home.weighMore', { n: pr.need }))
     : daysBetween(p.latest_date, today) > STALE_DAYS ? t('home.lastWeighed', { date: formatDate(p.latest_date) }) : null;
   return (
-    <>
+    <section data-tour="weight">
       {head}
-      <Link to="/stats?tab=body" className="card hero-card weight-card" data-tour="weight">
+      <Link to="/stats?tab=body" className="card hero-card weight-card">
         <span className="row between">
           {/* The big number is the last weigh-in; "to go" counts from it, as Stats > Body does. */}
           <span className="hero-value"><span className="num"><RollNumber value={p.latest} /></span><span className="unit">{t('home.kg')}</span></span>
@@ -64,13 +64,13 @@ export default function WeightCard({ data, today, onLog }) {
             <span className="row between small weight-ends">
               <span className="muted"><span className="sr-only">{t('home.weightStart')} </span>{p.start}</span>
               {p.left_kg == null ? null : <strong>{t(goalLeftKey(p), { kg: p.left_kg })}</strong>}
-              <span className="muted"><span className="sr-only">{t('home.weightGoal')} </span>{t('home.goalRange', { low: p.low, high: p.high })}</span>
+              <span className="muted"><span className="sr-only">{t('home.weightGoal')} </span><bdi dir="ltr">{t('home.goalRange', { low: p.low, high: p.high })}</bdi></span>
             </span>
           </>
         ) : null}
         {ms?.fresh ? <span className="small milestone-line fresh"><Icon name="medal" className="icon" /><span>{t('milestone.fresh', { kg: ms.fresh.kg })}</span></span> : null}
         {note ? <span className="muted small weight-note">{note}</span> : null}
       </Link>
-    </>
+    </section>
   );
 }

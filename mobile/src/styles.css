@@ -1628,7 +1628,11 @@ label.field input { transition: box-shadow 300ms ease; }
 .wdot.today { color: var(--text); font-weight: 700; }
 .wdot.today .wdot-c { border-color: var(--accent); }
 .wdot.today .wdot-c i { background: var(--accent-stroke); }
+.home-ring { position: relative; flex: none; display: grid; place-items: center; }
+.home-ring .p-ring { width: calc(52px * min(var(--ts), 1.25)); height: calc(52px * min(var(--ts), 1.25)); }
 .home-ring .p-ring-t { font-size: var(--fs-t1); }
+.home-ring .long .p-ring-t { font-size: var(--fs-t2); }
+.home-ring > .icon { position: absolute; }
 .water-tile, .count-tile { display: flex; align-items: center; gap: 10px; padding: 14px 12px; }
 .water-tile { flex-wrap: wrap; }
 .water-tile .grow { min-width: calc(64px * var(--ts)); }

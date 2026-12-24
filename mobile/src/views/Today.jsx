@@ -20,7 +20,7 @@ import { afterRamadan, effectiveTimes, ramadanActive } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
 import { hm, READINESS_TEXT, readiness } from '../lib/activity.js';
 import { eveningDone, eveningOn } from '../lib/evening.js';
-import { firstName, partOfDay, watchTiles } from '../lib/home.js';
+import { mealLine, firstName, partOfDay, watchTiles } from '../lib/home.js';
 import { dailyCount, questsOn } from '../lib/quests.js';
 import { activeMoves, isChangedOn, moveSession, moveTargets, programDayFor, sessionKeyOn, weekView } from '../lib/schedule.js';
 import { weekGlance } from '../lib/weekGlance.js';
@@ -32,7 +32,7 @@ import { safeSession } from '../lib/madeWorkout.js';
 import { t } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { backupDue } from '../lib/durable.js';
-import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek } from '../lib/recovery.js';
+import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek, plannedDay } from '../lib/recovery.js';
 import { APP } from '../lib/version.js';
 import { markSeen, unseenNotes } from '../lib/whatsNew.js';
 import { tourDue } from '../lib/tour.js';
@@ -226,7 +226,7 @@ export default function Today() {
   // Today ticks (water, meals) come before the weight; on a rest day the
   // weight leads. The week strip stays next to the plan it shows.
   // Today's session as it will open on Start: how many moves, how long.
-  const planned = sessionDue ? safeSession(data, effectiveDay(next.key, T, data), today, content.training) : null;
+  const planned = sessionDue ? safeSession(data, plannedDay(data, effectiveDay(next.key, T, data), today), today, content.training) : null;
   const size = planned?.exercises?.length ? { moves: planned.exercises.length, minutes: sessionMinutes(planned) } : null;
   const weightFirst = homeOrder({ trainingDay: Boolean(next && !next.isRestToday) }) === 'weight';
   const weightBlock = (
@@ -246,7 +246,7 @@ export default function Today() {
   const waterOn = D.moduleOn(data, 'water');
   const mealsOn = D.moduleOn(data, 'meals');
   const habitsOn = questsOn(data);
-  const nextMeal = mealsOn ? mealSlotTimes.find((m) => !m.done) : null;
+  const meal = mealLine(mealSlotTimes, nowMin);
   // Nothing to show (modules off, no watch): no empty heading.
   const todayBlock = !waterOn && !mealsOn && !habitsOn && !tiles.length ? null : (
     <>
@@ -256,7 +256,7 @@ export default function Today() {
       </div>
       <div className="tile-grid" data-tour="today">
         {waterOn ? <WaterTile ml={water} goal={D.waterGoal(data)} glow={light === 'water'} onAdd={(ml) => (ml > 0 ? addWater(ml) : update((d) => D.addWater(d, today, ml)))} /> : null}
-        {mealsOn ? <CountTile tile="meals" to="/meals" tone="guava" glow={light === 'meals'} wide={!habitsOn} done={mealsDone} of={mealSlots} name={t('home.meals')} sub={nextMeal ? (nextMeal.time ? t('home.nextMeal', { time: nextMeal.time }) : null) : t('home.allLogged')} /> : null}
+        {mealsOn ? <CountTile tile="meals" to="/meals" tone="guava" glow={light === 'meals'} wide={!habitsOn} done={mealsDone} of={mealSlots} name={t('home.meals')} sub={t(`home.meal.${meal.kind}`, { time: meal.time, n: meal.n })} /> : null}
         {habitsOn ? <CountTile tile="habits" to="/quests" tone="accent" wide={!mealsOn} done={questsToday.done} of={questsToday.of} name={t('home.quests')} sub={t('stats.todayShort')} /> : null}
       </div>
       <WatchRow tiles={tiles} />
@@ -354,8 +354,8 @@ export default function Today() {
           <button type="button" className="icon-btn" aria-label={t('recheck.later')} onClick={() => update((d) => hideRecheck(d, today))}><Icon name="x" /></button>
         </div>
       ) : null}
-      {!still && !missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}
-      {!still && !missed && !chalOpen && habit ? <HabitLine habit={habit} today={today} quests={content.quests} update={update} /> : null}
+      {!missed && chalOpen ? <ChallengeLine data={data} ch={chal} st={chalState} today={today} training={T} quests={content.quests} update={update} /> : null}
+      {!missed && !chalOpen && habit ? <HabitLine habit={habit} today={today} quests={content.quests} update={update} /> : null}
       {card === 'goal' ? (
         <GoalReachedCard targets={targets} showKcal={!kcalHidden(data) && targets?.source !== 'plan'} onStart={beginMaintenance} onLater={() => update(hideGoalReached)} />
       ) : null}
