@@ -1068,6 +1068,7 @@ export default {
   'mtag.Arms': 'Arms',
   'mtag.Core': 'Core',
   'mtag.aria': 'Works: {groups}',
+  'mgroup.upperBack': 'Upper back',
   'muscles.pick': 'Muscle',
   'muscles.all': 'All {group}',
   'mg.count': '{n} exercises',

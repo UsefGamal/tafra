@@ -6,13 +6,14 @@
 // groups when they are read: nothing stored changes. Pure helpers.
 import { hardSetValue } from './data.js';
 import { addDays, daysBetween } from './dates.js';
+import { t } from './i18n.js';
 import { MUSCLE, targetFor } from './muscles.js';
 
 export const GROUPS16 = [
   { key: 'chest', label: 'Chest', muscles: ['chest'] },
-  { key: 'back', label: 'Upper back', muscles: ['lats', 'middle back'] },
+  { key: 'back', label: t('mgroup.upperBack'), muscles: ['lats', 'middle back'] },
   { key: 'traps', label: 'Traps', muscles: ['traps', 'neck'] },
-  { key: 'lower_back', label: 'Lower back', muscles: ['lower back'] },
+  { key: 'lower_back', label: MUSCLE['lower back'].label, muscles: ['lower back'] },
   { key: 'shoulders', label: 'Shoulders', muscles: ['front delts', 'side delts', 'rear delts', 'rotator cuff'] },
   { key: 'biceps', label: 'Biceps', muscles: ['biceps'] },
   { key: 'triceps', label: 'Triceps', muscles: ['triceps'] },
@@ -23,8 +24,8 @@ export const GROUPS16 = [
   { key: 'hamstrings', label: 'Hamstrings', muscles: ['hamstrings'] },
   { key: 'glutes', label: 'Glutes', muscles: ['glutes'] },
   { key: 'calves', label: 'Calves', muscles: ['calves', 'shins'] },
-  { key: 'abductors', label: 'Outer thighs', muscles: ['abductors'] },
-  { key: 'adductors', label: 'Inner thighs', muscles: ['adductors'] },
+  { key: 'abductors', label: MUSCLE.abductors.label, muscles: ['abductors'] },
+  { key: 'adductors', label: MUSCLE.adductors.label, muscles: ['adductors'] },
 ];
 
 export const GROUP16 = Object.fromEntries(GROUPS16.map((g) => [g.key, g]));
