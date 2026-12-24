@@ -77,6 +77,7 @@ public class RestTimerService extends Service {
     static final int ID_RUNNING = 9101;
     static final int ID_DONE = 9102;
     private static final String PREFS = "rest_timer";
+    static final long MIN_SET_MS = 1000L;
     private static final long MAX_REST_MS = 60L * 60L * 1000L;
 
     /** Tells the app (RestTimerPlugin) when the shade buttons change the timer. */
@@ -241,6 +242,7 @@ public class RestTimerService extends Service {
             changed();
         } else if (ACTION_MORE_REST.equals(action)) {
             // "+30s rest" on the Rest done notification: a short new rest.
+            if (!active()) restoreLast(this); // a new process: its name and sets are on disk
             endsAt = now + 30_000L;
             pausedLeft = 0;
             totalMs = 30_000L;
@@ -256,7 +258,9 @@ public class RestTimerService extends Service {
             // going is read back from disk first.
             boolean back = !active() && setStartedAt == 0 && (restoreSet(this) || restore(this));
             boolean setOn = setStartedAt > 0;
-            if (active() || setOn != ACTION_DONE_SET.equals(action)) {
+            // Done set takes Start set's place: the second of two fast taps is not a set.
+            boolean tooSoon = setOn && now - setStartedAt < MIN_SET_MS;
+            if (active() || tooSoon || setOn != ACTION_DONE_SET.equals(action)) {
                 if (back) {
                     WorkoutCard.hide(this);
                     if (setOn) showSet(true);

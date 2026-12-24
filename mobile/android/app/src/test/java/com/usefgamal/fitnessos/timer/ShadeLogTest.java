@@ -73,6 +73,12 @@ public class ShadeLogTest {
         assertEquals(0, RestTimerService.endsAt);
     }
 
+    private void startSetAWhileAgo() {
+        // Robolectric's clock starts at 0.1 s: let it run past the shortest set.
+        tap(RestTimerService.ACTION_START_SET);
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(20));
+    }
+
     private List<String> logged() {
         return RestTimerService.pending(c);
     }
@@ -116,7 +122,7 @@ public class ShadeLogTest {
     @Test
     public void twoFastTapsOnDoneSetAreOneSet() {
         restOver(true);
-        tap(RestTimerService.ACTION_START_SET);
+        startSetAWhileAgo();
         tap(RestTimerService.ACTION_DONE_SET);
         tap(RestTimerService.ACTION_DONE_SET);
         assertEquals(1, logged().size());
@@ -125,11 +131,29 @@ public class ShadeLogTest {
     @Test
     public void doneSetWorksWhenTheAppWasKilledMidSet() throws Exception {
         restOver(true);
-        tap(RestTimerService.ACTION_START_SET);
+        startSetAWhileAgo();
         killApp();
         tap(RestTimerService.ACTION_DONE_SET);
         assertEquals(1, logged().size());
         assertTrue(RestTimerService.endsAt > 0);
+    }
+
+    @Test
+    public void twoFastTapsOnStartSetLogNothing() {
+        restOver(true);
+        tap(RestTimerService.ACTION_START_SET);
+        tap(RestTimerService.ACTION_DONE_SET); // the redraw put Done set under the finger
+        assertEquals(0, logged().size());
+        assertTrue(RestTimerService.setStartedAt > 0);
+    }
+
+    @Test
+    public void moreRestAfterAKillKeepsTheSetsToLog() throws Exception {
+        restOver(false);
+        killApp();
+        tap(RestTimerService.ACTION_MORE_REST);
+        assertEquals("Bench press", RestTimerService.label);
+        assertTrue(RestTimerService.firstLog() != null);
     }
 
     @Test
