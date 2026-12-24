@@ -582,7 +582,7 @@ export const STATES = [
   { name: 'intervals: adjust open', route: '/intervals', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['intervals.adjust']}`) }).click(); }, check: (p) => p.locator('#fold-adjust input').first().waitFor() },
   { name: 'settings: photo and clip credits', route: '/settings/credits', check: (p) => p.getByText(en['about.photos']).waitFor() },
   { name: 'settings: other data checks open', route: '/settings/data', act: async (p) => { const b = p.getByRole('button', { name: new RegExp(`^${en['dh.good']}`) }); if (await b.count()) await b.click(); } },
-  { name: 'sheet: cardio targets', route: '/session/cardio', act: (p) => p.locator('.info-btn').first().click(), check: (p) => p.getByRole('dialog').waitFor() },
+  { name: 'session: cardio targets open', route: '/session/cardio', act: (p) => p.getByText(en['cardioLog.about']).click() },
   { name: 'session: recovery timed', route: '/session/recovery', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.locator('.live-session .live-clock').waitFor(); } },
   { name: 'profile: Arabic digits', route: '/profile', act: async (p) => { const h = p.getByLabel('Height (cm)'); await h.fill(''); await h.focus(); await p.keyboard.insertText('١٧٨٫٥'); }, check: async (p) => { const h = p.getByLabel('Height (cm)'); if (await h.inputValue() !== '١٧٨٫٥') throw new Error('shows what was typed'); await h.blur(); if (await h.inputValue() !== '178.5') throw new Error(`Arabic digits were not read: ${await h.inputValue()}`); } },
   { name: 'library: search by a short name', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('rdl') },
@@ -1179,12 +1179,15 @@ export const STATES = [
   // UX compare: staples always at home leave the list (lib/pantry.js).
   // A group finished before the page opens is folded; it opens with a tap.
   { name: 'shopping: finished group folded', route: '/shopping', act: async (p) => {
-    const n = await p.locator('.page > div > .list').first().locator('.list-row').count();
-    for (let i = 0; i < n; i += 1) await p.locator('.page > div > .list').first().locator('.list-row').nth(i).click();
+    for (const g of [0, 1]) {
+      const rows = p.locator('.page > div > .list').nth(g).locator('.list-row');
+      const n = await rows.count();
+      for (let i = 0; i < n; i += 1) await rows.nth(i).click();
+    }
     await p.evaluate(() => { window.location.hash = '#/meals'; });
     await p.locator('.meal-row, .list-row').first().waitFor();
     await p.evaluate(() => { window.location.hash = '#/shopping'; });
-  }, check: (p) => p.locator('.fold .chip').first().waitFor() },
+  }, check: (p) => p.locator('.fold .chip').nth(1).waitFor() },
   { name: 'shopping: marking staples', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.locator('.list .list-row[aria-pressed="true"]').first().waitFor(); } },
   { name: 'shopping: staples at home', route: '/shopping', act: async (p) => { await p.getByRole('button', { name: en['shop.staples'] }).click(); await p.locator('.list .list-row').first().click(); await p.getByRole('button', { name: en['shop.staplesDone'] }).click(); await p.getByText(en['shop.atHome']).waitFor(); } },
   { name: 'target check on Home', route: '/', data: flatWeeks, check: (p) => p.getByText(en['tcheck.title']).waitFor() },

@@ -45,8 +45,9 @@ export default function Shopping() {
   const toBuy = split.groups;
   const checked = D.shoppingChecked(data, week);
   // Groups already finished when the page opens are folded. One finished now
-  // stays put, so the rows never move under the thumb.
-  const [doneAtOpen] = useState(() => new Set(split.groups.filter((g) => g.items.every((i) => checked.has(i.key))).map((g) => g.name)));
+  // stays put, so the rows never move under the thumb. Clear, or a new week,
+  // starts with nothing folded.
+  const [folded, setFolded] = useState(() => ({ week, names: new Set(split.groups.filter((g) => g.items.every((i) => checked.has(i.key))).map((g) => g.name)) }));
   const [opened, setOpened] = useState(null);
   const text = listText(toBuy, checked, t('shop.shareTitle', { from: formatDate(week), to: formatDate(addDays(week, 6)) }));
   const total = toBuy.reduce((n, g) => n + g.items.length, 0);
@@ -60,7 +61,7 @@ export default function Shopping() {
       <section className="card">
         <div className="row between" style={{ marginBottom: 10 }}>
           <strong>{got} of {total} in the basket</strong>
-          {got || data.shopping?.checked?.length ? <button type="button" className="btn ghost small" onClick={() => update((d) => ({ ...d, shopping: { week, checked: [] } }))}>Clear</button> : null}
+          {got || data.shopping?.checked?.length ? <button type="button" className="btn ghost small" onClick={() => { setFolded({ week, names: new Set() }); update((d) => ({ ...d, shopping: { week, checked: [] } })); }}>Clear</button> : null}
         </div>
         <div className="progress"><span style={{ transform: `scaleX(${(total ? (got / total) * 100 : 0) / 100})` }} /></div>
         <div className="row" style={{ gap: 8, marginTop: 12 }}>
@@ -69,7 +70,7 @@ export default function Shopping() {
         </div>
         {staples ? <p className="muted small" style={{ margin: '8px 0 0' }}>{t(pantryFull(data) ? 'shop.staplesFull' : 'shop.staplesNote')}</p> : null}
       </section>
-      {groups.map((g) => {
+      {groups.map((g, at) => {
         const list = (
           <div className="list">
             {g.items.map((i) => {
@@ -92,9 +93,11 @@ export default function Shopping() {
             })}
           </div>
         );
-        const done = g.items.every((i) => checked.has(i.key));
-        return !staples && done && doneAtOpen.has(g.name) ? (
-          <Fold key={g.name} id={`shop-${g.name}`} title={g.name} tag={t('shop.groupDone', { n: g.items.length })} open={opened === g.name} onToggle={() => setOpened(opened === g.name ? null : g.name)}>{list}</Fold>
+        const left = g.items.filter((i) => !checked.has(i.key)).length;
+        return !staples && folded.week === week && folded.names.has(g.name) ? (
+          <div key={g.name} className="fold-gap">
+            <Fold id={`shop-${at}`} title={g.name} tag={left ? t('shop.groupLeft', { n: left }) : t('shop.groupDone', { n: g.items.length })} open={opened === g.name} onToggle={() => setOpened(opened === g.name ? null : g.name)}>{list}</Fold>
+          </div>
         ) : (
           <div key={g.name}>
             <div className="section-label">{g.name}</div>

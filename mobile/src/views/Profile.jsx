@@ -101,14 +101,16 @@ export default function Profile() {
             <span className="hero-num">{preview.kcal}</span><span className="muted">kcal</span>
           </div>
         )}
-        <div className="macro-rings" role="group" aria-label={t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}>
+        <div className="macro-rings" role="img" aria-label={t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}>
           {macroShares(preview).filter((m) => !hideKcal || m.key !== 'protein').map((m) => (
             <div key={m.key} aria-hidden="true">
-              <Ring value={m.share} size={64} stroke={9} tone={m.key === 'protein' ? 'accent' : 'guava'}>{m.grams}</Ring>
+              {/* Calories hidden: the grams with an empty ring, no share of the energy. */}
+              <Ring value={hideKcal ? 0 : m.share} size={64} stroke={9} tone={m.key === 'protein' ? 'accent' : 'guava'}>{m.grams}</Ring>
               <div className="small">{t(`profile.macro.${m.key}`)}</div>
             </div>
           ))}
         </div>
+        <div className="muted small" aria-hidden="true">{t('profile.fiber', { n: preview.fiber })}</div>
         {preview.gated?.length ? <div className="small safety-note">{preview.gated.map((g) => t(hideKcal && NO_KCAL_GATES.has(g) ? `safety.gateNoKcal.${g}` : `safety.gate.${g}`)).join(' ')}</div> : null}
         {preview.source !== 'plan' && !hideKcal ? (
           <details className="explain">

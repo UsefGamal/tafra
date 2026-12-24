@@ -33,7 +33,7 @@ export function DataHealth({ data, today }) {
     <>
       <div className="section-label">{t('dh.title')}</div>
       {bad.length ? list(bad) : null}
-      {good.length ? <div className="dh-ok"><Fold id="dh-ok" title={t('dh.good')} tag={t('dh.goodOf', { n: good.length, of: rows.length })} open={open} onToggle={() => setOpen(!open)}>{list(good)}</Fold></div> : null}
+      {good.length ? <div className="fold-gap"><Fold id="dh-ok" title={t('dh.good')} tag={t('dh.goodOf', { n: good.length, of: rows.length })} open={open} onToggle={() => setOpen(!open)}>{list(good)}</Fold></div> : null}
     </>
   );
 }

@@ -33,10 +33,10 @@ const SHOTS = [
   ['11-exercise-gym-clip', '/library/28', (d) => d, null],
   ['12-catalogue-gym-clip', '/catalogue/Pullups', (d) => d, null],
   ['13-workout-gym-clip', '/workout', (d) => d, async (p) => { await startSession(p); await p.getByRole('button', { name: en['workout.showPhoto'] }).first().click(); await p.waitForTimeout(900); }],
-  ['14-clip-credits', '/settings/about', (d) => d, async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['about.clips']}`) }).click(); }],
+  ['14-clip-credits', '/settings/credits', (d) => d, async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['about.clips']}`) }).click(); }],
   ['4b-yoga-list', '/follow?src=guided:yoga.1', (d) => d, null],
   ['5-plan-warmup', '/plan', ulppl, async (p) => { await p.locator('details.warm-more summary').first().click(); await p.waitForTimeout(400); await p.locator('details.warm-more').first().scrollIntoViewIfNeeded(); }],
-  ['6-about-credit', '/settings/about', (d) => d, async (p) => { await p.getByText(en['about.pictures']).scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 200)); }],
+  ['6-about-credit', '/settings/credits', (d) => d, async (p) => { await p.getByText(en['about.photos']).scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, 200)); }],
 ];
 
 for (const width of [360, 412]) {

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
-import InfoButton from '../components/InfoButton.jsx';
 import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import * as D from '../lib/data.js';
 import { syncHealth } from '../store/phoneSync.js';
@@ -231,10 +230,9 @@ export function SessionForm({ type, onSaved }) {
       {type === 'home' && !live ? <p className="muted small" style={{ margin: '0 4px 12px' }}>{home.focus}</p> : null}
       {type === 'cardio' && !live ? (
         <section className="card stack">
-          <div className="row between info-head">
-            <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{x}</span>)}</div>
-            <InfoButton title={T.cardio_session.label}><p>{T.cardio_session.target}</p><p>{T.cardio_session.frequency_note}</p></InfoButton>
-          </div>
+          <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{x}</span>)}</div>
+          {/* Opens in place: this form is also shown inside a sheet. */}
+          <details className="explain"><summary>{t('cardioLog.about')}</summary><p className="small">{T.cardio_session.target}</p><p className="small">{T.cardio_session.frequency_note}</p></details>
           <label className="field"><span>Machine</span>
             <select value={machine} onChange={(e) => setMachine(e.target.value)}>
               {[T.cardio_session.label, ...T.cardio_alternatives.map((a) => a.split(',')[0])].map((m) => <option key={m}>{m}</option>)}

@@ -115,9 +115,6 @@ function SetUp() {
       {gentle ? <p className="muted small" role="note" style={{ margin: '8px 4px 0' }}><Icon name="info" className="icon" /> {t('intervals.gentle')}</p> : null}
 
       {/* Start sits right under the presets, so it is on the first screen. */}
-      {gentle && (clean.work !== Number(config.work) || clean.rest !== Number(config.rest) || clean.setRest !== Number(config.setRest)) ? (
-        <div className="small intervals-capped" role="note"><Icon name="info" className="icon" /> <span>{t('intervals.gentleCapped', { work: clean.work, rest: clean.rest })}</span></div>
-      ) : null}
       {gate === 'clearance' ? (
         <section className="card stack intervals-gate" role="note">
           <div className="row intervals-gate-text"><Icon name="alert" className="icon" /> <span><strong>{t('intervals.clearance')}</strong> <span className="muted">{t('intervals.clearanceWhy')}</span></span></div>
@@ -149,6 +146,10 @@ function SetUp() {
         <div className="row"><Num label="Work" unit="s" value={config.work} onChange={custom('work')} /><Num label="Rest" unit="s" value={config.rest} onChange={custom('rest')} /><Num label="Rounds" value={config.rounds} onChange={custom('rounds')} /></div>
         <div className="row"><Num label="Sets" value={config.sets} onChange={custom('sets')} /><Num label="Between sets" unit="s" value={config.setRest} onChange={custom('setRest')} /></div>
         <div className="row"><Num label="Warm-up" unit="s" value={config.warmup} onChange={custom('warmup')} /><Num label="Cool-down" unit="s" value={config.cooldown} onChange={custom('cooldown')} /></div>
+        {gentle && (clean.work !== Number(config.work) || clean.rest !== Number(config.rest) || clean.setRest !== Number(config.setRest)) ? (
+          <div className="small intervals-capped" role="note"><Icon name="info" className="icon" /> <span>{t('intervals.gentleCapped', { work: clean.work, rest: clean.rest })}</span></div>
+        ) : null}
+        <div className="muted small">{t('intervals.total', { time: clock(total) })}</div>
       </section>
       </Fold>
     </div>
