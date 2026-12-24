@@ -367,11 +367,11 @@ export const STATES = [
   { name: 'meals: supplements edit', route: '/meals', data: (d) => ({ ...d, supplements: { list: ['Creatine 5 g', 'Vitamin D'], days: {} } }), act: async (p) => { await btnNamed(p, en['supp.edit']).click(); } },
   { name: 'meals: first supplement from the chooser', route: '/meals', act: async (p) => { await addElse(p, en['add.supplement']); await p.getByRole('textbox', { name: en['supp.name'] }).waitFor(); } },
   // Food label scan: a made-up reader gives the words, the photo is a stand-in.
-  { name: 'sheet: food label scanned', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).last().inputValue() !== '21') throw new Error('30 g of 69 g carbs per 100 g should fill in 21'); if (await p.getByRole('button', { name: en['other.save'] }).isDisabled()) throw new Error('a full label can be saved'); } },
+  { name: 'sheet: food label scanned', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.getByRole('textbox', { name: en['other.carbs'] }).last().inputValue() !== '21') throw new Error('30 g of 69 g carbs per 100 g should fill in 21'); if (await p.getByRole('button', { name: en['other.save'] }).isDisabled()) throw new Error('a full label can be saved'); } },
   { name: 'light: sheet: food label scanned', route: '/meals', data: lightTheme, act: (p) => scanLabel(p, LABEL_WORDS) },
   { name: 'sheet: food label with a number missing', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.t !== 'Protein')), check: async (p) => { await p.getByText(en['label.gap']).scrollIntoViewIfNeeded(); if (await p.getByRole('button', { name: en['other.save'] }).isEnabled()) throw new Error('saved without the missing protein'); } },
   { name: 'sheet: food label with no heading', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.y0 > 0 && w.x0 < 600)), check: async (p) => { await p.getByText(en['label.which']).waitFor(); const save = p.getByRole('button', { name: en['other.save'] }); if (await save.isEnabled()) throw new Error('saved before the column was chosen'); await p.getByRole('button', { name: en['label.serving'] }).click(); if (await save.isDisabled()) throw new Error('column chosen, still not saveable'); } },
-  { name: 'sheet: food label removed', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByRole('button', { name: en['label.close'] }).click(); if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).inputValue() !== '') throw new Error('scanned carbs left behind'); } },
+  { name: 'sheet: food label removed', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByRole('button', { name: en['label.close'] }).click(); if (await p.getByRole('textbox', { name: en['other.carbs'] }).inputValue() !== '') throw new Error('scanned carbs left behind'); } },
   { name: 'sheet: food label not read', route: '/meals', act: (p) => scanLabel(p, []), check: (p) => p.getByText(en['label.none']).scrollIntoViewIfNeeded() },
   { name: 'sheet: food label, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
@@ -678,7 +678,7 @@ export const STATES = [
     act: async (p) => {
       await startSession(p);
       await kgCell(p).first().click();
-      await p.getByRole('dialog').getByRole('spinbutton', { name: /^Weight for set \d+, in kg$/ }).waitFor();
+      await p.getByRole('dialog').getByRole('textbox', { name: /^Weight for set \d+, in kg$/ }).waitFor();
     },
   },
   // Design laws plan #7: the bottom bar and the finish sheet.

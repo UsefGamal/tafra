@@ -4,6 +4,7 @@ import { holdDelay, stepValue } from '../lib/hold.js';
 import { tap } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import { t } from '../lib/i18n.js';
+import NumField from './NumField.jsx';
 
 /** Big +/- buttons so a set can be logged one-handed without the keyboard.
  * Holding a button keeps stepping, faster after a while (E4-S10). */
@@ -59,7 +60,7 @@ export default function Stepper({ value, onChange, step = 1, min = 0, max = 1000
         <button type="button" aria-label={t('aria.less', { label })} onPointerDown={lessDown} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={noMenu} onClick={lessClick}>
           <Icon name="minus" />
         </button>
-        <input type="number" inputMode="decimal" aria-label={label} value={value} onChange={(e) => set(parseFloat(e.target.value))} onFocus={(e) => e.target.select()} />
+        <NumField aria-label={label} value={value} onChange={(e) => set(parseFloat(e.target.value))} onFocus={(e) => e.target.select()} />
         <button type="button" aria-label={t('aria.more', { label })} onPointerDown={moreDown} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={noMenu} onClick={moreClick}>
           <Icon name="plus" />
         </button>

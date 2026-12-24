@@ -11,6 +11,7 @@ import { JOBS, activityFor, settleSetup } from '../lib/setup.js';
 import { kcalHidden, recheckForSex } from '../lib/safety.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
+import NumField from '../components/NumField.jsx';
 
 const ACTIVITY_LABELS = {
   sedentary: 'Sedentary: little or no exercise',
@@ -135,7 +136,7 @@ export default function Profile() {
       <form className="card stack" onSubmit={save}>
         <label className="field"><span>{t('profile.name')}</span><input type="text" autoComplete="given-name" maxLength={30} value={p.name ?? ''} onChange={set('name')} /></label>
         <div className="row">
-          <label className="field grow"><span>Height (cm)</span><input type="number" inputMode="decimal" value={p.height_cm ?? ''} onChange={set('height_cm')} /></label>
+          <label className="field grow"><span>Height (cm)</span><NumField value={p.height_cm ?? ''} onChange={set('height_cm')} /></label>
           <label className="field grow"><span>Sex</span>
             <select value={p.gender} onChange={set('gender')}><option value="" disabled>Choose</option>{content.nutrition.tdee.genders.map((g) => <option key={g} value={g}>{g === 'male' ? 'Male' : 'Female'}</option>)}</select>
           </label>
@@ -152,10 +153,10 @@ export default function Profile() {
           <select value={p.direction || 'lose'} onChange={set('direction')}>{DIRECTIONS.map((k) => <option key={k} value={k}>{t(`profile.dir.${k}`)}</option>)}</select>
           {preview.gated?.includes('no_deficit') ? <span className="muted small">{t(hideKcal ? 'safety.noCutGoalNoKcal' : 'safety.noCutGoal')}</span> : null}
         </label>
-        <label className="field"><span>Start weight (kg, blank = first weigh-in)</span><input type="number" inputMode="decimal" step="0.1" value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
+        <label className="field"><span>Start weight (kg, blank = first weigh-in)</span><NumField value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
         <div className="row">
-          <label className="field grow"><span>Goal low (kg)</span><input type="number" inputMode="decimal" step="0.5" value={p.goal_weight_low_kg ?? ''} onChange={set('goal_weight_low_kg')} /></label>
-          <label className="field grow"><span>Goal high (kg)</span><input type="number" inputMode="decimal" step="0.5" value={p.goal_weight_high_kg ?? ''} onChange={set('goal_weight_high_kg')} /></label>
+          <label className="field grow"><span>Goal low (kg)</span><NumField value={p.goal_weight_low_kg ?? ''} onChange={set('goal_weight_low_kg')} /></label>
+          <label className="field grow"><span>Goal high (kg)</span><NumField value={p.goal_weight_high_kg ?? ''} onChange={set('goal_weight_high_kg')} /></label>
         </div>
         <label className="field"><span>Goal date</span><input type="date" value={p.goal_date || ''} onChange={set('goal_date')} /></label>
         {pastDate && !errors.length ? <div className="small muted" role="note">{t('profile.pastDate')}</div> : null}

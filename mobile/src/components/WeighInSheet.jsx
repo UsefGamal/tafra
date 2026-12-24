@@ -9,6 +9,7 @@ import { offerUndo } from '../store/undo.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Stepper from './Stepper.jsx';
+import NumField from './NumField.jsx';
 
 // The same safe range as the Body form on Stats.
 const MIN_KG = 20;
@@ -49,7 +50,7 @@ function Form({ data, update, today, entry, measures }) {
               const last = lastOf(data.body_logs, k);
               return (
                 <label key={k} className="field"><span>{t(`body.m.${k}`)}</span>
-                  <input type="number" inputMode="decimal" step="0.5" value={cm[k] || ''} onChange={(e) => setCm((c) => ({ ...c, [k]: e.target.value }))} placeholder={last != null ? String(last) : t('body.optional')} />
+                  <NumField value={cm[k] || ''} onChange={(e) => setCm((c) => ({ ...c, [k]: e.target.value }))} placeholder={last != null ? String(last) : t('body.optional')} />
                 </label>
               );
             })}

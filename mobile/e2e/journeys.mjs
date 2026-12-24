@@ -174,7 +174,7 @@ async function setup(page) {
 }
 
 const tab = (page, name) => page.getByRole('link', { name, exact: true });
-const num = (page, label) => page.getByRole('spinbutton', { name: label, exact: true });
+const num = (page, label) => page.getByRole('textbox', { name: label, exact: true });
 
 /** Start today's session and log `n` sets with whatever is prefilled. */
 async function startAndLog(page, n) {

@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.185',
+    items: [
+      { icon: 'search', text: 'Searching exercises in Arabic now finds your own Arabic names. Before, it listed every exercise.' },
+      { icon: 'check', text: 'You can type numbers with Arabic digits (٦٢٫٥), and 62,5 is read as 62.5.' },
+    ],
+  },
+  {
     version: '1.1.184',
     items: [
       { icon: 'bell', text: 'Tapping Log set twice in the workout notification now logs one set, not two.' },
