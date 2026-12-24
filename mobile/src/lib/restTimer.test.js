@@ -93,6 +93,11 @@ test('Log set & rest offers the rest of the exercise at the load just lifted', (
   assert.equal(chain[0].timed, false);
 });
 
+test('the notification may show your own picture, never the video or another file', () => {
+  assert.equal(shadePhoto('exercise-media/7-1-t.jpg'), 'exercise-media/7-1-t.jpg');
+  for (const bad of ['exercise-media/7-1.mp4', 'exercise-media/../fitness-os-data.json', 'exercise-media/a/b.jpg', 'progress-photos/a.jpg']) assert.equal(shadePhoto(bad), '', bad);
+});
+
 test('the notification photo is only a bundled exercise-db file', () => {
   assert.equal(shadePhoto('exercise-db/Barbell_Squat/0.jpg'), 'exercise-db/Barbell_Squat/0.jpg');
   assert.equal(shadePhoto('exercise-db/a/b.webp'), 'exercise-db/a/b.webp');

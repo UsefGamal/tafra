@@ -2,6 +2,9 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import ExercisePhotos from '../components/ExercisePhotos.jsx';
+import OwnMedia, { OwnThumb } from '../components/OwnMedia.jsx';
+import { mediaOf } from '../lib/exerciseMedia.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import Sheet from '../components/Sheet.jsx';
 import SplitStart from '../components/SplitStart.jsx';
 import { painBefore } from '../lib/painNote.js';
@@ -177,10 +180,14 @@ function NumBox({ value, onChange, whole = false, max, label }) {
   );
 }
 
-/** The exercise's first photo, small. With no photo, a small picture of
+/** Your own picture or the exercise's first photo, small. With no photo, a small picture of
  * the muscles it works, as on Plan (design laws #13); the grey barbell only
  * when the muscles aren't known either. */
-const Thumb = memo(function Thumb({ entry, target, onClick, label }) {
+const Thumb = memo(function Thumb({ entry, target, onClick, label, media = null }) {
+  if (media) {
+    const pic = <OwnThumb media={media} fallback={<Icon name="barbell" />} />;
+    return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{pic}</button> : <span className="ex-thumb" aria-hidden="true">{pic}</span>;
+  }
   const src = entry?.photos?.[0];
   if (!src && target?.main?.length) return <span className="ex-thumb map-sm" aria-hidden="true"><MapImage target={target} size={50} /></span>;
   if (!src) return <span className="ex-thumb empty" aria-hidden="true"><Icon name="barbell" /></span>;
@@ -317,6 +324,7 @@ export default function Workout() {
   const [swapGroup, setSwapGroup] = useState(null); // one of the 16 groups, or null for the closest matches
   const [typing, setTyping] = useState(null); // the logged set being edited (kg, reps, kind)
   const [dropFor, setDropFor] = useState(null); // { name, backKg }: the next set of this exercise is a drop set
+  const files = useMediaFiles((st) => st.files); // your own pictures on this phone
   const [showPhoto, setShowPhoto] = useState(false); // the big moving photo, opened from the thumbnail
   const openSwap = () => { setSwapGroup(null); setSheet('swap'); };
   // The rulers for the next set's weight and reps (SetPicker).
@@ -368,6 +376,8 @@ export default function Workout() {
     for (const n of names.split('\n')) if (n) look(n);
     return look;
   }, [catalogue, names]);
+  // The notification's picture: your own first, then the catalogue's.
+  const shadePic = (name, e) => mediaOf(data, name, files)?.thumb || photoSrc(e?.photos?.[0]);
   // Each exercise's muscles in today's order, to tell the first lift of a
   // muscle (it gets warm-up sets) from the ones after it.
   const targets = useMemo(() => names.split('\n').filter(Boolean).map((n) => targetFor(n, content.training, entryOf(n))), [names, entryOf]);
@@ -495,14 +505,14 @@ export default function Workout() {
           workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
           timed: isTimed, workout: day.label, done, planned, step: curStep,
         }) : [];
-        st.relabel(ex.name, { ...lines, photo: photoSrc(entry?.photos?.[0]) }, chain.length ? { restS, chain } : null);
+        st.relabel(ex.name, { ...lines, photo: shadePic(ex.name, entry) }, chain.length ? { restS, chain } : null);
       }
       sendCard(cardFor({
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
         weightKg: weight, reps, targetReps: ex ? exForSet(ex, sets.filter(plannedSet).length).reps : undefined, timed: isTimed, done, planned,
         exerciseSets: day.exercises.map((x) => x.sets),
         activeMs: activeMs(active, Date.now()), paused: Boolean(active.paused_at), allDone: t('shade.allDone'),
-        photo: shadePhoto(photoSrc(entry?.photos?.[0])),
+        photo: shadePhoto(shadePic(ex?.name, entry)),
       }));
     }, 300);
     return () => clearTimeout(id);
@@ -747,7 +757,7 @@ export default function Workout() {
           workout: day.label, done: after.sets.filter(D.isWorkSet).length, planned: totalTarget, warmup,
         }),
         // The open notification shows the next exercise's photo.
-        photo: photoSrc(nxEntry?.photos?.[0]),
+        photo: shadePic(nx.name, nxEntry),
       },
       // More sets of this lift next (not a superset): "Log set & rest" on
       // Rest done logs each at this load and starts the same rest again.
@@ -964,6 +974,7 @@ export default function Workout() {
         // "3 × 6-8" once: the status line already says it before the first set.
         const meta = [sets.length ? repsLine(x, t) : null, isPyramid(x) ? t('pyramid.restEach') : restText, x.rir ? t('workout.rir', { rir: x.rir }) : null].filter(Boolean).join(' · ');
         const xEntry = entryOf(x.name);
+        const xMedia = mediaOf(data, x.name, files);
         // "1/4 logged · 10 kg" once a set is in, else the plan and last time (B2).
         const lastSet = sets[sets.length - 1];
         const status = sets.length
@@ -986,7 +997,7 @@ export default function Workout() {
           return (
             <button key={`${x.name}-${i}`} type="button" className={`ex-card collapsed${work >= x.sets ? ' finished' : ''}${sets.length ? ' started' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
               <div className="ex-line">
-                <Thumb entry={xEntry} target={targets[i]} />
+                <Thumb entry={xEntry} target={targets[i]} media={xMedia} />
                 <div className="grow" style={{ minWidth: 0 }}>
                   <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
                   <div className="small ex-next">{status}</div>
@@ -1007,7 +1018,7 @@ export default function Workout() {
         return (
           <div key={`${x.name}-${i}`} className="ex-card current">
             <div className="ex-line" style={{ alignItems: 'flex-start' }}>
-              <Thumb entry={xEntry} target={targets[i]} onClick={xEntry?.photos?.length ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
+              <Thumb entry={xEntry} target={targets[i]} media={xMedia} onClick={xMedia || xEntry?.photos?.length ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="ex-name big">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
                 {x.low_impact ? <span className="chip small">{t('safety.lowImpactSwap')}</span> : null}
@@ -1018,7 +1029,7 @@ export default function Workout() {
               </div>
             </div>
             <div className="stack" style={{ marginTop: 12 }}>
-              {showPhoto && xEntry ? <ExercisePhotos entry={xEntry} compact /> : null}
+              {showPhoto && xMedia ? <OwnMedia media={xMedia} name={x.name} compact fallback={xEntry ? <ExercisePhotos entry={xEntry} compact /> : null} /> : showPhoto && xEntry ? <ExercisePhotos entry={xEntry} compact /> : null}
               {howTo.length ? (
                 <details className="how-to" open>
                   <summary><Icon name="bulb" className="icon" /><span className="grow">{t('starter.howTo')}</span><Icon name="chev" className="icon chev" /></summary>

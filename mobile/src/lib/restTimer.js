@@ -2,6 +2,8 @@
 // the shade timer's state when it comes back to the front, and how the timer
 // is kept across the app being closed or killed in the background.
 
+import { isMediaFile } from './exerciseMedia.js';
+
 /** How long after a rest ended a reopened app still shows "Rest done". */
 export const DONE_GRACE_MS = 60 * 1000;
 
@@ -198,13 +200,15 @@ export function shadeLogsToAdd(data, logs) {
 
 /**
  * The exercise photo the notification may show: a bundled file under
- * exercise-db/ (catalogue photoSrc), else ''. Anything else (a web address,
+ * exercise-db/ (catalogue photoSrc), or the small picture of your own photo
+ * or video (exercise-media/, lib/exerciseMedia.js), else ''. Anything else (a web address,
  * a path going up a folder) is dropped, since the phone reads it from the
  * app's own files.
  * @param {unknown} path
  */
 export function shadePhoto(path) {
   if (typeof path !== 'string' || path.length > 200) return '';
+  if (isMediaFile(path)) return path.endsWith('.jpg') ? path : '';
   if (!/^exercise-db\/[A-Za-z0-9_\-./]+\.(jpe?g|png|webp)$/i.test(path) || path.includes('..') || path.includes('//')) return '';
   return path;
 }

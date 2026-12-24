@@ -367,7 +367,12 @@ public class RestTimerService extends Service {
     private static String cachedPath = "";
     private static android.graphics.Bitmap cachedBitmap;
 
-    /** A small copy (about 320 px wide) of a bundled exercise photo, or null. */
+    /** A bundled photo from the web assets, or your own from the app's files (exercise-media/). */
+    private static java.io.InputStream openPhoto(Context c, String path) throws java.io.IOException {
+        return path.startsWith("exercise-media/") ? new java.io.FileInputStream(new java.io.File(c.getFilesDir(), path)) : c.getAssets().open("public/" + path);
+    }
+
+    /** A small copy (about 320 px wide) of an exercise photo, or null. */
     static synchronized android.graphics.Bitmap photoBitmap(Context c, String path) {
         if (path == null || path.isEmpty()) return null;
         if (path.equals(cachedPath)) return cachedBitmap;
@@ -375,27 +380,28 @@ public class RestTimerService extends Service {
         try {
             android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
             o.inJustDecodeBounds = true;
-            try (java.io.InputStream in = c.getAssets().open("public/" + path)) {
+            try (java.io.InputStream in = openPhoto(c, path)) {
                 android.graphics.BitmapFactory.decodeStream(in, null, o);
             }
             int sample = 1;
             while (o.outWidth / (sample * 2) >= 320) sample *= 2;
             o = new android.graphics.BitmapFactory.Options();
             o.inSampleSize = sample;
-            try (java.io.InputStream in = c.getAssets().open("public/" + path)) {
+            try (java.io.InputStream in = openPhoto(c, path)) {
                 out = android.graphics.BitmapFactory.decodeStream(in, null, o);
             }
         } catch (java.io.IOException | RuntimeException e) {
-            out = null; // not bundled (photos missing in this build): no picture
+            out = null; // not bundled, or your own was removed: no picture
         }
         cachedPath = path;
         cachedBitmap = out;
         return out;
     }
 
-    /** Only a bundled photo under exercise-db/, never a web address or a path going up. */
+    /** Only a bundled photo under exercise-db/ or your own under exercise-media/, never a web address or a path going up. */
     static String safePhoto(String p) {
         if (p == null || p.length() > 200 || p.contains("..") || p.contains("//")) return "";
+        if (p.matches("exercise-media/[A-Za-z0-9_\\-]{1,80}\\.jpg")) return p;
         return p.matches("exercise-db/[A-Za-z0-9_\\-./]+\\.(?i)(jpe?g|png|webp)") ? p : "";
     }
 

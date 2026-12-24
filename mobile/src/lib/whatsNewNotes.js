@@ -5,6 +5,13 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.182',
+    items: [
+      { icon: 'camera', text: 'Add your own photo or a short video to an exercise you added: open it in Library, then "Add your photo or video".' },
+      { icon: 'dumbbell', text: 'It shows in Library, during the workout and in the workout notification. It stays on this phone and is not in backups.' },
+    ],
+  },
+  {
     version: '1.1.181',
     items: [
       { icon: 'dumbbell', text: 'Training with your body weight only? Stats > Strength now shows your most reps and longest holds, and which moves are going up.' },

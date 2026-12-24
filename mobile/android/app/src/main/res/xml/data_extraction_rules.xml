@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12+: what Android may copy to Google Drive (cloud-backup) or to
      a new phone (device-transfer). The data file may go, so a new phone can
-     restore it; progress photos never leave this phone (E8-S1).
+     restore it; progress photos and your own exercise photos and videos never leave this phone (E8-S1).
      Cloud backup only runs when it is end-to-end encrypted with the phone's
      screen lock (P14-09): the data holds health records, so a phone with no
      lock gets no cloud copy at all, and the app's backup reminder says so.
@@ -9,12 +9,14 @@
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <exclude domain="file" path="progress-photos/" />
+        <exclude domain="file" path="exercise-media/" />
         <exclude domain="sharedpref" path="fitness-os-crash.xml" />
         <!-- The automatic backup's folder grant means nothing on another phone (BAK-1). -->
         <exclude domain="sharedpref" path="fitness-os-backup-folder.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="progress-photos/" />
+        <exclude domain="file" path="exercise-media/" />
         <exclude domain="sharedpref" path="fitness-os-crash.xml" />
         <!-- The automatic backup's folder grant means nothing on another phone (BAK-1). -->
         <exclude domain="sharedpref" path="fitness-os-backup-folder.xml" />

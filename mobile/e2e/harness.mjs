@@ -308,7 +308,7 @@ const withBackup = (d) => ({
   }) },
 });
 const linearPlan = (d) => ({ ...d, program: { ...d.program, blocks: d.program.blocks.map((b, i) => (i === 0 ? { ...b, progression: 'linear' } : b)) } });
-const startSession = async (p) => {
+export const startSession = async (p) => {
   // A rest day (the starting plan rests on this Friday) asks for a session first.
   if (!(await p.getByRole('button', { name: /^Start / }).count())) await p.locator('[data-tour="start-pick"]').locator('a, button').first().click();
   await p.waitForTimeout(500);
@@ -316,6 +316,21 @@ const startSession = async (p) => {
   if (await start.count()) await start.click();
   await kgCell(p).first().waitFor();
 };
+
+// Your own photo or video (lib/exerciseMedia.js): a small PNG, a 2 s clip.
+export const OWN_PHOTO = { name: 'mine.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
+export const OWN_VIDEO = { name: 'mine.webm', mimeType: 'video/webm', buffer: readFileSync(new URL('./fixtures/own-video.webm', import.meta.url)) };
+export const ownMove = (d) => ({ ...d, exercises: [...d.exercises, { id: 9401, name: 'Cable Y raise', muscle_group: 'Shoulders', equipment: null, custom: true }] });
+const ownMissing = (d) => ({ ...ownMove(d), exercises: ownMove(d).exercises.map((e) => (e.id === 9401 ? { ...e, media: { kind: 'photo', file: 'exercise-media/9401-1.jpg', thumb: 'exercise-media/9401-1-t.jpg', w: 4, h: 3, bytes: 1 } } : e)) });
+// The first lift of the session Start offers, as one you added yourself.
+export const SQUAT = FIXTURE.exercises.find((e) => e.name === 'Back Squat').id;
+export const ownToday = (d) => ({ ...d, exercises: d.exercises.map((e) => (e.id === SQUAT ? { ...e, custom: true } : e)) });
+/** Through the button, so the file picker is really opened by the tap. */
+export const pickOwn = async (p, file) => {
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser'), btnNamed(p, en['own.add']).click()]);
+  await chooser.setFiles(file);
+};
+export const addOwn = async (p, file) => { await pickOwn(p, file); await p.locator('.own-media').waitFor(); };
 
 /** TEST-1 part B: sheets and states a route alone never shows. Each runs
  * at 360 and 412 px, left to right, with the same checks as the routes.
@@ -556,6 +571,18 @@ export const STATES = [
     act: (p) => p.locator('.list-row[aria-expanded]').first().click(),
   },
   { name: 'exercise: records without weight', route: '/library/9301', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9301, name: 'Plank', muscle_group: 'Core', equipment: 'Body Only' }], workouts: [...d.workouts, { id: 9302, log_date: '2026-11-04', workout_type: 'gym', session_key: null, notes: 'Core', started_at: 1, finished_at: Date.parse('2026-11-04T08:00:00Z'), sets: [{ id: 93021, exercise_id: 9301, set_number: 1, weight_kg: 0, reps: 75, track: 'time', duration_s: 75, is_warmup: false }] }] }), check: (p) => p.getByText(en['records.longestHold']).waitFor() },
+  // Your own photo or video on an exercise you added (Dec 2026).
+  { name: 'exercise: own photo', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },
+  { name: 'exercise: own video', route: '/library/9401', data: ownMove, act: (p) => addOwn(p, OWN_VIDEO), check: (p) => p.locator('.own-media video').waitFor() },
+  { name: 'light: own video', route: '/library/9401', data: (d) => lightTheme(ownMove(d)), act: (p) => addOwn(p, OWN_VIDEO), check: (p) => p.locator('.own-media video').waitFor() },
+  { name: 'exercise: own picture not on this phone', route: '/library/9401', data: ownMissing, check: (p) => p.getByText(en['own.missing']).waitFor() },
+  { name: 'exercise: own file not a photo', route: '/library/9401', data: ownMove, act: (p) => pickOwn(p, { name: 'a.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') }), check: (p) => p.getByText(en['own.err.type']).waitFor() },
+  { name: 'sheet: own photo or video', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_VIDEO); await btnNamed(p, en['own.change']).click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'exercise: own video changed to a photo', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_VIDEO); await btnNamed(p, en['own.change']).click(); const [chooser] = await Promise.all([p.waitForEvent('filechooser'), btnNamed(p, en['own.choose']).click()]); await chooser.setFiles(OWN_PHOTO); await p.getByRole('dialog').waitFor({ state: 'detached' }); }, check: (p) => p.locator('.own-media img').waitFor() },
+  { name: 'exercise: own picture removed', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_PHOTO); await btnNamed(p, en['own.change']).click(); await p.getByRole('button', { name: en['own.remove'] }).click(); await p.getByRole('dialog', { name: en['own.removeTitle'] }).getByRole('button', { name: en['own.remove'], exact: true }).click(); }, check: async (p) => { await btnNamed(p, en['own.add']).waitFor(); await p.locator('.own-media').waitFor({ state: 'detached' }); } },
+  { name: 'sheet: remove own picture', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_PHOTO); await btnNamed(p, en['own.change']).click(); await p.getByRole('button', { name: en['own.remove'] }).click(); await p.getByRole('dialog', { name: en['own.removeTitle'] }).waitFor(); } },
+  { name: 'library: own picture in the list', route: '/library/9401', data: ownMove, act: async (p) => { await addOwn(p, OWN_PHOTO); await p.waitForTimeout(1200); await p.goto(p.url().replace('/library/9401', '/library')); await p.getByRole('textbox', { name: 'Search exercises' }).fill('cable y'); }, check: (p) => p.locator('img.thumb').first().waitFor() },
+  { name: 'workout: own video open', route: `/library/${SQUAT}`, data: ownToday, act: async (p) => { await addOwn(p, OWN_VIDEO); await p.waitForTimeout(1200); await p.goto(p.url().replace(/#.*/, '#/workout')); await startSession(p); await btnNamed(p, en['workout.showPhoto']).first().click(); }, check: (p) => p.locator('.own-media.compact video').waitFor() },
   { name: 'sheet: add to a workout', route: '/library/1', act: (p) => btnNamed(p, en['addTo.button']).click() },
   { name: 'sheet: more menu', route: '/plan', act: (p) => btnNamed(p, en['more.label']).first().click() },
   {
@@ -1231,7 +1258,8 @@ export async function run({ shots = false } = {}) {
       });
     }
   }
-  for (const state of STATES) {
+  // E2E_ONLY=text runs only the states whose name has it.
+  for (const state of STATES.filter((s) => !process.env.E2E_ONLY || s.name.includes(process.env.E2E_ONLY))) {
     for (const width of STATE_WIDTHS) {
       jobs.push(async () => {
         const raw = structuredClone(FIXTURE);

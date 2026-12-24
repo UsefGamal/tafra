@@ -6,6 +6,9 @@ import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import { capitalize, entryFor, thumbOf } from '../lib/catalogue.js';
 import { exerciseGroups, GROUPS16 } from '../lib/muscleGroups.js';
+import { OwnThumb } from '../components/OwnMedia.jsx';
+import { hasFiles } from '../lib/exerciseMedia.js';
+import { useMediaFiles } from '../store/exerciseMedia.js';
 import * as D from '../lib/data.js';
 import { t } from '../lib/i18n.js';
 import { TAG_GROUPS } from '../lib/muscles.js';
@@ -33,6 +36,7 @@ export default function Library() {
   const query = useDeferredValue(q); // typing stays instant while the list catches up
   const [showMap, setShowMap] = useViewState('map', false);
   const { catalogue } = useCatalogue();
+  const files = useMediaFiles((s) => s.files);
   // The picked group's chip scrolls into sight (picked from By muscle or the map).
   const chips = useRef(null);
   useEffect(() => {
@@ -66,6 +70,16 @@ export default function Library() {
     .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && matchesSearch(query, e.name))
     .filter((e) => !equipment || gear(e) === equipment)
     .sort((a, b) => a.name.localeCompare(b.name));
+
+  // Your own picture first, then the catalogue's.
+  const rowThumb = (e) => {
+    const own = e.media && hasFiles(e.media, files);
+    const c = catalogue ? thumbOf(entryFor(e.name, content.training, catalogue.byId)) : null;
+    let stock = null;
+    if (c) stock = <img className="thumb" src={`exercise-db/${c}`} alt="" loading="lazy" decoding="async" />;
+    else if (catalogue || own) stock = <span className="thumb blank" />;
+    return own ? <OwnThumb media={e.media} className="thumb" fallback={stock} /> : stock;
+  };
 
   const add = (e) => {
     e.preventDefault();
@@ -107,7 +121,7 @@ export default function Library() {
           const b = bests.get(e.id);
           return (
             <Link key={e.id} to={`/library/${e.id}`} className="list-row">
-              {catalogue ? (() => { const c = entryFor(e.name, content.training, catalogue.byId); return thumbOf(c) ? <img className="thumb" src={`exercise-db/${thumbOf(c)}`} alt="" loading="lazy" decoding="async" /> : <span className="thumb blank" />; })() : null}
+              {rowThumb(e)}
               <div className="grow"><div>{e.name}</div>{TAG_GROUPS.includes(e.muscle_group) ? <><MuscleTags groups={[e.muscle_group]} />{e.equipment ? <div className="meta">{e.equipment}</div> : null}</> : <div className="meta">{e.muscle_group}{e.equipment ? ` · ${e.equipment}` : ''}</div>}</div>
               {b ? <span className="meta">{b.weight_kg} × {b.reps}</span> : null}
               <Icon name="chev" className="icon chev" />
