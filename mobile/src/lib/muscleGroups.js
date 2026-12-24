@@ -10,8 +10,8 @@ import { MUSCLE, targetFor } from './muscles.js';
 
 export const GROUPS16 = [
   { key: 'chest', label: 'Chest', muscles: ['chest'] },
-  { key: 'back', label: 'Back', muscles: ['lats', 'middle back'] },
-  { key: 'traps', label: 'Trapezius', muscles: ['traps', 'neck'] },
+  { key: 'back', label: 'Upper back', muscles: ['lats', 'middle back'] },
+  { key: 'traps', label: 'Traps', muscles: ['traps', 'neck'] },
   { key: 'lower_back', label: 'Lower back', muscles: ['lower back'] },
   { key: 'shoulders', label: 'Shoulders', muscles: ['front delts', 'side delts', 'rear delts', 'rotator cuff'] },
   { key: 'biceps', label: 'Biceps', muscles: ['biceps'] },
@@ -23,8 +23,8 @@ export const GROUPS16 = [
   { key: 'hamstrings', label: 'Hamstrings', muscles: ['hamstrings'] },
   { key: 'glutes', label: 'Glutes', muscles: ['glutes'] },
   { key: 'calves', label: 'Calves', muscles: ['calves', 'shins'] },
-  { key: 'abductors', label: 'Abductors', muscles: ['abductors'] },
-  { key: 'adductors', label: 'Adductors', muscles: ['adductors'] },
+  { key: 'abductors', label: 'Outer thighs', muscles: ['abductors'] },
+  { key: 'adductors', label: 'Inner thighs', muscles: ['adductors'] },
 ];
 
 export const GROUP16 = Object.fromEntries(GROUPS16.map((g) => [g.key, g]));

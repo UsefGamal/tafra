@@ -4,7 +4,7 @@
 // Load sets only (no holds) and no recovery-week (deload) sessions, whose
 // lighter loads are on purpose. Pure, tested in movers.test.js.
 import { addDays } from './dates.js';
-import { e1rm, isLoadSet } from './data.js';
+import { e1rm, isLoadSet, oneRm } from './data.js';
 import { HELD_SHARE } from './lastTime.js';
 
 export const WINDOW = 28;
@@ -55,7 +55,7 @@ export function strengthMovers(data, today) {
       for (const [d, v] of [...prior, ...recent]) if (d >= from && d <= to && v > best) best = v;
       spark.push(best || null);
     }
-    rows.push({ exercise_id: id, name: names.get(id) || '', now: Math.round(now * 10) / 10, before: Math.round(before * 10) / 10, kg: Math.round((now - before) * 10) / 10, pct: Math.round(share * 1000) / 10, outcome, spark });
+    rows.push({ exercise_id: id, name: names.get(id) || '', now: oneRm(now), before: oneRm(before), kg: oneRm(now) - oneRm(before), pct: Math.round(share * 1000) / 10, outcome, spark });
   }
   rows.sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct) || a.name.localeCompare(b.name));
   return { counts, waiting, rows };

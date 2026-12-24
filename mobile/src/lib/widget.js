@@ -136,15 +136,15 @@ export function widgetDays(data, content, today) {
   return out;
 }
 
-/** "94.6 kg ▼0.4": the trend now and its change over 7 days, or '' with
- * no trend from a week ago. */
+/** "94.6 kg ▼0.4": the last weigh-in, as on Home, and how the trend moved
+ * over 7 days (no arrow without a trend from a week ago). */
 export function weekTrend(logs, today) {
   const s = trendSeries(logs || []).filter((p) => p.date <= today);
   if (!s.length) return '';
   const now = s[s.length - 1];
   const weekAgo = addDays(today, -7);
   const before = [...s].reverse().find((p) => p.date <= weekAgo);
-  const kg = `${now.trend.toFixed(1)} kg`;
+  const kg = `${now.weight.toFixed(1)} kg`;
   if (!before) return kg;
   const d = Math.round((now.trend - before.trend) * 10) / 10;
   return `${kg} ${d === 0 ? '=' : d > 0 ? '▲' : '▼'}${Math.abs(d).toFixed(1)}`;

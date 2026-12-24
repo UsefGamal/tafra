@@ -154,7 +154,7 @@ function Records({ rec }) {
   if (!rec) return null;
   const rows = [
     [t('records.heaviest'), `${rec.heaviest.kg} kg × ${rec.heaviest.reps}`, rec.heaviest.date],
-    rec.e1rm ? [t('records.e1rm'), `${rec.e1rm.kg} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
+    rec.e1rm ? [t('records.e1rm'), `${D.oneRm(rec.e1rm.kg)} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
     [t('records.bestSet'), `${rec.setVolume.kg} kg`, rec.setVolume.date, `${rec.setVolume.from.kg} × ${rec.setVolume.from.reps}`],
     [t('records.bestSession'), `${rec.session.kg} kg`, rec.session.date],
   ].filter(Boolean);

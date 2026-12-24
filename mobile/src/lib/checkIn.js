@@ -16,6 +16,12 @@ export const CHECKIN_WEEKS = 8;
 export const CHECKIN_SESSIONS = 8;
 export const SNOOZE_DAYS = 14;
 
+/** Full weeks on the running plan, for "{n} weeks on this plan". */
+export function weeksOnPlan(data, today) {
+  const from = activeBlock(data)?.started_on;
+  return from ? Math.max(0, Math.floor(daysBetween(from, today) / 7)) : 0;
+}
+
 /** Is the check-in due today? */
 export function checkInDue(data, today) {
   const block = activeBlock(data);

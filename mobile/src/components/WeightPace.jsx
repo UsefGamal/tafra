@@ -9,7 +9,7 @@ import Icon from './Icon.jsx';
  * arrive and the one next step. Never says "behind". */
 export default function WeightPace({ data, goal, p, today }) {
   const pr = paceRange(data.body_logs, goal, today);
-  const status = p.status === 'reached' ? 'reached' : pr.ready ? pr.status : 'early';
+  const status = p.status === 'reached' && p.left_kg === 0 ? 'reached' : pr.ready ? pr.status : 'early';
   const arrive = pr.ready && p.target != null && p.mode !== 'maintain' && status !== 'reached' ? arrivalWindow(p.trend, p.target, pr, today) : null;
   const short = (d) => formatDate(d).replace(/^\S+\s/, ''); // "12 Mar", not "Thu 12 Mar"
   return (

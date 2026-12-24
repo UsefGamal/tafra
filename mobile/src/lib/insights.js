@@ -3,7 +3,7 @@
 // days, week streaks and estimated-1RM history. Pure helpers, tested in
 // insights.test.js.
 import { addDays, daysBetween, fromISO, LOCALE, weekStart } from './dates.js';
-import { e1rm, isLoadSet, isWorkSet } from './data.js';
+import { e1rm, isLoadSet, isWorkSet, oneRm } from './data.js';
 import { pausedWeeks } from './streakPause.js';
 import { setSides } from './setPlan.js';
 
@@ -177,7 +177,7 @@ export function e1rmSeries(data, exerciseId) {
       if (v > (best.get(w.log_date) || 0)) best.set(w.log_date, v);
     }
   }
-  return [...best].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, value]) => ({ date, value: Math.round(value * 10) / 10 }));
+  return [...best].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, value]) => ({ date, value: oneRm(value) }));
 }
 
 /** What an exercise chart can show (UX compare item 15). */
@@ -247,7 +247,7 @@ export function strengthMove(data, today, days = 28) {
     const span = daysBetween(first.date, last.date);
     if (span < 7) continue;
     const kg = Math.max(0, Math.round((last.value - first.value) * 2) / 2);
-    if (!best || kg > best.kg) best = { id: ex.id, name: ex.name, kg, days: span, now: Math.round(last.value) };
+    if (!best || kg > best.kg) best = { id: ex.id, name: ex.name, kg, days: span, now: last.value };
   }
   return best;
 }

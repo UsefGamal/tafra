@@ -25,7 +25,7 @@ test('summary counts work sets, total lifted and time', () => {
   assert.equal(s.sets, 2);
   assert.equal(s.volumeKg, 980);
   assert.deepEqual(s.bests, []); // first time: a baseline, not a best
-  assert.equal(s.weekSessions, 1);
+  assert.equal(s.weekDays, 1);
 });
 
 test('a best is the top set that beats earlier workouts, once per exercise', () => {
@@ -36,7 +36,7 @@ test('a best is the top set that beats earlier workouts, once per exercise', () 
   assert.deepEqual(s.bests, [{ name: 'Bench Press', kg: 65, reps: 8 }]);
 });
 
-test('week sessions count finished days from Sunday to Saturday', () => {
+test('week days count trained days from Sunday to Saturday', () => {
   const s = workoutSummary(data([
     { id: 1, log_date: '2026-11-07', finished_at: 1, sets: [] }, // Saturday, the week before
     { id: 2, log_date: '2026-11-08', finished_at: 2, sets: [] }, // Sunday
@@ -44,5 +44,5 @@ test('week sessions count finished days from Sunday to Saturday', () => {
     { id: 4, log_date: '2026-11-10', finished_at: 4, sets: [] }, // same day counts once
     { id: 5, log_date: '2026-11-11', finished_at: null, sets: [] }, // not finished
   ]), 3);
-  assert.equal(s.weekSessions, 2);
+  assert.equal(s.weekDays, 2);
 });

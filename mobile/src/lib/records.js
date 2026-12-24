@@ -23,6 +23,10 @@ export function bodyRecords(data, exerciseId) {
   return reps || hold ? { reps, hold } : null;
 }
 
+/** "How strong for my size" looks at the last 12 weeks, on the exercise page
+ * and on Stats > Strength alike. */
+export const SIZE_DAYS = 84;
+
 /** Every record for this exercise, or null when it has no weighted work set.
  * {
  *   heaviest:   { kg, reps, date }      the most weight lifted for any reps
@@ -32,14 +36,16 @@ export function bodyRecords(data, exerciseId) {
  *   repMax:     [{ reps: 1..10, actual: {kg, date} | null, estimated: kg | null }]
  * }
  * @param {import('../types').Data} data
- * @param {number} exerciseId */
-export function records(data, exerciseId) {
+ * @param {number} exerciseId
+ * @param {string | null} [from] only workouts from this day on */
+export function records(data, exerciseId, from = null) {
   let heaviest = null;
   let best = null;
   let setVolume = null;
   let session = null;
   const actual = new Map(); // reps -> { kg, date }: heaviest weight done for at least that many reps
-  for (const w of data.workouts) {
+  for (const w of data.workouts || []) {
+    if (from && !(w.log_date >= from)) continue;
     let total = 0;
     for (const s of w.sets) {
       if (s.exercise_id !== exerciseId || !isLoadSet(s) || !(s.weight_kg > 0) || !(s.reps > 0)) continue;

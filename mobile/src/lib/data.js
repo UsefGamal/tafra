@@ -280,6 +280,12 @@ export function e1rm(weightKg, reps) {
   return reps === 1 ? weightKg : weightKg * (1 + Math.min(reps, E1RM_MAX_REPS) / 30);
 }
 
+/** An estimated one-rep max as the screens show it: to the half kilo, the
+ * same number on Stats, the exercise page and Home. */
+export function oneRm(kg) {
+  return Math.round(kg * 2) / 2;
+}
+
 // Equipment that carries no load to type. The Library says 'Bodyweight',
 // routines add their bodyweight moves as 'Body Only', and the exercise
 // catalogue (free-exercise-db) says 'body only': all three are the same.
@@ -512,6 +518,12 @@ export function restoreBody(data, row) {
 
 export function latestWeight(data) {
   return data.body_logs.length ? data.body_logs[data.body_logs.length - 1] : null;
+}
+
+/** Does this session make its day a trained day? Finished, or with at least
+ * one work set done; a session only opened doesn't. */
+export function trained(workout) {
+  return Boolean(workout.finished_at) || (workout.sets || []).some(isWorkSet);
 }
 
 /** Days in a row, ending today or yesterday, with any workout logged. */

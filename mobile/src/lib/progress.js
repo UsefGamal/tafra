@@ -65,6 +65,25 @@ export function predictedDate(current, goal, ratePerWeek, today) {
   return addDays(today, Math.round((remaining / ratePerWeek) * 7));
 }
 
+/** The weight still to go: `kg` from the last weigh-in to the nearest edge
+ * of the goal range, 0 once there. `past` is true beyond the far edge
+ * (lighter than a fat-loss range, heavier than a gain one): the goal is
+ * done, so nothing is "to go" back. Home, Stats and the ring all read this.
+ * null without a range.
+ * @param {number | null} weight
+ * @param {{ low?: number | null, high?: number | null, mode?: string }} range */
+export function goalLeft(weight, { low, high, mode }) {
+  if (weight == null || low == null || high == null) return null;
+  const gap = weight > high ? weight - high : weight < low ? low - weight : 0;
+  const past = gap > 0 && (mode === 'gain' ? weight > high : ['lose', 'recomp'].includes(mode) && weight < low);
+  return { kg: past ? 0 : Math.round(gap * 10) / 10, past };
+}
+
+/** The words for it: "2.2 kg to go", "In your goal range" or past it. */
+export function goalLeftKey({ left_kg, past }) {
+  return past ? 'body.pastGoal' : left_kg === 0 ? 'body.inGoal' : 'body.toGo';
+}
+
 /** Everything the goal card shows, or null with no weigh-ins.
  * goal: { direction, start_weight_kg, target_low_kg, target_high_kg, target_date } */
 export function goalProgress(logs, goal, today) {
@@ -77,7 +96,9 @@ export function goalProgress(logs, goal, today) {
   const high = goal?.target_high_kg;
   const target = low != null && high != null ? (low + high) / 2 : null;
   const start = goal?.start_weight_kg ?? series[0].weight;
+  const left = goalLeft(last.weight, { low, high, mode });
   const sign = mode === 'gain' ? -1 : 1; // pace is "towards the goal"
+  const way = target == null || mode === 'maintain' ? 0 : sign * (start - (mode === 'gain' ? low : high)); // kg from the start to the range
 
   const recent = series.filter((p) => daysBetween(p.date, last.date) <= PACE_WINDOW_DAYS);
   const span = daysBetween(recent[0].date, last.date);
@@ -115,8 +136,11 @@ export function goalProgress(logs, goal, today) {
     start,
     target,
     done_kg: Math.round(sign * (start - trend) * 10) / 10,
-    left_kg: target == null ? null : Math.round(Math.abs(trend - target) * 10) / 10,
-    share_done: target == null || start === target ? null : Math.max(0, Math.min(1, (start - trend) / (start - target))),
+    low: low ?? null,
+    high: high ?? null,
+    left_kg: left ? left.kg : null,
+    past: Boolean(left?.past),
+    share_done: left?.kg === 0 ? 1 : way > 0 ? Math.max(0, Math.min(1, (sign * (start - last.weight)) / way)) : null,
     pace,
     pct,
     band,

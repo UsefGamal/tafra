@@ -25,7 +25,7 @@ import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
 import { activeBlock, activePlan, planOverview, planRule } from '../lib/plan.js';
 import { holdRange, RULES } from '../lib/progression.js';
-import { checkInDue, snoozeCheckIn } from '../lib/checkIn.js';
+import { checkInDue, snoozeCheckIn, weeksOnPlan } from '../lib/checkIn.js';
 import { dismissSplitTip, splitTip } from '../lib/splitFit.js';
 import { isRecoveryWeek, plannedDay, setRecoveryWeek } from '../lib/recovery.js';
 import { sessionIcs, sessionMinutes } from '../lib/calendar.js';
@@ -302,7 +302,7 @@ export default function Plan() {
         <div className="backup-line" role="status">
           <Link className="grow backup-link" to="/plan/checkin">
             <Icon name="trend" className="icon tone-accent" />
-            <span><strong>{t('checkin.cardTitle')}</strong> <span className="muted">{t('checkin.cardNote')}</span></span>
+            <span><strong>{t('checkin.cardTitle', { n: weeksOnPlan(data, today) })}</strong> <span className="muted">{t('checkin.cardNote')}</span></span>
           </Link>
           <button type="button" className="mini-btn" onClick={() => update((d) => snoozeCheckIn(d, today))}>{t('checkin.later')}</button>
         </div>
@@ -350,7 +350,7 @@ export default function Plan() {
               <details className="warm-more">
                 <summary>
                   <Icon name="flame" className="icon" />
-                  <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('plan.warmSub', { what: warm.opener, n: warm.lines.length - (warm.opener ? 1 : 0) })}</span></span>
+                  <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('warmStep.moves', { n: warm.lines.length })}</span></span>
                   <Icon name="chev" className="icon chev" />
                 </summary>
                 <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="warm-line"><MovePicture picture={pictureFor(line, T, catalogue?.byId)} size="thumb" /><span className="muted small">{line}</span></div>)}</div>

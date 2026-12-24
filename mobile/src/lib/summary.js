@@ -1,7 +1,7 @@
 // What the finish summary shows after a workout is saved (UX-14), and when a
 // session is short enough to say so before saving (UX-15).
 import { addDays, weekStart } from './dates.js';
-import { e1rm, isLoadSet, isWorkSet, personalBests } from './data.js';
+import { e1rm, isLoadSet, isWorkSet, personalBests, trained } from './data.js';
 import { ranLong } from './training.js';
 import { setSides } from './setPlan.js';
 
@@ -10,7 +10,7 @@ export function isShortSession(done, planned) {
   return planned > 0 && done < planned / 2;
 }
 
-/** { durationMin, ranLong, sets, volumeKg, bests: [{ name, kg, reps }], weekSessions }
+/** { durationMin, ranLong, sets, volumeKg, bests: [{ name, kg, reps }], weekDays }
  * for one saved workout, or null when it isn't there. A best is the top set
  * of an exercise that beats every earlier workout; a first-ever set is not. */
 export function workoutSummary(data, workoutId) {
@@ -29,13 +29,14 @@ export function workoutSummary(data, workoutId) {
   const bests = [...top].map(([id, b]) => ({ name: data.exercises.find((e) => e.id === id)?.name || '', kg: b.kg, reps: b.reps }));
   const from = weekStart(w.log_date, data);
   const to = addDays(from, 6);
-  const days = new Set(data.workouts.filter((x) => x.finished_at && x.log_date >= from && x.log_date <= to).map((x) => x.log_date));
+  // Days trained, any session, as Home's week strip counts them.
+  const days = new Set(data.workouts.filter((x) => trained(x) && x.log_date >= from && x.log_date <= to).map((x) => x.log_date));
   return {
     durationMin: w.duration_min || null,
     ranLong: ranLong(w),
     sets: work.length,
     volumeKg: Math.round(work.filter(isLoadSet).reduce((v, s) => v + (s.weight_kg || 0) * (s.reps || 0) * setSides(s), 0)),
     bests,
-    weekSessions: days.size,
+    weekDays: days.size,
   };
 }

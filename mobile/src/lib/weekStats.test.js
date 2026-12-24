@@ -198,11 +198,11 @@ test('keptWeekBy: only the session whose day brought the week up to the need', a
 });
 
 test('weekShortLine: the count beside the week strip, kept once the week is kept', () => {
-  assert.equal(weekShortLine({ days: 1, planned: 3, need: 2 }), '1 of 3 workouts');
-  assert.equal(weekShortLine({ days: 2, planned: 3, need: 2 }), '2 of 3 workouts · week kept');
-  assert.equal(weekShortLine({ days: 4, planned: 3, need: 2 }), '4 workouts, plan 3 · week kept');
-  assert.equal(weekShortLine({ days: 1, planned: 0, need: 1 }), '1 workout');
-  assert.equal(weekShortLine({ days: 0, planned: 0, need: 1 }), '0 workouts');
+  assert.equal(weekShortLine({ days: 1, planned: 3, need: 2 }), '1 of 3 training days');
+  assert.equal(weekShortLine({ days: 2, planned: 3, need: 2 }), '2 of 3 training days · week kept');
+  assert.equal(weekShortLine({ days: 4, planned: 3, need: 2 }), '4 training days, plan 3 · week kept');
+  assert.equal(weekShortLine({ days: 1, planned: 0, need: 1 }), '1 training day');
+  assert.equal(weekShortLine({ days: 0, planned: 0, need: 1 }), '0 training days');
 });
 
 test('wrap-up with Meals off: no meal-days or protein row, in the card or the text (T-12)', () => {

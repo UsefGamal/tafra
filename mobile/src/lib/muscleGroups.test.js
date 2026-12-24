@@ -54,7 +54,7 @@ test('filters and counts by group', () => {
   assert.equal(c.abs, 0);
   assert.deepEqual(musclesOfGroup('shoulders'), ['front delts', 'side delts', 'rear delts', 'rotator cuff']);
   assert.deepEqual(musclesOfGroup('calves'), ['calves']);
-  assert.equal(GROUP16.back.label, 'Back');
+  assert.equal(GROUP16.back.label, 'Upper back');
 });
 
 test('sets this week and last trained per group, from every logged set', () => {

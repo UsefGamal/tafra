@@ -11,7 +11,7 @@ export function milestoneStep(distanceKg) {
 /** How long a passed milestone stays "new" on Home. */
 export const FRESH_DAYS = 7;
 
-/** From goalProgress(): { step, marks: [{ kg, date|null }], next, done, fresh }
+/** From goalProgress(): { step, marks: [{ kg, date|null }], next, left, done, fresh }
  * or null (maintaining, recomp, no goal, or the goal under 4 kg away). Marks
  * are whole kilos and stop a kilo short of the goal, which has its own
  * moment. Only the trend since the goal was set (`since`) counts. A passed
@@ -33,10 +33,13 @@ export function milestones(p, today, { since = null, celebrate = true } = {}) {
   const marks = kgs.map((kg) => ({ kg, date: series.find((s) => passed(s.trend, kg))?.date ?? null }));
   const done = marks.filter((m) => m.date).length;
   const last = done ? marks[done - 1] : null;
+  const next = marks.find((m) => !m.date) || null;
   return {
     step,
     marks,
-    next: marks.find((m) => !m.date) || null,
+    next,
+    // From the last weigh-in, like "to go"; 0 when only the trend has yet to pass it.
+    left: next && p.latest != null ? Math.max(0, Math.round((down ? p.latest - next.kg : next.kg - p.latest) * 10) / 10) : null,
     done,
     fresh: last && daysBetween(last.date, today) < FRESH_DAYS && passed(p.trend, last.kg) ? last : null,
   };

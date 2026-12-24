@@ -49,9 +49,9 @@ test('bands rise with each level for every lift and sex', () => {
   }
 });
 
-test('ratio uses the heavier of the first and latest weigh-in', () => {
+test('ratio uses the latest weigh-in, as Stats > Strength does', () => {
   const r = strengthLevel(person(), BENCH, '2026-12-01');
-  assert.deepEqual(r, { lift: 'bench', ratio: 1, level: 1, next: { level: 2, ratio: 1.25, kg: 25 } });
+  assert.deepEqual(r, { lift: 'bench', ratio: 1.11, level: 1, next: { level: 2, ratio: 1.25, kg: 13 } });
 });
 
 test('Epley 1RM from a set of 5, and sets older than 12 weeks are left out', () => {
@@ -59,7 +59,7 @@ test('Epley 1RM from a set of 5, and sets older than 12 weeks are left out', () 
     { log_date: '2026-11-25', sets: [{ exercise_id: 1, weight_kg: 60, reps: 5 }] },
     { log_date: '2026-08-01', sets: [{ exercise_id: 1, weight_kg: 140, reps: 1 }] },
   ] });
-  assert.equal(strengthLevel(data, BENCH, '2026-12-01').ratio, 0.7);
+  assert.equal(strengthLevel(data, BENCH, '2026-12-01').ratio, 0.78);
 });
 
 test('women have their own bands', () => {

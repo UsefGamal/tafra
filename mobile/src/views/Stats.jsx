@@ -5,7 +5,7 @@ import BodyMap from '../components/BodyMap.jsx';
 import BodyScores from '../components/BodyScores.jsx';
 import WeighInSheet from '../components/WeighInSheet.jsx';
 import WeightPace from '../components/WeightPace.jsx';
-import { goalProgress } from '../lib/progress.js';
+import { goalLeftKey, goalProgress } from '../lib/progress.js';
 import { milestones } from '../lib/milestones.js';
 import { celebratesWeightLoss, swapLimits } from '../lib/safety.js';
 import EmptyState from '../components/EmptyState.jsx';
@@ -26,7 +26,7 @@ import { addDays, dayMonth, formatDate, formatNumber, fromISO, LOCALE, weekStart
 import { currentGoal, macroTargets, profileOf } from '../lib/macros.js';
 import { measuredBurn } from '../lib/measuredBurn.js';
 import { sparkLine, strengthMovers } from '../lib/movers.js';
-import { lastTwoWeeks, THIN_WEEK, weeklyAverages, weightSummary } from '../lib/bodyStats.js';
+import { bodySummary, lastTwoWeeks, THIN_WEEK, weeklyAverages } from '../lib/bodyStats.js';
 import { AVG_WEEKS, muscleVolume } from '../lib/muscleVolume.js';
 import { keptWhileCutting, weeklyDays } from '../lib/overview.js';
 import { bento } from '../lib/bento.js';
@@ -546,7 +546,7 @@ function Strength({ data, today, weightOn }) {
         {change ? (
           <div>
             <div className="row between"><strong>{tracked.find((x) => x.id === id)?.name}</strong>{change.change ? <span className="small" style={{ color: change.change > 0 ? 'var(--accent)' : 'var(--muted)' }}>{change.change > 0 ? '+' : ''}{change.change} kg</span> : null}</div>
-            <div className="macro-value">{Math.round(change.now)} kg</div>
+            <div className="macro-value">{D.oneRm(change.now)} kg</div>
             <div className="muted small">{t('stats.e1rm')}</div>
           </div>
         ) : null}
@@ -558,14 +558,14 @@ function Strength({ data, today, weightOn }) {
         <LineChart points={series} label="Estimated one-rep max" />
       </section>
       <LiftBalance data={data} today={today} />
-      {weightOn ? <LiftsForSize data={data} /> : null}
+      {weightOn ? <LiftsForSize data={data} today={today} /> : null}
       {/* The full A-Z list is one tap away (charts step 3): the movers above answer "what's changing". */}
       <details className="records-all">
         <summary><h2 className="section-title" style={{ margin: 0 }}>{t('movers.allRecords', { n: bests.length })}</h2><Icon name="chev" className="icon chev" /></summary>
         <div className="list">
           {bests.map((b) => (
             <button key={b.exercise_id} type="button" className="list-row" onClick={() => setPick(b.exercise_id)}>
-              <div className="grow"><div>{b.name}</div><div className="meta">{formatDate(b.log_date)} · est. 1RM {Math.round(b.score)} kg</div></div>
+              <div className="grow"><div>{b.name}</div><div className="meta">{formatDate(b.log_date)} · est. 1RM {D.oneRm(b.score)} kg</div></div>
               <strong>{b.weight_kg} × {b.reps}</strong>
             </button>
           ))}
@@ -713,8 +713,8 @@ function LiftBalance({ data, today }) {
 }
 
 /** Lifts as a share of body weight (openGym gap 11), from the latest weigh-in. */
-function LiftsForSize({ data }) {
-  const s = useMemo(() => liftsForSize(data), [data]);
+function LiftsForSize({ data, today }) {
+  const s = useMemo(() => liftsForSize(data, today), [data, today]);
   if (!s) return null;
   return (
     <section className="card" data-card="size">
@@ -722,7 +722,7 @@ function LiftsForSize({ data }) {
       <div className="movers-list" style={{ marginTop: 6 }}>
         {s.rows.map((r) => (
           <div key={r.key} className="mover-row size-row">
-            <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('size.meta', { kg: fixed(Math.round(r.kg)) })}</span></span>
+            <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('size.meta', { kg: D.oneRm(r.kg) })}</span></span>
             <strong>{t('size.times', { n: fixed(r.times, 2) })}</strong>
           </div>
         ))}
@@ -756,8 +756,8 @@ function Movers({ movers, onPick, lifting }) {
         {top.map((r) => {
           const d = sparkLine(r.spark);
           return (
-            <button key={r.exercise_id} type="button" className="mover-row" onClick={() => onPick(r.exercise_id)} aria-label={t(`movers.rowAria.${r.outcome}`, { name: r.name, kg: Math.abs(r.kg), now: Math.round(r.now) })}>
-              <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('movers.e1rm', { kg: Math.round(r.now) })}</span></span>
+            <button key={r.exercise_id} type="button" className="mover-row" onClick={() => onPick(r.exercise_id)} aria-label={t(`movers.rowAria.${r.outcome}`, { name: r.name, kg: Math.abs(r.kg), now: D.oneRm(r.now) })}>
+              <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('movers.e1rm', { kg: D.oneRm(r.now) })}</span></span>
               {d ? <svg className={`mover-spark ${r.outcome}`} width="60" height="20" viewBox="0 0 60 20" aria-hidden="true"><path d={d} fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
               <span className={`chip${r.outcome === 'up' ? ' accent' : r.outcome === 'down' ? ' effort' : ''}`}>{OUTCOME_ICON[r.outcome]} {r.outcome === 'held' ? t('movers.held') : t('movers.kg', { kg: Math.abs(r.kg) })}</span>
             </button>
@@ -979,8 +979,8 @@ function Activity({ data, today }) {
         {METRICS.map(([k, lk, , f]) => (
           <button key={k} type="button" className={pick === k ? 'on' : ''} aria-pressed={pick === k} onClick={() => setPick(k)}>
             <span className="label">{t(lk)}</span>
-            <span className="v">{tr[k] ? f(tr[k].avg) : '—'}</span>
-            <span className="meta">{tr[k] ? t('body.dailyAvg') : t('body.noData')}</span>
+            <span className="v">{tr[k]?.avg != null ? f(tr[k].avg) : '—'}</span>
+            <span className="meta">{tr[k]?.avg != null ? t('body.dailyAvg') : t('body.noData')}</span>
           </button>
         ))}
       </div>
@@ -1002,7 +1002,7 @@ function Body({ data, update, today }) {
   const p = profileOf(data);
   const goalLow = p.goal_weight_low_kg;
   const goalHigh = p.goal_weight_high_kg;
-  const s = weightSummary(data.body_logs, goalLow && goalHigh ? { low: goalLow, high: goalHigh } : null);
+  const s = bodySummary(data);
   const sign = { gain: 1, lose: -1 }[currentGoal(data)?.direction || 'lose'] || 0;
   const good = (c) => !flat(c) && Math.sign(c) === sign;
   const vs = weightVs(data, today);
@@ -1039,7 +1039,7 @@ function Body({ data, update, today }) {
             </div>
             <div className="body-goal">
               {goalLow ? <span className="chip">{t('body.goal', { low: goalLow, high: goalHigh })}</span> : null}
-              {s.toGoal != null ? <span className={`chip${s.toGoal === 0 ? ' accent' : ''}`}>{s.toGoal === 0 ? t('body.inGoal') : t('body.toGo', { kg: s.toGoal })}</span> : null}
+              {s.toGoal != null ? <span className={`chip${s.toGoal === 0 && !s.past ? ' accent' : ''}`}>{t(goalLeftKey({ left_kg: s.toGoal, past: s.past }), { kg: s.toGoal })}</span> : null}
             </div>
             {vs ? <p className="vs-line" style={{ margin: '10px 0 0' }}><Icon name="trend" className="icon" /> {t(vs.kg < 0 ? 'stats.vsWeightDown' : vs.kg > 0 ? 'stats.vsWeightUp' : 'stats.vsWeightSame', { kg: Math.abs(vs.kg), date: formatDate(vs.date), from: vs.from, now: vs.now })}</p> : null}
             {prog ? <WeightPace data={data} goal={goal} p={prog} today={today} /> : null}
