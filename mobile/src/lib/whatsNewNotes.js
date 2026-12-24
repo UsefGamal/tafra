@@ -5,12 +5,19 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
-    version: '1.1.202',
+    version: '1.1.203',
     items: [
       { icon: 'book', text: 'Routines are easier to compare: a name and two tags. Tap one for its week and to switch to it.' },
       { icon: 'trophy', text: 'History shows an icon for each kind of session and a PB tag on days you set a record.' },
       { icon: 'dumbbell', text: 'A past workout says how each exercise went against last time, right beside its sets.' },
       { icon: 'chart', text: 'An exercise page starts with your best set, your level and your chart. Records are one tap away.' },
+    ],
+  },
+  {
+    version: '1.1.202',
+    items: [
+      { icon: 'person', text: 'A new, more detailed body map: single muscles, in the shape of a trained body.' },
+      { icon: 'check', text: 'Front, side and rear shoulders now light up apart, and so do the upper chest and the shins.' },
     ],
   },
   {

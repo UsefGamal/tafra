@@ -86,6 +86,9 @@
   --body-head: #2c2d28;
   --body-line: #000;
   --body-skin: #2a2b26;
+  --body-gap: var(--surface);
+  --body-edge: #000;
+  --body-shade: 0.15;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --tabbar: 58px;
@@ -148,6 +151,9 @@
   --body-head: #c9cabf;
   --body-line: #fff;
   --body-skin: #e3e3e8;
+  --body-gap: var(--surface);
+  --body-edge: #c9cabf;
+  --body-shade: 0.05;
   color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
