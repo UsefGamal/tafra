@@ -262,7 +262,7 @@ const scanLabel = async (page, words) => {
   await page.evaluate((w) => { globalThis.__tafraLabel = () => w; }, words);
   await mealAction(page, en['other.open']);
   await page.locator('.label-photo').setInputFiles({ name: 'label.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') });
-  await page.getByText(words.length ? en['label.title'] : en['label.none']).waitFor();
+  await (words.length ? page.locator('#label-title') : page.getByText(en['label.none'])).waitFor();
 };
 const noKcal = async (p) => { const text = await p.locator('#root').innerText(); if (/\d\s*kcal/.test(text)) throw new Error(`kcal shown while hidden: ${text.match(/.{0,30}\d\s*kcal.{0,10}/)[0]}`); };
 const kcalOff = (d) => ({ ...gated(d), safety: { ...gated(d).safety, hide_kcal: true } });
@@ -358,7 +358,7 @@ export const STATES = [
   { name: 'sheet: food label with no heading', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS.filter((w) => w.y0 > 0 && w.x0 < 600)), check: async (p) => { await p.getByText(en['label.which']).waitFor(); const save = p.getByRole('button', { name: en['other.save'] }); if (await save.isEnabled()) throw new Error('saved before the column was chosen'); await p.getByRole('button', { name: en['label.serving'] }).click(); if (await save.isDisabled()) throw new Error('column chosen, still not saveable'); } },
   { name: 'sheet: food label removed', route: '/meals', act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByRole('button', { name: en['label.close'] }).click(); if (await p.getByRole('spinbutton', { name: en['other.carbs'] }).inputValue() !== '') throw new Error('scanned carbs left behind'); } },
   { name: 'sheet: food label not read', route: '/meals', act: (p) => scanLabel(p, []), check: (p) => p.getByText(en['label.none']).scrollIntoViewIfNeeded() },
-  { name: 'sheet: food label, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { await p.getByText(en['label.title']).waitFor(); if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
+  { name: 'sheet: food label, calories hidden', route: '/meals', data: (d) => ({ ...withExtras(d), safety: { ...(d.safety || {}), hide_kcal: true } }), act: (p) => scanLabel(p, LABEL_WORDS), check: async (p) => { if (await p.locator('.sheet').getByText(/kcal/i).count()) throw new Error('kcal shown with Hide calories on'); } },
   { name: 'sheet: food found by barcode', route: '/meals', data: (d) => ({ ...d, my_foods: (d.my_foods || []).map((f, i) => (i === 0 ? { ...f, barcode: '6221234567891' } : f)) }), act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('textbox', { name: en['barcode.label'] }).fill('6221234567891'); await p.getByText(/^Found: /).waitFor(); } },
   { name: 'sheet: ate something else', route: '/meals', act: (p) => mealAction(p, en['other.open']) },
   { name: 'meals: something else sized bigger', route: '/meals', act: async (p) => { await mealAction(p, en['other.open']); await p.getByRole('button', { name: en['other.size.bigger'], exact: true }).click(); }, check: (p) => p.getByText(en['other.size.biggerName']).first().waitFor() },
