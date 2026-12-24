@@ -6,6 +6,7 @@ import { EquipmentPicker } from '../components/EquipmentPicker.jsx';
 import { GymSettings } from '../components/GymPicker.jsx';
 import { blockOrder, customLayout, isHidden, moveBlock, resetLayout, toggleBlock } from '../lib/homeLayout.js';
 import Icon from '../components/Icon.jsx';
+import Switch from '../components/Switch.jsx';
 import ImportSheet from '../components/ImportSheet.jsx';
 import { pageOf, searchSettings, SETTINGS_GROUPS } from '../lib/settingsPages.js';
 import Sheet from '../components/Sheet.jsx';
@@ -418,10 +419,10 @@ export default function Settings() {
       <div className="list">
         {hcStatus === 'available' ? (
           <>
-            <button type="button" className="list-row" onClick={toggleHealth} aria-pressed={health.enabled}>
+            <button type="button" className="list-row" onClick={toggleHealth} role="switch" aria-checked={Boolean(health.enabled)}>
               <Icon name="scale" />
               <div className="grow"><div>Sync with Health Connect</div><div className="meta">Read weigh-ins from your scale, share finished workouts</div></div>
-              <span className={`check${health.enabled ? ' on' : ''}`}>{health.enabled ? <Icon name="check" /> : null}</span>
+              <Switch on={health.enabled} />
             </button>
             {health.enabled && hcGranted === false ? (
               <button type="button" className="list-row" onClick={allowAgain}>
@@ -437,15 +438,15 @@ export default function Settings() {
                   <div className="grow"><div>Steps, sleep and heart rate</div><div className="meta">{hcExtras.length ? `Reading ${extrasText(hcExtras)}. Tap to change.` : 'Optional, from your phone or watch. Tap to allow.'}</div></div>
                   <Icon name="chev" className="icon chev" />
                 </button>
-                <button type="button" className="list-row" aria-pressed={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
+                <button type="button" className="list-row" role="switch" aria-checked={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
                   <Icon name="heart" />
                   <div className="grow"><div>{t('health.setHr')}</div><div className="meta">{health.set_hr === true && hcHeart === false ? t('health.setHrRemoved') : t('health.setHrNote')}</div></div>
-                  <span className={`check${health.set_hr === true && hcHeart !== false ? ' on' : ''}`}>{health.set_hr === true && hcHeart !== false ? <Icon name="check" /> : null}</span>
+                  <Switch on={health.set_hr === true && hcHeart !== false} />
                 </button>
-                <button type="button" className="list-row" aria-pressed={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
+                <button type="button" className="list-row" role="switch" aria-checked={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
                   <Icon name="flame" />
                   <div className="grow"><div>Calorie target follows activity</div><div className="meta">Uses the last week's active calories, only on days with 2,000+ steps. Off: the activity level in Profile.</div></div>
-                  <span className={`check${health.adaptive === true ? ' on' : ''}`}>{health.adaptive === true ? <Icon name="check" /> : null}</span>
+                  <Switch on={health.adaptive === true} />
                 </button>
                 <button type="button" className="list-row" onClick={syncNow}><Icon name="download" /><div className="grow">Sync now</div><Icon name="chev" className="icon chev" /></button>
               </>
@@ -505,10 +506,10 @@ export default function Settings() {
         {MODULES.filter((m) => m.key !== 'activity' || data.settings?.health?.enabled).map((m) => {
           const on = data.settings?.modules?.[m.key] !== false;
           return (
-            <button key={m.key} type="button" className="list-row" aria-pressed={on}
+            <button key={m.key} type="button" className="list-row" role="switch" aria-checked={on}
               onClick={() => update((d) => ({ ...d, settings: { ...d.settings, modules: { ...(d.settings?.modules || {}), [m.key]: !on } } }))}>
               <div className="grow"><div>{m.label}</div><div className="meta">{m.note}</div></div>
-              <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+              <Switch on={on} />
             </button>
           );
         })}
@@ -582,12 +583,14 @@ export default function Settings() {
   );
 }
 
-function Toggle({ on, onClick, title, note, icon }) {
+/** A setting that is on or off; `pick` is a line in a list you tick. */
+function Toggle({ on, onClick, title, note, icon, pick = false }) {
+  const role = pick ? { 'aria-pressed': on } : { role: 'switch', 'aria-checked': Boolean(on) };
   return (
-    <button type="button" className="list-row" onClick={onClick} aria-pressed={on}>
+    <button type="button" className="list-row" onClick={onClick} {...role}>
       {icon ? <Icon name={icon} /> : null}
       <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
-      <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
+      {pick ? <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span> : <Switch on={on} />}
     </button>
   );
 }
@@ -654,7 +657,7 @@ function CsvSheet({ onClose, onExport }) {
       <div className="list">
         {['workouts', 'body', 'meals', 'cardio'].map((k) => {
           const cap = k[0].toUpperCase() + k.slice(1);
-          return <Toggle key={k} on={kinds.includes(k)} onClick={() => flip(k)} title={tr(`set.csv${cap}`)} note={tr(`set.csv${cap}Note`)} />;
+          return <Toggle key={k} pick on={kinds.includes(k)} onClick={() => flip(k)} title={tr(`set.csv${cap}`)} note={tr(`set.csv${cap}Note`)} />;
         })}
       </div>
       <button type="button" className="btn" style={{ marginTop: 12 }} disabled={!kinds.length}

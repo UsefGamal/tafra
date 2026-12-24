@@ -616,6 +616,7 @@ export default {
   'common.cancel': 'Cancel',
   'common.back': 'Back',
   'common.close': 'Close',
+  'info.about': 'About: {title}',
   'intervals.stopTitle': 'Stop this session?',
   'intervals.stopBody': 'You did {n} rounds in {min} min. Save them to History, or drop them.',
   'intervals.stopNothing': "Not one round is done yet, so there's nothing to save.",

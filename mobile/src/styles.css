@@ -370,6 +370,25 @@ button.set-n::after { content: ''; position: absolute; inset: -8px; }
 /* A tick pops once when it turns on (SA-05): transform only, 180 ms. */
 .check.on.pop { animation: tick-pop 180ms cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes tick-pop { 0% { transform: scale(.82); } 100% { transform: scale(1); } }
+/* On/off settings: a switch. Picking from a list keeps the round tick. */
+.switch { position: relative; flex: none; width: 48px; height: 28px; border-radius: var(--r-pill); background: var(--surface3); box-shadow: inset 0 0 0 1.5px var(--faint); transition: background-color var(--dur-std) ease; }
+.switch::after { content: ''; position: absolute; top: 5px; inset-inline-start: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--text); transition: inset-inline-start var(--dur-std) var(--ease-emph); }
+.switch.on { background: var(--accent-fill); box-shadow: none; }
+.switch.on::after { inset-inline-start: 23px; top: 3px; width: 22px; height: 22px; background: var(--on-accent); }
+/* The "i" beside a title: a full 44px tap that doesn't make the row taller. */
+.info-head { gap: 0; }
+.info-head > :last-child { white-space: nowrap; }
+.info-btn { flex: none; margin: -12px 0; margin-inline: -8px auto; }
+.info-btn .icon { width: 18px; height: 18px; }
+.info-body p { margin: 0 0 12px; color: var(--text-body); }
+/* Progress ring (components/Ring.jsx). */
+.p-ring { flex: none; }
+.p-ring circle { fill: none; }
+.p-ring-track { stroke: var(--surface3); }
+.p-ring-fill { stroke: var(--accent-stroke); stroke-linecap: round; transition: stroke-dashoffset 0.6s; }
+.p-ring.tone-guava .p-ring-fill { stroke: var(--guava); }
+.p-ring.tone-nile .p-ring-fill { stroke: var(--nile); }
+.p-ring-t { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; fill: var(--text); }
 /* The tick stays 28px to look at but takes taps across 44px (E3-S12, E6-S6). */
 .check { position: relative; }
 .check::after { content: ''; position: absolute; inset: -8px; }
@@ -876,10 +895,6 @@ details.vol-group .wsets { padding: 0 0 12px; }
 .stat-grid.three .value { font-size: calc(var(--fs-t3) * var(--ts)); }
 
 /* Stats volume: the maths sits behind one link (UX-22). */
-.how-counted { margin-top: 12px; }
-.how-counted > summary { color: var(--accent); font-size: calc(var(--fs-sub) * var(--ts)); min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; }
-.how-counted > summary::-webkit-details-marker { display: none; }
-.how-counted p { margin: 0 0 6px; }
 /* Folded exercise: one grey line of what's coming (UX-12). */
 .ex-card.collapsed .ex-next { margin-top: 2px; text-align: start; }
 /* Meals: the training-day note as plain text, not a card (UX-19). */
@@ -1875,7 +1890,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 .challenge-link { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; min-height: 44px; }
 .chal-done-ring { position: relative; display: inline-grid; place-items: center; }
 .chal-done-ring .chal-done-num { position: absolute; }
-.chal-done-ring .chal-ring circle { stroke-width: 8; }
 .challenge-line .chev { color: var(--faint); }
 
 /* Pause week row under the Stats tiles (UX-12). */
@@ -1904,8 +1918,6 @@ details.warm-more[open] { padding-bottom: 16px; }
 /* Ramadan ring on Home (UX compare item 14). */
 .ramadan-ring { display: flex; gap: 14px; align-items: flex-start; }
 .ramadan-ring svg { flex: none; }
-.rr-track { fill: none; stroke: var(--surface3); stroke-width: 6; }
-.rr-fill { fill: none; stroke: var(--accent-stroke); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s; }
 .rr-left { font-size: calc(var(--fs-t2) * var(--ts)); font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
 
 /* Weight milestones (UX compare item 18). */
@@ -2252,9 +2264,8 @@ details.warm-more[open] { padding-bottom: 16px; }
 .bento-bars i { flex: 1; height: var(--h); background: var(--accent-stroke); border-radius: var(--r-xs); opacity: 0.55; transform-origin: 50% 100%; animation: bar-grow 520ms var(--spring) both; animation-delay: calc(var(--i, 0) * 40ms); }
 .bento-bars i.today { opacity: 1; }
 .bento-ring { width: 100%; max-width: 112px; margin: auto auto 0; display: block; }
-.bento-tile.paused .bento-ring circle + circle { stroke: var(--faint); }
-.bento-tile.paused .bento-ring-t { font-size: calc(var(--fs-foot) * var(--ts)); fill: var(--muted); }
-.bento-ring-t { font-size: calc(var(--fs-t3) * var(--ts)); font-weight: 800; fill: var(--text); }
+.bento-tile.paused .p-ring-fill { stroke: var(--faint); }
+.bento-tile.paused .p-ring-t { font-size: calc(var(--fs-foot) * var(--ts)); fill: var(--muted); }
 a.bento-tile:active, button.bento-tile:active { background: var(--surface2); }
 
 .r-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px var(--gutter) 12px; margin: 0 calc(-1 * var(--gutter)) 8px; scroll-padding-inline: var(--gutter); }

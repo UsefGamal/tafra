@@ -14,6 +14,8 @@ import { customTiles, moveTile, resetTiles, tileHidden, tileOrder, toggleTile } 
 import PauseSheet from '../components/PauseSheet.jsx';
 import HoloCard from '../components/HoloCard.jsx';
 import Icon from '../components/Icon.jsx';
+import InfoButton from '../components/InfoButton.jsx';
+import Ring from '../components/Ring.jsx';
 import LineChart from '../components/LineChart.jsx';
 import MealWeek from '../components/MealWeek.jsx';
 import { KeptChart, WeeksChart } from '../components/OverviewCharts.jsx';
@@ -87,7 +89,6 @@ function Bento({ data, update, today, onTab }) {
   const max = Math.max(...perDay, 1);
   const bestOf = b.best || b.bodyBest;
   const ring = b.streak.need ? Math.min(1, b.streak.done / b.streak.need) : 0;
-  const C = 2 * Math.PI * 40;
   const quests = questsOn(data);
   const shown = (k) => !tileHidden(data, k);
   // A reps or hold best is short: only the heaviest set's tile stands tall.
@@ -115,11 +116,9 @@ function Bento({ data, update, today, onTab }) {
           <span className="bento-label">{t('bento.streak')}</span>
           <span className="bento-value">{b.streak.weeks}</span>
           <span className="bento-label">{t(b.streak.weeks === 1 ? 'bento.weekOne' : 'bento.weeks')}</span>
-          <svg className="bento-ring" viewBox="0 0 100 100" role="img" aria-label={b.streak.paused ? t('pause.pausedNow') : t('bento.ring', { done: b.streak.done, need: b.streak.need })}>
-            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface3)" strokeWidth="10" />
-            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-stroke)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - ring)} transform="rotate(-90 50 50)" />
-            <text x="50" y="57" textAnchor="middle" className="bento-ring-t">{b.streak.paused ? t('bento.paused') : b.streak.need && b.streak.done >= b.streak.need ? t('bento.kept') : t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}</text>
-          </svg>
+          <Ring className="bento-ring" value={ring} label={b.streak.paused ? t('pause.pausedNow') : t('bento.ring', { done: b.streak.done, need: b.streak.need })}>
+            {b.streak.paused ? t('bento.paused') : b.streak.need && b.streak.done >= b.streak.need ? t('bento.kept') : t('bento.ringShort', { done: b.streak.done, need: b.streak.need })}
+          </Ring>
         </div>
       ) : null,
     best: b.best ? (
@@ -250,10 +249,9 @@ function Summary({ data, update, today, onTab }) {
       </section>
       {kept ? (
         <section className="card">
-          <div className="row between"><strong>{t('ov.keptTitle')}</strong><span className="muted small">{t('ov.keptSub')}</span></div>
+          <div className="row between info-head"><strong>{t('ov.keptTitle')}</strong><InfoButton title={t('ov.keptTitle')}><p>{t('ov.keptNote')}</p></InfoButton><span className="muted small">{t('ov.keptSub')}</span></div>
           <p className="small" style={{ margin: '4px 0 8px' }}>{t('ov.keptLine', { kg: kept.weight.change, up: kept.counts.up, held: kept.counts.held, down: kept.counts.down })}</p>
           <KeptChart kept={kept} />
-          <p className="muted small" style={{ margin: '6px 0 0' }}>{t('ov.keptNote')}</p>
         </section>
       ) : null}
       {mealsOn ? <MealWeek data={data} slots={content.nutrition.meal_slots} today={today} protein={protein} date={null} onPick={(d) => navigate(`/meals?date=${d}`)} /> : null}
@@ -438,7 +436,13 @@ function WeeklySets({ data, today }) {
   const pct = (n) => `${Math.min(100, (n / SCALE) * 100)}%`;
   return (
     <section className="card">
-      <div className="row between"><h2 className="section-title" style={{ margin: 0 }}>{t('stats.volTitle')}</h2><span className="muted small" style={{ whiteSpace: 'nowrap' }}>{t('stats.thisWeek')}</span></div>
+      <div className="row between info-head"><h2 className="section-title" style={{ margin: 0 }}>{t('stats.volTitle')}</h2>
+        <InfoButton title={t('stats.howCounted')}>
+          <p>{t('stats.guide', { low: GUIDE.low, high: GUIDE.high })}</p>
+          <p>{t('stats.countNote')}</p>
+          <p>{t('wsets.legend')}</p>
+        </InfoButton>
+        <span className="muted small" style={{ whiteSpace: 'nowrap' }}>{t('stats.thisWeek')}</span></div>
       <p className="muted small" style={{ margin: '4px 0 12px' }}>{t('stats.volSub')}</p>
       {groups.map((g) => (
         <details key={g.group} className="vol-group">
@@ -465,12 +469,6 @@ function WeeklySets({ data, today }) {
           </div>
         </details>
       ))}
-      <details className="how-counted">
-        <summary>{t('stats.howCounted')}</summary>
-        <p className="muted small">{t('stats.guide', { low: GUIDE.low, high: GUIDE.high })}</p>
-        <p className="muted small">{t('stats.countNote')}</p>
-        <p className="muted small">{t('wsets.legend')}</p>
-      </details>
       {low.length ? <p className="small" style={{ margin: '6px 0 0' }}>{t('wsets.lowPlan', { list: low.join(', '), low: GUIDE.low })}</p> : null}
       {done.unknown ? <p className="muted small" style={{ margin: '6px 0 0' }}>{t('wsets.unknown', { n: done.unknown })}</p> : null}
     </section>

@@ -884,7 +884,9 @@ export const STATES = [
   { name: 'safety limits on: Home', route: '/', data: gated },
   // No jumping for now (PR 4): the Settings switch on, a jump in the plan
   // swapped and labelled, and the HIIT preset's jumps swapped.
-  { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[aria-pressed="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
+  // The "i" beside a title (InfoButton) opens its explanation in a sheet.
+  { name: 'stats: how sets are counted', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: en['info.about'].replace('{title}', en['stats.howCounted']) }).click(), check: (p) => p.getByRole('dialog').getByText(en['wsets.legend']).waitFor() },
+  { name: 'safety: no jumps on', route: '/settings/safety', data: noJumps, check: (p) => p.locator('[role="switch"][aria-checked="true"]', { hasText: en['safety.lowImpact'] }).waitFor() },
   { name: 'plan: jump swapped', route: '/plan', data: (d) => noJumps(onRoutine('circuit-20')(d)), act: (p) => p.locator('.week-day').nth(4).click(), check: (p) => p.locator('.ex-row .chip', { hasText: en['safety.lowImpactSwap'] }).first().waitFor() },
   { name: 'session: home timing', route: '/session/home', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.locator('.live-session .live-clock').waitFor(); } },
   { name: 'session: pill on home', route: '/session/cardio', act: async (p) => { await btnNamed(p, en['session.start']).click(); await p.evaluate(() => { window.location.hash = '#/'; }); }, check: (p) => p.getByRole('button', { name: en['session.pillOpen'] }).waitFor() },
