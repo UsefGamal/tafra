@@ -50,7 +50,7 @@ final class DoneCue {
             }
         }
         // "Rest done" turned off in Android's settings: no buzz either.
-        if (buzzAllowed(c) && !WorkoutNotifier.channelOff(c, RestTimerService.CHANNEL_DONE_SILENT)) buzz(c);
+        if (buzzAllowed(c) && !WorkoutNotifier.channelOff(c, RestTimerService.CHANNEL_DONE_SILENT)) buzz(c, VibrationEffect.createWaveform(PATTERN, -1));
         return chimed;
     }
 
@@ -63,6 +63,11 @@ final class DoneCue {
         }
     }
 
+    /** One short buzz: a set was logged (or taken back) from the lock screen. */
+    static void tap(Context c) {
+        if (buzzAllowed(c)) buzz(c, VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
+    }
+
     /** Buzz unless the phone is on silent or Do Not Disturb is on. */
     static boolean buzzAllowed(Context c) {
         AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
@@ -72,7 +77,7 @@ final class DoneCue {
     }
 
     @SuppressWarnings("deprecation")
-    private static void buzz(Context c) {
+    private static void buzz(Context c, VibrationEffect effect) {
         try {
             Vibrator v;
             if (Build.VERSION.SDK_INT >= 31) {
@@ -82,7 +87,6 @@ final class DoneCue {
                 v = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
             }
             if (v == null || !v.hasVibrator()) return;
-            VibrationEffect effect = VibrationEffect.createWaveform(PATTERN, -1);
             if (Build.VERSION.SDK_INT >= 33) {
                 v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
             } else {

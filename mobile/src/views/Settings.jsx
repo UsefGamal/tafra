@@ -723,6 +723,7 @@ function TrainingSettings({ data, update }) {
           <PickRow label={tr('set.restBig')} value={t.rest_compound} options={rest} onChange={(v) => set({ rest_compound: Number(v) })} />
           <PickRow label={tr('set.restSmall')} value={t.rest_isolation} options={rest} onChange={(v) => set({ rest_isolation: Number(v) })} />
           <Toggle on={t.auto_rest} onClick={() => set({ auto_rest: !t.auto_rest })} title={tr('set.autoRest')} />
+          <Toggle on={t.lock_log === true} onClick={() => set({ lock_log: t.lock_log !== true })} title={tr('set.lockLog')} note={tr('set.lockLogNote')} />
           <Toggle on={t.flash_rest === true} onClick={() => set({ flash_rest: t.flash_rest !== true })} title={tr('set.flashRest')} note={tr('set.flashRestNote')} />
           <PickRow label={tr('set.workoutLayout')} value={t.workout_layout === 'list' ? 'list' : 'cards'} onChange={(v) => set({ workout_layout: v })}
             options={WORKOUT_LAYOUTS.map((k) => [k, tr(`set.layout.${k}`)])} />

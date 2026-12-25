@@ -53,6 +53,7 @@ export const SETTINGS_INDEX = [
   { label: 'set.restBig', to: '/settings/training', words: 'rest timer compound' },
   { label: 'set.restSmall', to: '/settings/training', words: 'rest timer isolation' },
   { label: 'set.autoRest', to: '/settings/training', words: 'rest timer start automatic' },
+  { label: 'set.lockLog', to: '/settings/training', words: 'lock screen notification log set watch undo' },
   { label: 'set.targetLength', to: '/settings/training', words: 'workout length minutes duration' },
   { label: 'levels.title', to: '/settings/training', words: 'level experience beginner intermediate experienced' },
   { label: 'ftest.settingsRow', to: '/stats/fitness-test', words: 'fitness test level retest push-ups squats plank' },

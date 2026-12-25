@@ -32,7 +32,7 @@ final class WorkoutNotif {
     enum Tier { NONE, A, B, C }
 
     /** The buttons a state can offer. Tiers show them or not; they never change what one does. */
-    enum Action { ADD_15, PAUSE_REST, RESUME_REST, SKIP_REST, PAUSE_WORKOUT, RESUME_WORKOUT, DONE_SET, LOG_SET, START_SET, MORE_REST, OPEN }
+    enum Action { ADD_15, PAUSE_REST, RESUME_REST, SKIP_REST, PAUSE_WORKOUT, RESUME_WORKOUT, DONE_SET, LOG_SET, START_SET, UNDO_SET, MORE_REST, OPEN }
 
     /** Android's notification importance values (NotificationManager.IMPORTANCE_*). */
     static final int IMPORTANCE_NONE = 0;
@@ -83,6 +83,8 @@ final class WorkoutNotif {
         /** Rest over can log the set it shows (and it is a timed hold: Start set). */
         boolean canLog = false;
         boolean timed = false;
+        /** The set just logged here ("Set 2 logged: 60 kg × 8") while Undo set can take it back, or "". */
+        String justLogged = "";
         /** When the rest ends as the phone writes a time ("7:42 PM"), or "". */
         String restEndsClock = "";
         /** Where each exercise ends, in sets done (all but the last), for the dots on the bar. */
@@ -145,6 +147,11 @@ final class WorkoutNotif {
                 else if (!s.restEndsClock.isEmpty()) m.title = fill(t.get("nextSetAt", "Next set at {label}"), s.restEndsClock);
                 else m.title = s.exercise.isEmpty() ? t.get("rest", "Rest") : s.exercise;
                 m.text = joinDot(s.exercise, s.setLine);
+                if (!paused && !s.justLogged.isEmpty()) {
+                    // Logged from here (LOCK-1): say so for this rest, with Undo set.
+                    m.title = s.justLogged;
+                    if (!s.restEndsClock.isEmpty()) m.text = fill(t.get("restUntil", "Rest until {label}"), s.restEndsClock);
+                }
                 int[] set = setOf(s.setLine);
                 if (s.planned > 0 && s.marks.length > 0) {
                     wholeWorkout(m, s);
@@ -163,7 +170,7 @@ final class WorkoutNotif {
                     m.clockAt = s.restEndsAt;
                     m.countDown = true;
                 }
-                m.actions = list(paused ? Action.RESUME_REST : Action.ADD_15, Action.SKIP_REST);
+                m.actions = withUndo(s, paused ? Action.RESUME_REST : Action.ADD_15, Action.SKIP_REST);
                 return m;
             }
             case SET: {
@@ -185,10 +192,7 @@ final class WorkoutNotif {
                 m.symbol = ExerciseSymbol.forName(s.exercise);
                 workoutBar(m, s);
                 m.alert = true;
-                List<Action> a = new ArrayList<>();
-                if (s.canLog) a.add(s.timed ? Action.START_SET : Action.LOG_SET);
-                a.add(Action.MORE_REST);
-                m.actions = Collections.unmodifiableList(a);
+                m.actions = s.canLog ? withUndo(s, s.timed ? Action.START_SET : Action.LOG_SET, Action.MORE_REST) : withUndo(s, Action.MORE_REST);
                 return m;
             }
             case LIFTING:
@@ -204,7 +208,9 @@ final class WorkoutNotif {
                     m.actions = list(Action.RESUME_WORKOUT);
                 } else {
                     m.clockAt = s.now - Math.max(0, s.activeMs);
-                    m.actions = list(Action.PAUSE_WORKOUT);
+                    // No rest after the set logged here: the header line says it was.
+                    m.sub = s.justLogged;
+                    m.actions = s.canLog ? withUndo(s, s.timed ? Action.START_SET : Action.LOG_SET, Action.PAUSE_WORKOUT) : withUndo(s, Action.PAUSE_WORKOUT);
                 }
                 return m;
             }
@@ -298,6 +304,13 @@ final class WorkoutNotif {
         int of = Integer.parseInt(mt.group(2));
         if (of < 2 || of > 10 || n < 1 || n > of) return null;
         return new int[] {n, of};
+    }
+
+    /** These buttons, and Undo set last while a set logged here can be taken back. */
+    private static List<Action> withUndo(State s, Action... a) {
+        List<Action> out = new ArrayList<>(list(a));
+        if (!s.justLogged.isEmpty()) out.add(Action.UNDO_SET);
+        return Collections.unmodifiableList(out);
     }
 
     private static List<Action> list(Action... a) {

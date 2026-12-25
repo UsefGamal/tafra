@@ -23,12 +23,13 @@ export function marksFor(exerciseSets, planned) {
 /**
  * The card for the shade, or null when there is no workout.
  * `key` is everything the card says except the clock: when it is the same,
- * nothing needs sending.
+ * nothing needs sending. `lock` (lib/lockLog.js lockPart) goes along with it,
+ * and `sig` then says when either changed.
  * @param {{ workoutId?: number, title?: string, exercise?: string, setNo?: number, setsPlanned?: number,
  *   weightKg?: number, reps?: number, targetReps?: string | number, timed?: boolean, done?: number, planned?: number,
- *   activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string, progressText?: string, detailText?: string, exerciseSets?: number[] }} p
+ *   lock?: object | null, activeMs?: number, paused?: boolean, allDone?: string, setsWord?: string, photo?: string, progressText?: string, detailText?: string, exerciseSets?: number[] }} p
  */
-export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '', progressText = '', detailText = '', exerciseSets = [] } = {}) {
+export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '', progressText = '', detailText = '', exerciseSets = [], lock = null } = {}) {
   if (!(workoutId > 0)) return null;
   const finished = planned > 0 && done >= planned;
   const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
@@ -48,7 +49,8 @@ export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsP
     // Where each exercise ends, in sets: the dots on the notification's bar.
     marks: marksFor(exerciseSets, planned),
   };
-  return { ...card, activeMs: Math.max(0, Math.round(activeMs) || 0), key: JSON.stringify(card) };
+  const out = { ...card, activeMs: Math.max(0, Math.round(activeMs) || 0), key: JSON.stringify(card) };
+  return lock ? { ...out, ...lock, sig: out.key + JSON.stringify(lock) } : out;
 }
 
 /**

@@ -61,6 +61,8 @@ final class WorkoutNotifier {
         s.planned = WorkoutCard.planned;
         s.workout = WorkoutCard.title;
         s.marks = WorkoutCard.marks;
+        org.json.JSONObject undo = WorkoutCard.lockOn(c) ? RestTimerService.undoable(c) : null;
+        if (undo != null) s.justLogged = undo.optString("line", "");
         if (RestTimerService.active()) {
             s.phase = RestTimerService.pausedLeft > 0 ? WorkoutNotif.Phase.REST_PAUSED : WorkoutNotif.Phase.REST;
             s.exercise = RestTimerService.label;
@@ -97,6 +99,10 @@ final class WorkoutNotifier {
             s.setLine = WorkoutCard.detail;
             s.progressText = WorkoutCard.progress;
             s.activeMs = WorkoutCard.shownMs(now);
+            if (WorkoutCard.canLog()) {
+                s.canLog = true;
+                s.timed = LockLog.array(WorkoutCard.logs).optJSONObject(0).optBoolean("timed", false);
+            }
         }
         return s;
     }
@@ -317,7 +323,7 @@ final class WorkoutNotifier {
             if (pic != null) b.setLargeIcon(pic);
         }
         for (WorkoutNotif.Action act : WorkoutNotif.actionsFor(tier, m)) {
-            b.addAction(0, label(act), intent(c, act));
+            b.addAction(0, label(act), intent(c, act, s.phase));
         }
         return b.build();
     }
@@ -436,12 +442,15 @@ final class WorkoutNotifier {
             case DONE_SET: return RestTimerService.tx("doneSet", "Done set");
             case LOG_SET: return RestTimerService.tx("logSetShort", "Log set");
             case START_SET: return RestTimerService.tx("startSet", "Start set");
+            case UNDO_SET: return RestTimerService.tx("undoSet", "Undo set");
             case MORE_REST: return RestTimerService.tx("plus30", "+30 sec");
             default: return RestTimerService.tx("openWorkout", "Open workout");
         }
     }
 
-    private static PendingIntent intent(Context c, WorkoutNotif.Action a) {
+    private static PendingIntent intent(Context c, WorkoutNotif.Action a, WorkoutNotif.Phase phase) {
+        // The set the button is for: the card's own next set, else the rest's.
+        Uri set = LockLog.uri(LockLog.firstSet(phase == WorkoutNotif.Phase.LIFTING ? WorkoutCard.logs : RestTimerService.logs));
         switch (a) {
             case ADD_15: return service(c, RestTimerService.ACTION_ADD, 1, i -> i.putExtra(RestTimerService.EXTRA_SECONDS, 15));
             case PAUSE_REST: return service(c, RestTimerService.ACTION_PAUSE, 3, null);
@@ -449,9 +458,14 @@ final class WorkoutNotifier {
             case SKIP_REST: return service(c, RestTimerService.ACTION_STOP, 2, i -> i.putExtra("fromShade", true));
             case PAUSE_WORKOUT: return service(c, WorkoutCard.ACTION_PAUSE, 10, i -> i.putExtra(WorkoutCard.EXTRA_WORKOUT_ID, WorkoutCard.workoutId));
             case RESUME_WORKOUT: return service(c, WorkoutCard.ACTION_RESUME, 11, i -> i.putExtra(WorkoutCard.EXTRA_WORKOUT_ID, WorkoutCard.workoutId));
-            case DONE_SET: return service(c, RestTimerService.ACTION_DONE_SET, 9, null);
-            case LOG_SET: return service(c, RestTimerService.ACTION_LOG_SET, 7, null);
-            case START_SET: return service(c, RestTimerService.ACTION_START_SET, 6, null);
+            case DONE_SET: return service(c, RestTimerService.ACTION_DONE_SET, 9, i -> i.setData(set));
+            case LOG_SET: return service(c, RestTimerService.ACTION_LOG_SET, 7, i -> i.setData(set));
+            case START_SET: return service(c, RestTimerService.ACTION_START_SET, 6, i -> i.setData(set));
+            case UNDO_SET: {
+                org.json.JSONObject u = RestTimerService.undoable(c);
+                Uri undo = LockLog.uri(u == null ? null : u.optJSONObject("set"));
+                return service(c, RestTimerService.ACTION_UNDO_SET, 8, i -> i.setData(undo));
+            }
             case MORE_REST: return service(c, RestTimerService.ACTION_MORE_REST, 5, null);
             default: return openApp(c);
         }

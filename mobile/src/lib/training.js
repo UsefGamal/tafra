@@ -14,6 +14,7 @@ export function defaultTraining() {
     rest_compound: 120, // big lifts, when the plan doesn't say
     rest_isolation: 75, // small lifts
     auto_rest: true, // start the rest timer when a set is logged
+    lock_log: false, // Log set in the workout notification between rests too (lib/lockLog.js)
     sounds: true,
     volume: 'medium',
     sound_set: 'classic',

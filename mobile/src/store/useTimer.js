@@ -10,7 +10,8 @@ import { create } from 'zustand';
 
 import { t } from '../lib/i18n.js';
 import { chainAdjusted, shadeAdjust, shadePhoto, shadeLogsToAdd, syncFromShade, timerToRestore, timerToSave } from '../lib/restTimer.js';
-import { addSet } from '../lib/data.js';
+import { addSet, deleteSet } from '../lib/data.js';
+import { newestTap } from '../lib/lockLog.js';
 import { endAfterSet, trainingSettings } from '../lib/training.js';
 import { recordError } from './errors.js';
 import { feedback } from './feedback.js';
@@ -59,6 +60,18 @@ function currentWorkout() {
   return w ? { workout: String(w.label || w.notes || '').slice(0, 80), sets: Array.isArray(w.sets) ? w.sets.length : 0 } : { workout: '', sets: 0 };
 }
 
+/** The notification's words in the app's language, for a rest and for the workout card. */
+export const shadeTexts = () => ({
+  rest: t('shade.rest'), restTimer: t('shade.restTimer'), then: t('shade.then'), skip: t('shade.skip'),
+  done: t('shade.done'), nextSet: t('shade.nextSet'), nextSetLabel: t('shade.nextSetLabel'),
+  paused: t('shade.paused'), pause: t('shade.pause'), resume: t('shade.resume'), left: t('shade.left'), sets: t('shade.sets'),
+  next: t('shade.next'), go: t('shade.go'), openWorkout: t('shade.openWorkout'),
+  logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
+  resting: t('shade.resting'), restNextSet: t('shade.restNextSet'), nextSetAt: t('shade.nextSetAt'), restPausedLeft: t('shade.restPausedLeft'), setGoingN: t('shade.setGoingN'), goSet: t('shade.goSet'), workoutPaused: t('shade.workoutPaused'), less15: t('shade.less15'), more15: t('shade.more15'), less15Aria: t('shade.less15Aria'), more15Aria: t('shade.more15Aria'), pauseAria: t('shade.pauseAria'), resumeAria: t('shade.resumeAria'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
+  skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
+  undoSet: t('shade.undoSet'), restUntil: t('shade.restUntil'),
+});
+
 /** Put the app's timer, as it is now, in the shade (running or paused). */
 async function toShade() {
   if (!isNative()) return;
@@ -72,16 +85,8 @@ async function toShade() {
     const { endsAt, pausedLeft, total, label, lines, logs } = useTimer.getState();
     if (!endsAt && pausedLeft == null) return;
     const { sounds } = trainingSettings(useData.getState().data);
-    const texts = {
-      rest: t('shade.rest'), restTimer: t('shade.restTimer'), then: t('shade.then'), skip: t('shade.skip'),
-      done: t('shade.done'), nextSet: t('shade.nextSet'), nextSetLabel: t('shade.nextSetLabel'),
-      paused: t('shade.paused'), pause: t('shade.pause'), resume: t('shade.resume'), left: t('shade.left'), sets: t('shade.sets'),
-      next: t('shade.next'), go: t('shade.go'), openWorkout: t('shade.openWorkout'),
-      logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
-      resting: t('shade.resting'), restNextSet: t('shade.restNextSet'), nextSetAt: t('shade.nextSetAt'), restPausedLeft: t('shade.restPausedLeft'), setGoingN: t('shade.setGoingN'), goSet: t('shade.goSet'), workoutPaused: t('shade.workoutPaused'), less15: t('shade.less15'), more15: t('shade.more15'), less15Aria: t('shade.less15Aria'), more15Aria: t('shade.more15Aria'), pauseAria: t('shade.pauseAria'), resumeAria: t('shade.resumeAria'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
-      skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
-    };
     const w = currentWorkout();
+    const texts = shadeTexts();
     await RestTimer.start({
       endsAt: endsAt || Date.now(), pausedLeft: pausedLeft || 0, total, label, ...w,
       detail: lines?.detail || '', progress: lines?.progress || w.workout, sound: sounds, texts,
@@ -89,6 +94,8 @@ async function toShade() {
       photo: shadePhoto(lines?.photo),
       // "Log set & rest" on Rest done: the sets it can log, and the rest after each.
       logs: logs?.chain || [], logRest: logs?.restS || 0,
+      // Which taps there this app has read: an older rest never replaces a newer one.
+      seen: useTimer.getState().shadeSeen?.at || 0,
     });
     useTimer.setState({ inShade: true });
   } catch (err) {
@@ -130,9 +137,11 @@ async function takeShadeLogs() {
   const adds = shadeLogsToAdd(useData.getState().data, waiting.filter((l) => !taken.has(l)));
   for (const l of waiting) taken.add(l);
   if (adds.length) {
-    useData.getState().update((d) => adds.reduce((acc, a) => endAfterSet(addSet(acc, a.workoutId, a), a.workoutId, a.doneAt), d));
-    feedback('set');
+    useData.getState().update((d) => adds.reduce((acc, a) => (a.undo ? deleteSet(acc, a.workoutId, a.setId) : endAfterSet(addSet(acc, a.workoutId, a), a.workoutId, a.doneAt)), d));
+    if (adds.some((a) => !a.undo)) feedback('set');
   }
+  const tap = newestTap(waiting);
+  if (tap && tap.at > (useTimer.getState().shadeSeen?.at || 0)) useTimer.setState({ shadeSeen: tap });
   if (waiting.length) saveNow().then((ok) => ok && RestTimer.forgetLogs({ logs: waiting })).catch(() => {});
   const { logs } = useTimer.getState();
   if (!logs) return;
@@ -150,6 +159,7 @@ export const useTimer = create((set, get) => ({
   logs: null, // { chain, restS } for "Log set & rest" in the shade (lib/restTimer.js shadeLogChain)
   pausedLeft: null, // ms left while paused, else null
   adjusted: null, // the next set's weight and reps after -/+ in the shade (lib/restTimer.js shadeAdjust)
+  shadeSeen: null, // the newest Log set or Undo set in the shade the app has read (lib/lockLog.js newestTap)
   inShade: false, // the countdown also runs in the notification shade, which chimes at the end
   shadeBlocked: false, // notifications are off, so the countdown can't show in the shade
   /** Start a rest before `label` (the next exercise); `lines` are the

@@ -106,9 +106,11 @@ export const SHADE_LOG_MAX = 10;
  * to log, or the reps or a needed weight aren't known.
  * `step` is the exercise's weight step, the size of the shade's -/+ kg
  * buttons (2.5 for a barbell, 2 for dumbbells, 1 for isolation moves).
- * @param {{ workoutId: number, exerciseId: number, logged: number, workDone: number, setsPlanned: number, reps: number, weightKg?: number, timed?: boolean, workout?: string, done?: number, planned?: number, step?: number }} p
+ * `loggedText` (with "Log sets from the lock screen" on) makes the line the
+ * notification shows once that set is logged there: `logged` on each entry.
+ * @param {{ loggedText?: (n: number, set: { kg: number, reps: number, timed: boolean }) => string, workoutId: number, exerciseId: number, logged: number, workDone: number, setsPlanned: number, reps: number, weightKg?: number, timed?: boolean, workout?: string, done?: number, planned?: number, step?: number }} p
  */
-export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPlanned, reps, weightKg = 0, timed = false, workout = '', done = 0, planned = 0, step = 2.5 }) {
+export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPlanned, reps, weightKg = 0, timed = false, workout = '', done = 0, planned = 0, step = 2.5, loggedText = undefined }) {
   if (!(workoutId > 0) || !(exerciseId > 0) || !(reps >= 1) || !(setsPlanned > 0)) return [];
   const kg = Number(weightKg) > 0 ? Number(weightKg) : 0;
   const out = [];
@@ -117,7 +119,7 @@ export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPla
     if (timed) lines.detail += ` · ${Math.round(reps)}s`;
     // `head` lets the shade rewrite the line when the weight is changed there.
     const head = `Set ${Math.min(workDone + i + 1, 99)} of ${setsPlanned}`;
-    out.push({ head, timed, step: Number(step) > 0 ? Math.min(10, Number(step)) : 2.5, set: { w: workoutId, e: exerciseId, n: logged + i + 1, r: Math.round(reps), kg: timed ? 0 : kg, s: timed ? Math.round(reps) : null }, ...lines });
+    out.push({ ...(loggedText ? { logged: loggedText(Math.min(workDone + i + 1, 99), { kg, reps, timed }) } : {}), head, timed, step: Number(step) > 0 ? Math.min(10, Number(step)) : 2.5, set: { w: workoutId, e: exerciseId, n: logged + i + 1, r: Math.round(reps), kg: timed ? 0 : kg, s: timed ? Math.round(reps) : null }, ...lines });
   }
   return out;
 }
@@ -167,15 +169,18 @@ export const LATE_LOG_MS = 6 * 3600000;
  * read the set). It must be the very next set of its exercise (n is one past
  * the sets already there), so a log that arrives twice, or after the set
  * was logged in the app, is dropped.
- * @param {{ workouts?: { id: number, started_at?: number | null, finished_at?: number | null, sets?: { exercise_id: number }[] }[] }} data
+ * "Undo set" ({ undo: true } with the set and its time `t`) cancels a set
+ * taken here, or gives { undo: true, workoutId, setId } for one already in
+ * the workout. A set edited in the app since stays: then nothing is undone.
+ * @param {{ workouts?: { id: number, started_at?: number | null, finished_at?: number | null, sets?: { id?: number, exercise_id: number, done_at?: number | null, reps?: number, weight_kg?: number | null, set_type?: string, is_warmup?: boolean, rpe?: number | null }[] }[] }} data
  * @param {unknown} logs
- * @returns {{ workoutId: number, exerciseId: number, reps: number, weightKg: number, seconds: number | null }[]}
+ * @returns {({ undo?: false, workoutId: number, exerciseId: number, reps: number, weightKg: number, seconds: number | null, doneAt: number | null } | { undo: true, workoutId: number, setId: number })[]}
  */
 export function shadeLogsToAdd(data, logs) {
   if (!Array.isArray(logs)) return [];
   const count = new Map(); // `${w}:${e}` -> sets so far, counting the ones taken here
   const out = [];
-  for (const raw of logs.slice(0, 50)) {
+  for (const raw of logs.slice(0, 100)) {
     let l = raw;
     if (typeof l === 'string') {
       try {
@@ -191,6 +196,16 @@ export function shadeLogsToAdd(data, logs) {
     if (!wk || (wk.finished_at && !(Number(t) >= Number(wk.started_at) && Number(t) - Number(wk.started_at) <= LATE_LOG_MS))) continue;
     const key = `${w}:${e}`;
     const have = count.has(key) ? count.get(key) : (wk.sets || []).filter((x) => x.exercise_id === e).length;
+    if (l.undo === true) {
+      const taken = out.findIndex((x) => !x.undo && x.workoutId === w && x.exerciseId === e && x.doneAt === t);
+      const set = taken < 0 ? (wk.sets || []).find((x) => x.exercise_id === e && x.done_at === t) : null;
+      if (taken >= 0) out.splice(taken, 1);
+      else if (set && set.reps === (Number(s) > 0 ? s : r) && (set.weight_kg || 0) === (Number(kg) || 0) && !set.set_type && !set.is_warmup && set.rpe == null
+        && !out.some((x) => x.undo && x.setId === set.id)) out.push({ undo: true, workoutId: /** @type {number} */ (w), setId: /** @type {number} */ (set.id) });
+      else continue;
+      count.set(key, have - 1);
+      continue;
+    }
     if (n !== have + 1) continue;
     count.set(key, have + 1);
     const weightKg = Number.isFinite(kg) && Number(kg) >= 0 ? Math.min(Number(kg), 1000) : 0;

@@ -53,6 +53,17 @@ RestTimerService statics + WorkoutCard statics   (state lives here, as before)
 - Settings > Training > Rest & workout shows the tier, the last promotion result and the phone (`RestTimer.liveStatus()`), with a button for Android's Live Updates switch (`openLiveSettings`).
 - Talabat look (v1.1.170, option B, mockup in the project's notif-talabat-2026-12 files): the bold title says the moment ("Next set at 7:42 PM", "Rest paused · 1:01", "Set 3 of 4 going", "Go · Set 3 of 4"), the text is "exercise · rest of the set line", no sub text. On every Android 16 phone that shows buttons (Tier A, and Tier B when Live Updates are off), when the app sends `marks` (where each exercise ends, in sets), the bar is the whole workout: one segment per exercise, a point at each end, a tick start icon, a flag end icon, the tracker icon is the exercise. Buttons: rest +15 s and Skip (Resume and Skip when paused), set clock Done set, Rest over Log set (or Start set) and +30 s, lifting Pause (Resume). Open is gone: a tap opens the workout. Standard ProgressStyle allows icons only at the start, end and tracker; the points between are dots.
 
+## Log sets from the lock screen (v1.1.209, off by default)
+
+Settings > Training > Rest & workout. Off, the buttons are exactly the ones above.
+
+- **On**, the workout card carries the current exercise's sets (`lib/lockLog.js`), so Log set (Start set for a hold) also shows before the first set, after Skip rest and with auto rest off. Supersets, pyramids, an armed drop set and a paused workout have no Log set. An unknown weight says "Tap to set the weight".
+- After a tap: a short buzz, "Set 2 logged: 60 kg × 8", "Rest until 7:42 PM" and **Undo set** until the next log. The last set of an exercise rests before the next one, which can be logged there once the app has sent its numbers.
+- **Undo set** queues its own entry; the app finds the set by its logged time and leaves it if it was edited. The button goes once the newest set in the app is another one or has other numbers.
+- **Guards** (`LockLog.java`): Log set waits 0.7 s after Rest over appears and 2 s after another log; +15 sec and Pause wait 0.7 s when they take a tapped button's place. A button's intent names its workout, exercise and set in the data URI, so an old one does nothing.
+- **Order**: a card or rest the app sent before it read the newest tap (`seen`) is ignored.
+- Buttons start a service, which stock Android allows without unlocking. Not yet checked on One UI.
+
 ## Phone test (needs a real phone; CI can't run it)
 
 Before testing, note what Settings > Training > Rest & workout > Workout notification says (state + phone line).

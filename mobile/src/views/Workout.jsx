@@ -55,6 +55,8 @@ import { syncHealth } from '../store/phoneSync.js';
 import { content, useData } from '../store/useData.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { shadeLines, shadeLogChain, shadePhoto } from '../lib/restTimer.js';
+import { lockPart, loggedWhat } from '../lib/lockLog.js';
+import { hapticLevel } from '../lib/rewards.js';
 import { useTimer } from '../store/useTimer.js';
 import { sendCard } from '../store/workoutShade.js';
 import { cardFor } from '../lib/workoutCard.js';
@@ -497,6 +499,26 @@ export default function Workout() {
   // delete or another exercise opened; with no rest, the workout card. A
   // short wait lets the weight and reps of a newly opened exercise settle.
   const restOn = Boolean(timer.endsAt) || timer.pausedLeft != null;
+  // "Log sets from the lock screen" (LOCK-1): the card can then log this
+  // exercise's sets too, with the numbers on this screen.
+  const lockLog = settings.lock_log === true;
+  const lockRest = lockLog && ex && settings.auto_rest ? restFor(ex, settings, { mechanic: entry?.mechanic, override: restPicked(ex.name) }) : 0;
+  const loggedText = lockLog ? (n, s) => t('shade.setLogged', { n, what: loggedWhat(s) }) : undefined;
+  const dropArmed = Boolean(ex) && dropFor?.name === ex.name;
+  // The last set of an exercise logged there moves this screen on, as here;
+  // Undo set goes back to the exercise it was for.
+  const tapDone = useRef(timer.shadeSeen?.at || 0);
+  useEffect(() => {
+    const tap = timer.shadeSeen;
+    if (!tap || tap.at <= tapDone.current) return;
+    tapDone.current = tap.at;
+    if (!lockLog || !active || !day) return;
+    const at = day.exercises.findIndex((x) => D.exerciseByName(data, x.name)?.id === tap.exerciseId);
+    if (at < 0) return;
+    if (tap.undo) setCurrent(at);
+    else if (at === current) setCurrent(nextIndex(day, active, data, current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.shadeSeen]);
   useEffect(() => {
     if (!active || !day) return undefined;
     const id = setTimeout(() => {
@@ -505,6 +527,15 @@ export default function Workout() {
       const sets = ex ? doneSets[ex.name] || [] : [];
       const work = sets.filter(D.isWorkSet).length;
       const isTimed = Boolean(ex && holdRange(ex.reps));
+      // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
+      const loadKnown = Boolean(ex) && (isTimed || weight > 0 || bodyweightFor(ex, entry) === true);
+      const askWeight = lockLog && ex && !loadKnown && work < ex.sets
+        ? t('shade.tapWeight', { set: shadeLines({ setNo: work + 1, setsPlanned: ex.sets }).detail }) : '';
+      const plain = Boolean(exRow) && !ex.pair && !isPyramid(ex) && loadKnown;
+      const chainNow = () => shadeLogChain({
+        workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
+        timed: isTimed, workout: day.label, done, planned, step: curStep, loggedText,
+      });
       if (restOn && ex) {
         const lines = shadeLines({
           setNo: work + 1, setsPlanned: ex.sets, targetReps: exForSet(ex, sets.filter(plannedSet).length).reps, ...(isTimed ? {} : { weightKg: weight, reps }),
@@ -513,15 +544,12 @@ export default function Workout() {
         const st = useTimer.getState();
         const restS = st.logs?.restS || st.total;
         // "Log set" on Rest over logs the numbers on this screen.
-        // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
-        const loadKnown = isTimed || weight > 0 || bodyweightFor(ex, entry) === true;
-        const chain = exRow && !ex.pair && !isPyramid(ex) && restS > 0 && loadKnown ? shadeLogChain({
-          workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
-          timed: isTimed, workout: day.label, done, planned, step: curStep,
-        }) : [];
+        const chain = plain && restS > 0 ? chainNow() : [];
+        if (askWeight) lines.detail = askWeight;
         st.relabel(ex.name, { ...lines, photo: shadePic(entry) }, chain.length ? { restS, chain } : null);
       }
       sendCard(cardFor({
+        detailText: askWeight, lock: lockLog ? lockCard(plain && !dropArmed ? chainNow() : [], sets, done, planned) : null,
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
         weightKg: weight, reps, targetReps: ex ? exForSet(ex, sets.filter(plannedSet).length).reps : undefined, timed: isTimed, done, planned,
         exerciseSets: day.exercises.map((x) => x.sets),
@@ -531,7 +559,26 @@ export default function Workout() {
     }, 300);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, day, doneSets, current, weight, reps, restOn]);
+  }, [active, day, doneSets, current, weight, reps, restOn, lockRest, dropArmed, timer.shadeSeen]);
+
+  /** The lock screen part of the card, with what comes once this exercise is done. */
+  function lockCard(chain, sets, done, planned) {
+    const left = chain.length;
+    const after = { ...active, sets: [...active.sets, ...Array.from({ length: left }, () => ({ exercise_id: exRow?.id }))] };
+    const ni = left ? nextIndex(day, after, data, current) : current;
+    const nx = day.exercises[ni];
+    const nxRow = D.exerciseByName(data, nx.name);
+    const allDone = ni === current; // no exercise is open after this one
+    const next = left ? cardFor({
+      workoutId: active.id, title: day.label, exercise: allDone ? t('shade.allDone') : nx.name, setsPlanned: nx.sets, timed: Boolean(holdRange(nx.reps)),
+      setNo: active.sets.filter((s) => s.exercise_id === nxRow?.id && D.isWorkSet(s)).length + 1, targetReps: exForSet(nx, 0).reps,
+      done: done + left, planned, allDone: t('shade.allDone'), detailText: allDone ? t('shade.tapFinish') : '', photo: allDone ? '' : shadePhoto(shadePic(entryOf(nx.name))),
+    }) : null;
+    return lockPart({
+      on: true, chain, restS: lockRest, seen: timer.shadeSeen?.at || 0, buzz: hapticLevel(settings) !== 'off',
+      next, allDone, last: active.sets[active.sets.length - 1] || null,
+    });
+  }
 
   // "last 22.5 kg" on each folded exercise (UX-12). Earlier workouts don't
   // change while this one runs, so it isn't worked out again on each set
@@ -789,7 +836,7 @@ export default function Workout() {
         chain: shadeLogChain({
           workoutId: active.id, exerciseId: exRow.id, logged: nxSets.length, workDone: nxWork, setsPlanned: nx.sets,
           reps: r, weightKg: w, timed, workout: day.label, done: after.sets.filter(D.isWorkSet).length, planned: totalTarget,
-          step: curStep,
+          step: curStep, loggedText,
         }),
       } : null);
     }
