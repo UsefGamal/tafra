@@ -10,6 +10,7 @@ export const WHATS_NEW = [
       { icon: 'gear', text: 'Tafra speaks Arabic! Settings > App preferences > Language. "العربية" turns the whole app right to left.' },
       { icon: 'dumbbell', text: 'Exercises show the Arabic name first, with the English name under it for the gym.' },
       { icon: 'calendar', text: 'Meals, shopping list, widgets and the workout notification are in Arabic too.' },
+      { icon: 'bulb', text: 'How-to steps are in Arabic for the exercises in the ready-made routines.' },
       { icon: 'info', text: 'Your history stays the same in both languages. Some safety and backup lines are still in English.' },
     ],
   },

@@ -7221,6 +7221,31 @@
   "ring": 0,
   "errors": 0
  },
+ "state: setup: welcome 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: welcome 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: welcome 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "state: setup: fitness check offer 360": {
   "axe": 0,
   "taps": 0,
@@ -7889,6 +7914,31 @@
   "english": 0
  },
  "state: exercise: own photo on a built-in one 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: catalogue: how-to steps 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: catalogue: how-to steps 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: catalogue: how-to steps 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
