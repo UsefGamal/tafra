@@ -29,7 +29,7 @@ import { CountTile, WatchRow, WaterTile } from '../components/HomeTiles.jsx';
 import { sessionMinutes } from '../lib/calendar.js';
 import { effectiveDay } from '../lib/planEdit.js';
 import { safeSession } from '../lib/madeWorkout.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { backupDue } from '../lib/durable.js';
 import { hardWeeksInARow, isRecoveryWeek, setRecoveryWeek, plannedDay } from '../lib/recovery.js';
@@ -104,9 +104,9 @@ export default function Today() {
   const tiles = D.moduleOn(data, 'activity') ? watchTiles({ steps: moved?.steps ?? null, kcal: moved?.active_kcal ?? null, sleepMin: moved?.sleep_min ?? null }) : [];
   const readyLevel = ready && ready.level !== 'unknown' ? ready.level : null;
   const readyText = readyLevel ? [
-    READINESS_TEXT[ready.level],
-    ready.resting_hr != null ? `Resting heart rate ${ready.resting_hr}${ready.hr_base != null ? ` (usual ${Math.round(ready.hr_base)})` : ''}.` : null,
-    ready.sleep_min != null ? `Slept ${hm(ready.sleep_min)}${ready.sleep_base != null ? ` (usual ${hm(ready.sleep_base)})` : ''}.` : null,
+    tc(READINESS_TEXT[ready.level]),
+    ready.resting_hr != null ? t(ready.hr_base != null ? 'today.ready.hrUsual' : 'today.ready.hr', { n: ready.resting_hr, usual: Math.round(ready.hr_base) }) : null,
+    ready.sleep_min != null ? t(ready.sleep_base != null ? 'today.ready.sleptUsual' : 'today.ready.slept', { time: hm(ready.sleep_min), usual: hm(ready.sleep_base) }) : null,
   ].filter(Boolean).join(' ') : null;
   // P14-09: with no screen lock Android makes no cloud copy, so the
   // reminder comes sooner and says why.
@@ -378,7 +378,7 @@ export default function Today() {
           <div className="session-icon small"><Icon name="moon" /></div>
           <div className="grow">
             <div className="session-sub">{t('home.tonight', { time: times.evening_time })}</div>
-            <div className="session-name">{tonight.label}</div>
+            <div className="session-name">{tc(tonight.label)}</div>
           </div>
           {eveningDone(data, today, tonight) ? <span className="chip accent"><Icon name="check" className="icon" /> {t('home.done')}</span> : <button type="button" className="btn secondary small" onClick={() => navigate(tonight.route)}><Icon name="play" /> {t('home.startShort')}</button>}
         </section>

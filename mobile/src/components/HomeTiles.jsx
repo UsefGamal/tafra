@@ -4,7 +4,7 @@ import CountUp from './CountUp.jsx';
 import Icon from './Icon.jsx';
 import Ring from './Ring.jsx';
 import { formatNumber } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 /** A small ring; full, it shows a tick unless it has a count to show. */
 function HomeRing({ tone, value, children }) {
@@ -41,8 +41,8 @@ export function CountTile({ to, tone, done, of, name, sub, wide, glow, tile }) {
     <Link to={to} className={`stat-tile count-tile${wide ? ' wide' : ''}${glow ? ' card-glow' : ''}`} data-tile={tile}>
       <HomeRing tone={tone} value={of ? done / of : 0}>{t('bento.ringShort', { done, need: of })}</HomeRing>
       <span className="grow">
-        <span className="count-name">{name}<span className="sr-only"> {t('home.countOf', { done, of })}</span></span>
-        {sub ? <span className="stat-tile-label">{sub}</span> : null}
+        <span className="count-name">{tc(name)}<span className="sr-only"> {t('home.countOf', { done, of })}</span></span>
+        {sub ? <span className="stat-tile-label">{tc(sub)}</span> : null}
       </span>
     </Link>
   );

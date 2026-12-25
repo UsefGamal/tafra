@@ -2,7 +2,7 @@
 // groups are still recovering or have gone untrained, a year of training
 // days, week streaks and estimated-1RM history. Pure helpers, tested in
 // insights.test.js.
-import { addDays, daysBetween, fromISO, LOCALE, weekStart } from './dates.js';
+import { addDays, daysBetween, fromISO, dateLocale, weekStart } from './dates.js';
 import { e1rm, isLoadSet, isWorkSet, oneRm, trained } from './data.js';
 import { pausedWeeks } from './streakPause.js';
 import { setSides } from './setPlan.js';
@@ -282,7 +282,7 @@ export function monthLabels(grid) {
   grid.forEach((col, i) => {
     const m = fromISO(col[0].date).getMonth();
     if (m !== last) {
-      out.push({ col: i, label: fromISO(col[0].date).toLocaleString(LOCALE, { month: 'short' }) });
+      out.push({ col: i, label: fromISO(col[0].date).toLocaleString(dateLocale(), { month: 'short' }) });
       last = m;
     }
   });

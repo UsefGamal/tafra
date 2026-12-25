@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { MIN_PASSPHRASE, passphraseProblem } from '../lib/backupCrypto.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { setRecoveryPassphrase, unlockBackup } from '../store/autoBackup.js';
 import Sheet from './Sheet.jsx';
 import Icon from './Icon.jsx';
@@ -10,7 +10,7 @@ import Icon from './Icon.jsx';
 function PassField({ label, value, onChange, show, autoComplete }) {
   return (
     <label className="field">
-      <span>{label}</span>
+      <span>{tc(label)}</span>
       <input type={show ? 'text' : 'password'} value={value} autoComplete={autoComplete} autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e) => onChange(e.target.value)} />
     </label>
   );

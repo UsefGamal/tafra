@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 
 import { daysBetween, formatDate } from '../lib/dates.js';
 import { trendChange } from '../lib/home.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { currentGoal } from '../lib/macros.js';
 import { milestones } from '../lib/milestones.js';
 import { paceRange } from '../lib/pace.js';
@@ -69,7 +69,7 @@ export default function WeightCard({ data, today, onLog }) {
           </>
         ) : null}
         {ms?.fresh ? <span className="small milestone-line fresh"><Icon name="medal" className="icon" /><span>{t('milestone.fresh', { kg: ms.fresh.kg })}</span></span> : null}
-        {note ? <span className="muted small weight-note">{note}</span> : null}
+        {note ? <span className="muted small weight-note">{tc(note)}</span> : null}
       </Link>
     </section>
   );

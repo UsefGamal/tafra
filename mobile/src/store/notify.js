@@ -1,4 +1,5 @@
 // Native local notifications (no server, no push service).
+import { t } from '../lib/i18n.js';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
@@ -27,7 +28,7 @@ let channelReady = false;
 async function ensureChannel() {
   if (channelReady) return;
   try {
-    await LocalNotifications.createChannel({ id: CHANNEL, name: 'Reminders', description: 'Sessions and meals you planned', importance: 4, visibility: 0, vibration: true });
+    await LocalNotifications.createChannel({ id: CHANNEL, name: t('settings.reminders'), description: t('remind.channel'), importance: 4, visibility: 0, vibration: true });
   } catch { /* older Android: no channels */ }
   channelReady = true;
 }

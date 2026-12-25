@@ -19,6 +19,7 @@ import { BACK_DX, GROUP_OF_SHAPE, SHAPES_OF, shading, smoothPath, zoomBox } from
 import { ANGLES, REGION_OF, partBox, pickOutlines } from '../lib/muscles.js';
 import { GROUP_OF_OUTLINE, GROUP16 } from '../lib/muscleGroups.js';
 import { BACK, BACK_OUTLINE, BACK_SHADE, BACK_SKIN, FRONT, FRONT_OUTLINE, FRONT_SHADE, FRONT_SKIN } from './bodyShapes.js';
+import { tc, t } from '../lib/i18n.js';
 
 const FILL = { primary: 'color-mix(in srgb, var(--accent) 85%, transparent)', secondary: 'color-mix(in srgb, var(--accent) 35%, transparent)' };
 const BODY = 'var(--body)';
@@ -71,7 +72,7 @@ function Figure({ side, lit, groupFill, onPick, region, uid, fine, flat }) {
             style={{ ...(pickable ? { cursor: 'pointer' } : null), ...(tone ? { '--k': i % 8 } : null) }}
             onClick={pickable ? () => onPick(group) : undefined}
           >
-            {group ? <title>{fine ? GROUP16[group]?.label : group}</title> : null}
+            {group ? <title>{fine ? tc(GROUP16[group]?.label) : tc(group)}</title> : null}
           </path>
         );
       }))}
@@ -101,17 +102,17 @@ export default function BodyMap({ hit = null, primary = [], secondary = [], grou
   const viewBox = box ? `${box.x} ${box.y} ${box.size} ${box.size}` : names ? '4 0 184 212' : '4 0 184 200';
   return (
     <figure style={{ margin: 0 }}>
-      <svg viewBox={viewBox} style={{ width: names ? '92%' : '100%', maxWidth: size, display: 'block', margin: '0 auto' }} role="img" aria-label={label}>
+      <svg viewBox={viewBox} style={{ width: names ? '92%' : '100%', maxWidth: size, display: 'block', margin: '0 auto' }} role="img" aria-label={tc(label)}>
         {(box ? [box.x >= BACK_DX ? 'back' : 'front'] : ['front', 'back']).map((side) => (
           <Figure key={side} side={side} lit={lit} groupFill={groupFill} onPick={onPick} region={region} uid={uid} fine={fine} flat={bare || size < 120} />
         ))}
-        {!names ? null : <text x={50} y={210} textAnchor="middle" fill="var(--chart-label)" fontSize="7" letterSpacing="1">FRONT</text>}
-        {!names ? null : <text x={50 + BACK_DX} y={210} textAnchor="middle" fill="var(--chart-label)" fontSize="7" letterSpacing="1">BACK</text>}
+        {!names ? null : <text x={50} y={210} textAnchor="middle" fill="var(--chart-label)" fontSize="7" letterSpacing="1">{t('bodyMap.front2')}</text>}
+        {!names ? null : <text x={50 + BACK_DX} y={210} textAnchor="middle" fill="var(--chart-label)" fontSize="7" letterSpacing="1">{t('bodyMap.back2')}</text>}
       </svg>
       {showKey ? (
         <figcaption className="row muted small" style={{ justifyContent: 'center', gap: 14, marginTop: 6 }}>
-          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 'var(--r-xs)', background: FILL.primary }} />Main</span>
-          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 'var(--r-xs)', background: FILL.secondary }} />Helps</span>
+          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 'var(--r-xs)', background: FILL.primary }} />{t('bodyMap.main')}</span>
+          <span className="row" style={{ gap: 6 }}><span style={{ width: 10, height: 10, borderRadius: 'var(--r-xs)', background: FILL.secondary }} />{t('bodyMap.helps')}</span>
         </figcaption>
       ) : null}
     </figure>

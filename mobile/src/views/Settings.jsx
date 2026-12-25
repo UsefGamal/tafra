@@ -33,7 +33,7 @@ import { widgetPrivate } from '../lib/widget.js';
 import { isEncrypted } from '../lib/backupCrypto.js';
 import { unlockBackup } from '../store/autoBackup.js';
 import { SendPassphraseSheet, UnlockSheet } from '../components/PassphraseSheets.jsx';
-import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, TOO_BIG } from '../lib/dataFile.js';
+import { ImportError, keepSafety, loosenedGates, MAX_FILE_BYTES, parseDataFile, summarize, tooBig } from '../lib/dataFile.js';
 import { saveExport } from '../store/mirror.js';
 import { exportBackup, sendBackup } from '../store/sendBackup.js';
 import { exportOffer, exportWithFallback, offPhoneDays, onceAtATime } from '../lib/sendBackup.js';
@@ -49,7 +49,7 @@ import { gatesOn, isMinorNow, lowImpact, screeningState, setHide, setLowImpact }
 import Screening from './Screening.jsx';
 import RamadanSettings from '../components/RamadanSettings.jsx';
 import ReminderCheck from '../components/ReminderCheck.jsx';
-import { t, t as tr } from '../lib/i18n.js';
+import { canPickLanguage, dateLocale, LANGUAGES, localeOf, t, t as tr, tc, withLanguage } from '../lib/i18n.js';
 import { PALETTES, paletteChoice, reduceMotion, setPalette, setReduceMotion, setTextSize, setTheme, TEXT_SIZES, textSize, themeChoice, THEMES } from '../lib/theme.js';
 import { APP } from '../lib/version.js';
 import { flagOn } from '../lib/flags.js';
@@ -62,12 +62,11 @@ import { shareText, shareTextFiles } from '../store/share.js';
 import ReportSheet from '../components/ReportSheet.jsx';
 import { useFontScale } from '../store/fontScale.js';
 
-const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const n = (count, key) => tr(count === 1 ? `count.${key}` : `count.${key}s`, { n: count });
 
-const EXTRA_NAMES = { steps: 'steps', active_kcal: 'active calories', sleep: 'sleep', resting_hr: 'resting heart rate' };
+/** "steps, sleep and resting heart rate". */
 function extrasText(list) {
-  const names = list.map((k) => EXTRA_NAMES[k] || k);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+  return new Intl.ListFormat(dateLocale(), { type: 'conjunction' }).format(list.map((k) => tr(`health.extra.${k}`)));
 }
 
 /** Q175: when the last copy left the phone (sent, or automatic backup). */
@@ -117,7 +116,7 @@ export default function Settings() {
   const toggleHealth = async () => {
     if (health.enabled) {
       setHealth({ enabled: false });
-      setMsg('Health Connect off. Nothing already shared is deleted; remove it in Health Connect if you want.');
+      setMsg(tr('settings.healthConnectOffNothingAlready'));
       return;
     }
     try {
@@ -125,16 +124,16 @@ export default function Settings() {
       setHcExtras(extras || []);
       setHcGranted(Boolean(granted));
       if (!granted) {
-        setMsg('Health Connect needs both permissions: read weight and write exercise.');
+        setMsg(tr('settings.healthConnectNeedsBothPermissions'));
         return;
       }
       // Its key is picked before workouts_since is reset (lib/health.js, AND-3).
       setHealth({ enabled: true, record_key: recordKeyFor(health), weights_since: 0, workouts_since: 0 });
       flushSave(); // the key is on the phone before any record uses it
       const r = await syncHealth({ all: true });
-      setMsg(r ? `Health Connect on. Added ${n(r.weighIns, 'weigh-in')} and shared ${n(r.workouts, 'workout')}.` : 'Health Connect on.');
+      setMsg(r ? tr('settings.healthConnectOnAddedAnd', { weighIns: n(r.weighIns, 'weighIn'), workouts: n(r.workouts, 'workout') }) : tr('settings.healthConnectOn'));
     } catch (err) {
-      setMsg(err?.message || 'Could not connect to Health Connect.');
+      setMsg(err?.message || tr('settings.couldNotConnectToHealth'));
     }
   };
   const allowAgain = async () => {
@@ -147,9 +146,9 @@ export default function Settings() {
         return;
       }
       const r = await syncHealth();
-      setMsg(r ? `Synced: ${n(r.weighIns, 'new weigh-in')}, ${n(r.workouts, 'workout')} shared.` : t('health.back'));
+      setMsg(r ? tr('settings.syncedShared', { weighIns: n(r.weighIns, 'newWeighIn'), workouts: n(r.workouts, 'workout') }) : t('health.back'));
     } catch (err) {
-      setMsg(err?.message || 'Could not open Health Connect.');
+      setMsg(err?.message || tr('settings.couldNotOpenHealthConnect'));
     }
   };
   const allowActivity = async () => {
@@ -157,9 +156,9 @@ export default function Settings() {
       const { extras } = await Health.connect({ extras: true });
       setHcExtras(extras || []);
       const r = await syncHealth({ all: true });
-      setMsg(extras?.length ? `Reading ${extrasText(extras)}. ${n(r?.days || 0, 'day')} found.` : 'Nothing extra allowed. You can change this in Health Connect any time.');
+      setMsg(extras?.length ? tr('settings.readingFound', { extrasText: extrasText(extras), more: n(r?.days || 0, 'day') }) : tr('settings.nothingExtraAllowedYouCan'));
     } catch (err) {
-      setMsg(err?.message || 'Could not open Health Connect.');
+      setMsg(err?.message || tr('settings.couldNotOpenHealthConnect'));
     }
   };
   // Heart rate for each set (lib/heartRate.js): its own switch, asking only
@@ -181,15 +180,15 @@ export default function Settings() {
       const found = await readSetHeartRate();
       setMsg(found ? t('health.setHrFound', { n: found }) : t('health.setHrOn'));
     } catch (err) {
-      setMsg(err?.message || 'Could not open Health Connect.');
+      setMsg(err?.message || tr('settings.couldNotOpenHealthConnect'));
     }
   };
   const syncNow = async () => {
     try {
       const r = await syncHealth();
-      setMsg(r ? `Synced: ${n(r.weighIns, 'new weigh-in')}, ${n(r.workouts, 'workout')} shared.` : 'Health Connect is off.');
+      setMsg(r ? tr('settings.syncedShared', { weighIns: n(r.weighIns, 'newWeighIn'), workouts: n(r.workouts, 'workout') }) : tr('settings.healthConnectIsOff'));
     } catch (err) {
-      setMsg(err?.message || 'Sync failed.');
+      setMsg(err?.message || tr('settings.syncFailed'));
     }
   };
 
@@ -220,14 +219,14 @@ export default function Settings() {
     e.target.value = '';
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) {
-      setMsg(TOO_BIG);
+      setMsg(tooBig());
       return;
     }
     let text;
     try {
       text = await file.text();
     } catch {
-      setMsg('Could not read that file.');
+      setMsg(tr('settings.couldNotReadThatFile'));
       return;
     }
     await openText(text);
@@ -240,7 +239,7 @@ export default function Settings() {
       setPendingImport(parseDataFile(text, content));
       setMsg('');
     } catch (err) {
-      setMsg(err instanceof ImportError ? err.message : 'Could not read that file.');
+      setMsg(err instanceof ImportError ? err.message : tr('settings.couldNotReadThatFile'));
     }
   };
 
@@ -249,10 +248,12 @@ export default function Settings() {
   const loosened = pendingImport ? loosenedGates(data, pendingImport) : [];
   const confirmImport = async (keep = false) => {
     const c = summarize(pendingImport);
-    const done = await replaceAll(keep ? keepSafety(data, pendingImport) : pendingImport, 'import');
+    // The app stays in the language it is in now.
+    const file = withLanguage(pendingImport, localeOf(data));
+    const done = await replaceAll(keep ? keepSafety(data, file) : file, 'import');
     setPendingImport(null);
     if (!done) { setMsg(t('snap.noRoom')); return; }
-    setMsg(`Imported ${n(c.workouts, 'workout')}, ${n(c.sets, 'set')}, ${n(c.weighIns, 'weigh-in')} and ${n(c.meals, 'meal')}. What was here before is kept in Snapshots.`);
+    setMsg(tr('settings.importedAndWhatWasHere', { workouts: n(c.workouts, 'workout'), sets: n(c.sets, 'set'), weighIns: n(c.weighIns, 'weighIn'), meals: n(c.meals, 'meal') }));
   };
 
   // The CSVs picked in the sheet: workouts (one row per set), body, meals.
@@ -322,18 +323,18 @@ export default function Settings() {
   const toggleReminders = async () => {
     const on = !data.settings.notifications;
     if (on && !(await enableReminders())) {
-      setMsg('Notifications are blocked. Allow them for Tafra in Android settings.');
+      setMsg(tr('settings.notificationsAreBlockedAllowThem'));
       return;
     }
     update((d) => ({ ...d, settings: { ...d.settings, notifications: on } }));
     await scheduleReminders(content, on);
     const t = timesOf(data, content);
-    setMsg(on ? `Reminders on: ${leadText(t.remind_before)} each ${t.session_time} session and at meal times.` : 'Reminders off.');
+    setMsg(on ? tr('settings.remindersOnEachSessionAnd', { leadText: leadText(t.remind_before), session_time: t.session_time }) : tr('settings.remindersOff'));
   };
 
   const offerCard = offer ? (
     <section ref={offerRef} className="card stack send-offer" role="status" aria-label={t('send.title')}>
-      <div className="small">{offer.text}</div>
+      <div className="small">{tc(offer.text)}</div>
       <button type="button" className="btn ghost" onClick={() => setOffer(null)}>{t(offer.ok ? 'send.ok' : 'send.notNow')}</button>
     </section>
   ) : null;
@@ -341,7 +342,7 @@ export default function Settings() {
   if (screening) return <Screening onDone={() => setScreening(false)} onCancel={() => setScreening(false)} />;
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {tr('nav.back')}</button>
       <h1 className="page-title" style={{ marginTop: 4 }}>{page ? t(page.title) : t('settings.title')}</h1>
       {msg ? <div className="card small" role="status">{msg}</div> : null}
       {report ? <ReportSheet onClose={() => setReport(false)} /> : null}
@@ -356,7 +357,7 @@ export default function Settings() {
 
       {show('data') ? (<>
       <section className="card data-summary" aria-label={t('settings.data')}>
-        <strong>{t('set.summary', { workouts: n(s.workouts, 'workout'), weighIns: n(s.weighIns, 'weigh-in') })}</strong>
+        <strong>{t('set.summary', { workouts: n(s.workouts, 'workout'), weighIns: n(s.weighIns, 'weighIn') })}</strong>
         <div className="meta"><Icon name="lock" /> {t('set.stored')}</div>
       </section>
       <DataHealth data={data} today={todayISO()} />
@@ -385,9 +386,9 @@ export default function Settings() {
 
       {pendingImport ? (
         <section className="card stack">
-          <strong>Replace what's on this phone?</strong>
+          <strong>{tr('settings.replaceWhatsOnThisPhone')}</strong>
           <div className="muted small">
-            The file has {n(summarize(pendingImport).workouts, 'workout')}, {n(summarize(pendingImport).sets, 'set')}, {n(summarize(pendingImport).weighIns, 'weigh-in')} and {n(summarize(pendingImport).meals, 'meal')}. What's in the app now ({n(s.workouts, 'workout')}) will be replaced.{dateRange(pendingImport) ? ` ${t('import.range', { first: longDate(dateRange(pendingImport).first), last: longDate(dateRange(pendingImport).last) })}` : ''}
+            {tr('settings.theFileHasAndWhats', { workouts: n(summarize(pendingImport).workouts, 'workout'), sets: n(summarize(pendingImport).sets, 'set'), weighIns: n(summarize(pendingImport).weighIns, 'weighIn'), meals: n(summarize(pendingImport).meals, 'meal'), workouts2: n(s.workouts, 'workout'), more: dateRange(pendingImport) ? ` ${t('import.range', { first: longDate(dateRange(pendingImport).first), last: longDate(dateRange(pendingImport).last) })}` : '' })}
           </div>
           {loosened.length ? (
             <div className="stack" style={{ gap: 6 }} role="group" aria-labelledby="still-true">
@@ -400,9 +401,9 @@ export default function Settings() {
               <button type="button" className="btn ghost" onClick={() => confirmImport(false)}>{t('import.useFileSafety')}</button>
             </div>
           ) : (
-            <button type="button" className="btn" onClick={() => confirmImport(false)}>Import and replace</button>
+            <button type="button" className="btn" onClick={() => confirmImport(false)}>{tr('settings.importAndReplace')}</button>
           )}
-          <button type="button" className="btn ghost" onClick={() => setPendingImport(null)}>Cancel</button>
+          <button type="button" className="btn ghost" onClick={() => setPendingImport(null)}>{tr('common.cancel')}</button>
         </section>
       ) : null}
 
@@ -419,13 +420,13 @@ export default function Settings() {
       {show('times') ? <RamadanSettings data={data} update={update} /> : null}
 
       {show('health') ? (<>
-      <div className="section-label">Health Connect</div>
+      <div className="section-label">{tr('settings.healthConnect')}</div>
       <div className="list">
         {hcStatus === 'available' ? (
           <>
             <button type="button" className="list-row" onClick={toggleHealth} role="switch" aria-checked={Boolean(health.enabled)}>
               <Icon name="scale" />
-              <div className="grow"><div>Sync with Health Connect</div><div className="meta">Read weigh-ins from your scale, share finished workouts</div></div>
+              <div className="grow"><div>{tr('settings.syncWithHealthConnect')}</div><div className="meta">{tr('settings.readWeighinsFromYourScale')}</div></div>
               <Switch on={health.enabled} />
             </button>
             {health.enabled && hcGranted === false ? (
@@ -439,7 +440,7 @@ export default function Settings() {
               <>
                 <button type="button" className="list-row" onClick={allowActivity}>
                   <Icon name="heart" />
-                  <div className="grow"><div>Steps, sleep and heart rate</div><div className="meta">{hcExtras.length ? `Reading ${extrasText(hcExtras)}. Tap to change.` : 'Optional, from your phone or watch. Tap to allow.'}</div></div>
+                  <div className="grow"><div>{tr('settings.stepsSleepAndHeartRate')}</div><div className="meta">{hcExtras.length ? tr('settings.readingTapToChange', { extrasText: extrasText(hcExtras) }) : tr('settings.optionalFromYourPhoneOr')}</div></div>
                   <Icon name="chev" className="icon chev" />
                 </button>
                 <button type="button" className="list-row" role="switch" aria-checked={health.set_hr === true && hcHeart !== false} onClick={toggleSetHr}>
@@ -449,24 +450,29 @@ export default function Settings() {
                 </button>
                 <button type="button" className="list-row" role="switch" aria-checked={health.adaptive === true} onClick={() => setHealth({ adaptive: health.adaptive !== true })}>
                   <Icon name="flame" />
-                  <div className="grow"><div>Calorie target follows activity</div><div className="meta">Uses the last week's active calories, only on days with 2,000+ steps. Off: the activity level in Profile.</div></div>
+                  <div className="grow"><div>{tr('settings.calorieTargetFollowsActivity')}</div><div className="meta">{tr('settings.usesTheLastWeeksActive')}</div></div>
                   <Switch on={health.adaptive === true} />
                 </button>
-                <button type="button" className="list-row" onClick={syncNow}><Icon name="download" /><div className="grow">Sync now</div><Icon name="chev" className="icon chev" /></button>
+                <button type="button" className="list-row" onClick={syncNow}><Icon name="download" /><div className="grow">{tr('settings.syncNow')}</div><Icon name="chev" className="icon chev" /></button>
               </>
             ) : null}
           </>
         ) : (
-          <div className="list-row"><div className="grow"><div>Sync with Health Connect</div><div className="meta">{
-            hcStatus === 'update_required' ? 'Update the Health Connect app from the Play Store first.'
-              : hcStatus === 'checking' ? 'Checking…' : 'Available in the phone app on Android 9 and newer with Health Connect installed.'
+          <div className="list-row"><div className="grow"><div>{tr('settings.syncWithHealthConnect')}</div><div className="meta">{
+            hcStatus === 'update_required' ? tr('settings.updateTheHealthConnectApp')
+              : hcStatus === 'checking' ? tr('settings.checking') : tr('settings.availableInThePhoneApp')
           }</div></div></div>
         )}
       </div>
-      <p className="muted small" style={{ margin: '-4px 16px 12px' }}>Health Connect is Android's on-phone health store. Nothing goes to a server.</p>
+      <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{tr('settings.healthConnectIsAndroidsOnphone')}</p>
       </>) : null}
 
       {show('prefs') ? (<>
+      {canPickLanguage() ? (
+        <div className="list" style={{ marginTop: 12 }}>
+          <Choice label={tr('settings.language')} value={localeOf(data)} onChange={(v) => update((d) => withLanguage(d, v))} options={LANGUAGES} />
+        </div>
+      ) : null}
       <div className="section-label">{tr('theme.title')}</div>
       <div className="list">
         <Choice label={tr('theme.label')} value={themeChoice(data)} onChange={(v) => update((d) => setTheme(d, v))} options={THEMES.map((k) => [k, tr(`theme.${k}`)])} />
@@ -512,13 +518,13 @@ export default function Settings() {
           return (
             <button key={m.key} type="button" className="list-row" role="switch" aria-checked={on}
               onClick={() => update((d) => ({ ...d, settings: { ...d.settings, modules: { ...(d.settings?.modules || {}), [m.key]: !on } } }))}>
-              <div className="grow"><div>{m.label}</div><div className="meta">{m.note}</div></div>
+              <div className="grow"><div>{tc(m.label)}</div><div className="meta">{tc(m.note)}</div></div>
               <Switch on={on} />
             </button>
           );
         })}
       </div>
-      <p className="muted small" style={{ margin: '-4px 16px 12px' }}>Switching a module off only hides it. Nothing is deleted.</p>
+      <p className="muted small" style={{ margin: '-4px 16px 12px' }}>{tr('settings.switchingAModuleOffOnly')}</p>
       {D.moduleOn(data, 'water') ? (
         <div className="card">
           <Stepper label={t('settings.waterGoal')} value={D.waterGoal(data)} onChange={(ml) => update((d) => D.setWaterGoal(d, ml))} step={D.WATER_GOAL.step} min={D.WATER_GOAL.min} max={D.WATER_GOAL.max} />
@@ -542,7 +548,7 @@ export default function Settings() {
           <div className="muted small" style={{ marginBottom: 6 }}>{t('safety.limitsOn')}</div>
           <ul className="safety-gates">
             {gatesOn(data, todayISO()).map((g) => <li key={g}>{t(`safety.gate.${g}`)}</li>)}
-            {data.safety?.injury_areas?.length ? <li>{t('safety.areasOn', { areas: data.safety.injury_areas.map((x) => t(`safety.area.${x}`)).join(', ') })}</li> : null}
+            {data.safety?.injury_areas?.length ? <li>{t('safety.areasOn', { areas: data.safety.injury_areas.map((x) => t(`safety.area.${x}`)).join(tr('list.sep')) })}</li> : null}
           </ul>
           {isMinorNow(data, todayISO()) ? <div className="muted small" style={{ marginTop: 6 }}>{t('safety.minor')}</div> : null}
         </section>
@@ -564,10 +570,10 @@ export default function Settings() {
       </div>
       <div className="section-label">{t('set.groupUpdates')}</div>
       <div className="list">
-        <div className="list-row"><div className="grow"><div>Version</div><div className="meta">{APP.version} ({APP.build}) · {t('about.data', { schema: data.schemaVersion })}</div></div></div>
+        <div className="list-row"><div className="grow"><div>{tr('settings.version')}</div><div className="meta">{APP.version} ({APP.build}) · {t('about.data', { schema: data.schemaVersion })}</div></div></div>
         <a className="list-row" href={safeOutside(updateUrl(from))} target="_blank" rel="noreferrer"><Icon name="upload" /><div className="grow"><div>{t('about.update')}</div><div className="meta">{t(fromPlay(from) ? 'about.updateNotePlay' : 'about.updateNote')}</div></div><Icon name="chev" className="icon chev" /></a>
         {notesUpTo(APP.version, WHATS_NEW).length ? <button type="button" className="list-row" onClick={() => setNews(true)}><Icon name="star" /><div className="grow"><div>{t('whatsNew.title')}</div><div className="meta">{t('whatsNew.note')}</div></div><Icon name="chev" className="icon chev" /></button> : null}
-        <div className="list-row"><div className="grow">Plan</div><span className="meta">{activePlan(data, content).trainer_plan.name}</span></div>
+        <div className="list-row"><div className="grow">{tr('settings.plan')}</div><span className="meta">{tc(activePlan(data, content).trainer_plan.name)}</span></div>
         <div className="list-row"><div className="grow"><div>{t('about.signing')}</div><div className="meta">{t('about.signingNote')} {t('about.signingSame')}</div></div><span className="meta code">{signing || '-'}</span></div>
         <div className="list-row"><div className="grow"><div>{t('about.check')}</div><div className="meta">{t('about.checkNote')}</div><div className="meta code" data-testid="data-check" aria-label={t('about.checkAria', { line: checkLine(data) })} style={{ marginTop: 4 }}>{checkLine(data).split(' · ').map((part, i) => <span key={i}>{i ? ' · ' : ''}<span style={{ whiteSpace: 'nowrap' }}>{part}</span></span>)}</div></div></div>
       </div>
@@ -587,7 +593,7 @@ export default function Settings() {
         <div className="list-row"><div className="grow"><div>{t('about.photos')}</div><div className="meta">{t('about.photosNote')}</div></div></div>
         <button type="button" className="list-row" onClick={() => setCredits(true)}><div className="grow"><div>{t('about.clips')}</div><div className="meta">{t('about.clipsNote')}</div></div><Icon name="chev" className="icon chev" /></button>
         <a className="list-row" href={safeOutside(CC_BY_SA_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.bodyMap')}</div><div className="meta">{t('about.bodyMapNote')}</div></div><Icon name="chev" className="icon chev" /></a>
-        <a className="list-row" href={safeOutside(PEXELS_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.movePhotos')}</div><div className="meta">{t('about.movePhotosNote', { names: [...new Set([...(content.training.move_photographers || []), ...(content.training.move_videographers || [])])].sort().join(', ') })}</div></div><Icon name="chev" className="icon chev" /></a>
+        <a className="list-row" href={safeOutside(PEXELS_URL)} target="_blank" rel="noreferrer"><div className="grow"><div>{t('about.movePhotos')}</div><div className="meta">{t('about.movePhotosNote', { names: [...new Set([...(content.training.move_photographers || []), ...(content.training.move_videographers || [])])].sort().join(tr('list.sep')) })}</div></div><Icon name="chev" className="icon chev" /></a>
       </div>
       </>) : null}
     </div>
@@ -600,7 +606,7 @@ function Toggle({ on, onClick, title, note, icon, pick = false }) {
   return (
     <button type="button" className="list-row" onClick={onClick} {...role}>
       {icon ? <Icon name={icon} /> : null}
-      <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
+      <div className="grow"><div>{tc(title)}</div>{note ? <div className="meta">{tc(note)}</div> : null}</div>
       {pick ? <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span> : <Switch on={on} />}
     </button>
   );
@@ -609,9 +615,9 @@ function Toggle({ on, onClick, title, note, icon, pick = false }) {
 function Choice({ label, value, onChange, options }) {
   return (
     <label className="list-row">
-      <div className="grow">{label}</div>
+      <div className="grow">{tc(label)}</div>
       <select style={{ width: 'auto' }} value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+        {options.map(([v, text]) => <option key={v} value={v}>{tc(text)}</option>)}
       </select>
     </label>
   );
@@ -687,16 +693,16 @@ function PickRow({ label, value, options, onChange }) {
   return (
     <>
       <button type="button" className="list-row" onClick={() => setOpen(true)}>
-        <div className="grow">{label}</div><span className="meta">{shown}</span><Icon name="chev" className="icon chev" />
+        <div className="grow">{tc(label)}</div><span className="meta">{shown}</span><Icon name="chev" className="icon chev" />
       </button>
       {open ? (
-        <Sheet title={label} onClose={() => setOpen(false)}>
-          <div className="list" role="radiogroup" aria-label={label}>
+        <Sheet title={tc(label)} onClose={() => setOpen(false)}>
+          <div className="list" role="radiogroup" aria-label={tc(label)}>
             {options.map(([v, text]) => {
               const on = String(v) === String(value);
               return (
                 <button key={v} type="button" role="radio" aria-checked={on} className="list-row" onClick={() => { onChange(v); setOpen(false); }}>
-                  <div className="grow">{text}</div>{on ? <Icon name="check" /> : null}
+                  <div className="grow">{tc(text)}</div>{on ? <Icon name="check" /> : null}
                 </button>
               );
             })}
@@ -804,7 +810,7 @@ function LiveUpdateRow() {
 function TimeRow({ label, value, onChange, note }) {
   return (
     <label className="list-row">
-      <div className="grow"><div>{label}</div>{note ? <div className="meta">{note}</div> : null}</div>
+      <div className="grow"><div>{tc(label)}</div>{note ? <div className="meta">{tc(note)}</div> : null}</div>
       <input type="time" step="300" style={{ width: 'auto', minWidth: 112 }} value={value} onChange={(e) => isTime(e.target.value) && onChange(e.target.value)} />
     </label>
   );
@@ -825,7 +831,7 @@ function DayTimes({ t, update }) {
           const name = tr(`times.day.${day}`);
           return (
             <div key={day} className="list-row">
-              <div className="grow"><div>{name}</div><div className="meta">{tr(own === 'off' ? 'times.dayOff' : own ? 'times.dayOwn' : 'times.dayUsual')}</div></div>
+              <div className="grow"><div>{tc(name)}</div><div className="meta">{tr(own === 'off' ? 'times.dayOff' : own ? 'times.dayOwn' : 'times.dayUsual')}</div></div>
               {own === 'off' ? null : (
                 <input type="time" step="300" aria-label={tr('times.dayAria', { day: name })} style={{ width: 'auto', minWidth: 112 }} value={time || t.session_time} onChange={(e) => isTime(e.target.value) && set(day, e.target.value === t.session_time && !t.session_varies ? null : e.target.value)} />
               )}
@@ -870,16 +876,16 @@ function TimesSettings({ data, update, toggleReminders }) {
       <div className="list">
         {Object.entries(t.meal_times).map(([slot, v]) => <TimeRow key={slot} label={slotLabel(slot)} value={v} onChange={(x) => set({ meal_times: { [slot]: x } })} />)}
       </div>
-      <div className="section-label">Reminders</div>
+      <div className="section-label">{tr('settings.reminders')}</div>
       <div className="list">
-        <Toggle icon="bell" on={on} onClick={toggleReminders} title="Reminders" note={on ? 'On for the next two weeks, kept up to date' : 'Off: nothing is scheduled'} />
+        <Toggle icon="bell" on={on} onClick={toggleReminders} title={tr('settings.reminders')} note={on ? tr('settings.onForTheNextTwo') : tr('settings.offNothingIsScheduled')} />
         {on ? (
           <>
-            <Choice label="Before a session" value={t.remind_before} onChange={(v) => set({ remind_before: Number(v) })} options={REMIND_CHOICES.map((m) => [m, m ? `${m} min` : 'At start time'])} />
-            {t.session_varies && !Object.values(t.day_times).some(isTime) ? null : <Toggle on={t.remind_workouts !== false} onClick={() => set({ remind_workouts: t.remind_workouts === false })} title="Morning session" note={Object.keys(t.day_times).length ? tr('times.remindPerDay', { lead: leadText(t.remind_before) }) : `${leadText(t.remind_before)} ${t.session_time} on training days`} />}
-            <Toggle on={t.remind_evening !== false} onClick={() => set({ remind_evening: t.remind_evening === false })} title="Evening session" note={`${leadText(t.remind_before)} ${t.evening_time} when one is planned`} />
+            <Choice label={tr('settings.beforeASession')} value={t.remind_before} onChange={(v) => set({ remind_before: Number(v) })} options={REMIND_CHOICES.map((m) => [m, m ? tr('unit.minutes', { n: m }) : tr('settings.atStart')])} />
+            {t.session_varies && !Object.values(t.day_times).some(isTime) ? null : <Toggle on={t.remind_workouts !== false} onClick={() => set({ remind_workouts: t.remind_workouts === false })} title={tr('settings.morningSession')} note={Object.keys(t.day_times).length ? tr('times.remindPerDay', { lead: leadText(t.remind_before) }) : tr('settings.onTrainingDays', { leadText: leadText(t.remind_before), session_time: t.session_time })} />}
+            <Toggle on={t.remind_evening !== false} onClick={() => set({ remind_evening: t.remind_evening === false })} title={tr('settings.eveningSession')} note={tr('settings.whenOneIsPlanned', { leadText: leadText(t.remind_before), evening_time: t.evening_time })} />
             <Toggle on={t.remind_bedtime === true} onClick={() => set({ remind_bedtime: t.remind_bedtime !== true })} title={tr('times.bedtime')} note={t.session_varies || Object.keys(t.day_times).length ? tr('times.bedtimeNoteDays') : tr('times.bedtimeNote', { at: shiftTime(t.session_time, -BEDTIME_LEAD).time, time: t.session_time })} />
-            <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title="Meals" note="At each meal time above" />
+            <Toggle on={t.remind_meals === true} onClick={() => set({ remind_meals: t.remind_meals !== true })} title={tr('settings.meals2')} note={tr('settings.atEachMealTimeAbove')} />
             <ReminderCheck />
           </>
         ) : null}

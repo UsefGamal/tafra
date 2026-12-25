@@ -5,6 +5,7 @@
 // With `pickOf` the list holds only the option picked for each meal (the
 // first one when nothing is picked), so it buys what will be eaten (UX-18).
 // Without it, every option of every meal.
+import { t, tc, upperFirst } from './i18n.js';
 import { addDays, daysBetween } from './dates.js';
 import { mealDayFor } from './meals.js';
 
@@ -28,9 +29,9 @@ export function toBuy(total, unit) {
 }
 
 export function formatShoppingQty(total, unit) {
-  if (unit === 'g') return total >= 1000 ? `${g(total / 1000)} kg` : `${g(total)} g`;
-  if (unit === 'tbsp' || unit === 'pc') return `${g(total)} ${unit}`;
-  if (unit === 'slice') return total === 1 ? '1 slice' : `${g(total)} slices`;
+  if (unit === 'g') return total >= 1000 ? t('unit.kg', { n: g(total / 1000) }) : t('unit.g', { n: g(total) });
+  if (unit === 'tbsp' || unit === 'pc') return t(`shop.qty.${unit}`, { n: g(total) });
+  if (unit === 'slice') return t(total === 1 ? 'shop.qty.sliceOne' : 'shop.qty.slice', { n: g(total) });
   return `×${g(total)}`;
 }
 
@@ -38,7 +39,7 @@ export function formatShoppingQty(total, unit) {
  * own name when it has one ("Low-fat Greek yogurt"), else the key in words. */
 export function displayName(key, names = {}) {
   const s = names[key] || key.replace(/_/g, ' ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return upperFirst(tc(s));
 }
 
 /** The option key picked for each (date, slot), from the meal log. */

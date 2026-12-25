@@ -7,7 +7,7 @@
 // them out everywhere.
 import { extrasOn, extrasTotals } from './foodExtras.js';
 import { isWorkSet, moduleOn, trained } from './data.js';
-import { addDays, fromISO, LOCALE, weekStart } from './dates.js';
+import { addDays, fromISO, dateLocale, weekStart } from './dates.js';
 import { t as tr } from './i18n.js';
 import { plannedPerWeek, weekNeed, weekStreaks } from './insights.js';
 import { macroTargets } from './macros.js';
@@ -18,7 +18,7 @@ export const MIN_WORN_DAYS = 3;
 /** Share of the protein target that counts as reaching it. */
 export const PROTEIN_SHARE = 0.9;
 
-const dayMonth = (iso) => fromISO(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
+const dayMonth = (iso) => fromISO(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
 const days = (start) => Array.from({ length: 7 }, (_, i) => addDays(start, i));
 
 /** The plan block running in the week starting `weekIso`, or null. */

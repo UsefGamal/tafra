@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { flagOn } from '../lib/flags.js';
 import { DELETE_WORD, deleteConfirmed, privacyKeys, privacyState } from '../lib/privacy.js';
 import { APP } from '../lib/version.js';
@@ -83,7 +83,7 @@ function WipeSheet({ data, onExport, onClose }) {
 function Choice({ on, onClick, label }) {
   return (
     <button type="button" className="list-row" onClick={onClick} aria-pressed={on}>
-      <div className="grow">{label}</div>
+      <div className="grow">{tc(label)}</div>
       <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
     </button>
   );

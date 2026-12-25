@@ -1,7 +1,10 @@
 import { CHART_LABEL as LABEL, dateScale } from '../lib/chartScale.js';
 import { dayMonth } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { keptLines } from '../lib/overview.js';
+
+/** A label that fits: `n` letters at most. */
+const cutTo = (name, n) => (name.length > n ? `${name.slice(0, n - 1).trimEnd()}…` : name);
 
 const W = 340;
 const OUTCOME_TONE = { up: 'var(--accent-stroke)', held: 'var(--muted)', down: 'var(--orange)' };
@@ -102,7 +105,7 @@ export function KeptChart({ kept }) {
         <g key={l.exercise_id}>
           <line x1={W - R + 6} x2={W - R + 22} y1={y - 4} y2={y - 4} stroke={OUTCOME_TONE[l.outcome]} strokeWidth="2" strokeDasharray={LIFT_DASH[i] || undefined} />
           <text x={W - R + 26} y={y} fontSize={LABEL} fontWeight="600" fill={OUTCOME_TONE[l.outcome]}>{t('ov.liftEnd', { pct: sign(l.pct) })}</text>
-          <text x={W - R + 6} y={y + 14} fontSize={LABEL} fill="var(--chart-label)">{l.name.length > 16 ? `${l.name.slice(0, 15).trimEnd()}…` : l.name}</text>
+          <text x={W - R + 6} y={y + 14} fontSize={LABEL} fill="var(--chart-label)">{cutTo(tc(l.name), 16)}</text>
         </g>
       ))}
       <text x={L} y={H - 4} fontSize={LABEL} fill="var(--chart-label)">{dayMonth(kept.from)}</text>
@@ -132,7 +135,7 @@ export function KeptMini({ kept, outcome }) {
   const Label = ({ at: ly, value, name, tone }) => (
     <>
       <text x={W - R + 8} y={ly} fontSize={LABEL} fontWeight="700" fill={tone}>{value}</text>
-      <text x={W - R + 8} y={ly + 14} fontSize={LABEL} fill="var(--chart-label)">{name.length > 11 ? `${name.slice(0, 10).trimEnd()}…` : name}</text>
+      <text x={W - R + 8} y={ly + 14} fontSize={LABEL} fill="var(--chart-label)">{cutTo(tc(name), 11)}</text>
     </>
   );
   return (

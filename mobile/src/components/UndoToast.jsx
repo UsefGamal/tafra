@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { UNDO_MS, useUndo } from '../store/undo.js';
 import { useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -26,7 +26,7 @@ export default function UndoToast({ place = '', hidden = false }) {
   if (!item || stale || hidden) return null;
   return (
     <Toast key={item.id} className={`undo-toast${place ? ` over-${place}` : ''}`} ms={UNDO_MS} onDismiss={clear}>
-      {item.label}
+      {tc(item.label)}
       <button type="button" className="undo" onClick={() => { const revert = item.revert; clear(); update(revert); }}><Icon name="undo" className="icon" /> {t('workout.undo')}</button>
     </Toast>
   );

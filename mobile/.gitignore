@@ -18,3 +18,4 @@ public/move-photos/
 public/move-clips/
 public/meal-photos/
 dist-device/
+src/content.*.json

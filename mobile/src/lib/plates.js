@@ -1,4 +1,5 @@
 // Plate maths and warm-up sets for barbell lifts. Pure helpers.
+import { t } from './i18n.js';
 import { isBodyKit } from './fixtures.js';
 
 export const BARS = { olympic: { label: 'Olympic bar', kg: 20 }, womens: { label: "Women's bar", kg: 15 }, ez: { label: 'EZ bar', kg: 10 }, smith: { label: 'Smith machine', kg: 15 } };
@@ -46,7 +47,7 @@ export function plateText(plates) {
     if (last && last[0] === p) last[1] += 1;
     else counts.push([p, 1]);
   }
-  return counts.map(([p, n]) => (n > 1 ? `${n}×${p}` : `${p}`)).join(' + ') || 'Empty bar';
+  return counts.map(([p, n]) => (n > 1 ? `${n}×${p}` : `${p}`)).join(' + ') || t('workout.emptyBar2');
 }
 
 /** Warm-up sets before a working weight: about 40%, 60% and 80%, rounded

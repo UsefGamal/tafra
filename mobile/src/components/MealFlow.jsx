@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { fitOption } from '../lib/portions.js';
 import { content } from '../store/useData.js';
 import Icon from './Icon.jsx';
@@ -22,7 +22,7 @@ function FlowCard({ meal, fit, hideKcal, to, reasons }) {
       {shown ? <img className="flow-photo" src={shown.file} alt="" loading="lazy" decoding="async" onError={onError} /> : <span className="flow-plate" aria-hidden="true"><Icon name="meals" /></span>}
       {why ? <span className="flow-chip">{why}</span> : null}
       {hideKcal ? null : <span className="flow-kcal">{Math.round(m.kcal)}<small>{t('flow.kcal')}</small></span>}
-      <span className="flow-name">{meal.name}</span>
+      <span className="flow-name">{tc(meal.name)}</span>
     </Link>
   );
 }

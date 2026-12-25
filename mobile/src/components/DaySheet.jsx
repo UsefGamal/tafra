@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 import { longWeekday } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, nums } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
 
 /** Home's "This week" tap: one day's session and its exercises in a sheet,
@@ -14,7 +14,7 @@ export default function DaySheet({ day: d, data, training, today, time, log, onC
   const session = d.key === 'rest' ? null : P.effectiveDay(d.key, training, data);
   const title = session ? session.label : t('week.rest');
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={tc(title)} onClose={onClose}>
       {session ? (
         <>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '0 4px 8px' }}>
@@ -23,13 +23,13 @@ export default function DaySheet({ day: d, data, training, today, time, log, onC
             {d.isToday && !log ? <span className="chip">{t('daySheet.today', { time })}</span> : null}
             {session.edited ? <span className="chip">{t('daySheet.edited')}</span> : null}
           </div>
-          {session.focus ? <p className="muted small" style={{ margin: '0 4px 10px' }}>{session.focus}</p> : null}
+          {session.focus ? <p className="muted small" style={{ margin: '0 4px 10px' }}>{tc(session.focus)}</p> : null}
           <div className="list">
             {session.exercises.map((ex, i) => (
               <div key={`${ex.name}-${i}`} className="list-row" style={{ minHeight: 44 }}>
                 <div className="grow">
-                  <div>{ex.pair ? <span className="pair">{ex.pair}</span> : null}{ex.name}</div>
-                  <div className="meta">{ex.sets} × {ex.reps}{ex.rest ? ` · ${t('daySheet.rest', { rest: ex.rest })}` : ''}</div>
+                  <div>{ex.pair ? <span className="pair">{ex.pair}</span> : null}{tc(ex.name)}</div>
+                  <div className="meta">{nums(`${ex.sets} × ${tc(ex.reps)}`)}{ex.rest ? ` · ${t('daySheet.rest', { rest: ex.rest })}` : ''}</div>
                 </div>
               </div>
             ))}

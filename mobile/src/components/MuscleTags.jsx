@@ -16,7 +16,7 @@ const SHAPE = {
 export default function MuscleTags({ target, groups = tagGroups(target), shapes = false }) {
   if (!groups.length) return null;
   return (
-    <span className={`mtags${shapes ? ' shapes' : ''}`} role="img" aria-label={t('mtag.aria', { groups: groups.map((g) => t(`mtag.${g}`)).join(', ') })}>
+    <span className={`mtags${shapes ? ' shapes' : ''}`} role="img" aria-label={t('mtag.aria', { groups: groups.map((g) => t(`mtag.${g}`)).join(t('list.sep')) })}>
       {groups.map((g) => (
         <span key={g} className={`mtag mtag-${g.toLowerCase()}`} aria-hidden="true">
           <svg viewBox="0 0 10 10">{SHAPE[g]}</svg>{shapes ? null : t(`mtag.${g}`)}

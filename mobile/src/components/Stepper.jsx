@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { holdDelay, stepValue } from '../lib/hold.js';
 import { tap } from '../store/feedback.js';
 import Icon from './Icon.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import NumField from './NumField.jsx';
 
 /** Big +/- buttons so a set can be logged one-handed without the keyboard.
@@ -55,12 +55,12 @@ export default function Stepper({ value, onChange, step = 1, min = 0, max = 1000
 
   return (
     <label className="field">
-      <span>{label}</span>
+      <span>{tc(label)}</span>
       <div className="stepper">
         <button type="button" aria-label={t('aria.less', { label })} onPointerDown={lessDown} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={noMenu} onClick={lessClick}>
           <Icon name="minus" />
         </button>
-        <NumField inputMode={decimals ? 'decimal' : 'numeric'} aria-label={label} value={value} onChange={(e) => set(parseFloat(e.target.value))} onFocus={(e) => e.target.select()} />
+        <NumField inputMode={decimals ? 'decimal' : 'numeric'} aria-label={tc(label)} value={value} onChange={(e) => set(parseFloat(e.target.value))} onFocus={(e) => e.target.select()} />
         <button type="button" aria-label={t('aria.more', { label })} onPointerDown={moreDown} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={noMenu} onClick={moreClick}>
           <Icon name="plus" />
         </button>

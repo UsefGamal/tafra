@@ -1,6 +1,7 @@
 // The rest timer's rules that don't need the phone: what the app does with
 // the shade timer's state when it comes back to the front, and how the timer
 // is kept across the app being closed or killed in the background.
+import { t, tc } from './i18n.js';
 
 
 /** How long after a rest ended a reopened app still shows "Rest done". */
@@ -75,21 +76,23 @@ export function timerToRestore(raw, now = Date.now()) {
  * reps" when the load isn't known yet) and `progress` the workout so far
  * ("Lower A · 7/18 sets"). Empty parts are left out. Before the first set
  * of a barbell lift, `warmup` puts the warm-up ramp first ("Warm up: 20 kg ×
- * 8, 40 × 5 · Set 1 of 3 · 60 kg × 8").
- * @param {{ setNo?: number, setsPlanned?: number, weightKg?: number, reps?: number, targetReps?: string | number, workout?: string, done?: number, planned?: number, warmup?: { kg: number, reps: number }[] }} [next]
+ * 8, 40 × 5 · Set 1 of 3 · 60 kg × 8"). A `timed` hold's target is a time
+ * ("45s"), so it isn't called reps.
+ * @param {{ setNo?: number, setsPlanned?: number, weightKg?: number, reps?: number, targetReps?: string | number, workout?: string, done?: number, planned?: number, warmup?: { kg: number, reps: number }[], timed?: boolean }} [next]
  */
-export function shadeLines({ setNo, setsPlanned, weightKg, reps, targetReps, workout, done, planned, warmup } = {}) {
+export function shadeLines({ setNo, setsPlanned, weightKg, reps, targetReps, workout, done, planned, warmup, timed = false } = {}) {
   const parts = [];
   if (Array.isArray(warmup) && warmup.length) {
-    parts.push(`Warm up: ${warmup.slice(0, 4).map((w, i) => `${+Number(w.kg).toFixed(2)}${i ? '' : ' kg'} × ${w.reps}`).join(', ')}`);
+    parts.push(t('shade.warmUp', { sets: warmup.slice(0, 4).map((w, i) => (i ? `${+Number(w.kg).toFixed(2)} × ${w.reps}` : t('workout.kg2', { kg: +Number(w.kg).toFixed(2), reps: w.reps }))).join(t('list.sep')) }));
   }
-  if (setNo > 0) parts.push(setsPlanned > 0 ? `Set ${Math.min(setNo, 99)} of ${setsPlanned}` : `Set ${Math.min(setNo, 99)}`);
-  if (weightKg > 0 && reps > 0) parts.push(`${+Number(weightKg).toFixed(2)} kg × ${reps}`);
-  else if (reps > 0) parts.push(`${reps} reps`);
-  else if (targetReps) parts.push(`${String(targetReps).slice(0, 12)} reps`);
+  if (setNo > 0) parts.push(setsPlanned > 0 ? t('shade.setOf', { n: Math.min(setNo, 99), of: setsPlanned }) : t('shade.setNo', { n: Math.min(setNo, 99) }));
+  if (weightKg > 0 && reps > 0) parts.push(t('workout.kg2', { kg: +Number(weightKg).toFixed(2), reps }));
+  else if (reps > 0) parts.push(t('shade.reps', { n: reps }));
+  else if (targetReps && timed) parts.push(tc(String(targetReps).slice(0, 12)));
+  else if (targetReps) parts.push(t('shade.targetReps', { reps: String(targetReps).slice(0, 12) }));
   const prog = [];
-  if (workout) prog.push(String(workout).slice(0, 60));
-  if (planned > 0) prog.push(`${Math.max(0, done || 0)}/${planned} sets`);
+  if (workout) prog.push(tc(String(workout)).slice(0, 60));
+  if (planned > 0) prog.push(t('shade.setsDone', { done: Math.max(0, done || 0), n: planned }));
   return { detail: parts.join(' · '), progress: prog.join(' · ') };
 }
 
@@ -116,9 +119,9 @@ export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPla
   const out = [];
   for (let i = 0; workDone + i < setsPlanned && i < SHADE_LOG_MAX; i += 1) {
     const lines = shadeLines({ setNo: workDone + i + 1, setsPlanned, ...(timed ? {} : { weightKg: kg, reps }), workout, done: done + i, planned });
-    if (timed) lines.detail += ` · ${Math.round(reps)}s`;
+    if (timed) lines.detail += ` · ${t('unit.secs', { n: Math.round(reps) })}`;
     // `head` lets the shade rewrite the line when the weight is changed there.
-    const head = `Set ${Math.min(workDone + i + 1, 99)} of ${setsPlanned}`;
+    const head = t('shade.setOf', { n: Math.min(workDone + i + 1, 99), of: setsPlanned });
     out.push({ ...(loggedText ? { logged: loggedText(Math.min(workDone + i + 1, 99), { kg, reps, timed }) } : {}), head, timed, step: Number(step) > 0 ? Math.min(10, Number(step)) : 2.5, set: { w: workoutId, e: exerciseId, n: logged + i + 1, r: Math.round(reps), kg: timed ? 0 : kg, s: timed ? Math.round(reps) : null, ...(eachSide ? { ps: true } : {}) }, ...lines });
   }
   return out;
@@ -153,7 +156,7 @@ export function chainAdjusted(chain, adj) {
     if (c.timed || !c.set) return c;
     const kg = Math.max(0, Math.round(((Number(c.set.kg) || 0) + dKg) * 100) / 100);
     const r = Math.max(1, Math.min(100, (Number(c.set.r) || 0) + dR));
-    const detail = c.head ? (kg > 0 ? `${c.head} · ${+kg.toFixed(2)} kg × ${r}` : `${c.head} · ${r} reps`) : c.detail;
+    const detail = c.head ? (kg > 0 ? `${c.head} · ${t('workout.kg2', { kg: +kg.toFixed(2), reps: r })}` : `${c.head} · ${t('shade.reps', { n: r })}`) : c.detail;
     return { ...c, set: { ...c.set, kg, r }, detail };
   });
 }

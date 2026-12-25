@@ -1,6 +1,6 @@
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { hiddenMade } from '../lib/madeWorkout.js';
 import { activeMoves, isChangedOn, sessionKeyOn, setSessionOn, undoMove } from '../lib/schedule.js';
 
@@ -22,8 +22,8 @@ export default function DayPicker({ date, dayName, training, data, update, onClo
         {options.map((o) => (
           <button key={o.key} type="button" className="list-row" aria-pressed={o.key === current} onClick={() => pick(o.key)}>
             <div className="grow">
-              <div>{o.label}</div>
-              {o.focus ? <div className="meta small">{o.focus}</div> : null}
+              <div>{tc(o.label)}</div>
+              {o.focus ? <div className="meta small">{tc(o.focus)}</div> : null}
             </div>
             {o.key === current ? <Icon name="check" /> : null}
           </button>

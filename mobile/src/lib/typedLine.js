@@ -5,7 +5,7 @@
 // finishSetup sets setup.welcome_due, Home clears it once the line shows,
 // so it never comes back and older phones (no key) never see it.
 
-import { LOCALE, clockTime, longWeekday, weekdayName } from './dates.js';
+import { dateLocale, clockTime, longWeekday, weekdayName } from './dates.js';
 import { sessionDays } from './holdCommit.js';
 import { t } from './i18n.js';
 import { activePlan } from './plan.js';
@@ -21,7 +21,7 @@ export const TYPE_MS = 30;
 export function graphemes(text) {
   const s = String(text ?? '');
   if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-    return [...new Intl.Segmenter(LOCALE, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+    return [...new Intl.Segmenter(dateLocale(), { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
   }
   return Array.from(s);
 }
@@ -67,7 +67,7 @@ export function welcomeLine(data, content, today, { hour12 = undefined } = {}) {
   const T = activePlan(data, content);
   const next = programDayFor(today, T, data.session_moves || []);
   if (!next?.label) return null;
-  const days = sessionDays(weekView(today, weekdaysOnly(T), [], data)).join(', ');
+  const days = sessionDays(weekView(today, weekdaysOnly(T), [], data)).join(t('list.sep'));
   const at = sessionTimeOn(effectiveTimes(data, content, next.onDate), weekdayName(next.onDate));
   const time = at ? clockTime(at, { hour12, am: t('time.am'), pm: t('time.pm') }) : null;
   const vars = { plan: T.trainer_plan?.name || '', days, time, session: next.label, day: longWeekday(next.onDate) };

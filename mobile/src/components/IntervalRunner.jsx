@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import Icon from './Icon.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { intervalLines } from '../lib/intervals.js';
 import { clock, COUNTDOWN_BEEPS } from '../lib/training.js';
-import { DONE_CUE, intervalCue } from '../lib/cues.js';
+import { doneCue, intervalCue } from '../lib/cues.js';
 import { speak, stopSpeaking } from '../store/speak.js';
 import { useKeepAwake } from '../store/awake.js';
 import { feedback } from '../store/feedback.js';
 import { followShadeOff, onFollowShade, stepToShade } from '../store/followShade.js';
 import { elapsedOf, positionOf, useIntervalRun } from '../store/intervalRun.js';
 
-const SHADE_TEXTS = { rest: 'Intervals', resting: 'Intervals', done: 'Next round', nextSet: 'Open the app for the next round' };
+const shadeWords = () => ({ rest: t('intervals.name'), resting: t('intervals.name'), done: t('intervals.nextRound'), nextSet: t('intervals.openNext') });
 const startOf = (steps, i) => steps.slice(0, Math.max(0, i)).reduce((n, s) => n + s.seconds, 0);
 
 /** Keeps the interval run going on every page: the clock, the sounds, the
@@ -51,7 +51,7 @@ export default function IntervalRunner() {
       if (last.current !== 'done') {
         last.current = 'done';
         feedback('workoutSaved');
-        speak(DONE_CUE);
+        speak(doneCue());
         useIntervalRun.getState().save();
       }
       return;
@@ -80,7 +80,7 @@ export default function IntervalRunner() {
     const { steps, at } = positionOf(run);
     const lines = intervalLines(steps, at.index, run.moves, { sets: run.config.sets });
     const leftMs = startOf(steps, at.index + 1) * 1000 - elapsedOf(run);
-    stepToShade({ label: lines.title, detail: lines.detail, progress: run.config.label || 'Intervals', leftMs, totalS: steps[at.index].seconds, paused: Boolean(run.pausedAt), texts: SHADE_TEXTS });
+    stepToShade({ label: lines.title, detail: lines.detail, progress: tc(run.config.label) || t('intervals.name'), leftMs, totalS: steps[at.index].seconds, paused: Boolean(run.pausedAt), words: shadeWords() });
   }, [shadeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (hadShade.current) followShadeOff(); }, []);
 
@@ -103,7 +103,7 @@ export default function IntervalRunner() {
       <button type="button" className="pill-open" onClick={() => navigate('/intervals')} aria-label={t('intervals.pillOpen')}>
         <Icon name="waves" />
         <span className="t">{done ? t('intervals.done') : clock(at.left)}</span>
-        <span className="pill-what">{what}</span>
+        <span className="pill-what">{tc(what)}</span>
       </button>
       {done
         ? <button type="button" className="pill-btn" onClick={() => useIntervalRun.getState().clear()}>{t('pill.close')}</button>

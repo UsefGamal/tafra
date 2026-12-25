@@ -8,7 +8,7 @@ import Sheet, { useCloseSheet } from '../components/Sheet.jsx';
 import { announce } from '../lib/announce.js';
 import { activeChallenge, challengeList, challengeState, PICKS, startChallenge } from '../lib/challenges.js';
 import { addDays, formatDate, weekStart } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
@@ -35,7 +35,7 @@ export default function Challenges() {
             <Link to="/challenge" className="list-row">
               <ChallengeRing n={active.start > today ? 0 : st.dayNumber} days={st.days} />
               <div className="grow">
-                <div className="habit-name">{active.def.name}</div>
+                <div className="habit-name">{tc(active.def.name)}</div>
                 <div className="muted small">{active.start > today ? t('chal.notYet', { date: formatDate(active.start) }) : t('chal.dayOf', { n: st.dayNumber, days: st.days })}</div>
               </div>
               <Icon name="chev" className="icon chev" />
@@ -49,8 +49,8 @@ export default function Challenges() {
           <button key={c.id} type="button" className="list-row" disabled={Boolean(active)} onClick={() => setOpen(c)}>
             <span className="session-icon small rest" aria-hidden="true"><Icon name={c.icon} /></span>
             <div className="grow">
-              <div className="habit-name">{c.name}</div>
-              <div className="muted small">{t('chal.days', { n: c.days })} · {c.line}</div>
+              <div className="habit-name">{tc(c.name)}</div>
+              <div className="muted small">{t('chal.days', { n: c.days })} · {tc(c.line)}</div>
             </div>
             <Icon name="chev" className="icon chev" />
           </button>
@@ -75,7 +75,7 @@ export default function Challenges() {
 
 function StartSheet({ def, today, nextWeek, onStart, onClose }) {
   return (
-    <Sheet title={`${def.name} · ${t('chal.days', { n: def.days })}`} onClose={onClose}>
+    <Sheet title={`${tc(def.name)} · ${t('chal.days', { n: def.days })}`} onClose={onClose}>
       <StartForm def={def} today={today} nextWeek={nextWeek} onStart={onStart} onClose={onClose} />
     </Sheet>
   );
@@ -88,7 +88,7 @@ function StartForm({ def, today, nextWeek, onStart, onClose }) {
   const asks = [...new Set(def.asks.flat())].filter((a) => a !== 'pick');
   return (
     <div className="habit-sheet">
-      <p style={{ margin: '0 0 6px' }}>{def.about}</p>
+      <p style={{ margin: '0 0 6px' }}>{tc(def.about)}</p>
       <p className="muted small" style={{ margin: 0 }}>{def.source}</p>
       {asks.length ? (
         <>

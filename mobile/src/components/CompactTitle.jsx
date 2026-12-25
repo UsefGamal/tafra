@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tc } from '../lib/i18n.js';
 
 /**
  * MOVE-1, collapsing large title: a page starts with its big title, and once
@@ -29,5 +30,5 @@ export default function CompactTitle({ pathname }) {
     return () => { clearTimeout(timer); io?.disconnect(); };
   }, [pathname]);
   if (!title) return null;
-  return <div className={`compact-title${shown ? ' on' : ''}`} aria-hidden="true"><span>{title}</span></div>;
+  return <div className={`compact-title${shown ? ' on' : ''}`} aria-hidden="true"><span>{tc(title)}</span></div>;
 }

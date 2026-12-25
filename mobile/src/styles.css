@@ -954,7 +954,10 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .guide-phone { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 96px; padding: 8px 6px; border: 2px solid var(--surface3); border-radius: var(--r-md); background: var(--bg); overflow: hidden; }
 .guide-line { height: 5px; border-radius: var(--r-pill); background: var(--surface3); }
 .guide-line.short { width: 60%; }
+.pyramid-no { flex: none; width: 52px; }
+[dir="rtl"] .pyramid-no { width: 76px; }
 .guide-pick { display: block; overflow-wrap: anywhere; padding: 4px 5px; border-radius: var(--r-sm); background: var(--accent-dim); color: var(--accent); font-size: calc(var(--fs-caption) * var(--ts)); font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+[dir="rtl"] .guide-pick { overflow-wrap: normal; padding: 4px 1px; font-size: var(--fs-caption); letter-spacing: 0; }
 .guide-switch { display: flex; align-items: center; gap: 4px; text-align: start; }
 .guide-switch span { flex: 1; min-width: 0; }
 .guide-switch i { flex: none; width: 16px; height: 10px; border-radius: var(--r-pill); background: var(--accent-stroke); }
@@ -1233,7 +1236,7 @@ p, .page-sub, .muted, .meta, .session-sub { text-wrap: pretty; }
 
 
 /* Rolling digits (odometer) for the weight on Home. */
-.roll { display: inline-flex; overflow: hidden; line-height: 1; height: 1em; vertical-align: top; }
+.roll { direction: ltr; display: inline-flex; overflow: hidden; line-height: 1; height: 1em; vertical-align: top; }
 .roll-d { display: inline-flex; flex-direction: column; transition: transform 700ms var(--spring-soft); }
 .roll-d > span { height: 1em; }
 .roll-s { display: inline-block; }
@@ -1845,6 +1848,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 :root.xbar .stats-tabs { top: calc(var(--sat) + var(--appbar) + 8px); transition: top var(--dur-std) var(--ease-emph); }
 .tabbar { transition: transform var(--dur-std) var(--ease-emph); }
 /* Only the open tab shows its name (X-style); the icon moves to the middle on the others. */
+.tab-label { line-height: 1.2; }
 .tab:not(.active) .tab-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tab.active .tab-label { animation: appbar-in var(--dur-std) var(--ease-emph); }
 :root.bars-hidden .appbar { transform: translateY(-100%); }
@@ -2604,3 +2608,14 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .macro-rings .p-ring-t { font-size: var(--fs-t2); }
 .meal-tags { margin-top: 4px; }
 .fold-gap { margin-bottom: 12px; }
+
+/* The English exercise name under the Arabic one (MoveName.jsx). */
+.move-en { display: block; text-align: start; unicode-bidi: isolate; font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+:dir(rtl) > .move-en { text-align: right; }
+
+/* Charts are drawn left to right in Arabic too: without this a label's start
+ * would be its right end. */
+svg text { direction: ltr; unicode-bidi: plaintext; }
+.list-row select { max-width: 60%; }
+/* The day names are longer in Arabic: at large text they stop growing where they would touch. */
+[dir="rtl"] .week-day .s { white-space: nowrap; letter-spacing: 0; font-size: min(calc(var(--fs-caption) * var(--ts)), 3.6vw); }

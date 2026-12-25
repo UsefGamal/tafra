@@ -1,7 +1,7 @@
 {
   "name": "fitness-os-mobile",
   "private": true,
-  "version": "1.1.209",
+  "version": "1.1.210",
   "type": "module",
   "description": "Tafra, the offline training and meal plan app for Android. Data stays on the phone.",
   "scripts": {
@@ -12,7 +12,7 @@
     "test": "npm run content && node --test src/lib/*.test.js && npm run test:store",
     "test:store": "VITE_FAKE_FS=1 node --import ./scripts/node-stubs/register.mjs --test src/store/*.test.js",
     "coverage": "npm run content && node scripts/coverage.mjs",
-    "lint:i18n": "node scripts/i18n-lint.mjs",
+    "lint:i18n": "node scripts/i18n-lint.mjs && node scripts/i18n-parity.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run lint && npm run lint:i18n && npm run typecheck && npm test",

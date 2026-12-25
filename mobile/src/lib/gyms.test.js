@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { say } from './say.js';
 import {
   addGym, applyChange, currentGymId, gearStep, gymList, isMachine, MAX_GYMS, parseStack, pickGym, removeGym, renameGym,
   setStack, snapTarget, snapToStack, stackAround, stackFor, stackMove, stackStep, withGym,
@@ -93,7 +94,7 @@ test('snap, move and step along a stack', () => {
 });
 
 test('advice on a stack: add goes one weight up, even off the step grid', () => {
-  const add = (kg, by) => ({ weightKg: kg, reps: 8, kind: 'add', reason: `Last time 3×10 at 15 kg, all at the top of 8-10: add ${by} kg.` });
+  const add = (kg, by) => ({ weightKg: kg, reps: 8, kind: 'add', ...say('aim.lastTimeAllAtThe3', { fmt: '3×10 at 15 kg', lo: 8, hi: 10, add: by }) });
   const odd = [5, 15, 25, 35];
   const out = snapTarget(add(20, 5), odd, 15);
   assert.equal(out.weightKg, 25);
@@ -107,7 +108,7 @@ test('advice on a stack: add goes one weight up, even off the step grid', () => 
 });
 
 test('advice on a stack: a deload goes to about 90%, never a huge drop', () => {
-  const deload = (kg) => ({ weightKg: kg, reps: 10, kind: 'deload', reason: `Missed 8 reps two sessions running: drop 10% to ${kg} kg and build back up.` });
+  const deload = (kg) => ({ weightKg: kg, reps: 10, kind: 'deload', ...say('aim.missedRepsTwoSessionsRunning2', { lo: 8, kg }) });
   const a = snapTarget(deload(27), [20, 30, 32.5], 30);
   assert.equal(a.weightKg, 20);
   assert.match(a.reason, /to 20 kg/);
@@ -118,7 +119,10 @@ test('advice on a stack: a deload goes to about 90%, never a huge drop', () => {
 test('advice on a stack: repeats are left as lifted, easy comebacks go down onto it', () => {
   const rep = { weightKg: 12, reps: 9, kind: 'repeat', reason: 'Last time 3×8 at 12 kg: same weight, aim for 9 reps.' };
   assert.equal(snapTarget(rep, [10, 15], 12), rep);
-  const easy = snapTarget({ weightKg: 13.5, reps: 8, kind: 'easy', reason: 'Welcome back: 13.5 kg today, a little lighter than last time.' }, [10, 15], 15);
+  const low = snapTarget({ weightKg: 2, reps: 8, kind: 'easy', ...say('aim.welcomeBackKgTodayAt', { top: 2 }) }, [1, 5, 10], 2.5);
+  assert.equal(low.weightKg, 1);
+  assert.match(low.reason, /: 1 kg today/); // the line says the same weight as the target
+  const easy = snapTarget({ weightKg: 13.5, reps: 8, kind: 'easy', ...say('aim.welcomeBackKgTodayA', { kg: 13.5 }) }, [10, 15], 15);
   assert.equal(easy.weightKg, 10);
   assert.match(easy.reason, /10 kg today/);
   assert.equal(snapTarget(rep, null), rep);

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import * as M from '../lib/myRoutine.js';
 import { content, useData } from '../store/useData.js';
 
@@ -48,7 +48,7 @@ function AddSheet({ name, group, equipment, onClose }) {
             return (
               <button key={r.key} type="button" className="list-row" disabled={r.has} onClick={() => update((d) => M.addToWorkout(d, content, r.key, ex))}>
                 <div className="grow">
-                  <div>{r.label}{r.custom ? <span className="chip small" style={{ marginInlineStart: 8 }}>{t('addTo.yours')}</span> : null}</div>
+                  <div>{tc(r.label)}{r.custom ? <span className="chip small" style={{ marginInlineStart: 8 }}>{t('addTo.yours')}</span> : null}</div>
                   <div className="meta small">{days}</div>
                 </div>
                 {r.has ? <span className="accent-line small"><Icon name="check" /> {t('addTo.added')}</span> : <Icon name="plus" className="icon" />}

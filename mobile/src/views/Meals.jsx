@@ -6,7 +6,7 @@ import RecipeSheet from '../components/RecipeSheet.jsx';
 import { MealThumb } from '../components/MealPhoto.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { isOwnTarget, macroTargets } from '../lib/macros.js';
 import { dayDrift } from '../lib/macroCheck.js';
 import { dayTotals, eatenMeals, pickOption, refeedShown, slotLabel, tickMeal } from '../lib/meals.js';
@@ -188,7 +188,7 @@ export default function Meals() {
           <button type="button" className="icon-btn" aria-label={t('meals.prevDay')} onClick={() => setDate(addDays(date, -1))}><Icon name="back" /></button>
           <div className="mt-day">
             <div className="mt-title">{date === today ? t('meals.today') : formatDate(date)}</div>
-            {sub ? <div className="muted mt-sub">{sub}</div> : null}
+            {sub ? <div className="muted mt-sub">{tc(sub)}</div> : null}
           </div>
           <button type="button" className="icon-btn" aria-label={t('meals.nextDay')} onClick={() => setDate(addDays(date, 1))}><Icon name="chev" /></button>
           <span className="mt-split" aria-hidden="true" />
@@ -257,7 +257,7 @@ export default function Meals() {
                   {c ? <span className="thumb blank meal-thumb" aria-hidden="true"><Icon name="meals" /></span> : <MealThumb photo={r.opt.photo} />}
                   <span className="mrow-txt">
                     <span className="mrow-slot">{label(meal.slot)}</span>
-                    <span className="mrow-name">{name}</span>
+                    <span className="mrow-name">{tc(name)}</span>
                     <span className="mrow-meta">{t(hideKcal ? 'meals.rowMetaNoKcal' : 'meals.rowMeta', { time: startTime(r.time), kcal, protein })}</span>
                     {r.notes.map((n) => <span key={n} className="mrow-note">{n}</span>)}
                   </span>
@@ -291,7 +291,7 @@ export default function Meals() {
       <div ref={supps}><SupplementCard data={data} update={update} date={date} quiet editing={suppEdit} onEditing={setSuppEdit} /></div>
       {openRow ? (
         <MealSheet
-          title={openRow.log?.custom ? openRow.log.custom.name || t('other.unnamed') : openRow.opt.name || mealWhat(openRow.opt)}
+          title={openRow.log?.custom ? tc(openRow.log.custom.name) || t('other.unnamed') : tc(openRow.opt.name) || mealWhat(openRow.opt)}
           slotLine={`${label(openMeal.slot)} · ${openRow.time}`}
           opt={openRow.opt}
           custom={openRow.log?.custom || null}

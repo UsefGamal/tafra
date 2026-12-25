@@ -32,6 +32,23 @@
   "ring": 0,
   "errors": 0
  },
+ "/plan/make 360 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/build 360 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "words": 4
+ },
  "/workout 360 ltr": {
   "axe": 0,
   "taps": 0,
@@ -111,8 +128,7 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0,
-  "words": 6
+  "errors": 0
  },
  "/settings/about 360 ltr": {
   "axe": 0,
@@ -155,6 +171,14 @@
   "errors": 0
  },
  "/quests 360 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/challenges 360 ltr": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -210,6 +234,22 @@
   "ring": 0,
   "errors": 0
  },
+ "/session/boxing 360 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/session/sport 360 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/ 390 ltr": {
   "axe": 0,
   "taps": 0,
@@ -235,6 +275,22 @@
   "errors": 0
  },
  "/plan/mine 390 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/make 390 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/build 390 ltr": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -370,6 +426,14 @@
   "ring": 0,
   "errors": 0
  },
+ "/challenges 390 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/profile 390 ltr": {
   "axe": 0,
   "taps": 0,
@@ -418,6 +482,22 @@
   "ring": 0,
   "errors": 0
  },
+ "/session/boxing 390 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/session/sport 390 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/ 412 ltr": {
   "axe": 0,
   "taps": 0,
@@ -443,6 +523,22 @@
   "errors": 0
  },
  "/plan/mine 412 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/make 412 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/build 412 ltr": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -578,6 +674,14 @@
   "ring": 0,
   "errors": 0
  },
+ "/challenges 412 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/profile 412 ltr": {
   "axe": 0,
   "taps": 0,
@@ -626,13 +730,30 @@
   "ring": 0,
   "errors": 0
  },
- "/ 360 rtl": {
+ "/session/boxing 412 ltr": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "/session/sport 412 ltr": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/ 360 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "/plan 360 rtl": {
   "axe": 0,
@@ -640,7 +761,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/plan/routines 360 rtl": {
   "axe": 0,
@@ -648,7 +770,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/plan/mine 360 rtl": {
   "axe": 0,
@@ -656,7 +779,26 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
+ },
+ "/plan/make 360 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "/plan/build 360 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "/workout 360 rtl": {
   "axe": 0,
@@ -664,7 +806,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/meals 360 rtl": {
   "axe": 0,
@@ -672,7 +815,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/stats 360 rtl": {
   "axe": 0,
@@ -680,7 +824,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/history 360 rtl": {
   "axe": 0,
@@ -688,7 +833,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/library 360 rtl": {
   "axe": 0,
@@ -696,7 +842,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings 360 rtl": {
   "axe": 0,
@@ -704,7 +851,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings/data 360 rtl": {
   "axe": 0,
@@ -712,7 +860,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings/training 360 rtl": {
   "axe": 0,
@@ -720,7 +869,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings/times 360 rtl": {
   "axe": 0,
@@ -728,7 +878,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings/prefs 360 rtl": {
   "axe": 0,
@@ -736,7 +887,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings/about 360 rtl": {
   "axe": 0,
@@ -744,7 +896,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 1
  },
  "/settings/install 360 rtl": {
   "axe": 0,
@@ -752,7 +905,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 1
  },
  "/settings/help 360 rtl": {
   "axe": 0,
@@ -760,7 +914,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/settings/privacy 360 rtl": {
   "axe": 0,
@@ -768,7 +923,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/shopping 360 rtl": {
   "axe": 0,
@@ -776,7 +932,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/quests 360 rtl": {
   "axe": 0,
@@ -784,7 +941,17 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
+ },
+ "/challenges 360 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "/profile 360 rtl": {
   "axe": 0,
@@ -792,7 +959,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/snapshots 360 rtl": {
   "axe": 0,
@@ -800,7 +968,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/photos 360 rtl": {
   "axe": 0,
@@ -808,7 +977,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/intervals 360 rtl": {
   "axe": 0,
@@ -816,7 +986,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/session/home 360 rtl": {
   "axe": 0,
@@ -824,7 +995,8 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
  },
  "/session/recovery 360 rtl": {
   "axe": 0,
@@ -832,7 +1004,26 @@
   "overflow": 0,
   "bars": 0,
   "ring": 0,
-  "errors": 0
+  "errors": 0,
+  "english": 0
+ },
+ "/session/boxing 360 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "/session/sport 360 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "/ 390 rtl": {
   "axe": 0,
@@ -859,6 +1050,22 @@
   "errors": 0
  },
  "/plan/mine 390 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/make 390 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/build 390 rtl": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -994,6 +1201,14 @@
   "ring": 0,
   "errors": 0
  },
+ "/challenges 390 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/profile 390 rtl": {
   "axe": 0,
   "taps": 0,
@@ -1042,6 +1257,22 @@
   "ring": 0,
   "errors": 0
  },
+ "/session/boxing 390 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/session/sport 390 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/ 412 rtl": {
   "axe": 0,
   "taps": 0,
@@ -1067,6 +1298,22 @@
   "errors": 0
  },
  "/plan/mine 412 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/make 412 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/plan/build 412 rtl": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1202,6 +1449,14 @@
   "ring": 0,
   "errors": 0
  },
+ "/challenges 412 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "/profile 412 rtl": {
   "axe": 0,
   "taps": 0,
@@ -1250,6 +1505,1022 @@
   "ring": 0,
   "errors": 0
  },
+ "/session/boxing 412 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "/session/sport 412 rtl": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: time sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: time sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: time sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: muscle sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: muscle sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: muscle sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: equipment sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: equipment sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: make: equipment sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: two muscles 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: two muscles 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: two muscles 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: second option 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: second option 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: second option 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: kept, the number stays 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: kept, the number stays 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: kept, the number stays 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: exercise sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: exercise sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: exercise sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: make: exercise sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: make: exercise sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: make: exercise sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: kept and swapped 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: kept and swapped 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: kept and swapped 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: saved 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: saved 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: saved 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: started 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: started 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: started 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: undo right after start 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: undo right after start 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: undo right after start 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: answers changed since it was saved 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: answers changed since it was saved 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: answers changed since it was saved 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: too few for the equipment 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: too few for the equipment 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: too few for the equipment 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: limits leave too few 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: limits leave too few 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: limits leave too few 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: everything recovering 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: everything recovering 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: everything recovering 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: doctor and breathing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: doctor and breathing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: doctor and breathing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: birth question 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: birth question 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: birth question 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: injury spot not picked 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: injury spot not picked 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: injury spot not picked 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: pain last time 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: pain last time 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: pain last time 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: a workout is running 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: make: a workout is running 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: make: a workout is running 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: days sheet, five days 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: days sheet, five days 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: days sheet, five days 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: second option 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: second option 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: second option 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: goal sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: goal sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: goal sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: time sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: time sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: time sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: equipment sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: equipment sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: equipment sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: a day 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: a day 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: a day 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: build: a day 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: build: a day 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: build: a day 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: short, light on some muscles 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: short, light on some muscles 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: short, light on some muscles 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: get stronger, nothing logged yet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: get stronger, nothing logged yet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: get stronger, nothing logged yet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: too few exercises for five days 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: too few exercises for five days 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: too few exercises for five days 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: too little time 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: too little time 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: too little time 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: get stronger, lifts known 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: get stronger, lifts known 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: get stronger, lifts known 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: easier training 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: easier training 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: easier training 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: use this plan 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: use this plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: use this plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: in use, under Your plans 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: build: in use, under Your plans 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: build: in use, under Your plans 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: build a workout on a rest day 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: build a workout on a rest day 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: build a workout on a rest day 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: make 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: make 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: make 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
  "state: sheet: weigh-in 360": {
   "axe": 0,
   "taps": 0,
@@ -1258,7 +2529,566 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: weigh-in 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: weigh-in 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: extra foods 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: extra foods 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: meals: extra foods 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add something else 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add something else 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: sheet: add something else 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add food 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add food 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 7
+ },
+ "state: sheet: add food 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add food to a meal 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add food to a meal 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 7
+ },
+ "state: sheet: add food to a meal 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: same as yesterday 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: same as yesterday 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: sheet: same as yesterday 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: meal 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: meal 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: meal 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: sheet: meal 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: sheet: meal 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: sheet: meal 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: ticked row 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: ticked row 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: ticked row 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: cooked twice 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: cooked twice 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: cooked twice 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: meal cooked twice 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: meal cooked twice 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: meal cooked twice 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: leftover day 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: leftover day 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: leftover day 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: supplements 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: supplements 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: meals: supplements 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: supplements edit 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: supplements edit 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: meals: supplements edit 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: first supplement from the chooser 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: first supplement from the chooser 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: first supplement from the chooser 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label scanned 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label scanned 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: food label scanned 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: sheet: food label scanned 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: sheet: food label scanned 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: light: sheet: food label scanned 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label with a number missing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label with a number missing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: food label with a number missing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label with no heading 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label with no heading 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: food label with no heading 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label removed 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label removed 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: food label removed 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label not read 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label not read 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: food label not read 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label, calories hidden 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food label, calories hidden 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 7
+ },
+ "state: sheet: food label, calories hidden 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food found by barcode 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: food found by barcode 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: sheet: food found by barcode 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1274,7 +3104,516 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: ate something else 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
  "state: sheet: ate something else 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: something else sized bigger 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: something else sized bigger 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: something else sized bigger 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: discard what you typed? 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: discard what you typed? 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: sheet: discard what you typed? 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: setup day, after the session time 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: setup day, after the session time 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: setup day, after the session time 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: ate something else, calories hidden 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: ate something else, calories hidden 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 7
+ },
+ "state: sheet: ate something else, calories hidden 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: empty profile 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: empty profile 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: empty profile 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: start menu, last workout again 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: start menu, last workout again 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: start menu, last workout again 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: water goal met, big text 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: water goal met, big text 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: water goal met, big text 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: weight card 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: weight card 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: weight card 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: split start menu 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: split start menu 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: split start menu 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: night look 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: night look 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: night look 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: next thing light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: next thing light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: next thing light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: night: wind down 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: night: wind down 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: night: wind down 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: night: wind down 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: night: wind down 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: night: wind down 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: rest day aurora 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: rest day aurora 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: rest day aurora 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: photos due, weight hidden 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: photos due, weight hidden 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: photos due, weight hidden 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: something else eaten, cooked twice 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: something else eaten, cooked twice 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: something else eaten, cooked twice 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: carbs and fat read low 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: carbs and fat read low 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: meals: carbs and fat read low 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: swap shows the difference 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: swap shows the difference 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: library: swap shows the difference 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: undo something else 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: undo something else 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: meals: undo something else 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: meals last 7 days 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: meals last 7 days 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: meals last 7 days 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1289,6 +3628,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: sheet: what's new 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
  },
  "state: sheet: what's new 412": {
   "axe": 0,
@@ -1306,6 +3654,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: settings: search 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: settings: search 412": {
   "axe": 0,
   "taps": 0,
@@ -1321,6 +3678,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: settings: training all open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: settings: training all open 412": {
   "axe": 0,
@@ -1338,7 +3704,391 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: rest time 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: rest time 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: send backup offer 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: send backup offer 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: settings: send backup offer 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import from another app 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import from another app 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: import from another app 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import preview asks the unit 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import preview asks the unit 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: import preview asks the unit 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import refused 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import refused 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: import refused 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: import: added, with Undo 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: import: added, with Undo 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: import: added, with Undo 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import from FitNotes 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import from FitNotes 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: import from FitNotes 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, check names 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, check names 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: import, check names 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, pick an exercise 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, pick an exercise 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: import, pick an exercise 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, name kept as new 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, name kept as new 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: import, name kept as new 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, FitNotes backup refused 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, FitNotes backup refused 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: import, FitNotes backup refused 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import from Apple Health 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import from Apple Health 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: import from Apple Health 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, reading a big file 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import, reading a big file 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: import, reading a big file 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: remove an Apple Health import 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: remove an Apple Health import 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: remove an Apple Health import 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import with a workout open 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: import with a workout open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: import with a workout open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: remove last import 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: remove last import 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: remove last import 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1354,6 +4104,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: export CSV 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: export CSV 412": {
   "axe": 0,
   "taps": 0,
@@ -1362,7 +4121,7 @@
   "ring": 0,
   "errors": 0
  },
- "state: library: by muscle 360": {
+ "state: tour: plan week 360": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1370,7 +4129,466 @@
   "ring": 0,
   "errors": 0
  },
- "state: library: by muscle 412": {
+ "state: tour: plan week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: tour: plan week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: start 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: start 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: tour: start 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: meal tick 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: meal tick 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: tour: meal tick 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: stats views 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: stats views 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: tour: stats views 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: settings 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: tour: settings 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: tour: settings 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: muscle swipe cards 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: muscle swipe cards 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: library: muscle swipe cards 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: see all sessions sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: see all sessions sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: see all sessions sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: see all, deck full note 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: see all, deck full note 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: see all, deck full note 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: deck with pinned boxing and yoga 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: deck with pinned boxing and yoga 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: deck with pinned boxing and yoga 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: yoga, drill sets 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: yoga, drill sets 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: yoga, drill sets 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: jump rope, no jumping on 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: jump rope, no jumping on 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: jump rope, no jumping on 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: another sport, match result 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: another sport, match result 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: another sport, match result 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: shadow boxing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: shadow boxing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: shadow boxing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: wake-up, playing (photo) 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: wake-up, playing (photo) 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: wake-up, playing (photo) 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: yoga, playing (pose photo) 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: yoga, playing (pose photo) 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: yoga, playing (pose photo) 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: core, playing (photo) 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: core, playing (photo) 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: core, playing (photo) 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: session deck, second card brought up 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: session deck, second card brought up 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: session deck, second card brought up 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: stats tiles 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: stats tiles 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: stats tiles 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: tiles chosen 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: tiles chosen 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: tiles chosen 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1386,7 +4604,641 @@
   "ring": 0,
   "errors": 0
  },
+ "state: library: one group 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: library: one group 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: equipment filter 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: equipment filter 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: library: equipment filter 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: chart top set, 3 months 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: chart top set, 3 months 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: chart top set, 3 months 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: recovery from the week 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: recovery from the week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: recovery from the week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: recovery, 35 min 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: recovery, 35 min 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: recovery, 35 min 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: warm-up open 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: warm-up open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: warm-up open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: start options menu 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: start options menu 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: start options menu 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: other sessions cover flow 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: other sessions cover flow 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: other sessions cover flow 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: warm-up 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: warm-up 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: warm-up 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: warm-up playing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: warm-up playing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: warm-up playing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: reach and pull-down photo 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: reach and pull-down photo 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: reach and pull-down photo 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: install guide: file name 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: install guide: file name 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: install guide: file name 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: short on time 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: short on time 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: short on time 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: short on time, started 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: short on time, started 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: short on time, started 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: done this week 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: done this week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: done this week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: log another session 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: log another session 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: log another session 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: search 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: search 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: library: search 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: search in Arabic 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: search in Arabic 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: library: search in Arabic 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: quests: weekly and milestones unfold 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: quests: weekly and milestones unfold 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: quests: weekly and milestones unfold 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: adjust open 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: adjust open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: intervals: adjust open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: photo and clip credits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: photo and clip credits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: settings: photo and clip credits 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: other data checks open 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: other data checks open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: settings: other data checks open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: cardio targets open 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: cardio targets open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: cardio targets open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: recovery timed 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: recovery timed 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: recovery timed 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: profile: Arabic digits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: profile: Arabic digits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: profile: Arabic digits 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: search by a short name 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: search by a short name 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: library: search by a short name 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1401,6 +5253,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: sheet: swap by muscle 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: sheet: swap by muscle 412": {
   "axe": 0,
@@ -1418,7 +5279,241 @@
   "ring": 0,
   "errors": 0
  },
+ "state: plan: another day picked 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: plan: another day picked 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: bars: scrolled away 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: bars: scrolled away 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: bars: scrolled away 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: bars: scrolled back up 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: bars: scrolled back up 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: bars: scrolled back up 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: one group of muscles 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: one group of muscles 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: one group of muscles 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: one group of muscles 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: one group of muscles 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: one group of muscles 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: recovery of one group 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: recovery of one group 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: recovery of one group 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: every leg muscle recovering, big text 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: every leg muscle recovering, big text 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: every leg muscle recovering, big text 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: muscles low in the plan 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: muscles low in the plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: muscles low in the plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength records 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength records 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: strength records 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: bodyweight bests 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: bodyweight bests 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: bodyweight bests 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1434,7 +5529,416 @@
   "ring": 0,
   "errors": 0
  },
+ "state: stats: recovery by group 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: stats: recovery by group 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: welcome line reduced motion 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: welcome line reduced motion 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: welcome line reduced motion 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: welcome line 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: welcome line 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: welcome line 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: photo day 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: photo day 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: photo day 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: photos: line up with the last one 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: photos: line up with the last one 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: photos: line up with the last one 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: body scores 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: body scores 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: body scores 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: body scores not enough data 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: body scores not enough data 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: body scores not enough data 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: score sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: score sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: score sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: recovery score sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: recovery score sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: recovery score sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: body scores 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: body scores 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: body scores 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: ranks 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: ranks 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: ranks 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: rank sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: rank sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: rank sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: quests: no level line 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: quests: no level line 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: quests: no level line 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: past the goal range 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: past the goal range 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: past the goal range 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: past the goal range 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: past the goal range 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: past the goal range 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weight milestones 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weight milestones 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: weight milestones 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: recovery counts hard sets 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: recovery counts hard sets 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: recovery counts hard sets 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1449,6 +5953,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: stats: body 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: stats: body 412": {
   "axe": 0,
@@ -1466,7 +5979,1166 @@
   "ring": 0,
   "errors": 0
  },
+ "state: stats: badges 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: stats: badges 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, bodyweight only 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, bodyweight only 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: strength, bodyweight only 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: 3D body 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: 3D body, a muscle picked 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: 3D body, a muscle picked 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: 3D body, a muscle picked 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body, recovery from the back 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body, recovery from the back 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: 3D body, recovery from the back 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body, big text 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body, big text 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: 3D body, big text 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body not available 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 3D body not available 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: 3D body not available 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: muscle map, a tapped group 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: muscle map, a tapped group 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: muscle map, a tapped group 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: strength, bodyweight only 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: strength, bodyweight only 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: strength, bodyweight only 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: overview, bodyweight week 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: overview, bodyweight week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: overview, bodyweight week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, lift balance and body weight 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, lift balance and body weight 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: strength, lift balance and body weight 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: strength, lift balance 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: strength, lift balance 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: strength, lift balance 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, lift balance with a sore shoulder 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, lift balance with a sore shoulder 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: strength, lift balance with a sore shoulder 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, lift balance waiting 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: strength, lift balance waiting 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: strength, lift balance waiting 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: earned badge, holo card 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: earned badge, holo card 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: earned badge, holo card 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: pause a week sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: pause a week sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: pause a week sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: week paused 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: week paused 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: week paused 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: week not kept yet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: week not kept yet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: week not kept yet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 12 weeks sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: 12 weeks sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: 12 weeks sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: stronger while losing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: stronger while losing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: stronger while losing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: chart card and More 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: chart card and More 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: chart card and More 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: your pace 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: your pace 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: your pace 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weekly averages 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weekly averages 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: weekly averages 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: steps chart 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: steps chart 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: steps chart 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: paused week 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: paused week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: paused week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: first run of a session 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: first run of a session 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: history: first run of a session 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: stretch what you trained 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: stretch what you trained 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: history: stretch what you trained 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: muscle map of what you trained 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: muscle map of what you trained 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: history: muscle map of what you trained 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: monthly recap link 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: monthly recap link 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: monthly recap link 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recap: first card 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recap: first card 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: recap: first card 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recap: last card 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recap: last card 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: recap: last card 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: set said out loud 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: set said out loud 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: set said out loud 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: ate something else, said out loud 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: ate something else, said out loud 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: sheet: ate something else, said out loud 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: home layout, own order 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: home layout, own order 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: settings: home layout, own order 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: own layout, week hidden 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: own layout, week hidden 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: own layout, week hidden 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: shortcut add water asks first 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: shortcut add water asks first 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: shortcut add water asks first 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: shortcut log weight 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: shortcut log weight 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: shortcut log weight 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: heart rate per set 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: heart rate per set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: history: heart rate per set 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: history: heart rate per set 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: history: heart rate per set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: history: heart rate per set 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: closed by the app 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: closed by the app 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: history: closed by the app 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: recovery week 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: recovery week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: recovery week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: do this again 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: do this again 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: history: do this again 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: stretch cool-down 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: stretch cool-down 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: stretch cool-down 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routine: walk to 5 km run, workout 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routine: walk to 5 km run, workout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: routine: walk to 5 km run, workout 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routine: padel player, plan 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routine: padel player, plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: routine: padel player, plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weight over years 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weight over years 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: weight over years 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weigh-ins from years ago 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: weigh-ins from years ago 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: weigh-ins from years ago 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1482,7 +7154,391 @@
   "ring": 0,
   "errors": 0
  },
+ "state: stats: weigh-in history 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: stats: weigh-in history 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: quests off, no badges tab 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: quests off, no badges tab 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: quests off, no badges tab 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: undo: weigh-in deleted 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: undo: weigh-in deleted 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: undo: weigh-in deleted 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: fitness check offer 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: fitness check offer 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: fitness check offer 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: fitness check squats 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: fitness check squats 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: fitness check squats 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: fitness level and plan 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: fitness level and plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: fitness level and plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: plan ready full 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: plan ready full 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: plan ready full 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: plan ready no body 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: plan ready no body 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: plan ready no body 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: plan ready check skipped 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: plan ready check skipped 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: plan ready check skipped 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: holding commit 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: holding commit 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: holding commit 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: hold released early 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: setup: hold released early 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: setup: hold released early 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: plan ready 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: plan ready 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: plan ready 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: fitness test: mobility check picked 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: fitness test: mobility check picked 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: fitness test: mobility check picked 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: mobility score measured 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: mobility score measured 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: mobility score measured 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: fitness test: level and plan 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: fitness test: level and plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: fitness test: level and plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: fitness test level 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: fitness test level 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: fitness test level 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1498,7 +7554,691 @@
   "ring": 0,
   "errors": 0
  },
+ "state: stats: body measurements 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: stats: body measurements 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routines: your plans 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routines: your plans 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: routines: your plans 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: records sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: records sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: records sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: records without weight 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: records without weight 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: records without weight 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own photo 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own photo 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: exercise: own photo 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own video 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own video 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: exercise: own video 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: clip 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: clip 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: clip 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: exercise clip 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: exercise clip 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: exercise clip 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: clip waits for a tap 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: clip waits for a tap 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: clip waits for a tap 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: clip file missing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: clip file missing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: clip file missing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: catalogue: clip 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: catalogue: clip 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: catalogue: clip 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: clip 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: clip 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: clip 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: clip 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: clip 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: clip 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own photo on a built-in one 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own photo on a built-in one 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: own photo on a built-in one 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: catalogue: own photo adds it to the Library 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: catalogue: own photo adds it to the Library 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: catalogue: own photo adds it to the Library 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: own video 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: own video 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: own video 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: absent files take no room 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: absent files take no room 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: exercise: absent files take no room 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: exercise clip credits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: exercise clip credits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: sheet: exercise clip credits 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: own video 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: own video 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: light: own video 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own picture not on this phone 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own picture not on this phone 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: exercise: own picture not on this phone 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own file not a photo 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own file not a photo 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: exercise: own file not a photo 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: own photo or video 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: own photo or video 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: sheet: own photo or video 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own video changed to a photo 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own video changed to a photo 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: exercise: own video changed to a photo 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own picture removed 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: own picture removed 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: exercise: own picture removed 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: remove own picture 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: remove own picture 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: sheet: remove own picture 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: own picture in the list 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: library: own picture in the list 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: library: own picture in the list 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: own video open 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: own video open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: own video open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add to a workout 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add to a workout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: add to a workout 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1513,6 +8253,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: sheet: more menu 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: sheet: more menu 412": {
   "axe": 0,
@@ -1530,6 +8279,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: swap similar 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: swap similar 412": {
   "axe": 0,
   "taps": 0,
@@ -1545,6 +8303,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: sheet: finish summary 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: sheet: finish summary 412": {
   "axe": 0,
@@ -1562,7 +8329,166 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: edit a logged set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: edit a logged set 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: set marked all out 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: set marked all out 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: set marked all out 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: two gyms and machine weights 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: two gyms and machine weights 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 2
+ },
+ "state: settings: two gyms and machine weights 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: machine weights 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: machine weights 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: sheet: machine weights 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: start with two gyms 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: start with two gyms 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 1
+ },
+ "state: workout: start with two gyms 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: list layout 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: list layout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: list layout 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: set rulers on a machine stack 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: set rulers on a machine stack 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: set rulers on a machine stack 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1577,6 +8503,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: sheet: set rulers 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: sheet: set rulers 412": {
   "axe": 0,
@@ -1594,7 +8529,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: workout: log bar after a set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: workout: log bar after a set 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: paused during a rest 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: paused during a rest 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: paused during a rest 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1610,7 +8579,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: gym mode: resting after a set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: gym mode: resting after a set 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: rest: remembered length, 15 s taken off 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: rest: remembered length, 15 s taken off 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: rest: remembered length, 15 s taken off 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1625,6 +8628,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: gym mode: rest full screen 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: gym mode: rest full screen 412": {
   "axe": 0,
@@ -1642,6 +8654,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: finish a workout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: finish a workout 412": {
   "axe": 0,
   "taps": 0,
@@ -1658,7 +8679,141 @@
   "ring": 0,
   "errors": 0
  },
+ "state: empty week on Plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: empty week on Plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: finish: badge backlog 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: finish: badge backlog 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: finish: badge backlog 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: finish: score rose 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: finish: score rose 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: finish: score rose 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: finish: best as holo card 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: finish: best as holo card 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: finish: best as holo card 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: finish: best as holo card 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: finish: best as holo card 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: finish: best as holo card 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: welcome back with a score 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: home: welcome back with a score 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: home: welcome back with a score 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1674,7 +8829,166 @@
   "ring": 0,
   "errors": 0
  },
+ "state: welcome back on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: welcome back on Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: send backup: passphrase sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: send backup: passphrase sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: send backup: passphrase sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: pain: note before the session 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: pain: note before the session 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: pain: note before the session 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: pain: history note 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: pain: history note 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: pain: history note 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: pain: set a limit sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: pain: set a limit sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: pain: set a limit sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recheck: answers 6 months old 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recheck: answers 6 months old 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: recheck: answers 6 months old 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recheck: after a long break 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: recheck: after a long break 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: recheck: after a long break 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1689,6 +9003,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: missed yesterday on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: missed yesterday on Home 412": {
   "axe": 0,
@@ -1706,7 +9029,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: still time today on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: still time today on Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: still time today: skip in the menu 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: still time today: skip in the menu 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: still time today: skip in the menu 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1721,6 +9078,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: wrap-up card on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: wrap-up card on Home 412": {
   "axe": 0,
@@ -1738,7 +9104,141 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: your week 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: your week 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: your week, meals off 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: your week, meals off 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: your week, meals off 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: refeed day, losing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: refeed day, losing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: refeed day, losing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: refeed day, no deficit 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: refeed day, no deficit 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: refeed day, no deficit 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: RIR explained for a beginner 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: RIR explained for a beginner 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: RIR explained for a beginner 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: your week, one change 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: your week, one change 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: your week, one change 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1754,7 +9254,216 @@
   "ring": 0,
   "errors": 0
  },
+ "state: beginner: session 1 of 6 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: beginner: session 1 of 6 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: habits: quests with three 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: habits: quests with three 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: habits: quests with three 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: habits: Home line 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: habits: Home line 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: habits: Home line 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add a habit 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: add a habit 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: add a habit 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: start a challenge 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: start a challenge 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: start a challenge 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: challenge: running 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: challenge: running 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: challenge: running 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: challenge: finished 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: challenge: finished 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: challenge: finished 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: challenge: Home line 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: challenge: Home line 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: challenge: Home line 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: quests off: score sheet without ranks 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: quests off: score sheet without ranks 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: quests off: score sheet without ranks 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1769,6 +9478,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: quests off: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: quests off: Home 412": {
   "axe": 0,
@@ -1786,7 +9504,691 @@
   "ring": 0,
   "errors": 0
  },
+ "state: safety limits on: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: safety limits on: Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: how sets are counted 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: stats: how sets are counted 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: stats: how sets are counted 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: safety: no jumps on 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: safety: no jumps on 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: safety: no jumps on 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: jump swapped 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: jump swapped 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: jump swapped 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: home timing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: home timing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: home timing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: pill on home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: pill on home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: pill on home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: hiit low impact 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: hiit low impact 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: intervals: hiit low impact 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: doctor note first 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: doctor note first 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: intervals: doctor note first 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: gentle rounds 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: intervals: gentle rounds 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: intervals: gentle rounds 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: swap with limits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: swap with limits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: swap with limits 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: swap, nothing fits the limits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: swap, nothing fits the limits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: swap, nothing fits the limits 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: my week in rotation 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: my week in rotation 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: my week in rotation 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: rotation on a weekday rest day 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: start: rotation on a weekday rest day 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: start: rotation on a weekday rest day 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: edit with backup and rule 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: edit with backup and rule 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: edit with backup and rule 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: backup offered 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: backup offered 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: backup offered 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: linear rule reason 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: linear rule reason 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: linear rule reason 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: my week in rotation 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: my week in rotation 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: my week in rotation 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: workout backup offered 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: workout backup offered 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: workout backup offered 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: pyramid sets and each side 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: pyramid sets and each side 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: pyramid sets and each side 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: pyramid set, each side 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: workout: pyramid set, each side 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: workout: pyramid set, each side 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: cardio speed and distance 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: session: cardio speed and distance 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: session: cardio speed and distance 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: cardio with speed and distance 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: history: cardio with speed and distance 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: history: cardio with speed and distance 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: edit with limits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: plan: edit with limits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: plan: edit with limits 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: restore asks about injury areas 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: restore asks about injury areas 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: restore asks about injury areas 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: safety: injury areas only 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: safety: injury areas only 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: safety: injury areas only 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: cool-down done 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: follow: cool-down done 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: follow: cool-down done 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: strength level 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: exercise: strength level 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: exercise: strength level 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: safety check: injury map 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: safety check: injury map 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: safety check: injury map 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1801,6 +10203,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: sheet: kind of set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: sheet: kind of set 412": {
   "axe": 0,
@@ -1818,7 +10229,91 @@
   "ring": 0,
   "errors": 0
  },
+ "state: help: an answer open 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: help: an answer open 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: help: lost phone answer 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: help: lost phone answer 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: help: lost phone answer 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: delete everything, sent 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: sheet: delete everything, sent 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: sheet: delete everything, sent 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: privacy: every copy 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: privacy: every copy 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: privacy: every copy 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1834,7 +10329,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: delete everything 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: delete everything 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: habits invite on Home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: habits invite on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: habits invite on Home 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1849,6 +10378,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: first week on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: first week on Home 412": {
   "axe": 0,
@@ -1866,6 +10404,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: sheet: add the widget 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: sheet: add the widget 412": {
   "axe": 0,
   "taps": 0,
@@ -1881,6 +10428,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: text 130%: Plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: text 130%: Plan 412": {
   "axe": 0,
@@ -1898,6 +10454,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: text 130%: Stats 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: text 130%: Stats 412": {
   "axe": 0,
   "taps": 0,
@@ -1913,6 +10478,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: text 130%: Settings 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: text 130%: Settings 412": {
   "axe": 0,
@@ -1930,6 +10504,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: light: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: light: Home 412": {
   "axe": 0,
   "taps": 0,
@@ -1945,6 +10528,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: light: Plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: light: Plan 412": {
   "axe": 0,
@@ -1962,6 +10554,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: light: Workout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: light: Workout 412": {
   "axe": 0,
   "taps": 0,
@@ -1978,7 +10579,66 @@
   "ring": 0,
   "errors": 0
  },
+ "state: light: Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: light: Meals 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: goal date passed 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: meals: goal date passed 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: meals: goal date passed 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: meals goal date passed 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: meals goal date passed 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: meals goal date passed 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -1993,6 +10653,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: light: Stats 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: light: Stats 412": {
   "axe": 0,
@@ -2010,6 +10679,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: light: Settings 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: light: Settings 412": {
   "axe": 0,
   "taps": 0,
@@ -2025,6 +10703,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: light: History 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: light: History 412": {
   "axe": 0,
@@ -2042,7 +10729,316 @@
   "ring": 0,
   "errors": 0
  },
+ "state: light: Library 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: light: Library 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette ocean: Home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette ocean: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette ocean: Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette ocean: Plan, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette ocean: Plan, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette ocean: Plan, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette ocean: workout, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette ocean: workout, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette ocean: workout, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette gold: Home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette gold: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette gold: Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette gold: Plan, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette gold: Plan, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette gold: Plan, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette gold: workout, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette gold: workout, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette gold: workout, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette mono: Home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette mono: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette mono: Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette mono: Plan, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette mono: Plan, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette mono: Plan, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette mono: workout, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette mono: workout, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette mono: workout, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette desert: Home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette desert: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette desert: Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette desert: Plan, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette desert: Plan, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette desert: Plan, light 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette desert: workout, light 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: palette desert: workout, light 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: palette desert: workout, light 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2058,7 +11054,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: check-in card on Plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: check-in card on Plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routines: beginner only 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: routines: beginner only 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: routines: beginner only 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2073,6 +11103,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: plan check-in 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: plan check-in 412": {
   "axe": 0,
@@ -2090,6 +11129,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: monday week on Plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: monday week on Plan 412": {
   "axe": 0,
   "taps": 0,
@@ -2105,6 +11153,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: time varies on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: time varies on Home 412": {
   "axe": 0,
@@ -2122,7 +11179,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: time varies: settings 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: time varies: settings 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: training times 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: settings: training times 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: settings: training times 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2137,6 +11228,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: ramadan: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: ramadan: Home 412": {
   "axe": 0,
@@ -2154,7 +11254,66 @@
   "ring": 0,
   "errors": 0
  },
+ "state: ramadan: Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: ramadan: Meals 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: ramadan: meal sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: ramadan: meal sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: ramadan: meal sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: ramadan Meals 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: light: ramadan Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: light: ramadan Meals 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2170,7 +11329,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: ramadan: settings 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: ramadan: settings 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: ramadan: health note 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: ramadan: health note 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: ramadan: health note 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2185,6 +11378,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: after Eid on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: after Eid on Home 412": {
   "axe": 0,
@@ -2202,6 +11404,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: safety limits on: Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: safety limits on: Meals 412": {
   "axe": 0,
   "taps": 0,
@@ -2218,7 +11429,141 @@
   "ring": 0,
   "errors": 0
  },
+ "state: calories hidden: full plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: calories hidden: full plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: calories hidden: meal sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: calories hidden: meal sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: calories hidden: meal sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: calories hidden: extras 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: calories hidden: extras 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 4
+ },
+ "state: calories hidden: extras 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: profile: no safe deficit at this size 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: profile: no safe deficit at this size 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: profile: no safe deficit at this size 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: profile: calories hidden 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: profile: calories hidden 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: profile: calories hidden 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: snapshots: restore asks about safety limits 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: snapshots: restore asks about safety limits 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: snapshots: restore asks about safety limits 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2233,6 +11578,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: gym mode: last time under each set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: gym mode: last time under each set 412": {
   "axe": 0,
@@ -2250,6 +11604,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: gym mode: logging a set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: gym mode: logging a set 412": {
   "axe": 0,
   "taps": 0,
@@ -2265,6 +11628,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: goal reached on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: goal reached on Home 412": {
   "axe": 0,
@@ -2282,7 +11654,91 @@
   "ring": 0,
   "errors": 0
  },
+ "state: maintenance week on Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: maintenance week on Meals 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: shopping: finished group folded 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: shopping: finished group folded 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: shopping: finished group folded 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: shopping: marking staples 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: shopping: marking staples 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: shopping: marking staples 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: shopping: staples at home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: shopping: staples at home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: shopping: staples at home 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2298,7 +11754,41 @@
   "ring": 0,
   "errors": 0
  },
+ "state: target check on Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: target check on Home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: target check: eat more 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: target check: eat more 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: target check: eat more 412": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
@@ -2313,6 +11803,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: adjusted target on Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: adjusted target on Meals 412": {
   "axe": 0,
@@ -2330,6 +11829,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: text 130%: Home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: text 130%: Home 412": {
   "axe": 0,
   "taps": 0,
@@ -2345,6 +11853,15 @@
   "bars": 0,
   "ring": 0,
   "errors": 0
+ },
+ "state: text 130%: Workout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
  },
  "state: text 130%: Workout 412": {
   "axe": 0,
@@ -2362,6 +11879,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: text 130%: logging a set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: text 130%: logging a set 412": {
   "axe": 0,
   "taps": 0,
@@ -2378,6 +11904,15 @@
   "ring": 0,
   "errors": 0
  },
+ "state: text 130%: Meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
  "state: text 130%: Meals 412": {
   "axe": 0,
   "taps": 0,
@@ -2386,13 +11921,854 @@
   "ring": 0,
   "errors": 0
  },
- "/plan/build 360 ltr": {
+ "state: text 130%: meal sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 130%: meal sheet 360 ar": {
   "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
   "ring": 0,
   "errors": 0,
-  "words": 9
+  "english": 0
+ },
+ "state: text 130%: meal sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: / 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: / 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: / 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /plan 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/routines 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/routines 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /plan/routines 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/mine 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/mine 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /plan/mine 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/make 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/make 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /plan/make 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/build 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /plan/build 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /plan/build 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /workout 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /workout 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /workout 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /meals 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /meals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /meals 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /stats 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /stats 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /stats 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /history 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /history 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /history 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /library 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /library 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /library 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/data 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/data 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/data 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/training 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/training 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/training 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/times 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/times 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/times 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/prefs 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/prefs 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/prefs 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/about 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/about 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 3
+ },
+ "state: text 160%: /settings/about 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/install 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/install 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/install 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/help 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/help 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/help 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/privacy 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /settings/privacy 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /settings/privacy 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /shopping 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /shopping 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /shopping 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /quests 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /quests 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /quests 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /challenges 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /challenges 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /challenges 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /profile 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /profile 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /profile 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /snapshots 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /snapshots 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /snapshots 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /photos 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /photos 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /photos 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /intervals 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /intervals 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /intervals 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/home 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/home 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /session/home 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/recovery 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/recovery 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /session/recovery 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/boxing 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/boxing 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /session/boxing 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/sport 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: /session/sport 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: /session/sport 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: logging a set 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: logging a set 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: logging a set 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: meal sheet 360": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
+ },
+ "state: text 160%: meal sheet 360 ar": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0,
+  "english": 0
+ },
+ "state: text 160%: meal sheet 412": {
+  "axe": 0,
+  "taps": 0,
+  "overflow": 0,
+  "bars": 0,
+  "ring": 0,
+  "errors": 0
  }
 }

@@ -7,7 +7,7 @@ import { useMealPhoto } from '../components/useMealPhoto.js';
 import MealRow from '../components/MealRow.jsx';
 import { formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, upperFirst } from '../lib/i18n.js';
 import { goalDirection } from '../lib/macros.js';
 import { goalFit, libraryMeal, similarMeals, suits, swapTarget } from '../lib/mealLibrary.js';
 import { pickOption, slotLabel } from '../lib/meals.js';
@@ -57,16 +57,16 @@ export default function MealDetail() {
     <div className="page">
       <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
       {photo.shown ? <img className="meal-hero" src={photo.shown.file} alt="" decoding="async" onError={photo.onError} /> : null}
-      <h1 className="page-title" style={{ marginTop: 4 }}>{meal.name}</h1>
+      <h1 className="page-title" style={{ marginTop: 4 }}>{tc(meal.name)}</h1>
       <div className="chip-row">
-        <span className="chip"><Icon name="timer" className="icon inline" /> {meal.minutes} min</span>
+        <span className="chip"><Icon name="timer" className="icon inline" /> {t('unit.minutes', { n: meal.minutes })}</span>
         <span className="chip">{t(`lib.protein.${meal.protein_source}`)}</span>
         {meal.tags.map((tag) => <span key={tag} className="chip">{t(`lib.tag.${tag}`)}</span>)}
       </div>
 
       <div className="tile-grid">
         {hideKcal ? null : <div className="stat-tile macro"><div className="stat-tile-label">{t('lib.kcal')}</div><div className="macro-value">{Math.round(shown.kcal)}</div></div>}
-        <div className="stat-tile macro"><div className="stat-tile-label">{t('lib.proteinLabel')}</div><div className="macro-value">{Math.round(shown.protein)}<span className="unit">g</span></div></div>
+        <div className="stat-tile macro"><div className="stat-tile-label">{t('lib.proteinLabel')}</div><div className="macro-value">{Math.round(shown.protein)}<span className="unit">{t('mealDetail.g')}</span></div></div>
       </div>
       <div className="row info-head"><p className="muted small" style={{ margin: '0 4px' }}>{t('lib.carbsFat', { carbs: Math.round(shown.carbs), fat: Math.round(shown.fat), fiber: Math.round(shown.fiber) })}</p><InfoButton title={t('lib.numbers')}>{scaled ? <p>{t(hideKcal ? 'lib.scaledNoteNoKcal' : 'lib.scaledNote')}</p> : null}<p>{t('lib.source', { source: N.nutrition_source })}</p></InfoButton></div>
       {goalFit(meal, goal) >= 0.7 ? <p className="small accent-line" style={{ margin: '8px 4px 0' }}><Icon name="check" className="icon inline" /> {t('lib.goalGood')}: {t(`lib.why.goal.${goal}`).toLowerCase()}</p> : null}
@@ -85,9 +85,9 @@ export default function MealDetail() {
 
       <div className="section-label">{t('lib.ingredients')}{scaled ? ` · ${t('lib.yourPortion')}` : ''}</div>
       <div className="list">
-        {shown.ingredients.map((line) => <div key={line} className="list-row"><div className="grow">{line.charAt(0).toUpperCase() + line.slice(1)}</div></div>)}
+        {shown.ingredients.map((line) => <div key={line} className="list-row"><div className="grow">{upperFirst(tc(line))}</div></div>)}
       </div>
-      {meal.pantry.length ? <p className="muted small" style={{ margin: '8px 16px 0' }}>{t('lib.pantry', { items: meal.pantry.join(', ') })}</p> : null}
+      {meal.pantry.length ? <p className="muted small" style={{ margin: '8px 16px 0' }}>{t('lib.pantry', { items: meal.pantry.map((x) => tc(x)).join(t('list.sep')) })}</p> : null}
 
       <div className="section-label">{t('lib.method')}</div>
       <ol className="card method-steps">

@@ -20,7 +20,7 @@ import { weekHtml, weekText } from '../lib/planShare.js';
 import { dayGroups } from '../lib/insights.js';
 import { effectiveTimes } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, tEn } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
@@ -102,24 +102,24 @@ function EditList({ day, sessionKey }) {
       {day.exercises.map((ex, i) => (
         <div key={`${ex.name}-${i}`} className="ex-card stack">
           <div className="row between">
-            <div className="ex-name grow">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{ex.name}</div>
+            <div className="ex-name grow">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{tc(ex.name)}</div>
             <button type="button" className="icon-btn" aria-label={t('my.up', { name: ex.name })} disabled={i === 0} onClick={() => update((d) => P.moveExercise(d, sessionKey, T, i, -1))}><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="back" className="icon" /></span></button>
             <button type="button" className="icon-btn" aria-label={t('my.down', { name: ex.name })} disabled={i === day.exercises.length - 1} onClick={() => update((d) => P.moveExercise(d, sessionKey, T, i, 1))}><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="chev" className="icon" /></span></button>
             <button type="button" className="icon-btn" aria-label={t('my.remove', { name: ex.name })} onClick={() => remove(i, ex.name)}><Icon name="trash" /></button>
           </div>
           <div className="row">
-            <label className="field" style={{ width: 80 }}><span>Sets</span><NumField inputMode="numeric" value={ex.sets} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 10) update((d) => P.editExercise(d, sessionKey, T, i, { sets: v })); }} /></label>
-            {stepsOf(ex) ? null : <label className="field grow"><span>Reps</span><input type="text" value={ex.reps} onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { reps: westernDigits(e.target.value) }))} /></label>}
-            {stepsOf(ex) ? null : <label className="field grow"><span>Rest</span><input type="text" value={ex.rest || ''} placeholder="2m" onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { rest: westernDigits(e.target.value) }))} /></label>}
+            <label className="field" style={{ width: 80 }}><span>{t('intervals.sets')}</span><NumField inputMode="numeric" value={ex.sets} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 10) update((d) => P.editExercise(d, sessionKey, T, i, { sets: v })); }} /></label>
+            {stepsOf(ex) ? null : <label className="field grow"><span>{t('plan.reps')}</span><input type="text" value={ex.reps} onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { reps: westernDigits(e.target.value) }))} /></label>}
+            {stepsOf(ex) ? null : <label className="field grow"><span>{t('intervals.rest')}</span><input type="text" value={ex.rest || ''} placeholder="2m" onChange={(e) => update((d) => P.editExercise(d, sessionKey, T, i, { rest: westernDigits(e.target.value) }))} /></label>}
           </div>
           <PlanToggle on={Boolean(stepsOf(ex))} title={t('pyramid.toggle')} note={stepsOf(ex) ? (stepsDiffer(ex) ? t('pyramid.onNote') : t('pyramid.sameNote')) : t('pyramid.offNote')}
             onClick={() => update((d) => P.setPyramid(d, sessionKey, T, i, !stepsOf(ex)))} />
           {stepsOf(ex) ? (
             <div className="stack pyramid-steps" role="group" aria-label={t('pyramid.stepsAria', { name: ex.name })}>
-              <div className="row muted small" aria-hidden="true" style={{ gap: 12 }}><span style={{ width: 52 }} /><span className="grow">{t('pyramid.reps')}</span><span className="grow">{t('pyramid.rest')}</span></div>
+              <div className="row muted small" aria-hidden="true" style={{ gap: 12 }}><span className="pyramid-no" /><span className="grow">{t('pyramid.reps')}</span><span className="grow">{t('pyramid.rest')}</span></div>
               {stepsOf(ex).map((st, k) => (
                 <div key={k} className="row" style={{ alignItems: 'center', gap: 12 }}>
-                  <span className="muted small" style={{ width: 52, flex: 'none' }}>{t('picker.title', { n: k + 1 })}</span>
+                  <span className="muted small pyramid-no">{t('picker.title', { n: k + 1 })}</span>
                   <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: westernDigits(e.target.value) }))} />
                   <input className="grow" style={{ minWidth: 0 }} type="text" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].rest ?? '' : st.rest || ''} placeholder="1.5m" aria-label={t('pyramid.restAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { rest: westernDigits(e.target.value) }))} />
                 </div>
@@ -129,21 +129,21 @@ function EditList({ day, sessionKey }) {
           <PlanToggle on={perSide(ex)} title={t('perSide.toggle')} note={typeof ex.per_side === 'boolean' ? t('perSide.note') : t(perSideByName(ex.name) ? 'perSide.autoOn' : 'perSide.autoOff')}
             onClick={() => update((d) => P.setPerSide(d, sessionKey, T, i, !perSide(ex) === perSideByName(ex.name) ? null : !perSide(ex)))} />
           <label className="field">
-            <span>Swap for</span>
+            <span>{t('plan.swapFor')}</span>
             <select value="" onChange={(e) => swap(i, e.target.value)}>
-              <option value="">Keep {ex.name}</option>
+              <option value="">{t('plan.keep', { name: tc(ex.name) })}</option>
               {recommended(ex.name).length ? (
-                <optgroup label="Same muscles (recommended)">
-                  {recommended(ex.name).map((o) => <option key={o.id} value={`cat:${o.id}`}>{o.name} · {o.equipment || 'body only'}</option>)}
+                <optgroup label={t('plan.sameMusclesRecommended')}>
+                  {recommended(ex.name).map((o) => <option key={o.id} value={`cat:${o.id}`}>{tc(o.name)} · {tc(o.equipment) || t('plan.bodyOnly')}</option>)}
                 </optgroup>
               ) : null}
-              <optgroup label="Your Library">
-                {options(ex.name).map((o) => <option key={o.id} value={o.name}>{o.name} · {o.muscle_group}</option>)}
+              <optgroup label={t('plan.yourLibrary')}>
+                {options(ex.name).map((o) => <option key={o.id} value={o.name}>{tc(o.name)} · {tc(o.muscle_group)}</option>)}
               </optgroup>
             </select>
           </label>
           <details className="ex-more">
-            <summary><span className="grow">{t('edit.moreOptions')}{ex.backup || ex.progression ? ` · ${[ex.progression ? t(`prog.short.${ex.progression}`) : null, ex.backup].filter(Boolean).join(' · ')}` : ''}</span><Icon name="chev" className="icon chev" /></summary>
+            <summary><span className="grow">{t('edit.moreOptions')}{ex.backup || ex.progression ? ` · ${[ex.progression ? t(`prog.short.${ex.progression}`) : null, tc(ex.backup)].filter(Boolean).join(' · ')}` : ''}</span><Icon name="chev" className="icon chev" /></summary>
           <label className="field">
             <span>{t('prog.exRule')}</span>
             <select value={ex.progression || ''} onChange={(e) => update((d) => P.setProgression(d, sessionKey, T, i, e.target.value || null))}>
@@ -155,14 +155,14 @@ function EditList({ day, sessionKey }) {
             <span>{t('backup.label')}</span>
             <select value={ex.backup || ''} onChange={(e) => setBackup(i, e.target.value)}>
               <option value="">{t('backup.none')}</option>
-              {ex.backup && !backupNames(ex.name).includes(ex.backup) ? <option value={ex.backup}>{ex.backup}</option> : null}
+              {ex.backup && !backupNames(ex.name).includes(ex.backup) ? <option value={ex.backup}>{tc(ex.backup)}</option> : null}
               {recommended(ex.name).length ? (
                 <optgroup label={t('backup.similar')}>
-                  {recommended(ex.name).map((o) => <option key={o.id} value={o.name}>{o.name} · {o.equipment || 'body only'}</option>)}
+                  {recommended(ex.name).map((o) => <option key={o.id} value={o.name}>{tc(o.name)} · {tc(o.equipment) || t('plan.bodyOnly')}</option>)}
                 </optgroup>
               ) : null}
               <optgroup label={t('backup.library')}>
-                {options(ex.name).filter((o) => !recommended(ex.name).some((r) => r.name === o.name)).map((o) => <option key={o.id} value={o.name}>{o.name} · {o.muscle_group}</option>)}
+                {options(ex.name).filter((o) => !recommended(ex.name).some((r) => r.name === o.name)).map((o) => <option key={o.id} value={o.name}>{tc(o.name)} · {tc(o.muscle_group)}</option>)}
               </optgroup>
             </select>
           </label>
@@ -176,16 +176,16 @@ function EditList({ day, sessionKey }) {
       ))}
       <div className="card stack">
         <label className="field">
-          <span>Add an exercise</span>
+          <span>{t('plan.addAnExercise')}</span>
           <select value={adding} onChange={(e) => setAdding(e.target.value)}>
-            <option value="">Choose…</option>
-            {[...data.exercises].sort((a, b) => a.name.localeCompare(b.name)).map((o) => <option key={o.id} value={o.name}>{o.name} · {o.muscle_group}</option>)}
+            <option value="">{t('plan.choose')}</option>
+            {[...data.exercises].sort((a, b) => a.name.localeCompare(b.name)).map((o) => <option key={o.id} value={o.name}>{tc(o.name)} · {tc(o.muscle_group)}</option>)}
           </select>
         </label>
-        <button type="button" className="btn secondary" disabled={!adding} onClick={() => { update((d) => P.addExercise(d, sessionKey, T, adding)); setAdding(''); }}><Icon name="plus" /> Add to {day.label}</button>
+        <button type="button" className="btn secondary" disabled={!adding} onClick={() => { update((d) => P.addExercise(d, sessionKey, T, adding)); setAdding(''); }}><Icon name="plus" /> {t('plan.addTo', { label: tc(day.label) })}</button>
       </div>
       {day.edited ? (
-        <button type="button" className="btn danger" onClick={() => setResetting(true)}>Reset {day.label} to the original plan</button>
+        <button type="button" className="btn danger" onClick={() => setResetting(true)}>{t('plan.resetToTheOriginalPlan', { label: tc(day.label) })}</button>
       ) : null}
       {resetting ? <ConfirmSheet title={t('plan.resetTitle', { day: day.label })} body={t('plan.resetBody')} action={t('plan.reset')} onConfirm={() => update((d) => P.resetDay(d, sessionKey))} onClose={() => setResetting(false)} /> : null}
     </>
@@ -229,11 +229,11 @@ export default function Plan() {
   const typical = sessionMinutes(day || safeSession(data, P.effectiveDay(firstTraining.key, T, data), today, content.training));
   const weekDays = () => week.map((w) => ({ date: w.date, day: w.key === 'rest' ? null : P.effectiveDay(w.key, T, data), evening: eveningOn(data, w.date) }));
   const shareWeek = async () => {
-    const r = await shareText('My training week', weekText(weekDays(), { time: sessionAt(times) || '', eveningTime: times.evening_time }));
-    setShareMsg(r === 'copied' ? 'Copied the week; paste it into a message.' : '');
+    const r = await shareText(t('plan.myTrainingWeek'), weekText(weekDays(), { time: sessionAt(times) || '', eveningTime: times.evening_time }));
+    setShareMsg(r === 'copied' ? t('plan.copiedTheWeekPasteIt') : '');
   };
   const printWeek = async () => {
-    setShareMsg('Making the page…');
+    setShareMsg(t('plan.makingThePage'));
     const days = weekDays();
     const photos = new Map();
     if (catalogue) {
@@ -246,16 +246,16 @@ export default function Plan() {
     const html = weekHtml(days, { time: sessionAt(times) || '', eveningTime: times.evening_time, tempo: T.trainer_plan.tempo, photoOf: (n) => photos.get(n) || null });
     try {
       const uri = await saveExport(`training-week-${week[0].date}.html`, html, 'text/html');
-      if (uri) await shareFile('My training week', uri);
-      setShareMsg(uri ? 'Saved to Documents. Open it in a browser and choose Print to make a PDF.' : 'Downloaded. Open it and choose Print to make a PDF.');
+      if (uri) await shareFile(t('plan.myTrainingWeek'), uri);
+      setShareMsg(uri ? t('plan.savedToDocumentsOpenIt') : t('plan.downloadedOpenItAndChoose'));
     } catch {
-      setShareMsg('Could not save the page. Check storage permission and try again.');
+      setShareMsg(t('plan.couldNotSaveThePage'));
     }
   };
   const addToCalendar = async () => {
     const at = effectiveTimes(data, content, picked.date).session_time;
     try {
-      const ics = sessionIcs({ date: picked.date, time: at, minutes: sessionMinutes(day), title: day.label, description: [day.focus, day.cardio_after ? t('plan.after', { text: day.cooldown[0] }) : null].filter(Boolean).join('\n') });
+      const ics = sessionIcs({ date: picked.date, time: at, minutes: sessionMinutes(day), title: day.label, description: [day.focus, day.cardio_after ? tEn('plan.after', { text: day.cooldown[0] }) : null].filter(Boolean).join('\n') });
       const r = await shareTextFile(t('plan.calendarShare'), `fitness-os-${picked.date}-${picked.key}.ics`, ics);
       setShareMsg(t(r === 'shared' ? 'plan.calendarDone' : 'plan.calendarWeb'));
     } catch {
@@ -299,7 +299,7 @@ export default function Plan() {
         <MoreMenu title={t('plan.options')} actions={options} />
       </div>
       {/* The plan's name and two tags; the week strip shows the days. */}
-      <div className="plan-sub"><span>{shortPlanName(T.trainer_plan.name, trainingDays)}</span><span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: typical })}</span>{sessionAt(times) ? <span className="chip">{times.session_time}</span> : null}</div>
+      <div className="plan-sub"><span>{tc(shortPlanName(T.trainer_plan.name, trainingDays))}</span><span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: typical })}</span>{sessionAt(times) ? <span className="chip">{times.session_time}</span> : null}</div>
 
       {checkInDue(data, today) ? (
         <div className="backup-line" role="status">
@@ -336,8 +336,8 @@ export default function Plan() {
             <button type="button" className="btn ghost small" onClick={() => setEditing(!editing)}>{t(editing ? 'plan.doneEdit' : 'plan.edit')}</button>
           </div>
           <div className="day-focus">
-            <p className="muted small grow" style={{ margin: 0 }}>{day.focus}</p>
-            <div style={{ width: 48, flex: 'none' }}><BodyMap primary={dayHits.muscles} hit={dayGroups(data, dayHits.unknown)} size={48} label={`${day.label} works ${[...dayHits.muscles.map((m) => MUSCLE[m]?.label || m), ...dayGroups(data, dayHits.unknown)].join(', ')}`} /></div>
+            <p className="muted small grow" style={{ margin: 0 }}>{tc(day.focus)}</p>
+            <div style={{ width: 48, flex: 'none' }}><BodyMap primary={dayHits.muscles} hit={dayGroups(data, dayHits.unknown)} size={48} label={t('plan.works', { label: tc(day.label), x: [...dayHits.muscles.map((m) => tc(MUSCLE[m]?.label) || m), ...dayGroups(data, dayHits.unknown)].map((x) => tc(x)).join(t('list.sep')) })} /></div>
           </div>
           <SafetyChanges changes={day.safety_changes} />
           {movedHere ? (
@@ -356,7 +356,7 @@ export default function Plan() {
                   <span className="grow"><span className="warm-title">{t('plan.warmTitle')}</span><span className="warm-sub">{t('warmStep.moves', { n: warm.lines.length })}</span></span>
                   <Icon name="chev" className="icon chev" />
                 </summary>
-                <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="warm-line"><MovePicture picture={pictureFor(line, T, catalogue?.byId)} size="thumb" /><span className="muted small">{line}</span></div>)}</div>
+                <div className="stack" style={{ marginTop: 8 }}>{warm.lines.slice(warm.opener ? 1 : 0).map((line) => <div key={line} className="warm-line"><MovePicture picture={pictureFor(line, T, catalogue?.byId)} size="thumb" /><span className="muted small">{tc(line)}</span></div>)}</div>
                 <Link to={`/follow?src=warmup:${day.key}`} className="btn ghost small" style={{ marginTop: 6 }}><Icon name="play" /> {t('plan.follow')}</Link>
               </details>
               {day.exercises.map((ex, i) => (
@@ -417,7 +417,7 @@ export default function Plan() {
             <span>{t('plan.evening', { day: longWeekday(picked.date), time: times.evening_time })}</span>
             <select value={night?.key || ''} onChange={(e) => update((d) => setEvening(d, weekdayName(picked.date), e.target.value || null))}>
               <option value="">{t('plan.nothingAt', { time: times.evening_time })}</option>
-              {EVENING_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+              {EVENING_OPTIONS.map((o) => <option key={o.key} value={o.key}>{tc(o.label)}</option>)}
             </select>
           </label>
           {night && picked.date === today ? <button type="button" className="btn secondary" style={{ marginTop: 12 }} onClick={() => navigate(night.route)}><Icon name="play" /> {t('plan.eveningNow', { label: night.label })}</button> : null}
@@ -440,7 +440,7 @@ export default function Plan() {
 function PlanToggle({ on, onClick, title, note }) {
   return (
     <button type="button" className="list-row plan-toggle" onClick={onClick} role="switch" aria-checked={Boolean(on)}>
-      <div className="grow"><div>{title}</div>{note ? <div className="meta">{note}</div> : null}</div>
+      <div className="grow"><div>{tc(title)}</div>{note ? <div className="meta">{tc(note)}</div> : null}</div>
       <Switch on={on} />
     </button>
   );

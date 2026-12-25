@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 import InfoButton from '../components/InfoButton.jsx';
 import Sheet from '../components/Sheet.jsx';
 import { formatDate, todayISO } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activeBlock } from '../lib/plan.js';
 import { routineById, routinesOf, startRoutine, trainingDays } from '../lib/routines.js';
 import { bestWhy, byShelf, carouselPicks, routineMinutes, shelfOf } from '../lib/routineCards.js';
@@ -57,7 +57,7 @@ export default function Routines() {
   const row = (r) => (
     <button key={r.id} type="button" className="list-row routine-row" onClick={() => setOpen(r.id)}>
       <span className="grow">
-        <span className="routine-name">{r.name}</span>
+        <span className="routine-name">{tc(r.name)}</span>
         <span className="tag-row">
           {flags(r).length ? flags(r) : level(r)}
           {/* Two saved copies can share a name: the date tells them apart. */}
@@ -96,7 +96,7 @@ export default function Routines() {
             {picks.map((r, i) => (
               <button key={r.id} type="button" className="r-card" style={{ '--tone': TONES[i % TONES.length] }} onClick={() => setOpen(r.id)}>
                 {isBestFit(r.id, best) ? <span className="chip small r-best">{t('split.best')}</span> : null}
-                <span className="r-card-name">{r.name}</span>
+                <span className="r-card-name">{tc(r.name)}</span>
                 <span className="r-card-meta">{t('routines.days', { n: r.days })}{routineMinutes(r) ? ` · ${t('routines.minutes', { n: routineMinutes(r) })}` : ''}</span>
               </button>
             ))}
@@ -119,7 +119,7 @@ export default function Routines() {
         <Link to="/plan/build" className="list-row"><Icon name="bolt" /><div className="grow">{t('build.open')}</div><Icon name="chev" className="icon chev" /></Link>
       </div>
       {shown ? (
-        <Sheet title={shown.name} onClose={() => setOpen(null)} focusBody>
+        <Sheet title={tc(shown.name)} onClose={() => setOpen(null)} focusBody>
           <div className="tag-row" style={{ marginBottom: 12 }}>
             {isBestFit(shown.id, best) ? <span className="chip accent">{t('split.best')}</span> : null}
             <span className="chip">{t('routines.days', { n: shown.days })}</span>
@@ -127,12 +127,12 @@ export default function Routines() {
             {level(shown)}{mins(shown)}
           </div>
           {isBestFit(shown.id, best) ? <p className="small">{t(`split.why.${why}`, { n: days })}</p> : null}
-          {shown.about ? <p className="small">{shown.about}</p> : null}
+          {shown.about ? <p className="small">{tc(shown.about)}</p> : null}
           {shown.saved ? <p className="muted small">{t('routines.savedOn', { date: formatDate(shown.saved_on) })}</p> : null}
           <p className="muted small">{trainingDays(shown).map((d) => t(SHORT[d])).join(' · ')}</p>
           <ul className="small routine-days">
             {shown.program.map((s) => (
-              <li key={s.key}><strong>{s.label}</strong>{s.focus ? `: ${s.focus}` : ''} {t('routines.moves', { n: s.exercises.length })}</li>
+              <li key={s.key}><strong>{tc(s.label)}</strong>{s.focus ? `: ${tc(s.focus)}` : ''} {t('routines.moves', { n: s.exercises.length })}</li>
             ))}
           </ul>
           {shown.id === running ? <p className="muted small" style={{ margin: 0 }}>{t('routines.isRunning')}</p> : (

@@ -9,7 +9,7 @@ import { announce } from '../lib/announce.js';
 import { activeChallenge, askDone, asksOn, challengeState, endChallenge, keepableHabits, noteFor } from '../lib/challenges.js';
 import { formatDate } from '../lib/dates.js';
 import { addHabit, fromLog, MAX_HABITS, pickedHabits } from '../lib/habits.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
@@ -38,7 +38,7 @@ export default function Challenge() {
   return (
     <div className="page">
       {back}
-      <h1 className="page-title" style={{ marginTop: 4 }}>{ch.def.name}</h1>
+      <h1 className="page-title" style={{ marginTop: 4 }}>{tc(ch.def.name)}</h1>
       <div className="chal-day">{waiting ? t('chal.notYet', { date: formatDate(ch.start) }) : t('chal.dayOf', { n: st.dayNumber, days: st.days })}</div>
       {!waiting && sofar ? <div className="muted small">{t('chal.keptSoFar', { kept: st.kept, n: sofar })}{freeThisWeek ? ` · ${t('chal.freeUsed')}` : ''}</div> : null}
       <ol className="chal-dots" aria-label={t('chal.dayOf', { n: st.dayNumber, days: st.days })}>
@@ -58,7 +58,7 @@ export default function Challenge() {
                 <div key={a} className="list-row habit-row">
                   <div className="grow">
                     <div className="habit-name">{askName(a)}</div>
-                    <div className="muted small">{sub}</div>
+                    <div className="muted small">{tc(sub)}</div>
                   </div>
                   {auto ? (
                     <span className={`check big-check auto${on ? ' on' : ''}`} aria-hidden="true">{on || done === null ? <Icon name={on ? 'check' : 'moon'} /> : null}</span>
@@ -74,7 +74,7 @@ export default function Challenge() {
       {note ? (
         <>
           <div className="section-label">{t('chal.note')}</div>
-          <p className="chal-note">{note}</p>
+          <p className="chal-note">{tc(note)}</p>
         </>
       ) : null}
       <button type="button" className="btn ghost" style={{ marginTop: 16 }} onClick={() => setStopping(true)}>{t('chal.stop')}</button>
@@ -103,7 +103,7 @@ function Finished({ data, ch, st, today, training, update, navigate, back }) {
       <div className="chal-done">
         <DoneRing kept={st.kept} days={st.days} />
         <h1 className="page-title" style={{ margin: '8px 0 4px' }}>{t('chal.doneTitle')}</h1>
-        <div className="muted">{t('chal.doneCount', { kept: st.kept, days: st.days })} · {ch.def.name}</div>
+        <div className="muted">{t('chal.doneCount', { kept: st.kept, days: st.days })} · {tc(ch.def.name)}</div>
         <p style={{ margin: '10px 0 0' }}>{t('chal.doneLine')}</p>
       </div>
       {room && keep.length ? (

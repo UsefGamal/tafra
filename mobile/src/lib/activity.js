@@ -2,6 +2,7 @@
 // activity.test.js). The native reads are in store/native.js (Health.readDaily)
 // and land in data.health_daily: { 'YYYY-MM-DD': { steps, active_kcal,
 // sleep_min, resting_hr } }, one entry per day, any field may be missing.
+import { t } from './i18n.js';
 import { addDays } from './dates.js';
 
 // 400 days (F9): four numbers a day is about 30 KB a year, and trends and
@@ -105,7 +106,7 @@ export const READINESS_TEXT = {
 export function hm(minutes) {
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
-  return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+  return h ? t('unit.hm', { h, m: String(m).padStart(2, '0') }) : t('unit.m', { m });
 }
 
 export const TREND_DAYS = 30;

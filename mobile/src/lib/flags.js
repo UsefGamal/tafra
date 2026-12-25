@@ -17,6 +17,12 @@ export const FLAGS = {
   // Off in release builds until a sent backup has been restored on a fresh
   // install on the A55 and one other phone (T-14); then set release: true.
   send_passphrase: { release: false, note: 'Send backup encrypts with a passphrase by default' },
+  // The Arabic version (docs/ARABIC.md). While off, everyone gets English,
+  // also with profile.locale 'ar' in the data.
+  arabic: { release: false, note: 'language switch in Settings' },
+  // The Arabic safety, health and backup lines (i18n/ar.review.js) before a
+  // native reader has approved them. Never set release: true here.
+  arabic_drafts: { release: false, note: 'safety lines waiting for approval' },
 };
 
 /** Whether `name` is on for a build. `release` is true for signed release

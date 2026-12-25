@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { swapDiff } from '../lib/mealLibrary.js';
 import { fitOption } from '../lib/portions.js';
 import { content } from '../store/useData.js';
@@ -15,7 +15,7 @@ export function reasonText(reasons) {
   if (!r) return null;
   if (r.kind === 'goal') return t(`lib.why.goal.${r.goal}`);
   if (r.kind === 'like') return t('lib.why.like', { name: r.name });
-  if (r.kind === 'list') return t('lib.why.list', { items: r.items.map((k) => N.food_names?.[k] || k).join(', ') });
+  if (r.kind === 'list') return t('lib.why.list', { items: r.items.map((k) => N.food_names?.[k] || k).map((x) => tc(x)).join(t('list.sep')) });
   return t(`lib.why.${r.kind}`);
 }
 
@@ -40,7 +40,7 @@ export default function MealRow({ meal, fit, hideKcal, to, reasons, vs }) {
     <Link to={to} className="list-row">
       <MealThumb photo={meal.photo} />
       <div className="grow">
-        <div>{meal.name}</div>
+        <div>{tc(meal.name)}</div>
         <div className="tag-row meal-tags">
           <span className="meta">{hideKcal ? t('lib.tagMin', { n: meal.minutes }) : t('lib.kcalMin', { kcal: Math.round(shown.kcal), n: meal.minutes })}</span>
           <span className="chip">{t('lib.tagProtein', { n: Math.round(shown.protein) })}</span>

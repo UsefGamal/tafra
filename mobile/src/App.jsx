@@ -26,7 +26,7 @@ import { moduleOn } from './lib/data.js';
 import { tabPaths } from './lib/swipeNav.js';
 import { todayISO } from './lib/dates.js';
 import { routesFor } from './lib/flags.js';
-import { dirOf, localeOf, setLocale, t } from './lib/i18n.js';
+import { dirOf, firstLanguage, loadLocale, localeOf, setLocale, t, withLanguage } from './lib/i18n.js';
 import { introKind, introLine, isNewOpen } from './lib/intro.js';
 import { needsSetup } from './lib/setup.js';
 import { tourDue } from './lib/tour.js';
@@ -47,7 +47,7 @@ import { catchErrors, collectNativeCrashes } from './store/errors.js';
 import { startPhoneSync } from './store/phoneSync.js';
 import { startWorkoutShade } from './store/workoutShade.js';
 import { syncAppColours } from './store/native.js';
-import { content, useData } from './store/useData.js';
+import { content, saveNow, useData } from './store/useData.js';
 import Meals from './views/Meals.jsx';
 import Plan from './views/Plan.jsx';
 import Settings from './views/Settings.jsx';
@@ -316,11 +316,41 @@ export default function App() {
   const [intro, setIntro] = useState(undefined); // undefined: not decided yet, null: no intro
   const [setup, setSetup] = useState(false);
   const [perms, setPerms] = useState(false);
+  // The language is loaded before the first screen, so nothing shows in
+  // English first. A change (Settings, setup, a restored backup) starts the
+  // page again: that also refreshes text built once, at load.
+  const wanted = useData((s) => localeOf(s.data));
+  const [lang, setLang] = useState(null);
   useEffect(() => {
-    hydrate().then(() => {
-      const loc = setLocale(localeOf(useData.getState().data));
+    if (!lang || lang === wanted) return;
+    // The file copy too, before the page goes.
+    saveNow().catch(() => {}).finally(() => window.location.reload());
+  }, [lang, wanted]);
+  // Debug builds only: the screen harness switches the language in place,
+  // with the sheet it opened still open (e2e/harness.mjs).
+  useEffect(() => {
+    if (APP.release) return;
+    /** @type {any} */ (window).__tafraLang = async (loc) => {
+      await loadLocale(loc);
+      document.documentElement.lang = setLocale(loc);
+      document.documentElement.dir = dirOf(loc);
+      useData.setState((s) => ({ data: structuredClone(s.data) }));
+    };
+  }, []);
+  useEffect(() => {
+    hydrate().then(async () => {
+      // A new phone starts in its own language; setup shows both to change it.
+      const fresh = useData.getState().data;
+      if (needsSetup(fresh) && !fresh.settings?.locale) {
+        const first = firstLanguage(navigator.language);
+        if (first !== 'en') useData.getState().update((d) => withLanguage(d, first));
+      }
+      const wantedNow = localeOf(useData.getState().data);
+      await loadLocale(wantedNow);
+      const loc = setLocale(wantedNow);
       document.documentElement.lang = loc;
       document.documentElement.dir = dirOf(loc);
+      setLang(wantedNow);
       if (useData.getState().loadError || useData.getState().startError) return;
       // A fresh phone gets the first-time setup instead of the intro (E5-S2).
       if (needsSetup(useData.getState().data)) { setSetup(true); setIntro(null); } else setIntro(introFor());
@@ -335,6 +365,7 @@ export default function App() {
       // lands on the recovery screen, with the data untouched.
       recordError(err instanceof Error ? err : new Error(String(err)));
       useData.setState({ startError: 'failed', ready: true });
+      setLang((l) => l ?? 'en');
     });
   }, [hydrate]);
   const endIntro = useCallback(() => setIntro(null), []);
@@ -354,7 +385,7 @@ export default function App() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
-  if (!ready) return null;
+  if (!ready || !lang) return null;
   if (loadError) {
     // The saved data is from a newer version of the app. Nothing is
     // written until a version that reads it is installed.

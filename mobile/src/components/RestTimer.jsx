@@ -8,7 +8,7 @@ import { feedback } from '../store/feedback.js';
 import { useTimer } from '../store/useTimer.js';
 import Icon from './Icon.jsx';
 import StarDust from './StarDust.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { announce } from '../lib/announce.js';
 import { flashPlan } from '../lib/restFlash.js';
 import { trainingSettings } from '../lib/training.js';
@@ -114,8 +114,8 @@ export default function RestTimer({ compact = false }) {
 
   const controls = done ? (
     <div className="timer-ctl">
-      <button type="button" className="tbtn" onClick={() => restart()}><Icon name="timer" /><span>Restart {clock(total)}</span></button>
-      <button type="button" className="tbtn go" onClick={stop}><Icon name="check" /><span>Done</span></button>
+      <button type="button" className="tbtn" onClick={() => restart()}><Icon name="timer" /><span>{t('restTimer.restart', { clock: clock(total) })}</span></button>
+      <button type="button" className="tbtn go" onClick={stop}><Icon name="check" /><span>{t('followAlong.done')}</span></button>
     </div>
   ) : (
     <div className="timer-ctl four">
@@ -149,14 +149,14 @@ export default function RestTimer({ compact = false }) {
       <>{flashEl}<div className="timer-full" role="timer" aria-live="off">
         <StarDust />
         <button type="button" className="icon-btn timer-close" aria-label={t('aria.backToWorkout')} onClick={() => setFull(false)}><Icon name="chev" /></button>
-        <div className="muted">{done ? 'Rest done' : paused ? 'Paused' : 'Rest'}</div>
+        <div className="muted">{done ? t('restTimer.restDone') : paused ? t('restTimer.paused') : t('intervals.rest')}</div>
         <svg viewBox="0 0 280 280" className={`ring${done ? ' done' : restEnding(left, !paused) ? ' ending' : ''}`} aria-hidden="true">
           <circle cx="140" cy="140" r={RING_R} fill="none" stroke="var(--surface2)" strokeWidth="14" />
           <circle ref={ringRef} className="ring-fill" cx="140" cy="140" r={RING_R} fill="none" stroke="var(--accent-stroke)" strokeWidth="14" strokeLinecap="round"
             strokeDasharray={RING_C} style={{ strokeDashoffset: RING_C * (1 - fraction) }} transform="rotate(-90 140 140)" />
-          <text x="140" y="160" textAnchor="middle" className="ring-t">{done ? 'Go' : clock(left)}</text>
+          <text x="140" y="160" textAnchor="middle" className="ring-t">{done ? t('restTimer.go') : clock(left)}</text>
         </svg>
-        <div className="big-next">Next: {label}</div>
+        <div className="big-next">{t('restTimer.next', { label: tc(label) })}</div>
         {done ? null : <p className="timer-tip"><Icon name="bulb" /><span>{t(tip)}</span></p>}
         {controls}
         {shadeHint}
@@ -172,11 +172,11 @@ export default function RestTimer({ compact = false }) {
   return (
     <>{flashEl}<div className={`timer${done ? ' done' : paused ? ' paused' : ' resting'}`} role="timer" aria-live="off">
       <button type="button" className="timer-open" onClick={() => setFull(true)}>
-        <div className="t">{done ? 'Go' : clock(left)}</div>
+        <div className="t">{done ? t('restTimer.go') : clock(left)}</div>
         <div className="grow">
-          <div className={`timer-what${done ? '' : paused ? ' paused' : ' resting'}`}>{done ? 'Rest done' : t(paused ? 'timer.paused' : 'timer.resting')}</div>
+          <div className={`timer-what${done ? '' : paused ? ' paused' : ' resting'}`}>{done ? t('restTimer.restDone') : t(paused ? 'timer.paused' : 'timer.resting')}</div>
           <div className="muted small timer-next">{t('timer.next', { label })}</div>
-          {!done && lines?.detail ? <div className="muted small timer-next">{lines.detail}</div> : null}
+          {!done && lines?.detail ? <div className="muted small timer-next">{tc(lines.detail)}</div> : null}
         </div>
         <Icon name="chev" className="icon timer-expand" />
       </button>

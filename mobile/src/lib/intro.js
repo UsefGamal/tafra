@@ -1,6 +1,7 @@
 // The short intro that plays when the app opens: when it plays, and the one
 // line it ends on. Pure helpers, tested in intro.test.js; the animation
 // itself is components/Intro.jsx.
+import { t } from './i18n.js';
 
 /** Length of each kind of intro in milliseconds (components/Intro.jsx).
  * "full" (the leap) plays on the first open of the day, "short" (a straight
@@ -89,7 +90,7 @@ export function isNewOpen(awayMs) {
 export function introLine({ next, time, doneToday = false, firstRun = false }) {
   if (firstRun) return '';
   if (!next) return '';
-  if (next.isRestToday) return `Rest day · next: ${next.label}`;
-  if (doneToday) return `${next.label} done today. Nice work`;
-  return time ? `${next.label} today at ${time}` : `${next.label} today`;
+  if (next.isRestToday) return t('intro.restNext', { label: next.label });
+  if (doneToday) return t('intro.doneToday', { label: next.label });
+  return time ? t('intro.todayAt', { label: next.label, time }) : t('intro.today', { label: next.label });
 }

@@ -2,6 +2,7 @@
 // (session_key_on, program_day_for, week_view); schedule.test.js keeps the
 // same cases as tests/test_gym_program.py, so change both together.
 import { addDays, shortWeekday, weekStart, weekdayName } from './dates.js';
+import { locale, tc } from './i18n.js';
 import { rotationKeyOn } from './rotation.js';
 
 /** The session on `iso`. `moves` ([{ from, to, key }], data.session_moves)
@@ -69,6 +70,7 @@ export function weekView(iso, training, moves = [], data = null) {
  * 'Upper B' -> 'Up B', 'Lower A (Home)' -> 'Lo A', 'Push' -> 'Push'. Never
  * ends in an ellipsis; the full name is in the tile's label and the sheet. */
 export function tileLabel(label) {
+  if (locale() !== 'en') return tileInLanguage(tc(String(label || '')));
   const clean = String(label || '').replace(/\s*\(.*?\)\s*/g, ' ').trim();
   if (clean.length <= 5) return clean;
   const words = clean.split(/\s+/).filter((w) => !/^(&|and|\+|-)$/i.test(w));
@@ -79,6 +81,14 @@ export function tileLabel(label) {
     ? base.slice(0, 3).map((w) => w[0].toUpperCase()).join('')
     : variant ? base[0].slice(0, 2) : base[0].slice(0, 5);
   return variant ? `${short} ${variant}` : short;
+}
+
+/** The same for a translated name, where first letters say nothing: its first
+ * word without "ال", and the variant. 'الجسم كله أ' -> 'جسم أ'. */
+function tileInLanguage(label) {
+  const words = label.replace(/\s*\(.*?\)\s*/g, ' ').replace(/[\u2066-\u2069]/g, '').trim().split(/\s+/);
+  const last = words.length > 1 && /^(\p{L}|هـ|\d{1,2})$/u.test(words[words.length - 1]) ? ` ${words[words.length - 1]}` : '';
+  return `${words[0].replace(/^ال(?=...)/, '').slice(0, 6)}${last}`;
 }
 
 /** '2m' -> 120, '1.5-2m' -> 90, '45s per arm' -> 45. Same as rest_seconds(). */

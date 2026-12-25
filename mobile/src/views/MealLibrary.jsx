@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 import MealFlow from '../components/MealFlow.jsx';
 import MealRow from '../components/MealRow.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { goalDirection } from '../lib/macros.js';
 import { byProtein, dayFor, filterMeals, ingredientSet, kindsFor, pickCounts, recentKeys, recommend, shownOption, sortForGoal, swapTarget } from '../lib/mealLibrary.js';
 import { slotLabel } from '../lib/meals.js';
@@ -89,7 +89,7 @@ function LibraryScreen({ params }) {
       {recs.length ? (
         <>
           <div className="section-label">{t('lib.recommended')}</div>
-          <MealFlow recs={recs} fit={fit} hideKcal={hideKcal} detail={detail} />
+          <MealFlow recs={recs} fit={fit} hideKcal={hideKcal} detail={tc(detail)} />
         </>
       ) : null}
 

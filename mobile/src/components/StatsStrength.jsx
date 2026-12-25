@@ -7,14 +7,14 @@ import Sheet from './Sheet.jsx';
 import Icon from './Icon.jsx';
 import InfoButton from './InfoButton.jsx';
 import LineChart from './LineChart.jsx';
-import { formatDate, formatNumber, LOCALE } from '../lib/dates.js';
+import { formatDate, formatNumber, dateLocale } from '../lib/dates.js';
 import { currentGoal } from '../lib/macros.js';
 import { sparkLine, strengthMovers } from '../lib/movers.js';
 import { bodyBests, bodyMovers, bodyRecordSummary, bodySeries, bodyTracked, totalBodyReps } from '../lib/bodyStrength.js';
 import * as D from '../lib/data.js';
 import { e1rmSeries, totalVolume, trackedExercises } from '../lib/insights.js';
 import { liftBalance, liftsForSize } from '../lib/liftBalance.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, nums } from '../lib/i18n.js';
 import { firstLoadDates, recordSummary, seriesChange } from '../lib/statsView.js';
 import useViewState from './useViewState.js';
 
@@ -55,7 +55,7 @@ export default function StatsStrength({ data, today, weightOn }) {
       <section className="card stack" ref={chart}>
         <label className="field"><span className="sr-only">{t('stats.exercise')}</span>
           <select value={id} onChange={(e) => setPick(Number(e.target.value))}>
-            {tracked.map((x) => <option key={x.id} value={x.id}>{x.name} ({x.sessions})</option>)}
+            {tracked.map((x) => <option key={x.id} value={x.id}>{tc(x.name)} ({x.sessions})</option>)}
           </select>
         </label>
         {change ? (
@@ -92,14 +92,14 @@ export default function StatsStrength({ data, today, weightOn }) {
           <div className="list inset">
             {bests.map((b) => (
               <button key={b.exercise_id} type="button" className="list-row" onClick={() => lift(b.exercise_id)}>
-                <div className="grow"><div>{b.name}</div><div className="meta">{t('str.recMeta', { date: formatDate(b.log_date), kg: D.oneRm(b.score) })}</div></div>
-                <strong>{b.weight_kg} × {b.reps}</strong>
+                <div className="grow"><div>{tc(b.name)}</div><div className="meta">{t('str.recMeta', { date: formatDate(b.log_date), kg: D.oneRm(b.score) })}</div></div>
+                <strong>{nums(`${b.weight_kg} × ${b.reps}`)}</strong>
               </button>
             ))}
             {/* No-weight moves have no one-rep max to chart here, so they open their own page. */}
             {noWeight.map((b) => (
               <Link key={b.key} to={`/library/${b.id}`} className="list-row">
-                <div className="grow"><div>{b.name}</div><div className="meta">{formatDate(b.date)}</div></div>
+                <div className="grow"><div>{tc(b.name)}</div><div className="meta">{formatDate(b.date)}</div></div>
                 <strong>{amountText(b.measure, b.amount)}</strong>
               </Link>
             ))}
@@ -153,7 +153,7 @@ function BodyStrength({ data, today }) {
                 const by = amountText(r.measure, Math.abs(r.change));
                 return (
                   <button key={r.key} type="button" className="mover-row" onClick={() => show(r)}>
-                    <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('bstr.best', { amount: amountText(r.measure, r.now) })}</span></span>
+                    <span className="grow"><span className="mover-name">{tc(r.name)}</span><span className="meta">{t('bstr.best', { amount: amountText(r.measure, r.now) })}</span></span>
                     {d ? <svg className={`mover-spark ${r.outcome}`} width="60" height="20" viewBox="0 0 60 20" aria-hidden="true"><path d={d} fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
                     <span className={`chip${r.outcome === 'up' ? ' accent' : r.outcome === 'down' ? ' effort' : ''}`}><span aria-hidden="true">{OUTCOME_ICON[r.outcome]} </span>{r.outcome === 'held' ? t('movers.held') : <><span className="sr-only">{t(`bstr.sr.${r.outcome}`)} </span>{by}</>}</span>
                   </button>
@@ -195,7 +195,7 @@ function BodyStrength({ data, today }) {
           <div className="list inset">
             {bests.map((b) => (
               <button key={b.key} type="button" className="list-row" onClick={() => show(b)}>
-                <div className="grow"><div>{b.name}</div><div className="meta">{t('bstr.meta', { date: formatDate(b.date), kind: t(b.measure === 'hold' ? 'bstr.mode.hold' : 'bstr.mode.reps') })}</div></div>
+                <div className="grow"><div>{tc(b.name)}</div><div className="meta">{t('bstr.meta', { date: formatDate(b.date), kind: t(b.measure === 'hold' ? 'bstr.mode.hold' : 'bstr.mode.reps') })}</div></div>
                 <strong>{amountText(b.measure, b.amount)}</strong>
               </button>
             ))}
@@ -207,11 +207,11 @@ function BodyStrength({ data, today }) {
 }
 
 const liftName = (k) => t(`lift.${k}`);
-const liftList = (keys) => new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(keys.map(liftName));
+const liftList = (keys) => new Intl.ListFormat(dateLocale(), { type: 'conjunction' }).format(keys.map(liftName));
 const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Locale digits with a fixed number of decimals. */
-const fixed = (n, d = 0) => Number(n).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
+const fixed = (n, d = 0) => Number(n).toLocaleString(dateLocale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /** Structural balance (openGym gap 10): main lifts against each other.
  * Never says "do more" of a lift that loads an area the safety check limits. */
@@ -260,7 +260,7 @@ function LiftsForSize({ s }) {
       <div className="movers-list" style={{ marginTop: 6 }}>
         {s.rows.map((r) => (
           <div key={r.key} className="mover-row size-row">
-            <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('size.meta', { kg: D.oneRm(r.kg) })}</span></span>
+            <span className="grow"><span className="mover-name">{tc(r.name)}</span><span className="meta">{t('size.meta', { kg: D.oneRm(r.kg) })}</span></span>
             <strong>{t('size.times', { n: fixed(r.times, 2) })}</strong>
           </div>
         ))}
@@ -307,7 +307,7 @@ function Movers({ movers, onPick, lifting }) {
           const d = sparkLine(r.spark);
           return (
             <button key={r.exercise_id} type="button" className="mover-row" onClick={() => onPick(r.exercise_id)} aria-label={t(`movers.rowAria.${r.outcome}`, { name: r.name, kg: Math.abs(r.kg), now: D.oneRm(r.now) })}>
-              <span className="grow"><span className="mover-name">{r.name}</span><span className="meta">{t('movers.e1rm', { kg: D.oneRm(r.now) })}</span></span>
+              <span className="grow"><span className="mover-name">{tc(r.name)}</span><span className="meta">{t('movers.e1rm', { kg: D.oneRm(r.now) })}</span></span>
               {d ? <svg className={`mover-spark ${r.outcome}`} width="60" height="20" viewBox="0 0 60 20" aria-hidden="true"><path d={d} fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
               <span className={`chip${r.outcome === 'up' ? ' accent' : r.outcome === 'down' ? ' effort' : ''}`}>{OUTCOME_ICON[r.outcome]} {r.outcome === 'held' ? t('movers.held') : t('movers.kg', { kg: Math.abs(r.kg) })}</span>
             </button>

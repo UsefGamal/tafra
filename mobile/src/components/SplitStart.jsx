@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import Icon from './Icon.jsx';
 
 /** Split Start (Dec 2026, Material 3 Expressive): the big half starts, the
@@ -25,14 +25,14 @@ export default function SplitStart({ id, label, open, setOpen, onStart, items, t
   return (
     <div ref={box} className={compact ? 'split-box compact' : 'split-box'}>
       <div className={`split-start${open ? ' open' : ''}`}>
-        {noMain ? null : <button type="button" className="btn hero split-main" onClick={onStart} data-tour={tour}>{compact ? null : <Icon name="play" />} {label}</button>}
+        {noMain ? null : <button type="button" className="btn hero split-main" onClick={onStart} data-tour={tour}>{compact ? null : <Icon name="play" />} {tc(label)}</button>}
         <button type="button" className="btn hero split-more" aria-label={t('home.startMore')} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}><Icon name="chev" className="icon chev" /></button>
       </div>
       <div id={id} className="split-menu" role="group" aria-label={t('home.startMore')} hidden={!open}>
         {items.map((it, i) => (
           <button key={it.key} ref={i === 0 ? first : undefined} type="button" className="split-item" onClick={pick(it.onClick)}>
             <Icon name={it.icon} />
-            {it.sub ? <span className="grow">{it.label}<span className="split-sub"><bdi>{it.sub}</bdi></span></span> : <span className="grow">{it.label}</span>}
+            {it.sub ? <span className="grow">{tc(it.label)}<span className="split-sub"><bdi>{tc(it.sub)}</bdi></span></span> : <span className="grow">{tc(it.label)}</span>}
           </button>
         ))}
       </div>

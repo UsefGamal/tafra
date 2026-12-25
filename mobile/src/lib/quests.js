@@ -1,6 +1,7 @@
 // Quests: daily habits you tick by hand, plus weekly quests and once-ever
 // milestones earned from logged data. Weeks start on the person's week
 // start, like the rest of the app.
+import { t } from './i18n.js';
 import { daysBetween, weekStart } from './dates.js';
 import { moduleOn, nextId, waterGoal } from './data.js';
 
@@ -26,7 +27,7 @@ export function questList(data, quests, today) {
   const earned = new Set(data.bonus_logs.map((b) => b.task_key));
   return quests.bonus_tasks
     .filter((t) => !RETIRED_QUESTS.includes(t.key) || (t.frequency === 'once' && earned.has(t.key)))
-    .map((t) => (t.key === 'hydration' ? { ...t, label: `Hit your water goal (${Math.round(waterGoal(data) / 100) / 10} L)` } : t));
+    .map((q) => (q.key === 'hydration' ? { ...q, label: t('quests.waterGoal', { l: Math.round(waterGoal(data) / 100) / 10 }) } : q));
 }
 
 /** Home's quests tile: today's daily ones done, of those on the Quests page. */

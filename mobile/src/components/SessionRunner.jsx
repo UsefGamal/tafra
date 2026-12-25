@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
 import Icon from './Icon.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { elapsedMs } from '../lib/liveSession.js';
 import { clock } from '../lib/training.js';
 import { useLiveSession } from '../store/liveSession.js';
@@ -34,7 +34,7 @@ export default function SessionRunner({ hidden = false }) {
       <button type="button" className="pill-open" onClick={() => navigate(`/session/${session.type}`)} aria-label={t('session.pillOpen')}>
         <Icon name="play" />
         <span className="t" role="timer" aria-live="off">{time}</span>
-        <span className="pill-what">{session.pausedAt ? t('pill.paused') : session.label}</span>
+        <span className="pill-what">{session.pausedAt ? t('pill.paused') : tc(session.label)}</span>
       </button>
       <button type="button" className="pill-btn" onClick={() => useLiveSession.getState().setPaused(!session.pausedAt)}>{session.pausedAt ? t('shade.resume') : t('shade.pause')}</button>
     </div>

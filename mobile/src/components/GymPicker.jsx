@@ -4,12 +4,12 @@ import ConfirmSheet from './ConfirmSheet.jsx';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import { addGym, currentGymId, DB_STEPS, gymList, MAX_GYMS, parseStack, pickGym, removeGym, renameGym, stackSummary } from '../lib/gyms.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, tEn } from '../lib/i18n.js';
 import { ALL_PLATES, BARS } from '../lib/plates.js';
 import { setTraining, storedTraining, trainingSettings, updateStoredTraining } from '../lib/training.js';
 import { useData } from '../store/useData.js';
 
-const gymName = (g) => g.name || (g.main ? t('gym.main') : t('gym.newName', { n: '' }).trim());
+const gymName = (g) => tc(g.name, 'gym') || (g.main ? t('gym.main') : t('gym.newName', { n: '' }).trim());
 
 /** One chip per gym; tapping one makes it the gym in use. Shown on the
  * workout start screen only when there is more than one gym. */
@@ -19,7 +19,7 @@ export function GymChips({ showAdd = false }) {
   const stored = storedTraining(data);
   const gyms = gymList(stored);
   const now = currentGymId(stored);
-  const add = () => update((d) => updateStoredTraining(d, (tr) => addGym(tr, t('gym.newName', { n: gymList(tr).length + 1 }), `g${Date.now().toString(36)}`)));
+  const add = () => update((d) => updateStoredTraining(d, (tr) => addGym(tr, tEn('gym.newName', { n: gymList(tr).length + 1 }), `g${Date.now().toString(36)}`)));
   return (
     <div className="chip-row gym-chips" role="group" aria-label={t('gym.pickAria')}>
       {gyms.map((g) => (
@@ -60,7 +60,7 @@ export function GymSettings() {
         <label className="list-row">
           <div className="grow">{t('set.bar')}</div>
           <select style={{ width: 'auto' }} value={gear.bar} onChange={(e) => set({ bar: e.target.value })}>
-            {Object.entries(BARS).map(([k, b]) => <option key={k} value={k}>{`${b.label} (${b.kg} kg)`}</option>)}
+            {Object.entries(BARS).map(([k, b]) => <option key={k} value={k}>{t('gymPicker.kg', { label: tc(b.label), kg: b.kg })}</option>)}
           </select>
         </label>
         <div className="list-row" style={{ flexWrap: 'wrap', gap: 8 }}>
@@ -69,7 +69,7 @@ export function GymSettings() {
             const on = gear.plates.includes(p);
             return (
               <button key={p} type="button" className={`chip${on ? ' accent' : ''}`} aria-pressed={on}
-                onClick={() => set({ plates: on ? gear.plates.filter((x) => x !== p) : [...gear.plates, p].sort((a, b) => b - a) })}>{p} kg</button>
+                onClick={() => set({ plates: on ? gear.plates.filter((x) => x !== p) : [...gear.plates, p].sort((a, b) => b - a) })}>{t('unit.kg', { n: p })}</button>
             );
           })}
         </div>
@@ -130,7 +130,7 @@ function StackBody({ name, stack, text, setText, onSave, onClose }) {
   const shown = parsed ? (8 < parsed.length ? [...parsed.slice(0, 4), '…', ...parsed.slice(-3)] : parsed).join(', ') : '';
   return (
     <div className="stack" style={{ gap: 12 }}>
-      <p className="muted small gym-stack-name" style={{ margin: 0 }}>{name}</p>
+      <p className="muted small gym-stack-name" style={{ margin: 0 }}>{tc(name)}</p>
       <label className="stack" style={{ gap: 6 }}>
         <span className="field-label">{t('stack.label')}</span>
         <input type="text" value={text} placeholder={t('stack.placeholder')} autoComplete="off" onChange={(e) => setText(e.target.value)} />

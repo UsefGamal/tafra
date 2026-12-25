@@ -1,4 +1,5 @@
 // Home page helpers (the Nov 2026 redesign). Pure, tested in home.test.js.
+import { t } from './i18n.js';
 import { daysBetween, formatNumber } from './dates.js';
 
 /** 'morning' 5-11, 'afternoon' 12-16, 'evening' otherwise. */
@@ -57,6 +58,6 @@ export function watchTiles({ steps = null, kcal = null, sleepMin = null } = {}) 
   const out = [];
   if (steps != null) out.push({ key: 'steps', value: formatNumber(steps) });
   if (kcal != null) out.push({ key: 'kcal', value: String(kcal) });
-  if (sleepMin != null && sleepMin > 0) out.push({ key: 'sleep', value: `${Math.floor(sleepMin / 60)}h ${String(sleepMin % 60).padStart(2, '0')}m` });
+  if (sleepMin != null && sleepMin > 0) out.push({ key: 'sleep', value: t('unit.hm', { h: Math.floor(sleepMin / 60), m: String(sleepMin % 60).padStart(2, '0') }) });
   return out;
 }

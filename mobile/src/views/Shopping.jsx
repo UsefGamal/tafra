@@ -6,7 +6,7 @@ import Icon from '../components/Icon.jsx';
 import InfoButton from '../components/InfoButton.jsx';
 import { addDays, formatDate } from '../lib/dates.js';
 import * as D from '../lib/data.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { mealStart } from '../lib/meals.js';
 import { dayFor } from '../lib/mealLibrary.js';
 import { planFit } from '../lib/portions.js';
@@ -55,13 +55,13 @@ export default function Shopping() {
 
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
       <div className="row info-head"><h1 className="page-title">{t('shop.title')}</h1><InfoButton title={t('shop.title')}><p>{t('shop.picks')}</p><p>{t('shop.resetNote')}</p></InfoButton></div>
       <p className="page-sub">{t('shop.range', { from: formatDate(week), to: formatDate(addDays(week, 6)) })} <Link to="/meals" style={{ textDecoration: 'underline' }}>{t('shop.change')}</Link></p>
       <section className="card">
         <div className="row between" style={{ marginBottom: 10 }}>
-          <strong>{got} of {total} in the basket</strong>
-          {got || data.shopping?.checked?.length ? <button type="button" className="btn ghost small" onClick={() => { setFolded({ week, names: new Set() }); update((d) => ({ ...d, shopping: { week, checked: [] } })); }}>Clear</button> : null}
+          <strong>{t('shopping.ofInTheBasket', { got, total })}</strong>
+          {got || data.shopping?.checked?.length ? <button type="button" className="btn ghost small" onClick={() => { setFolded({ week, names: new Set() }); update((d) => ({ ...d, shopping: { week, checked: [] } })); }}>{t('shopping.clear')}</button> : null}
         </div>
         <div className="progress"><span style={{ transform: `scaleX(${(total ? (got / total) * 100 : 0) / 100})` }} /></div>
         <div className="row" style={{ gap: 8, marginTop: 12 }}>
@@ -79,13 +79,13 @@ export default function Shopping() {
                 staples ? (
                   <button key={i.key} type="button" className="list-row" aria-pressed={isStaple(data, i.key)} onClick={() => { const was = isStaple(data, i.key); update((d) => togglePantry(d, i.key)); announce(t(was ? 'shop.unmarked' : 'shop.marked', { name: i.name })); }}>
                     <Icon name="home" className={`icon ${isStaple(data, i.key) ? 'tone-accent' : 'muted'}`} />
-                    <div className="grow">{i.name}</div>
+                    <div className="grow">{tc(i.name)}</div>
                     <span className="meta">{i.qty}</span>
                   </button>
                 ) : (
                 <button key={i.key} type="button" className="list-row" aria-pressed={on} onClick={() => update((d) => D.toggleShopping(d, week, i.key))}>
                   <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
-                  <div className="grow" style={on ? { color: 'var(--muted)', textDecoration: 'line-through' } : null}>{i.name}</div>
+                  <div className="grow" style={on ? { color: 'var(--muted)', textDecoration: 'line-through' } : null}>{tc(i.name)}</div>
                   <span className="meta">{i.qty}</span>
                 </button>
                 )
@@ -96,11 +96,11 @@ export default function Shopping() {
         const left = g.items.filter((i) => !checked.has(i.key)).length;
         return !staples && folded.week === week && folded.names.has(g.name) ? (
           <div key={g.name} className="fold-gap">
-            <Fold id={`shop-${at}`} title={g.name} tag={left ? t('shop.groupLeft', { n: left }) : t('shop.groupDone', { n: g.items.length })} open={opened === g.name} onToggle={() => setOpened(opened === g.name ? null : g.name)}>{list}</Fold>
+            <Fold id={`shop-${at}`} title={tc(g.name)} tag={left ? t('shop.groupLeft', { n: left }) : t('shop.groupDone', { n: g.items.length })} open={opened === g.name} onToggle={() => setOpened(opened === g.name ? null : g.name)}>{list}</Fold>
           </div>
         ) : (
           <div key={g.name}>
-            <div className="section-label">{g.name}</div>
+            <div className="section-label">{tc(g.name)}</div>
             {list}
           </div>
         );
@@ -112,7 +112,7 @@ export default function Shopping() {
             {atHome.map((i) => (
               <button key={i.key} type="button" className="list-row" onClick={() => { update((d) => togglePantry(d, i.key)); announce(t('shop.unmarked', { name: i.name })); }}>
                 <Icon name="home" className="icon tone-accent" />
-                <div className="grow muted">{i.name}</div>
+                <div className="grow muted">{tc(i.name)}</div>
                 <span className="meta">{t('shop.putBack')}</span>
               </button>
             ))}

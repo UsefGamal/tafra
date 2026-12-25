@@ -18,6 +18,7 @@
 // carbs and fat, not 250 g of protein for someone whose target is 98 g.
 // A tighter cap (target x 1.15 alone) left most gainer days unscaled:
 // carb foods carry protein too, so kcal could not grow. Worked out when shown; nothing is stored.
+import { locale, t } from './i18n.js';
 import { mealDayFor, mealStart } from './meals.js';
 import { macroTargets } from './macros.js';
 import { parseShoppingUnit } from './shopping.js';
@@ -237,6 +238,8 @@ export function portionText(key, units, names = {}) {
   const [base, qty, unit] = parseShoppingUnit(key);
   const name = names[key] || names[base] || base.replace(/_/g, ' ');
   const amount = fix(units * qty);
+  // Other languages: "rice 225 g", "egg × 3", with no article or plural to bend.
+  if (locale() !== 'en') return t(`portion.${['g', 'tbsp', 'slice'].includes(unit) ? unit : 'each'}`, { name, n: num(amount) });
   if (unit === 'g') return `${name} ${num(amount)} g`;
   if (unit === 'tbsp') return `${name} ${num(amount)} tbsp`;
   if (unit === 'slice') return amount === 1 ? `a slice of ${name}` : `${num(amount)} slices of ${name}`;

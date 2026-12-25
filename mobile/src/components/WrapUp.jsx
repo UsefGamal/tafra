@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 
 import { hm } from '../lib/activity.js';
 import { checkLine } from '../lib/dataCheck.js';
-import { formatDate, fromISO, LOCALE } from '../lib/dates.js';
+import { formatDate, fromISO, dateLocale } from '../lib/dates.js';
 import { firstName } from '../lib/home.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { macroTargets, MIN_KCAL, profileOf } from '../lib/macros.js';
 import { setRecoveryWeek } from '../lib/recovery.js';
@@ -22,7 +22,7 @@ import { useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 
-const dayMonth = (iso) => fromISO(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
+const dayMonth = (iso) => fromISO(iso).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
 
 /** Home's card for the week that just ended (WRAP-1). */
 export function WrapCard({ stats, onOpen, onDismiss }) {
@@ -41,7 +41,7 @@ export function WrapCard({ stats, onOpen, onDismiss }) {
 function Row({ label, value }) {
   return (
     <div className="list-row">
-      <div className="grow">{label}</div>
+      <div className="grow">{tc(label)}</div>
       <strong className="num">{value}</strong>
     </div>
   );
@@ -80,7 +80,7 @@ function OneChange({ data, content, today }) {
   return (
     <section className="card wrap-change stack" data-change={a.kind}>
       <div className="section-label" style={{ margin: 0 }}>{t('adjust.title')}</div>
-      <p className="small" style={{ margin: 0 }}>{text}</p>
+      <p className="small" style={{ margin: 0 }}>{tc(text)}</p>
       {action}
       {keep}
     </section>
@@ -118,13 +118,13 @@ export function WrapSheet({ data, content, week, onClose }) {
   };
 
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={tc(title)} onClose={onClose}>
       <div className="list">
         <Row label={t('wrap.rowSessions')} value={s.planned && s.done <= s.planned ? t('wrap.ofN', { done: s.done, planned: s.planned }) : s.done} />
         <Row label={t('wrap.rowSets')} value={stats.workSets} />
         {stats.mealDays != null ? <Row label={t('wrap.rowMealDays')} value={stats.mealDays} /> : null}
         {stats.proteinDays != null ? <Row label={t('wrap.rowProtein')} value={stats.proteinDays} /> : null}
-        {stats.steps != null ? <Row label={t('wrap.rowSteps')} value={stats.steps.toLocaleString(LOCALE)} /> : null}
+        {stats.steps != null ? <Row label={t('wrap.rowSteps')} value={stats.steps.toLocaleString(dateLocale())} /> : null}
         {stats.sleepMin != null ? <Row label={t('wrap.rowSleep')} value={hm(stats.sleepMin)} /> : null}
       </div>
       {identity ? <p className="wrap-identity">{identity}</p> : null}

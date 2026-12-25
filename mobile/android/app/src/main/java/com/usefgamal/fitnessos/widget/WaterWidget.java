@@ -70,19 +70,22 @@ public class WaterWidget extends AppWidgetProvider {
         int goal = snap == null ? DEFAULT_GOAL : Math.max(1, snap.optInt("goal", DEFAULT_GOAL));
         int ml = (snap != null && today.equals(snap.optString("date")) ? snap.optInt("ml", 0) : 0) + pendingToday(context, today);
         boolean hide = snap != null && snap.optBoolean("hide", false);
+        Words w = Words.of(context);
         if (hide) {
             // No totals on show, but a tap still needs a sign that it worked.
             int waiting = pendingToday(context, today);
-            v.setTextViewText(R.id.widget_water_total, waiting > 0 ? "💧 Added " + waiting + " ml" : "💧 Tap + to log");
+            v.setTextViewText(R.id.widget_water_total, "💧 " + (waiting > 0 ? w.get("waterAdded", "Added {n} ml", "n", String.valueOf(waiting)) : w.get("waterTap", "Tap + to log")));
             v.setViewVisibility(R.id.widget_water_bar, View.GONE);
-            v.setContentDescription(R.id.widget_water_open, "Water. Open Tafra");
+            v.setContentDescription(R.id.widget_water_open, w.get("waterOpen", "Water. Open Tafra"));
         } else {
-            String total = litres(ml) + " / " + litres(goal) + " L";
+            String total = w.get("waterTotal", "{n} / {goal} L", "n", litres(ml), "goal", litres(goal));
             v.setTextViewText(R.id.widget_water_total, "💧 " + total);
             v.setViewVisibility(R.id.widget_water_bar, View.VISIBLE);
             v.setProgressBar(R.id.widget_water_bar, 100, Math.min(100, ml * 100 / goal), false);
-            v.setContentDescription(R.id.widget_water_open, "Water today " + total + ". Open Tafra");
+            v.setContentDescription(R.id.widget_water_open, w.get("waterToday", "Water today {total}. Open Tafra", "total", total));
         }
+        v.setContentDescription(R.id.widget_water_250, w.get("tileAdd", "Add 250 millilitres of water"));
+        v.setContentDescription(R.id.widget_water_500, w.get("add500", "Add 500 millilitres of water"));
         v.setOnClickPendingIntent(R.id.widget_water_open, open(context));
         v.setOnClickPendingIntent(R.id.widget_water_250, add(context, 250));
         v.setOnClickPendingIntent(R.id.widget_water_500, add(context, 500));

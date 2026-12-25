@@ -8,7 +8,7 @@ import RulerPicker from '../components/RulerPicker.jsx';
 import Sheet from '../components/Sheet.jsx';
 import WheelPicker from '../components/WheelPicker.jsx';
 import { addDays, clockTime, formatDate, formatNumber, todayISO } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { canPickLanguage, LANGUAGES, localeOf, t, tc, withLanguage } from '../lib/i18n.js';
 import { APP } from '../lib/version.js';
 import { markSeen } from '../lib/whatsNew.js';
 import { isTime } from '../lib/times.js';
@@ -48,6 +48,20 @@ const PICK_MS = 180;
 // today?" knows a session time already past at setup was not missed (T-08).
 const minutesNow = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 
+// Picking a language starts the page again: a name already typed on the
+// first screen comes back once.
+const NAME = 'tafra.setup-name';
+function keepName(name) {
+  try { if (name) sessionStorage.setItem(NAME, name); } catch { /* typed again */ }
+}
+function typedName() {
+  try {
+    const name = sessionStorage.getItem(NAME);
+    return name ? { name } : {};
+  } catch { return {}; }
+}
+const forgetName = () => { try { sessionStorage.removeItem(NAME); } catch { /* gone with the tab */ } };
+
 export default function Setup({ onDone }) {
   const update = useData((s) => s.update);
   const data = useData((s) => s.data);
@@ -55,7 +69,7 @@ export default function Setup({ onDone }) {
   const [id, setId] = useState('welcome');
   const [dir, setDir] = useState('fwd');
   const [help, setHelp] = useState(false);
-  const [a, setA] = useState({ where: 'gym', days: 3, experience: 'new' });
+  const [a, setA] = useState(() => ({ where: 'gym', days: 3, experience: 'new', ...typedName() }));
   // The screen a tapped card moves on to, after a short light-up.
   const [pending, setPending] = useState(null);
   useEffect(() => {
@@ -95,6 +109,7 @@ export default function Setup({ onDone }) {
   const setupAnswers = { ...a, ftest: steps.includes('ftest') ? { ...a.ftest, use: Boolean(tested), routine: tested } : null };
   // A hold and a tap landing together must not save setup twice.
   const finished = useRef(false);
+  useEffect(forgetName, []);
   const finish = () => { if (finished.current) return; finished.current = true; update((d) => markSeen(finishSetup(d, content, setupAnswers, today, { nowMinutes: minutesNow() }), APP.version)); onDone(); };
   const skipAll = () => { update((d) => markSeen(skipSetup(d, today), APP.version)); onDone(); };
   // Restoring goes straight to the backup page, so no tour on top of it.
@@ -143,7 +158,7 @@ export default function Setup({ onDone }) {
       {options.map((o) => (
         <button key={String(o.v)} type="button" className={`story-card${value === o.v ? ' on' : ''}`} aria-pressed={value === o.v} onClick={() => onPick(o.v)}>
           <span className="story-card-icon" aria-hidden="true">{o.glyph ? <span className="story-glyph">{o.glyph}</span> : <Icon name={o.icon} />}</span>
-          <span className="grow"><span className="story-card-title">{o.label}</span>{o.note ? <span className="story-card-note">{o.note}</span> : null}</span>
+          <span className="grow"><span className="story-card-title">{tc(o.label)}</span>{o.note ? <span className="story-card-note">{tc(o.note)}</span> : null}</span>
           <Icon name={value === o.v ? 'check' : 'chev'} className={value === o.v ? 'icon' : 'icon chev'} />
         </button>
       ))}
@@ -151,12 +166,12 @@ export default function Setup({ onDone }) {
   );
   const title = (text, sub) => (
     <>
-      <h1 className="story-title">{text}</h1>
-      {sub ? <p className="story-sub">{sub}</p> : null}
+      <h1 className="story-title">{tc(text)}</h1>
+      {sub ? <p className="story-sub">{tc(sub)}</p> : null}
     </>
   );
   const nextBtn = (onClick, disabled = false, label = t('setup.next')) => (
-    <div className="story-foot"><button type="button" className="btn story-next" disabled={disabled} onClick={onClick}>{label}</button></div>
+    <div className="story-foot"><button type="button" className="btn story-next" disabled={disabled} onClick={onClick}>{tc(label)}</button></div>
   );
 
   let body = null;
@@ -166,6 +181,11 @@ export default function Setup({ onDone }) {
         <svg className="story-mark" viewBox="0 0 24 24" aria-hidden="true"><path d={MARK} fillRule="evenodd" /></svg>
         {title(t('setup.welcome'), t('setup.welcomeSub'))}
         <div className="stack" style={{ marginTop: 'auto' }}>
+          {canPickLanguage() ? (
+            <div className="seg" role="group" aria-label={t('settings.language')}>
+              {LANGUAGES.map(([k, word]) => <button key={k} type="button" lang={k} className={localeOf(data) === k ? 'on' : ''} aria-pressed={localeOf(data) === k} onClick={() => { keepName(a.name); update((d) => withLanguage(d, k)); }}>{word}</button>)}
+            </div>
+          ) : null}
           <input className="story-input" type="text" autoComplete="given-name" maxLength={30} aria-label={t('setup.name')} placeholder={t('setup.name')} value={a.name ?? ''} onChange={(e) => set('name', e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') next(); }} />
           <button type="button" className="btn story-next" onClick={() => next()}>{t('setup.start')}</button>
           <button type="button" className="btn secondary" onClick={restore}><Icon name="download" /> {t('setup.restore')}</button>
@@ -185,7 +205,7 @@ export default function Setup({ onDone }) {
           {[{ v: 'male', label: t('setup.male'), glyph: '♂' }, { v: 'female', label: t('setup.female'), glyph: '♀' }].map((o) => (
             <button key={o.v} type="button" className={`story-card${a.gender === o.v ? ' on' : ''}`} aria-pressed={a.gender === o.v} onClick={() => set('gender', o.v)}>
               <span className="story-card-icon" aria-hidden="true"><span className="story-glyph">{o.glyph}</span></span>
-              <span className="story-card-title grow">{o.label}</span>
+              <span className="story-card-title grow">{tc(o.label)}</span>
             </button>
           ))}
         </div>
@@ -290,7 +310,7 @@ export default function Setup({ onDone }) {
         </div>
         <div className="story-days-label">{t('story.daysLabel')}</div>
         {planned ? (
-          <div className="story-info"><Icon name="dumbbell" /><div><div className="muted small">{t('setup.yourPlan')}</div><strong>{planned.name}</strong><div className="small" style={{ marginTop: 2 }}>{t(`why.${planned.id}`)}</div></div></div>
+          <div className="story-info"><Icon name="dumbbell" /><div><div className="muted small">{t('setup.yourPlan')}</div><strong>{tc(planned.name)}</strong><div className="small" style={{ marginTop: 2 }}>{t(`why.${planned.id}`)}</div></div></div>
         ) : null}
         {nextBtn(() => next())}
       </>
@@ -320,9 +340,9 @@ export default function Setup({ onDone }) {
             <div key={r.key} className="list-row" data-plan={r.key}>
               <Icon name={r.icon} />
               <div className="grow">
-                <div>{r.text}</div>
+                <div>{tc(r.text)}</div>
                 {r.meta ? <div className="meta small">{r.meta}</div> : null}
-                {r.note ? <div className="meta small">{r.note}</div> : null}
+                {r.note ? <div className="meta small">{tc(r.note)}</div> : null}
               </div>
             </div>
           ))}

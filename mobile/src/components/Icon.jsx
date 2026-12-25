@@ -57,12 +57,13 @@ export const ICON_PATHS = {
   mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM5 11a7 7 0 0 0 14 0M12 18v3',
   camera: 'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
 };
+import { tc } from '../lib/i18n.js';
 
 /** `draw` gives the path a length of 1 so CSS can draw it in (tab icons). */
 export default function Icon({ name, className = 'icon', title, draw = false }) {
   return (
     <svg className={className} data-icon={name} viewBox="0 0 24 24" aria-hidden={title ? undefined : true} role={title ? 'img' : undefined}>
-      {title ? <title>{title}</title> : null}
+      {title ? <title>{tc(title)}</title> : null}
       <path d={ICON_PATHS[name]} pathLength={draw ? 1 : undefined} />
     </svg>
   );

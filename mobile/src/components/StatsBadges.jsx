@@ -6,7 +6,7 @@ import Icon from './Icon.jsx';
 import Ring from './Ring.jsx';
 import { badges } from '../lib/achievements.js';
 import { formatDate, formatNumber } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { BADGE_FILTERS, badgeCounts, badgeSections, badgeState, SPECIAL_BADGES } from '../lib/statsView.js';
 import useViewState from './useViewState.js';
 
@@ -14,7 +14,7 @@ import useViewState from './useViewState.js';
 function progressText(b) {
   const round = (v) => (b.goal >= 1000 ? formatNumber(Math.round(v)) : Math.round(v * 10) / 10);
   const goal = b.goal >= 1000 ? formatNumber(b.goal) : b.goal;
-  return `${round(Math.max(0, b.value || 0))} / ${goal}${b.unit ? ` ${b.unit}` : b.goal >= 1000 ? ' kg' : ''}`;
+  return `${round(Math.max(0, b.value || 0))} / ${goal}${b.unit ? ` ${tc(b.unit)}` : b.goal >= 1000 ? ` ${t('history.kg')}` : ''}`;
 }
 
 export default function StatsBadges({ data, today }) {
@@ -32,7 +32,7 @@ export default function StatsBadges({ data, today }) {
           <Ring value={next.fraction} size={64} stroke={9} />
           <span className="grow">
             <span className="muted small">{t('badge.next')}</span>
-            <strong>{next.label}</strong>
+            <strong>{tc(next.label)}</strong>
             <span className="small">{progressText(next)}</span>
           </span>
           <Icon name="chev" className="icon chev" />
@@ -63,7 +63,7 @@ export default function StatsBadges({ data, today }) {
                         <span className="medal-in"><Icon name={st === 'locked' ? 'lock' : b.icon} /></span>
                         {st === 'earned' ? <span className="tick"><Icon name="check" /></span> : null}
                       </span>
-                      <span className="name">{b.label}</span>
+                      <span className="name">{tc(b.label)}</span>
                       <span className="sr-only">{t(`badge.state.${st}`)}</span>
                       <span className="count">{st === 'earned' ? (b.date ? formatDate(b.date) : t('stats.earned')) : progressText(b)}</span>
                     </button>
@@ -83,11 +83,11 @@ export default function StatsBadges({ data, today }) {
 function BadgeSheet({ b, onClose }) {
   const st = badgeState(b);
   return (
-    <Sheet title={b.label} onClose={onClose}>
+    <Sheet title={tc(b.label)} onClose={onClose}>
       <div className="stack">
-        {b.earned ? <HoloCard big={<Icon name={b.icon} />} label={b.label} sub={b.date ? formatDate(b.date) : null} share={{ icon: b.icon, label: b.label, sub: b.date ? formatDate(b.date) : '', file: `tafra-badge-${b.id}.png` }} /> : null}
-        <p style={{ margin: 0 }}>{b.note}</p>
-        <div className="progress" role="progressbar" aria-label={b.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.fraction * 100)}><span style={{ transform: `scaleX(${b.fraction})` }} /></div>
+        {b.earned ? <HoloCard big={<Icon name={b.icon} />} label={tc(b.label)} sub={b.date ? formatDate(b.date) : null} share={{ icon: b.icon, label: b.label, sub: b.date ? formatDate(b.date) : '', file: `tafra-badge-${b.id}.png` }} /> : null}
+        <p style={{ margin: 0 }}>{tc(b.note)}</p>
+        <div className="progress" role="progressbar" aria-label={tc(b.label)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.fraction * 100)}><span style={{ transform: `scaleX(${b.fraction})` }} /></div>
         <div className="row between small"><span className="muted">{t(`badge.state.${st}`)}{SPECIAL_BADGES.has(b.id) ? ` · ${t('badge.special')}` : ''}</span><strong>{progressText(b)}</strong></div>
         {b.earned && b.date ? <div className="muted small">{t('badge.earnedOn', { date: formatDate(b.date) })}</div> : null}
       </div>

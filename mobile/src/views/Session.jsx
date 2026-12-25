@@ -8,7 +8,7 @@ import { syncHealth } from '../store/phoneSync.js';
 import { content, useData } from '../store/useData.js';
 import { useToday } from '../store/today.js';
 import { recoveryLengths, recoveryPlan, topGroups, weekMuscles } from '../lib/recoverySession.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { HOME_REST_S, minutesOf, nextItem, nextRested, restAfter } from '../lib/liveSession.js';
 import { useLiveSession } from '../store/liveSession.js';
 import { useTimer } from '../store/useTimer.js';
@@ -36,14 +36,14 @@ function Checklist({ title, items, ticked, onTick }) {
   if (!items?.length) return null;
   return (
     <>
-      <div className="section-label">{title}</div>
+      <div className="section-label">{tc(title)}</div>
       <div className="list">
         {items.map((name) => {
           const on = ticked.has(name);
           return (
             <button key={name} type="button" className="list-row" aria-pressed={on} onClick={() => onTick(name)}>
               <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
-              <div className="grow">{name}</div>
+              <div className="grow">{tc(name)}</div>
             </button>
           );
         })}
@@ -57,11 +57,11 @@ export default function Session() {
   const { type } = useParams();
   const meta = SESSIONS[type];
   const navigate = useNavigate();
-  if (!meta) return <div className="page"><div className="card empty">Unknown session.</div></div>;
+  if (!meta) return <div className="page"><div className="card empty">{t('session.unknownSession')}</div></div>;
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>{meta.label}</h1>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
+      <h1 className="page-title" style={{ marginTop: 4 }}>{tc(meta.label)}</h1>
       <SessionForm type={type} onSaved={() => navigate('/history')} />
     </div>
   );
@@ -73,7 +73,7 @@ export function SessionSheet({ type, onClose }) {
   const meta = SESSIONS[type];
   if (!meta) return null;
   return (
-    <Sheet title={meta.label} onClose={onClose}>
+    <Sheet title={tc(meta.label)} onClose={onClose}>
       <SessionSheetBody type={type} onClose={onClose} />
     </Sheet>
   );
@@ -99,7 +99,7 @@ function LivePanel({ live, other, gymOn, onStart, quiet = false }) {
   if (live) {
     const paused = Boolean(live.pausedAt);
     return (
-      <section className="card stack live-session" aria-label={live.label}>
+      <section className="card stack live-session" aria-label={tc(live.label)}>
         <div className="row" style={{ alignItems: 'baseline', gap: 10 }}>
           <span className="live-clock" role="timer" aria-live="off">{time}</span>
           <span className={paused ? 'muted small' : 'accent-line small'}>{paused ? t('session.paused') : t('session.timing')}</span>
@@ -223,19 +223,19 @@ export function SessionForm({ type, onSaved }) {
       {type === 'home' && !live ? (
         <div className="seg" style={{ marginBottom: 12 }}>
           {T.home_program.map((d, i) => (
-            <button key={d.day_letter} type="button" className={i === homeDay ? 'on' : ''} onClick={() => { setHomeDay(i); setTicked(new Set()); }}>{d.label.replace(' (Home)', '')}</button>
+            <button key={d.day_letter} type="button" className={i === homeDay ? 'on' : ''} onClick={() => { setHomeDay(i); setTicked(new Set()); }}>{tc(d.label.replace(' (Home)', ''))}</button>
           ))}
         </div>
       ) : null}
-      {type === 'home' && !live ? <p className="muted small" style={{ margin: '0 4px 12px' }}>{home.focus}</p> : null}
+      {type === 'home' && !live ? <p className="muted small" style={{ margin: '0 4px 12px' }}>{tc(home.focus)}</p> : null}
       {type === 'cardio' && !live ? (
         <section className="card stack">
-          <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{x}</span>)}</div>
+          <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{tc(x)}</span>)}</div>
           {/* Opens in place: this form is also shown inside a sheet. */}
-          <details className="explain"><summary>{t('cardioLog.about')}</summary><p className="small">{T.cardio_session.target}</p><p className="small">{T.cardio_session.frequency_note}</p></details>
-          <label className="field"><span>Machine</span>
+          <details className="explain"><summary>{t('cardioLog.about')}</summary><p className="small">{tc(T.cardio_session.target)}</p><p className="small">{tc(T.cardio_session.frequency_note)}</p></details>
+          <label className="field"><span>{t('session.machine')}</span>
             <select value={machine} onChange={(e) => setMachine(e.target.value)}>
-              {[T.cardio_session.label, ...T.cardio_alternatives.map((a) => a.split(',')[0])].map((m) => <option key={m}>{m}</option>)}
+              {[T.cardio_session.label, ...T.cardio_alternatives.map((a) => a.split(',')[0])].map((m) => <option key={m} value={m}>{tc(m)}</option>)}
             </select>
           </label>
         </section>
@@ -246,10 +246,10 @@ export function SessionForm({ type, onSaved }) {
           <div className="section-label" id="drill-sets">{t('guided.drills')}</div>
           <div className="chip-row" role="group" aria-labelledby="drill-sets">
             {T.guided[type].drills.map((d, i) => (
-              <button key={d.key} type="button" className={`chip-btn${i === drill ? ' on' : ''}`} aria-pressed={i === drill} onClick={() => { setDrill(i); setMinutes(guidedPlan(T.guided, type, i, { low }).minutes); setTicked(new Set()); }}>{d.label}</button>
+              <button key={d.key} type="button" className={`chip-btn${i === drill ? ' on' : ''}`} aria-pressed={i === drill} onClick={() => { setDrill(i); setMinutes(guidedPlan(T.guided, type, i, { low }).minutes); setTicked(new Set()); }}>{tc(d.label)}</button>
             ))}
           </div>
-          <p className="muted small" style={{ margin: '0 4px 8px' }}>{plan.focus}</p>
+          <p className="muted small" style={{ margin: '0 4px 8px' }}>{tc(plan.focus)}</p>
           {low && hasJumps(T.guided[type], T.guided[type].drills[drill]) ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.low')}</p> : null}
           {(data.safety?.injury_areas || []).length ? <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('guided.sore')}</p> : null}
           <Link className="btn" to={`/follow?src=${guidedSrc(type, drill)}`} style={{ marginBottom: 8 }}><Icon name="play" /> {t('recovery.follow', { n: plan.minutes })}</Link>
@@ -261,7 +261,7 @@ export function SessionForm({ type, onSaved }) {
           <div className="section-label" id="sport-pick">{t('guided.sport')}</div>
           <div className="chip-row" role="group" aria-labelledby="sport-pick">
             {SPORTS.map((x) => (
-              <button key={x.name} type="button" className={`chip-btn${x.name === sport ? ' on' : ''}`} aria-pressed={x.name === sport} onClick={() => { setSport(x.name); setResult(null); }}>{x.name}</button>
+              <button key={x.name} type="button" className={`chip-btn${x.name === sport ? ' on' : ''}`} aria-pressed={x.name === sport} onClick={() => { setSport(x.name); setResult(null); }}>{tc(x.name)}</button>
             ))}
           </div>
         </>
@@ -280,16 +280,16 @@ export function SessionForm({ type, onSaved }) {
       ) : null}
       {type === 'home' ? (
         <div className="row" style={{ gap: 8, marginBottom: 12 }}>
-          <Link className="btn secondary small grow" to={`/follow?src=home-warmup:${homeDay}`}><Icon name="play" /> Warm-up</Link>
-          <Link className="btn secondary small grow" to={`/follow?src=home-cooldown:${homeDay}`}><Icon name="play" /> Cool-down</Link>
+          <Link className="btn secondary small grow" to={`/follow?src=home-warmup:${homeDay}`}><Icon name="play" /> {t('intervals.warmup')}</Link>
+          <Link className="btn secondary small grow" to={`/follow?src=home-cooldown:${homeDay}`}><Icon name="play" /> {t('intervals.cooldown')}</Link>
         </div>
       ) : null}
-      {(live ? live.groups : sections).map(([title, list]) => <Checklist key={title} title={title} items={list} ticked={shownTicks} onTick={tick} />)}
+      {(live ? live.groups : sections).map(([title, list]) => <Checklist key={title} title={tc(title)} items={list} ticked={shownTicks} onTick={tick} />)}
 
       <section className="card stack">
         <div className="row">
-          {live ? null : <label className="field grow"><span>Minutes</span><NumField inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
-          <label className="field grow"><span>Effort, 1-10</span><NumField inputMode="numeric" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
+          {live ? null : <label className="field grow"><span>{t('session.minutes')}</span><NumField inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} /></label>}
+          <label className="field grow"><span>{t('session.effort110')}</span><NumField inputMode="numeric" value={rpe} onChange={(e) => setRpe(e.target.value)} /></label>
         </div>
         {type === 'cardio' ? (
           <>
@@ -303,12 +303,12 @@ export function SessionForm({ type, onSaved }) {
         ) : null}
         {showResult ? (
           <div className="seg">
-            {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} aria-pressed={result === k} onClick={() => setResult(result === k ? null : k)}>{l}</button>)}
+            {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} aria-pressed={result === k} onClick={() => setResult(result === k ? null : k)}>{tc(l)}</button>)}
           </div>
         ) : null}
-        <label className="field"><span>Date</span><input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} /></label>
-        <label className="field"><span>Notes</span><input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional" /></label>
-        <button type="button" className="btn" disabled={!valid} onClick={save}><Icon name="check" /> Save session</button>
+        <label className="field"><span>{t('session.date')}</span><input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} /></label>
+        <label className="field"><span>{t('session.notes')}</span><input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('session.optional')} /></label>
+        <button type="button" className="btn" disabled={!valid} onClick={save}><Icon name="check" /> {t('session.saveSession')}</button>
       </section>
     </>
   );

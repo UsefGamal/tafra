@@ -9,10 +9,10 @@ import Icon from '../components/Icon.jsx';
 import LeapMark from '../components/LeapMark.jsx';
 import MoreMenu from '../components/MoreMenu.jsx';
 import Stepper from '../components/Stepper.jsx';
-import { formatDate, LOCALE, todayISO } from '../lib/dates.js';
+import { formatDate, dateLocale, todayISO } from '../lib/dates.js';
 import * as D from '../lib/data.js';
 import { setLabel } from '../lib/sets.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { starterJustDone, starterProgress, STARTER_SESSIONS } from '../lib/starter.js';
 import { workoutSummary } from '../lib/summary.js';
 import { keptWeekBy } from '../lib/weekStats.js';
@@ -41,8 +41,8 @@ function SetEditor({ set, onSave, onCancel, onDelete }) {
   return (
     <div className="stack" style={{ padding: '8px 0' }}>
       <div className="row">
-        <div className="grow"><Stepper label="kg" value={w} onChange={setW} step={2.5} max={500} decimals={2} /></div>
-        <div className="grow"><Stepper label={set.track === 'time' ? t('workout.secsLabel') : 'reps'} value={r} onChange={setR} min={1} max={set.track === 'time' ? 3600 : 100} /></div>
+        <div className="grow"><Stepper label={t('history.kg')} value={w} onChange={setW} step={2.5} max={500} decimals={2} /></div>
+        <div className="grow"><Stepper label={set.track === 'time' ? t('workout.secsLabel') : t('history.reps')} value={r} onChange={setR} min={1} max={set.track === 'time' ? 3600 : 100} /></div>
       </div>
       <div className="row">
         <button type="button" className="btn small grow" onClick={() => onSave({ weight_kg: w, reps: r })}>{t('history.saveSet')}</button>
@@ -74,7 +74,7 @@ export default function History() {
   // "Set a limit" from a pain note (T-22): the injury areas, as in the safety check.
   const [limits, setLimits] = useState(false);
   const w = data.workouts.find((x) => x.id === Number(id));
-  if (!w) return <div className="page"><div className="card empty">That workout isn't here anymore.</div></div>;
+  if (!w) return <div className="page"><div className="card empty">{t('history.thatWorkoutIsntHereAnymore')}</div></div>;
   // Do this again (UX-14): start today from this session; today's planned one waits.
   // Not while a workout runs, nor when today's is already done.
   const again = activeWorkoutId || D.workoutOn(data, todayISO())?.finished_at ? null : againPath(w, activePlan(data, content));
@@ -129,13 +129,13 @@ export default function History() {
           {chips.shown.length ? (
             <div className="finish-badges">
               <div className="finish-chips" role="list" aria-label={t('finish.badges')}>
-                {chips.shown.map((b) => <span key={b.id} role="listitem" className="chip accent"><Icon name="trophy" className="icon" /> {b.label}</span>)}
+                {chips.shown.map((b) => <span key={b.id} role="listitem" className="chip accent"><Icon name="trophy" className="icon" /> {tc(b.label)}</span>)}
               </div>
               {chips.more ? <Link to="/stats?tab=badges" className="finish-more small" onClick={clearEarned}>{t('finish.moreBadges', { n: chips.more })}</Link> : null}
             </div>
           ) : null}
           {rises.length ? <p className="finish-rise small">{rises.map((r, i) => <span key={r.key}>{i ? ' · ' : ''}<bdi>{t('finish.scoreUp', { name: t(`scores.${r.key}`), from: r.from, to: r.to })}</bdi></span>)}</p> : null}
-          {topBest ? <HoloCard small big={String(topBest.kg)} label={topBest.name} sub={t('holo.bestSub', { reps: topBest.reps })} share={{ big: `${topBest.kg} kg`, label: topBest.name, sub: t('holo.bestShare', { reps: topBest.reps }), file: `tafra-best-${w.id}.png` }} /> : null}
+          {topBest ? <HoloCard small big={String(topBest.kg)} label={tc(topBest.name)} sub={t('holo.bestSub', { reps: topBest.reps })} share={{ big: t('unit.kg', { n: topBest.kg }), label: tc(topBest.name), sub: t('holo.bestShare', { reps: topBest.reps }), file: `tafra-best-${w.id}.png` }} /> : null}
           {topBest ? (
             <div className="finish-hero sr-only">
               <span className="muted small">{t('finish.newBest', { name: topBest.name })}</span>
@@ -145,14 +145,14 @@ export default function History() {
           <div className="finish-stats">
             {sum.durationMin ? <div><strong>{sum.durationMin}</strong><span>{t('finish.min')}</span></div> : null}
             <div><strong>{sum.sets}</strong><span>{t('finish.sets')}</span></div>
-            <div><strong>{sum.volumeKg.toLocaleString(LOCALE)}</strong><span>{t('finish.lifted')}</span></div>
+            <div><strong>{sum.volumeKg.toLocaleString(dateLocale())}</strong><span>{t('finish.lifted')}</span></div>
           </div>
           {sum.ranLong ? <p className="muted small" style={{ margin: '10px 0 0' }}>{t('finish.ranLong')}</p> : null}
           {cmp?.last ? <Compare cmp={cmp} w={w} /> : null}
           {otherBests.length ? (
             <div className="finish-bests">
               <div className="muted small">{t('finish.alsoBests')}</div>
-              {otherBests.map((b) => <div key={b.name} className="row between"><span>{b.name}</span><strong>{t('workout.setLine', { kg: b.kg, reps: b.reps })}</strong></div>)}
+              {otherBests.map((b) => <div key={b.name} className="row between"><span>{tc(b.name)}</span><strong>{t('workout.setLine', { kg: b.kg, reps: b.reps })}</strong></div>)}
             </div>
           ) : null}
           {comingUp ? <p className="finish-next small"><Icon name="calendar" className="icon" /> {t('finish.next', { label: comingUp.label, date: formatDate(comingUp.onDate) })}</p> : null}
@@ -162,7 +162,7 @@ export default function History() {
         <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('common.back')}</button>
       )}
       <div className="plan-head">
-        <h1 className="page-title" style={{ marginTop: 4 }}>{w.notes || w.workout_type}</h1>
+        <h1 className="page-title" style={{ marginTop: 4 }}>{tc(w.notes || w.workout_type)}</h1>
         <MoreMenu title={w.notes || w.workout_type} actions={[{ key: 'date', label: t('history.changeDate'), icon: 'calendar', onClick: () => setEditDate(true) }, { key: 'delete', label: t('history.deleteTitle'), icon: 'trash', danger: true, onClick: () => setConfirming(true) }]} />
       </div>
       {editDate ? (
@@ -186,7 +186,7 @@ export default function History() {
       {worked.main.length ? (
         <section className="card trained-map" aria-label={t('history.trained')}>
           <strong>{t('history.trained')}</strong>
-          <BodyMap primary={worked.main} secondary={worked.helpers} size={240} label={t('muscles.mapLabel', { muscles: worked.main.map((m) => MUSCLE[m]?.label || m).join(', ') })} />
+          <BodyMap primary={worked.main} secondary={worked.helpers} size={240} label={t('muscles.mapLabel', { muscles: worked.main.map((m) => MUSCLE[m]?.label || m).map((x) => tc(x)).join(t('list.sep')) })} />
         </section>
       ) : null}
       {stretches.length ? (
@@ -200,7 +200,7 @@ export default function History() {
       {!sum ? (
         <div className="stat-grid">
           <div className="stat"><div className="label">{t('history.sets')}</div><div className="value">{w.sets.length}</div></div>
-          <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(LOCALE)}<span className="unit">kg</span></div></div>
+          <div className="stat"><div className="label">{t('history.volume')}</div><div className="value">{Math.round(volume).toLocaleString(dateLocale())}<span className="unit">{t('history.kg')}</span></div></div>
         </div>
       ) : null}
       {/* Heart rate from the watch (lib/heartRate.js): only when there is some. */}
@@ -219,7 +219,7 @@ export default function History() {
       {limits ? <PainLimitSheet data={data} update={update} onClose={() => setLimits(false)} /> : null}
       {groups.map((g) => (
         <section key={g.exercise_id} className="card">
-          <div className="row between"><strong>{g.name}</strong><span className="tag-row">
+          <div className="row between"><strong>{tc(g.name)}</strong><span className="tag-row">
             {sameEffort(g) && g.sets[0].rpe !== w.session_rpe ? <span className="chip">{t('history.effort', { n: g.sets[0].rpe })}</span> : null}
             {/* The first run of a session has nothing to compare with. */}
             <Outcome row={cmp?.last ? cmp.rows.find((r) => r.exercise_id === g.exercise_id) : null} />
@@ -230,7 +230,7 @@ export default function History() {
             ) : (
               <div key={s.id} className="set-row">
                 <span className="set-n done">{s.set_number}</span>
-                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={`${setLabel(s)}${s.rpe && !sameEffort(g) ? ` · ${t('history.effort', { n: s.rpe })}` : ''}${hasHr(s) ? ` ${t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}` : ''}${s.rpe && sameEffort(g) ? `, ${t('history.effort', { n: s.rpe })}` : ''}, edit set ${s.set_number}`}>
+                <button type="button" style={{ background: 'none', border: 0, color: 'inherit', textAlign: 'start', minHeight: 44, padding: 0 }} onClick={() => setEditing(s.id)} aria-label={t('history.editSet', { setLabel: setLabel(s), more: s.rpe && !sameEffort(g) ? ` · ${t('history.effort', { n: s.rpe })}` : '', more2: hasHr(s) ? ` ${t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}` : '', more3: s.rpe && sameEffort(g) ? `, ${t('history.effort', { n: s.rpe })}` : '', set_number: s.set_number })}>
                   {setLabel(s)}{s.rpe && !sameEffort(g) ? <span className="muted nowrap"> · {t('history.effort', { n: s.rpe })}</span> : null}{hasHr(s) ? <>{' '}<span className="muted small" style={{ display: 'block' }}>{t('history.hrSet', { avg: s.hr_avg, max: s.hr_max })}</span></> : null}
                 </button>
                 <span />
@@ -242,7 +242,7 @@ export default function History() {
       ))}
       {w.checklist_items.length ? (
         <section className="card">
-          {w.checklist_items.map((c) => <div key={c.id} className="row small"><Icon name={c.completed ? 'check' : 'x'} /> {c.item_name}{c.reps_achieved ? ` · ${c.reps_achieved} ${w.intervals ? 'rounds' : 'reps'}` : ''}</div>)}
+          {w.checklist_items.map((c) => <div key={c.id} className="row small"><Icon name={c.completed ? 'check' : 'x'} /> {c.item_name}{c.reps_achieved ? ` · ${c.reps_achieved} ${w.intervals ? t('history.rounds') : t('history.reps')}` : ''}</div>)}
         </section>
       ) : null}
       {confirming ? <ConfirmSheet title={t('history.deleteTitle')} body={t('history.deleteBody', { n: w.sets.length })} action={t('history.deleteTitle')} onConfirm={remove} onClose={() => setConfirming(false)} /> : null}

@@ -74,11 +74,14 @@ public class TodayWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.widget_tonight, tonight);
             v.setViewVisibility(R.id.widget_tonight, tonight.isEmpty() ? View.GONE : View.VISIBLE);
             fast(context, v, day.optJSONObject("fast"), accent);
-            meal(v, day.optJSONArray("meals"));
+            meal(v, day.optJSONArray("meals"), Words.of(context));
             v.setTextViewText(R.id.widget_stats, day.optString("stats", ""));
             week(v, day.optJSONArray("week"), accent);
             route = day.optString("route", "workout");
         } else {
+            Words w = Words.of(context);
+            v.setTextViewText(R.id.widget_kicker, w.get("today", "Today"));
+            v.setTextViewText(R.id.widget_subtitle, w.get("openOnce", "Open the app once to fill this in"));
             v.setViewVisibility(R.id.widget_meal, View.GONE);
             v.setViewVisibility(R.id.widget_fast, View.GONE);
         }
@@ -116,7 +119,10 @@ public class TodayWidget extends AppWidgetProvider {
         long left = (((target - sec) % 86400) + 86400) % 86400;
         if (left == 0) left = 86400;
         long leftMs = left * 1000L;
-        String label = fasting ? "Iftar " + fast.optString("iftar") + " · in %s" : "Suhoor " + fast.optString("suhoor") + " · in %s";
+        Words w = Words.of(context);
+        // "%s" is the running clock (Chronometer format).
+        String label = fasting ? w.get("iftar", "Iftar {time} · in %s", "time", fast.optString("iftar"))
+            : w.get("suhoor", "Suhoor {time} · in %s", "time", fast.optString("suhoor"));
         v.setChronometer(R.id.widget_fast, SystemClock.elapsedRealtime() + leftMs, label, true);
         v.setChronometerCountDown(R.id.widget_fast, true);
         v.setTextColor(R.id.widget_fast, accent);
@@ -131,7 +137,7 @@ public class TodayWidget extends AppWidgetProvider {
     }
 
     /** The first meal not eaten whose time hasn't passed by more than an hour. */
-    private static void meal(RemoteViews v, JSONArray meals) {
+    private static void meal(RemoteViews v, JSONArray meals, Words w) {
         if (meals == null || meals.length() == 0) {
             v.setViewVisibility(R.id.widget_meal, View.GONE);
             return;
@@ -151,11 +157,11 @@ public class TodayWidget extends AppWidgetProvider {
             if (next == null && minutes(m.optString("time")) + 60 >= nowMin) next = m;
         }
         if (next == null) {
-            v.setTextViewText(R.id.widget_meal_title, "Meals done for today");
-            v.setTextViewText(R.id.widget_meal_what, eaten + " of " + meals.length() + " logged");
+            v.setTextViewText(R.id.widget_meal_title, w.get("mealsDone", "Meals done for today"));
+            v.setTextViewText(R.id.widget_meal_what, w.get("mealsLogged", "{n} of {of} logged", "n", String.valueOf(eaten), "of", String.valueOf(meals.length())));
             return;
         }
-        v.setTextViewText(R.id.widget_meal_title, "Next meal · " + next.optString("time") + " " + next.optString("name"));
+        v.setTextViewText(R.id.widget_meal_title, w.get("nextMeal", "Next meal · {time} {name}", "time", next.optString("time"), "name", next.optString("name")));
         v.setTextViewText(R.id.widget_meal_what, next.optString("what"));
     }
 

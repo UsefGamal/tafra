@@ -5,7 +5,7 @@ import Icon from './Icon.jsx';
 import SessionArt from './SessionArt.jsx';
 import Sheet from './Sheet.jsx';
 import { bringToFront, DECK_SIZE, deckOrder, deckPins, swipeDeck, togglePin } from '../lib/sessionDeck.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { useData } from '../store/useData.js';
 
 // Home (Dec 2026): the other sessions as a fanned deck of mesh-colour cards,
@@ -54,7 +54,7 @@ function AllSessions({ sessions, pins, onClose, onStart }) {
   };
   const group = (title, keys) => (
     <>
-      <div className="section-label">{title}</div>
+      <div className="section-label">{tc(title)}</div>
       <div className="all-grid">
         {keys.map((key) => {
           const s = sessions[key];
@@ -63,7 +63,7 @@ function AllSessions({ sessions, pins, onClose, onStart }) {
             <div key={key} className={`all-tile deck-${key}`}>
               <button type="button" className="all-start" onClick={() => onStart(key)}>
                 <SessionArt type={key} />
-                <span className="all-name">{s.label}</span>
+                <span className="all-name">{tc(s.label)}</span>
                 <span className="all-min">{s.minutes} {t('home.deckMin')}</span>
               </button>
               <button type="button" className={`all-pin${on ? ' on' : ''}`} aria-pressed={on} aria-label={t('deck.pin', { label: s.label })} onClick={() => pin(key)}><Icon name="star" /></button>
@@ -76,7 +76,7 @@ function AllSessions({ sessions, pins, onClose, onStart }) {
   return (
     <Sheet title={t('deck.allTitle')} onClose={onClose}>
       <p className="muted small" style={{ margin: '0 4px 8px' }}>{t('deck.pinNote', { n: DECK_SIZE })}</p>
-      <p ref={noteRef} className={note ? 'small deck-note-line' : 'sr-only'} role="status">{note}</p>
+      <p ref={noteRef} className={note ? 'small deck-note-line' : 'sr-only'} role="status">{tc(note)}</p>
       {group(t('deck.follow'), all.filter((k) => !LOG_KEYS.includes(k)))}
       {group(t('deck.log'), all.filter((k) => LOG_KEYS.includes(k)))}
     </Sheet>
@@ -121,8 +121,8 @@ function Deck({ keys, sessions, restDay, logged, onStart }) {
             <>
               <SessionArt type={key} />
               <span className="deck-min" aria-hidden="true">{done ? <Icon name="check" /> : `${s.minutes} ${t('home.deckMin')}`}</span>
-              <span className="deck-name">{s.label}</span>
-              <span className="deck-note">{note}</span>
+              <span className="deck-name">{tc(s.label)}</span>
+              <span className="deck-note">{tc(note)}</span>
               {done ? null : <span className="sr-only">{`${s.minutes} ${t('home.deckMin')}`}</span>}
             </>
           );

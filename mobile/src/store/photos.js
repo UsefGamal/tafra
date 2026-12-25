@@ -2,6 +2,7 @@
 // including the location) and scaled to 1280 px, then written to the app's
 // private Data directory. On the web, Filesystem keeps them in IndexedDB.
 // They are not part of backups.
+import { t } from '../lib/i18n.js';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 
 import { isPhotoFile } from '../lib/dataFile.js';
@@ -13,7 +14,7 @@ const DIR = 'progress-photos';
 // Read as a data: URL (the page's CSP allows data: images, not blob:).
 function loadImage(file) {
   return new Promise((resolve, reject) => {
-    const fail = () => reject(new Error('Could not read that image.'));
+    const fail = () => reject(new Error(t('photos.badImage')));
     const reader = new FileReader();
     reader.onerror = fail;
     reader.onload = () => {

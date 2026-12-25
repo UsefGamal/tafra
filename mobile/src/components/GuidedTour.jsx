@@ -106,8 +106,20 @@ export default function GuidedTour() {
     return () => { cancelAnimationFrame(raf); clearTimeout(later); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure); };
   }, [lit]);
 
+  // The card's height decides where it goes. It can change while it shows (a
+  // font that loads late, larger text), so it is followed.
   useLayoutEffect(() => {
-    if (card.current) setTipH(card.current.offsetHeight);
+    const el = card.current;
+    if (!el) return undefined;
+    const size = () => setTipH(el.offsetHeight);
+    size();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const seen = new ResizeObserver(size);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [i, lit]);
+
+  useLayoutEffect(() => {
     // Focus the card once it shows, so TalkBack reads the new stop.
     if (lit !== undefined) card.current?.focus({ preventScroll: true });
   }, [i, lit]);

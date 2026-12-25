@@ -37,11 +37,12 @@ public class WaterTile extends TileService {
         if (tile == null) return;
         int ml = WaterWidget.todayMl(this);
         tile.setIcon(Icon.createWithResource(this, R.drawable.ic_tile_water));
-        tile.setLabel("+250 ml water");
+        Words w = Words.of(this);
+        tile.setLabel(w.get("tileLabel", "+250 ml water"));
         tile.setState(Tile.STATE_INACTIVE);
-        String sub = ml < 0 ? "Tafra" : WaterWidget.litres(ml) + " L today";
+        String sub = ml < 0 ? "Tafra" : w.get("tileToday", "{n} L today", "n", WaterWidget.litres(ml));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.setSubtitle(sub);
-        tile.setContentDescription("Add 250 millilitres of water. " + sub);
+        tile.setContentDescription(w.get("tileAdd", "Add 250 millilitres of water.") + " " + sub);
         tile.updateTile();
     }
 }

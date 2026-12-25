@@ -3,10 +3,13 @@
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
 
+import { plainText } from '../lib/i18n.js';
 import { shareOutcome } from '../lib/sendBackup.js';
 
-/** Share text; returns 'shared' | 'copied' | 'cancelled'. */
-export async function shareText(title, text) {
+/** Share text; returns 'shared' | 'copied' | 'cancelled'. The
+ * direction marks of the Arabic screen stay behind (docs/ARABIC.md). */
+export async function shareText(shownTitle, shownText) {
+  const [title, text] = [plainText(shownTitle), plainText(shownText)];
   try {
     if (Capacitor.isNativePlatform()) {
       await Share.share({ title, text, dialogTitle: title });

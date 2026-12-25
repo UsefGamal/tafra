@@ -2,7 +2,7 @@ import RulerPicker from './RulerPicker.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
 import Icon from './Icon.jsx';
 import { stackAround, stackMove, snapToStack } from '../lib/gyms.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 /** The heaviest weight and most reps the rulers go to. */
 export const PICK_MAX_KG = 300;
@@ -14,7 +14,7 @@ function LogButton({ onLog, disabled, text }) {
   const log = () => { close(); onLog(); };
   return (
     <button type="button" className="btn" style={{ marginTop: 20 }} disabled={disabled} onClick={log}>
-      <Icon name="check" /> {text}
+      <Icon name="check" /> {tc(text)}
     </button>
   );
 }

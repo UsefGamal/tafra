@@ -11,7 +11,7 @@ import WeightPace from './WeightPace.jsx';
 import { TREND_DAYS, watchTrends } from '../lib/activity.js';
 import { bodySummary, THIN_WEEK, weeklyAverages } from '../lib/bodyStats.js';
 import { dayMonth, formatDate, formatNumber } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { weightVs } from '../lib/insights.js';
 import { currentGoal, macroTargets, profileOf } from '../lib/macros.js';
 import { measuredBurn } from '../lib/measuredBurn.js';
@@ -80,7 +80,7 @@ function ThisWeek({ data, today, good }) {
   return (
     <>
       <button type="button" className="card tap-card" onClick={() => setOpen(true)}>
-        <span className="grow"><strong>{name}</strong><span className="muted small">{t('body.average', { kg: last.avg.toFixed(1) })}</span></span>
+        <span className="grow"><strong>{tc(name)}</strong><span className="muted small">{t('body.average', { kg: last.avg.toFixed(1) })}</span></span>
         {last.change != null ? <span className={`chip wavg-chg${good(last.change) ? ' accent' : ''}`} role="img" aria-label={changeAria(last.change)}>{changeText(last.change)}</span> : null}
         <Icon name="chev" className="icon chev" />
       </button>
@@ -135,7 +135,7 @@ function Activity({ data, today }) {
           {s ? (
             <>
               <div className="muted small">{t(m.sub)} · {t('watch.window', { n: TREND_DAYS })}</div>
-              <LineChart points={s.points} unit={m.unit} label={t(m.label)} summary={t('watch.days', { n: s.points.length })} />
+              <LineChart points={s.points} unit={tc(m.unit)} label={t(m.label)} summary={t('watch.days', { n: s.points.length })} />
             </>
           ) : <p className="muted small">{t('body.metricEmpty', { name: t(m.label).toLowerCase() })}</p>}
           <p className="muted small" style={{ margin: '8px 0 0' }}>{t('watch.note')}</p>
@@ -147,7 +147,7 @@ function Activity({ data, today }) {
 
 /** One row of the list at the end: a name, its last value and the way in. */
 function BodyRow({ to, icon, title, value }) {
-  return <Link to={to} className="list-row"><Icon name={icon} /><div className="grow">{title}</div>{value ? <span className="meta">{value}</span> : null}<Icon name="chev" className="icon chev" /></Link>;
+  return <Link to={to} className="list-row"><Icon name={icon} /><div className="grow">{tc(title)}</div>{value ? <span className="meta">{value}</span> : null}<Icon name="chev" className="icon chev" /></Link>;
 }
 
 /** Stats > Body: the weight with three tags (change, to go, pace), then the

@@ -2,11 +2,12 @@
 // workout card sends with it, so the notification can log the current
 // exercise's sets between rests too, and undo the last one. Only exercise,
 // kg, reps and clock go there: anyone holding the phone can read it.
+import { t } from './i18n.js';
 
 /** What was lifted, for "Set 2 logged: {what}": "60 kg × 8", "8 reps" or "40s". */
 export function loggedWhat({ kg = 0, reps, timed = false }) {
-  if (timed) return `${Math.round(reps)}s`;
-  return kg > 0 ? `${+Number(kg).toFixed(2)} kg × ${Math.round(reps)}` : `${Math.round(reps)} reps`;
+  if (timed) return t('unit.secs', { n: Math.round(reps) });
+  return kg > 0 ? t('workout.kg2', { kg: +Number(kg).toFixed(2), reps: Math.round(reps) }) : t('shade.reps', { n: Math.round(reps) });
 }
 
 /**
