@@ -86,6 +86,39 @@ if (isMainThread) {
     });
   }
 
+  const undo = (l, at = Date.now()) => JSON.stringify({ ...JSON.parse(l), undo: true, at });
+
+  for (const at of ['never', 'read', 'memory', 'saved']) {
+    test(`Undo set of a set already in the app, killed at "${at}": it is gone, and stays gone`, async () => {
+      const first = log(1);
+      const a = await run(disk(), [first]);
+      const b = await run(a.disk, [undo(first)], at);
+      const c = await run(b.disk, b.queue);
+      assert.equal(setsOf(c.disk).length, 0);
+      assert.deepEqual(c.queue, []);
+    });
+    test(`logged, undone and logged again before the app read any, killed at "${at}": one set`, async () => {
+      const t0 = Date.now() - 30_000;
+      const first = log(1, t0);
+      const a = await run(disk(), [first, undo(first, t0 + 5000), log(1, t0 + 15_000)], at);
+      const b = await run(a.disk, a.queue);
+      assert.deepEqual(setsOf(b.disk).map((s) => s.done_at), [t0 + 15_000]);
+      assert.deepEqual(b.queue, []);
+    });
+  }
+
+  test('every set came from the notification and the app opens the next day: the workout and its sets are there', async () => {
+    const began = Date.now() - 30 * 3600000;
+    const yesterday = { log_date: '2020-01-01', started_at: began };
+    const a = await run(disk(yesterday), [log(1, began + 5 * 60000), log(2, began + 9 * 60000)], 'read');
+    const b = await run(a.disk, a.queue);
+    assert.equal(setsOf(b.disk).length, 2);
+    assert.ok(workoutOf(b.disk).auto_closed);
+    const first = log(1, began + 5 * 60000);
+    const c = await run(disk(yesterday), [first, undo(first, began + 6 * 60000)]);
+    assert.notEqual(workoutOf(c.disk).id, 900, 'nothing logged in the end: dropped as before');
+  });
+
   test('a failed file save keeps the set in the queue until one lands', async () => {
     const a = await run({ ...disk(), [`${FILE}-full`]: '1' }, [log(1)]);
     assert.equal(a.queue.length, 1);

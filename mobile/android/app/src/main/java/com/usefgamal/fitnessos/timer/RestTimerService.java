@@ -50,7 +50,11 @@ public class RestTimerService extends Service {
     public static final String ACTION_START_SET = "com.usefgamal.fitnessos.timer.START_SET";
     /** "Done set": log the set (as "Log set & rest") and start the rest after it. */
     public static final String ACTION_DONE_SET = "com.usefgamal.fitnessos.timer.DONE_SET";
+    /** "Undo set": take back the set just logged here (LockLog, only with the setting on). */
+    public static final String ACTION_UNDO_SET = "com.usefgamal.fitnessos.timer.UNDO_SET";
     public static final String EXTRA_PHOTO = "photo";
+    /** The newest tap here the app had read when it sent this rest (-1 = not said). */
+    public static final String EXTRA_SEEN = "seen";
     private static final String SET_STARTED = "setStartedAt";
     public static final String EXTRA_ENDS_AT = "endsAt";
     public static final String EXTRA_PAUSED_LEFT = "pausedLeft";
@@ -65,6 +69,8 @@ public class RestTimerService extends Service {
     public static final String EXTRA_LOG_REST = "logRest";
     /** Sets logged in the shade that the app hasn't added yet (a JSON array). */
     private static final String PENDING_LOGS = "pending_logs";
+    private static final int PENDING_MAX = 100;
+    private static final String UNDO = "undo";
 
     // v2: the first channel was "low" importance, which many phones (Xiaomi,
     // Infinix) fold away as a silent notification with no status bar icon,
@@ -116,6 +122,12 @@ public class RestTimerService extends Service {
     static volatile String photo = "";
     /** When "Start set" was tapped (wall clock ms); 0 when no set is going. */
     static volatile long setStartedAt = 0;
+    /** What Undo set takes back and puts back: { set, line, logs, ..., card }, "" for none, null = not read from disk yet. */
+    static volatile String undo = null;
+    /** When Rest over appeared, a set was logged here, and Skip rest was tapped (LockLog's guards). */
+    static volatile long restOverAt = 0;
+    static volatile long loggedAt = 0;
+    static volatile long skippedAt = 0;
     /** The app is on screen (kept for the plugin; the rest-done cue plays either way, see DoneCue). */
     static volatile boolean foreground = false;
 
@@ -173,11 +185,16 @@ public class RestTimerService extends Service {
 
     public static void start(Context context, long endsAt, long pausedLeft, long totalMs, String label, String workout, String detail, int sets, boolean sound,
                              String logs, long logRestMs, String photo) {
+        start(context, endsAt, pausedLeft, totalMs, label, workout, detail, sets, sound, logs, logRestMs, photo, -1);
+    }
+
+    public static void start(Context context, long endsAt, long pausedLeft, long totalMs, String label, String workout, String detail, int sets, boolean sound,
+                             String logs, long logRestMs, String photo, long seen) {
         Intent i = new Intent(context, RestTimerService.class).setAction(ACTION_START)
             .putExtra(EXTRA_ENDS_AT, endsAt).putExtra(EXTRA_PAUSED_LEFT, pausedLeft).putExtra(EXTRA_TOTAL, totalMs)
             .putExtra(EXTRA_LABEL, label).putExtra(EXTRA_WORKOUT, workout).putExtra(EXTRA_DETAIL, detail).putExtra(EXTRA_SETS, sets)
             .putExtra(EXTRA_SOUND, sound).putExtra(EXTRA_LOGS, logs).putExtra(EXTRA_LOG_REST, logRestMs)
-            .putExtra(EXTRA_PHOTO, safePhoto(photo));
+            .putExtra(EXTRA_PHOTO, safePhoto(photo)).putExtra(EXTRA_SEEN, seen);
         androidx.core.content.ContextCompat.startForegroundService(context, i);
     }
 
@@ -199,7 +216,18 @@ public class RestTimerService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         long now = System.currentTimeMillis();
-        if (ACTION_START.equals(action)) {
+        if (ACTION_START.equals(action) && WorkoutCard.lockOn(this) && unseen(this, intent.getLongExtra(EXTRA_SEEN, -1))) {
+            // Sent before the app read the last tap here: what shows is newer.
+            if (!active() && setStartedAt == 0 && !restoreSet(this) && !restore(this)) restoreLast(this);
+            if (active()) {
+                show(true);
+            } else if (setStartedAt > 0) {
+                showSet(true);
+            } else {
+                startForegroundWith(WorkoutNotifier.forService(this)); // a foreground start must post
+                end();
+            }
+        } else if (ACTION_START.equals(action)) {
             endsAt = intent.getLongExtra(EXTRA_ENDS_AT, 0);
             pausedLeft = Math.max(0, Math.min(intent.getLongExtra(EXTRA_PAUSED_LEFT, 0), MAX_REST_MS));
             totalMs = Math.max(0, Math.min(intent.getLongExtra(EXTRA_TOTAL, 0), MAX_REST_MS));
@@ -217,6 +245,9 @@ public class RestTimerService extends Service {
             WorkoutCard.hide(this);
             save(this);
             show(true);
+        } else if (ACTION_ADD.equals(action) && active() && WorkoutCard.lockOn(this) && LockLog.within(now, loggedAt, LockLog.GUARD_MS)) {
+            // The second of two fast taps on Log set: +15 sec took its place.
+            show(false);
         } else if (ACTION_ADD.equals(action) && active()) {
             long add = intent.getIntExtra(EXTRA_SECONDS, 15) * 1000L;
             // -15 sec never ends the rest by itself: at least 1 s stays.
@@ -258,9 +289,10 @@ public class RestTimerService extends Service {
             // going is read back from disk first.
             boolean back = !active() && setStartedAt == 0 && (restoreSet(this) || restore(this));
             boolean setOn = setStartedAt > 0;
+            boolean ready = active() || setOn || readyToLog(now);
             // Done set takes Start set's place: the second of two fast taps is not a set.
             boolean tooSoon = setOn && now - setStartedAt < MIN_SET_MS;
-            if (active() || tooSoon || setOn != ACTION_DONE_SET.equals(action)) {
+            if (active() || tooSoon || !ready || setOn != ACTION_DONE_SET.equals(action) || !LockLog.isFor(intent.getData(), LockLog.firstSet(logs))) {
                 if (back) {
                     WorkoutCard.hide(this);
                     if (setOn) showSet(true);
@@ -275,15 +307,36 @@ public class RestTimerService extends Service {
         } else if (WorkoutCard.ACTION_PAUSE.equals(action) || WorkoutCard.ACTION_RESUME.equals(action)) {
             // Pause or Resume on the workout card: the card changes now, the
             // app applies it to the workout (now if it runs, else on return).
-            boolean tapped = WorkoutCard.tap(this, WorkoutCard.ACTION_PAUSE.equals(action), intent.getLongExtra(WorkoutCard.EXTRA_WORKOUT_ID, 0));
+            // Pause takes Skip rest's place: the second of two fast taps on that isn't a pause.
+            boolean tapped = !(WorkoutCard.lockOn(this) && LockLog.within(now, skippedAt, LockLog.GUARD_MS)) && WorkoutCard.tap(this, WorkoutCard.ACTION_PAUSE.equals(action), intent.getLongExtra(WorkoutCard.EXTRA_WORKOUT_ID, 0));
             Listener ls = listener;
             if (tapped && ls != null) ls.onCard();
             if (!active() && setStartedAt == 0) stopSelf(startId);
         } else if (ACTION_START_SET.equals(action)) {
-            startSet(now);
+            if (active() || setStartedAt > 0) {
+                // An old button: a rest or a set is already going.
+            } else if (readyToLog(now) && LockLog.isFor(intent.getData(), LockLog.firstSet(logs))) {
+                startSet(now);
+            } else {
+                stopSelf(startId);
+            }
+        } else if (ACTION_UNDO_SET.equals(action)) {
+            boolean back = !active() && setStartedAt == 0 && (restoreSet(this) || restore(this));
+            if (!undoSet(now, intent.getData())) {
+                if (back) {
+                    WorkoutCard.hide(this);
+                    if (setStartedAt > 0) showSet(true);
+                    else show(true);
+                } else if (!active() && setStartedAt == 0) {
+                    stopSelf(startId);
+                }
+            }
         } else if (ACTION_STOP.equals(action)) {
             boolean fromShade = intent.getBooleanExtra("fromShade", false);
-            if (fromShade) skipped = true;
+            if (fromShade) {
+                skipped = true;
+                skippedAt = now;
+            }
             setStartedAt = 0;
             end();
             Listener ls = listener;
@@ -307,6 +360,94 @@ public class RestTimerService extends Service {
     }
 
     /**
+     * Nothing runs: can Log set or Start set count now? On Rest over yes,
+     * once it has been up a moment. With the lock screen setting on, also
+     * on the workout card, whose sets then become the ones to log.
+     */
+    private boolean readyToLog(long now) {
+        restoreLast(this);
+        if (!WorkoutCard.lockOn(this)) return !LockLog.within(now, restOverAt, LockLog.GUARD_MS);
+        if (LockLog.within(now, restOverAt, LockLog.GUARD_MS) || LockLog.within(now, loggedAt, LockLog.AGAIN_MS)) return false;
+        if (WorkoutCard.doneUp) return true;
+        if (!WorkoutCard.canLog()) return false;
+        logs = WorkoutCard.logs;
+        logRestMs = WorkoutCard.logRestMs;
+        label = WorkoutCard.exercise;
+        workout = WorkoutCard.progress;
+        detail = WorkoutCard.detail;
+        photo = WorkoutCard.photo;
+        sound = WorkoutCard.sound;
+        save(this);
+        return true;
+    }
+
+    /** What Undo set would take back, or null. */
+    static org.json.JSONObject undoable(Context c) {
+        if (undo == null) {
+            try {
+                undo = orEmpty(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(UNDO, ""));
+            } catch (RuntimeException e) {
+                undo = "";
+            }
+        }
+        return LockLog.object(undo);
+    }
+
+    static void setUndo(Context c, String u) {
+        undo = u;
+        try {
+            c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(UNDO, u).apply();
+        } catch (RuntimeException ignored) {
+            // No storage: Undo set lasts as long as the app isn't killed.
+        }
+    }
+
+    /** Everything Undo set needs, taken before the set is logged. */
+    private String undoFor(org.json.JSONObject head, long t) {
+        try {
+            org.json.JSONObject set = new org.json.JSONObject(head.getJSONObject("set").toString()).put("t", t);
+            return new org.json.JSONObject().put("set", set).put("line", head.optString("logged", ""))
+                .put(EXTRA_LOGS, logs).put(EXTRA_LOG_REST, logRestMs).put(EXTRA_LABEL, label).put(EXTRA_WORKOUT, workout)
+                .put(EXTRA_DETAIL, detail).put(EXTRA_PHOTO, photo).put("card", WorkoutCard.toLog()).toString();
+        } catch (org.json.JSONException e) {
+            return "";
+        }
+    }
+
+    /** "Undo set": the app takes the set out (or never adds it), the rest
+     * ends without a sound, and the same set is up again. False when the
+     * button is old or there is nothing to undo. */
+    private boolean undoSet(long now, android.net.Uri tapped) {
+        org.json.JSONObject u = undoable(this);
+        org.json.JSONObject set = u == null ? null : u.optJSONObject("set");
+        if (set == null || !WorkoutCard.lockOn(this) || set.optLong("w") != WorkoutCard.workoutId || !LockLog.isFor(tapped, set)) return false;
+        try {
+            if (!addPending(this, new org.json.JSONObject(set.toString()).put("undo", true).put("at", now).toString())) return false;
+        } catch (org.json.JSONException e) {
+            return false;
+        }
+        boolean rested = active();
+        logs = u.optString(EXTRA_LOGS, "[]");
+        logRestMs = u.optLong(EXTRA_LOG_REST, 0);
+        label = u.optString(EXTRA_LABEL, "");
+        workout = u.optString(EXTRA_WORKOUT, "");
+        detail = u.optString(EXTRA_DETAIL, "");
+        photo = safePhoto(u.optString(EXTRA_PHOTO, ""));
+        setStartedAt = 0;
+        skipped = true; // the app ends its rest too, as after Skip rest
+        setUndo(this, "");
+        WorkoutCard.putBack(this, u.optJSONObject("card"));
+        if (WorkoutCard.buzz && !foreground) DoneCue.tap(this);
+        end();
+        Listener ls = listener;
+        if (ls != null) {
+            if (rested) ls.onStopped(false);
+            ls.onLogged();
+        }
+        return true;
+    }
+
+    /**
      * "Log set & rest": queue the set Rest done showed for the app (it adds
      * it with pendingLogs, now if it is running, else when it next opens), then
      * start the rest before the next one with that set's lines.
@@ -323,17 +464,41 @@ public class RestTimerService extends Service {
             }
             return;
         }
+        boolean lock = WorkoutCard.lockOn(this);
+        String back = lock ? undoFor(head, now) : "";
         org.json.JSONObject done = head.optJSONObject("set");
         // When the set was done, so its heart rate window is right (lib/heartRate.js).
         try {
-            done.put("t", System.currentTimeMillis());
+            done.put("t", now);
         } catch (org.json.JSONException ignored) {
             // the set is still logged, without a time
         }
-        addPending(this, done.toString());
+        boolean kept = addPending(this, done.toString());
+        if (lock && !kept) {
+            end(); // not written down: the same set stays up, never "logged"
+            return;
+        }
+        loggedAt = now;
         chain.remove(0);
         logs = chain.toString();
         org.json.JSONObject next = chain.optJSONObject(0);
+        if (lock) {
+            setUndo(this, back);
+            // The card behind the rest moves on too, without waiting for the
+            // app; after the last set it names the exercise that comes next.
+            boolean more = WorkoutCard.advance(this, logs, next);
+            if (WorkoutCard.buzz && !foreground) DoneCue.tap(this);
+            if (next == null && more) {
+                label = WorkoutCard.exercise;
+                photo = WorkoutCard.photo;
+                next = new org.json.JSONObject();
+                try {
+                    next.put("detail", WorkoutCard.detail).put("progress", WorkoutCard.progress);
+                } catch (org.json.JSONException ignored) {
+                    // Plain texts: can't happen.
+                }
+            }
+        }
         if (next != null && logRestMs > 0) {
             // The rest before the next set, with that set's lines.
             detail = next.optString("detail", "");
@@ -426,21 +591,24 @@ public class RestTimerService extends Service {
     }
 
     private static org.json.JSONArray parse(String json) {
-        try {
-            return new org.json.JSONArray(json == null || json.isEmpty() ? "[]" : json);
-        } catch (org.json.JSONException e) {
-            return new org.json.JSONArray();
-        }
+        return LockLog.array(json);
     }
 
-    private static synchronized void addPending(Context c, String set) {
+    /** Is there a tap here the app hadn't read yet when it sent something (`seen`, -1 = it didn't say)? */
+    static boolean unseen(Context c, long seen) {
+        return seen >= 0 && LockLog.newest(pending(c)) > seen;
+    }
+
+    /** Write a tap down for the app. False when it couldn't be. */
+    private static synchronized boolean addPending(Context c, String set) {
         try {
             SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             org.json.JSONArray a = parse(p.getString(PENDING_LOGS, "[]"));
-            if (a.length() < 50) a.put(set);
-            p.edit().putString(PENDING_LOGS, a.toString()).commit();
+            if (a.length() >= PENDING_MAX) return false;
+            a.put(set);
+            return p.edit().putString(PENDING_LOGS, a.toString()).commit();
         } catch (RuntimeException ignored) {
-            // No storage: the set isn't kept, and the app shows it wasn't logged.
+            return false; // No storage: the set isn't kept, and the app shows it wasn't logged.
         }
     }
 
@@ -571,6 +739,7 @@ public class RestTimerService extends Service {
         // Rest over takes the rest's place in the same notification, as a
         // heads-up with no sound of its own (the chime above is the sound).
         WorkoutCard.donePosted(this);
+        restOverAt = System.currentTimeMillis();
         end(true, false);
         Listener ls = listener;
         if (ls != null) ls.onStopped(true);

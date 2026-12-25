@@ -78,6 +78,25 @@ public class WorkoutNotifTest {
     }
 
     @Test
+    public void aSetLoggedHereIsNamedWithUndoForItsWholeRest() {
+        WorkoutNotif.State s = state(WorkoutNotif.Phase.REST);
+        s.restEndsAt = NOW + 48_000;
+        s.restTotalMs = 90_000;
+        s.restEndsClock = "7:42 PM";
+        s.justLogged = "Set 2 logged: 60 kg × 8";
+        WorkoutNotif.Model m = WorkoutNotif.map(s, EN);
+        assertEquals("Set 2 logged: 60 kg × 8", m.title);
+        assertEquals("Rest until 7:42 PM", m.text);
+        assertEquals(Arrays.asList(WorkoutNotif.Action.ADD_15, WorkoutNotif.Action.SKIP_REST, WorkoutNotif.Action.UNDO_SET), m.actions);
+        s.phase = WorkoutNotif.Phase.REST_OVER;
+        s.canLog = true;
+        assertEquals(Arrays.asList(WorkoutNotif.Action.LOG_SET, WorkoutNotif.Action.MORE_REST, WorkoutNotif.Action.UNDO_SET), WorkoutNotif.map(s, EN).actions);
+        s.phase = WorkoutNotif.Phase.LIFTING;
+        s.timed = true;
+        assertEquals(Arrays.asList(WorkoutNotif.Action.START_SET, WorkoutNotif.Action.PAUSE_WORKOUT, WorkoutNotif.Action.UNDO_SET), WorkoutNotif.map(s, EN).actions);
+    }
+
+    @Test
     public void pausedRestSaysSoFreezesTheChipAndOffersResume() {
         WorkoutNotif.State s = state(WorkoutNotif.Phase.REST_PAUSED);
         s.restLeftMs = 61_000;

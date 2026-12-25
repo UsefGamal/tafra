@@ -78,16 +78,19 @@ public class RestTimerPlugin extends Plugin {
         Number sets = number(call, "sets");
         // "Log set & rest": the sets it can log (at most 10) and the rest after each.
         com.getcapacitor.JSArray logs = call.getArray("logs");
-        String logsJson = logs == null ? "[]" : logs.length() > 10 ? "[]" : logs.toString();
-        if (logsJson.length() > 8000) logsJson = "[]";
+        String logsJson = LockLog.limited(logs);
         Number logRest = number(call, "logRest"); // seconds
         long logRestMs = Math.max(0, Math.min(logRest == null ? 0 : (long) (logRest.doubleValue() * 1000), MAX_REST_MS));
         RestTimerService.setTexts(call.getObject("texts"));
+        // Which of the shade's taps the app had read (only the workout's rests
+        // say): a warm-up or stretch countdown has no set to undo.
+        Number seen = number(call, "seen");
+        if (seen == null) RestTimerService.setUndo(getContext(), "");
         RestTimerService.start(getContext(), ends, pausedMs, totalMs, call.getString("label", ""),
             // The workout line: "Lower A · 7/18 sets" from the app, else the workout's name.
             call.getString("progress", call.getString("workout", "")), call.getString("detail", ""),
             sets == null ? 0 : sets.intValue(), call.getBoolean("sound", true), logsJson, logRestMs,
-            RestTimerService.safePhoto(call.getString("photo", "")));
+            RestTimerService.safePhoto(call.getString("photo", "")), seen == null ? -1 : seen.longValue());
         call.resolve();
     }
 
@@ -144,6 +147,13 @@ public class RestTimerPlugin extends Plugin {
             o.put("actions", new com.getcapacitor.JSArray());
         }
         call.resolve(o);
+    }
+
+    /** "Log sets from the lock screen" was turned off: its buttons go now, not at the next card. */
+    @PluginMethod
+    public void lockLogOff(PluginCall call) {
+        WorkoutCard.lockOff(getContext());
+        call.resolve();
     }
 
     @PluginMethod

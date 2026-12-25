@@ -9,26 +9,23 @@
 import { t } from '../lib/i18n.js';
 import { sessionCardInput } from '../lib/liveSession.js';
 import { cardAction, cardFor, pauseLink } from '../lib/workoutCard.js';
-import { pauseWorkout, resumeWorkout } from '../lib/training.js';
+import { pauseWorkout, resumeWorkout, trainingSettings } from '../lib/training.js';
 import { isNative, RestTimer } from './native.js';
 import { useData } from './useData.js';
 import { useLiveSession } from './liveSession.js';
-import { restOwnsShade, useTimer } from './useTimer.js';
+import { restOwnsShade, shadeTexts, shadeTurns, useTimer } from './useTimer.js';
 
 let lastKey = null;
 
-const texts = () => ({
-  openWorkout: t('shade.openWorkout'), pauseWorkout: t('shade.pauseWorkout'), resume: t('shade.resume'), workoutPaused: t('shade.workoutPaused'),
-  setGoingN: t('shade.setGoingN'), goSet: t('shade.goSet'),
-});
-
 /** Send the workout card to the shade (a lib/workoutCard.js cardFor result), if it changed. */
 export function sendCard(card) {
-  if (!card || card.key === lastKey) return;
-  lastKey = card.key;
+  if (!card) return;
+  const { sig: said = card.key, ...rest } = card;
+  const sig = `${shadeTurns()} ${said}`;
+  if (sig === lastKey) return;
+  lastKey = sig;
   if (!isNative()) return;
-  const { key, ...rest } = card;
-  RestTimer.card({ card: { ...rest, key }, texts: texts() }).catch(() => {});
+  RestTimer.card({ card: rest, texts: shadeTexts() }).catch(() => {});
 }
 
 /** No workout under way: the card goes. */
@@ -124,6 +121,12 @@ export function startWorkoutShade() {
   useData.subscribe((s, p) => {
     if (s.data === p.data && s.activeWorkoutId === p.activeWorkoutId) return;
     link();
+    // "Log sets from the lock screen" turned off: its buttons go now, not
+    // when the workout screen is next open.
+    if (isNative() && trainingSettings(p.data).lock_log && !trainingSettings(s.data).lock_log) {
+      lastKey = null;
+      RestTimer.lockLogOff().catch(() => {});
+    }
     if (s.ready && !activeWorkout()) sessionShade();
   });
   if (isNative()) {

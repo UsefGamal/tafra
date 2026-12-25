@@ -53,6 +53,90 @@ final class WorkoutCard {
     /** Pauses and Resumes tapped here, not yet taken by the app, oldest first: [{"w","paused","at"}...] or "". */
     static volatile String pending = "";
 
+    /** "Log sets from the lock screen" is on (LOCK-1): the card can log the sets below. */
+    static volatile boolean lock = false;
+    /** What Log set on the card logs, as RestTimerService.logs, and the rest after each. */
+    static volatile String logs = "[]";
+    static volatile long logRestMs = 0;
+    /** What comes after those sets: { exercise, detail, progress, photo, last }, or "". */
+    static volatile String after = "";
+    /** A short buzz when a set is logged here (the app's vibration setting). */
+    static volatile boolean buzz = true;
+
+    /** Rest over chimes (the app's sound setting), for a rest started from the card. */
+    static volatile boolean sound = true;
+
+    static synchronized boolean lockOn(Context c) {
+        load(c);
+        return lock && workoutId > 0;
+    }
+
+    /** Log set shows on the card: the setting is on, the workout runs, and the app sent this workout's next set. */
+    static boolean canLog() {
+        org.json.JSONObject set = LockLog.firstSet(logs);
+        return lock && workoutId > 0 && !paused && !doneUp && set != null && set.optLong("w") == workoutId;
+    }
+
+    /** The parts a logged set changes, for Undo set (putBack). */
+    static synchronized org.json.JSONObject toLog() throws org.json.JSONException {
+        return new org.json.JSONObject().put("exercise", exercise).put("detail", detail).put("progress", progress)
+            .put("done", done).put("photo", photo).put("logs", logs).put("logRest", logRestMs).put("after", after);
+    }
+
+    static synchronized void putBack(Context c, org.json.JSONObject o) {
+        load(c);
+        doneUp = false;
+        if (o != null) {
+            exercise = o.optString("exercise", exercise);
+            detail = o.optString("detail", detail);
+            progress = o.optString("progress", progress);
+            done = o.optInt("done", done);
+            photo = RestTimerService.safePhoto(o.optString("photo", ""));
+            logs = o.optString("logs", "[]");
+            logRestMs = o.optLong("logRest", 0);
+            after = o.optString("after", "");
+        }
+        save(c);
+    }
+
+    /** A set was logged here: the card shows `next`, or what comes after the
+     * exercise. True when a rest makes sense (the workout isn't done). */
+    static synchronized boolean advance(Context c, String left, org.json.JSONObject next) {
+        load(c);
+        logs = left;
+        if (planned > 0) done = Math.min(planned, done + 1);
+        org.json.JSONObject a = LockLog.object(after);
+        boolean more = true;
+        if (next != null) {
+            exercise = RestTimerService.label;
+            detail = next.optString("detail", "");
+            progress = next.optString("progress", progress);
+        } else if (a != null) {
+            exercise = cut(a.optString("exercise", ""), 80);
+            detail = cut(a.optString("detail", ""), 120);
+            progress = cut(a.optString("progress", progress), 80);
+            photo = RestTimerService.safePhoto(a.optString("photo", ""));
+            more = !a.optBoolean("last", false);
+        } else {
+            detail = "";
+            more = false;
+        }
+        save(c);
+        return more;
+    }
+
+    /** The setting was turned off: Log set and Undo set go now. */
+    static synchronized void lockOff(Context c) {
+        load(c);
+        if (!lock) return;
+        lock = false;
+        logs = "[]";
+        after = "";
+        RestTimerService.setUndo(c, "");
+        save(c);
+        if (doneShowing(c)) WorkoutNotifier.refresh(c);
+    }
+
     private static String cut(String s, int max) {
         if (s == null) return "";
         return s.length() > max ? s.substring(0, max) : s;
@@ -67,10 +151,27 @@ final class WorkoutCard {
             key = "";
             doneUp = false;
             pending = "";
+            lock = false;
+            logs = "[]";
+            after = "";
+            RestTimerService.setUndo(c, "");
             save(c);
             WorkoutNotifier.refresh(c);
             return;
         }
+        boolean canLock = o.optBoolean("lockLog", false);
+        // Sent before the app read the last tap here: what shows is newer,
+        // and the app sends the card again once it has.
+        if (canLock && w == workoutId && RestTimerService.unseen(c, o.optLong("seen", 0))) return;
+        boolean hadUndo = RestTimerService.undoable(c) != null;
+        if (hadUndo && !(canLock && w == workoutId && LockLog.undoStands(RestTimerService.undoable(c), o.optJSONObject("last")))) RestTimerService.setUndo(c, "");
+        lock = canLock;
+        logs = canLock ? LockLog.limited(o.optJSONArray("logs")) : "[]";
+        logRestMs = Math.max(0, Math.min(o.optLong("logRest", 0) * 1000L, 60L * 60L * 1000L));
+        org.json.JSONObject next = canLock ? o.optJSONObject("after") : null;
+        after = next == null ? "" : cut(next.toString(), 1000);
+        buzz = o.optBoolean("buzz", true);
+        sound = o.optBoolean("sound", true);
         long now = System.currentTimeMillis();
         workoutId = w;
         title = cut(o.optString("title", ""), 80);
@@ -244,6 +345,12 @@ final class WorkoutCard {
             doneUp = p.getBoolean("doneUp", false);
             doneKey = p.getString("doneKey", "");
             pending = p.getString("pending", "");
+            lock = p.getBoolean("lock", false);
+            logs = p.getString("logs", "[]");
+            logRestMs = p.getLong("logRest", 0);
+            after = p.getString("after", "");
+            buzz = p.getBoolean("buzz", true);
+            sound = p.getBoolean("sound", true);
         } catch (RuntimeException ignored) {
             // No storage: start empty.
         }
@@ -255,7 +362,8 @@ final class WorkoutCard {
                 .putLong("w", workoutId).putString("title", title).putString("exercise", exercise)
                 .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putString("marks", joinMarks(marks)).putString("photo", photo).putLong("activeMs", activeMs)
                 .putLong("at", at).putBoolean("paused", paused).putString("key", key)
-                .putBoolean("doneUp", doneUp).putString("doneKey", doneKey).putString("pending", pending).apply();
+                .putBoolean("doneUp", doneUp).putString("doneKey", doneKey).putString("pending", pending)
+                .putBoolean("lock", lock).putString("logs", logs).putLong("logRest", logRestMs).putString("after", after).putBoolean("buzz", buzz).putBoolean("sound", sound).apply();
         } catch (RuntimeException ignored) {
             // No storage: the card just isn't kept.
         }
