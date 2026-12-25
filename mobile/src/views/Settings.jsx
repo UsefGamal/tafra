@@ -61,6 +61,7 @@ import WhatsNewSheet from '../components/WhatsNewSheet.jsx';
 import { shareText, shareTextFiles } from '../store/share.js';
 import ReportSheet from '../components/ReportSheet.jsx';
 import { useFontScale } from '../store/fontScale.js';
+import { canSpeak } from '../store/speak.js';
 
 const n = (count, key) => tr(count === 1 ? `count.${key}` : `count.${key}s`, { n: count });
 
@@ -722,6 +723,9 @@ function TrainingSettings({ data, update }) {
   const rest = REST_CHOICES.map((sec) => [sec, clock(sec)]);
   const [open, setOpen] = useState({ rest: true });
   const fold = (id) => ({ id, open: Boolean(open[id]), onToggle: () => setOpen((o) => ({ ...o, [id]: !o[id] })) });
+  // No Arabic voice on this phone: the cues stay quiet, and the row says so.
+  const [noVoice, setNoVoice] = useState(false);
+  useEffect(() => { canSpeak().then((ok) => setNoVoice(!ok)); }, []);
   return (
     <div className="folds">
       <Fold title={tr('set.restWorkout')} {...fold('rest')}>
@@ -759,7 +763,7 @@ function TrainingSettings({ data, update }) {
           <Toggle icon="sound" on={t.sounds} onClick={() => set({ sounds: !t.sounds })} title={tr('set.sounds')} />
           {t.sounds ? (
             <>
-              <Toggle icon="waves" on={t.voice !== false} onClick={() => set({ voice: t.voice === false })} title={tr('set.voice')} note={tr('set.voiceSub')} />
+              <Toggle icon="waves" on={t.voice !== false} onClick={() => set({ voice: t.voice === false })} title={tr('set.voice')} note={tr(noVoice ? 'cue.noVoice' : 'set.voiceSub')} />
               <Choice label={tr('set.volume')} value={t.volume} onChange={(v) => set({ volume: v })} options={Object.keys(VOLUMES).map((k) => [k, k[0].toUpperCase() + k.slice(1)])} />
               <Choice label={tr('set.soundSet')} value={t.sound_set} onChange={(v) => set({ sound_set: v })} options={Object.entries(SOUND_SETS)} />
               <button type="button" className="list-row" onClick={() => { unlockAudio(); feedback('test', { force: true }); }}><Icon name="play" /><div className="grow">{tr('set.testSound')}</div></button>
