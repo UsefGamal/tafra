@@ -47,7 +47,11 @@ export const MAX_REST_S = 30 * 60;
 // follow-along (store/followShade.js). While a follow-along has it, what the
 // shade does belongs to that and never turns into a rest here.
 let owner = 'rest';
+let turns = 0;
+/** How often a follow-along took the shade: its words replaced the workout's there. */
+export const shadeTurns = () => turns;
 export function setShadeOwner(who) {
+  if (who !== 'rest') turns += 1;
   owner = who;
 }
 export const restOwnsShade = () => owner === 'rest';

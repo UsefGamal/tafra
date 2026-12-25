@@ -82,6 +82,18 @@ test('undo of a timed hold and of a bodyweight set', () => {
   assert.equal(shadeLogsToAdd(data([saved(1, T0, { weight_kg: null })]), [undoOf(log(1, T0, { kg: 0 }), T0 + 1)]).length, 1);
 });
 
+test('a rated or marked set can no longer be undone from the notification', () => {
+  assert.ok(lockPart({ on: true, last: saved(1, T0) }).last);
+  for (const edit of [{ rpe: 8 }, { set_type: 'drop' }, { is_warmup: true }]) assert.equal(lockPart({ on: true, last: saved(1, T0, edit) }).last, null);
+});
+
+test('a one-side move says so, so its first set counts both sides', () => {
+  const p = { workoutId: 1, exerciseId: 7, logged: 0, workDone: 0, setsPlanned: 3, reps: 8, weightKg: 20 };
+  const [one] = shadeLogChain({ ...p, eachSide: true });
+  assert.equal(shadeLogsToAdd(data([]), [{ ...one.set, t: T0 }])[0].perSide, true);
+  assert.equal('ps' in shadeLogChain(p)[0].set, false);
+});
+
 test('the newest tap, from what waits in the notification', () => {
   const a = log(1, T0);
   assert.equal(newestTap([]), null);

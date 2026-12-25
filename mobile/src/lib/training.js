@@ -228,16 +228,17 @@ export function endAfterSet(data, workoutId, doneAt) {
  * At start, each one started more than STALE_AFTER_H hours ago on an
  * earlier day is finished: about 3 minutes a set, at most
  * MAX_WORKOUT_MIN. One with no sets had nothing logged and is dropped.
- * The finished ones are marked `auto_closed`. */
+ * The finished ones are marked `auto_closed`. `waiting` has the ids of those
+ * with sets logged in the notification still to be added: they are kept. */
 export const STALE_AFTER_H = 4;
 
-export function closeStaleWorkouts(data, today, now = Date.now()) {
+export function closeStaleWorkouts(data, today, now = Date.now(), waiting = []) {
   const stale = (w) => w.started_at && !w.finished_at && w.log_date < today && now - w.started_at > STALE_AFTER_H * 3600000;
   if (!data?.workouts?.some(stale)) return data;
   const workouts = [];
   for (const w of data.workouts) {
     if (!stale(w)) { workouts.push(w); continue; }
-    if (!w.sets?.length && !w.pain_note) continue;
+    if (!w.sets?.length && !w.pain_note && !waiting.includes(w.id)) continue;
     const minutes = Math.min(MAX_WORKOUT_MIN, Math.max(10, (w.sets?.length || 0) * 3));
     const end = w.started_at + (w.paused_ms || 0) + minutes * 60000;
     workouts.push({ ...w, finished_at: end, paused_at: null, duration_min: minutes, auto_closed: true });

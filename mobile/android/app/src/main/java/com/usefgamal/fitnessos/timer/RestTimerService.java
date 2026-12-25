@@ -218,6 +218,7 @@ public class RestTimerService extends Service {
         long now = System.currentTimeMillis();
         if (ACTION_START.equals(action) && WorkoutCard.lockOn(this) && unseen(this, intent.getLongExtra(EXTRA_SEEN, -1))) {
             // Sent before the app read the last tap here: what shows is newer.
+            if (!active() && setStartedAt == 0 && !restoreSet(this) && !restore(this)) restoreLast(this);
             if (active()) {
                 show(true);
             } else if (setStartedAt > 0) {
@@ -244,7 +245,7 @@ public class RestTimerService extends Service {
             WorkoutCard.hide(this);
             save(this);
             show(true);
-        } else if (ACTION_ADD.equals(action) && active() && LockLog.within(now, loggedAt, LockLog.GUARD_MS)) {
+        } else if (ACTION_ADD.equals(action) && active() && WorkoutCard.lockOn(this) && LockLog.within(now, loggedAt, LockLog.GUARD_MS)) {
             // The second of two fast taps on Log set: +15 sec took its place.
             show(false);
         } else if (ACTION_ADD.equals(action) && active()) {
@@ -307,7 +308,7 @@ public class RestTimerService extends Service {
             // Pause or Resume on the workout card: the card changes now, the
             // app applies it to the workout (now if it runs, else on return).
             // Pause takes Skip rest's place: the second of two fast taps on that isn't a pause.
-            boolean tapped = !LockLog.within(now, skippedAt, LockLog.GUARD_MS) && WorkoutCard.tap(this, WorkoutCard.ACTION_PAUSE.equals(action), intent.getLongExtra(WorkoutCard.EXTRA_WORKOUT_ID, 0));
+            boolean tapped = !(WorkoutCard.lockOn(this) && LockLog.within(now, skippedAt, LockLog.GUARD_MS)) && WorkoutCard.tap(this, WorkoutCard.ACTION_PAUSE.equals(action), intent.getLongExtra(WorkoutCard.EXTRA_WORKOUT_ID, 0));
             Listener ls = listener;
             if (tapped && ls != null) ls.onCard();
             if (!active() && setStartedAt == 0) stopSelf(startId);
@@ -375,6 +376,7 @@ public class RestTimerService extends Service {
         workout = WorkoutCard.progress;
         detail = WorkoutCard.detail;
         photo = WorkoutCard.photo;
+        sound = WorkoutCard.sound;
         save(this);
         return true;
     }

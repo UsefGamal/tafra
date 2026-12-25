@@ -13,14 +13,15 @@ import { pauseWorkout, resumeWorkout, trainingSettings } from '../lib/training.j
 import { isNative, RestTimer } from './native.js';
 import { useData } from './useData.js';
 import { useLiveSession } from './liveSession.js';
-import { restOwnsShade, shadeTexts, useTimer } from './useTimer.js';
+import { restOwnsShade, shadeTexts, shadeTurns, useTimer } from './useTimer.js';
 
 let lastKey = null;
 
 /** Send the workout card to the shade (a lib/workoutCard.js cardFor result), if it changed. */
 export function sendCard(card) {
   if (!card) return;
-  const { sig = card.key, ...rest } = card;
+  const { sig: said = card.key, ...rest } = card;
+  const sig = `${shadeTurns()} ${said}`;
   if (sig === lastKey) return;
   lastKey = sig;
   if (!isNative()) return;

@@ -63,6 +63,9 @@ final class WorkoutCard {
     /** A short buzz when a set is logged here (the app's vibration setting). */
     static volatile boolean buzz = true;
 
+    /** Rest over chimes (the app's sound setting), for a rest started from the card. */
+    static volatile boolean sound = true;
+
     static synchronized boolean lockOn(Context c) {
         load(c);
         return lock && workoutId > 0;
@@ -77,7 +80,7 @@ final class WorkoutCard {
     /** The parts a logged set changes, for Undo set (putBack). */
     static synchronized org.json.JSONObject toLog() throws org.json.JSONException {
         return new org.json.JSONObject().put("exercise", exercise).put("detail", detail).put("progress", progress)
-            .put("done", done).put("photo", photo).put("logs", logs);
+            .put("done", done).put("photo", photo).put("logs", logs).put("logRest", logRestMs).put("after", after);
     }
 
     static synchronized void putBack(Context c, org.json.JSONObject o) {
@@ -90,6 +93,8 @@ final class WorkoutCard {
             done = o.optInt("done", done);
             photo = RestTimerService.safePhoto(o.optString("photo", ""));
             logs = o.optString("logs", "[]");
+            logRestMs = o.optLong("logRest", 0);
+            after = o.optString("after", "");
         }
         save(c);
     }
@@ -166,6 +171,7 @@ final class WorkoutCard {
         org.json.JSONObject next = canLock ? o.optJSONObject("after") : null;
         after = next == null ? "" : cut(next.toString(), 1000);
         buzz = o.optBoolean("buzz", true);
+        sound = o.optBoolean("sound", true);
         long now = System.currentTimeMillis();
         workoutId = w;
         title = cut(o.optString("title", ""), 80);
@@ -344,6 +350,7 @@ final class WorkoutCard {
             logRestMs = p.getLong("logRest", 0);
             after = p.getString("after", "");
             buzz = p.getBoolean("buzz", true);
+            sound = p.getBoolean("sound", true);
         } catch (RuntimeException ignored) {
             // No storage: start empty.
         }
@@ -356,7 +363,7 @@ final class WorkoutCard {
                 .putString("detail", detail).putString("progress", progress).putInt("done", done).putInt("planned", planned).putString("marks", joinMarks(marks)).putString("photo", photo).putLong("activeMs", activeMs)
                 .putLong("at", at).putBoolean("paused", paused).putString("key", key)
                 .putBoolean("doneUp", doneUp).putString("doneKey", doneKey).putString("pending", pending)
-                .putBoolean("lock", lock).putString("logs", logs).putLong("logRest", logRestMs).putString("after", after).putBoolean("buzz", buzz).apply();
+                .putBoolean("lock", lock).putString("logs", logs).putLong("logRest", logRestMs).putString("after", after).putBoolean("buzz", buzz).putBoolean("sound", sound).apply();
         } catch (RuntimeException ignored) {
             // No storage: the card just isn't kept.
         }

@@ -525,16 +525,18 @@ export default function Workout() {
       const planned = day.exercises.reduce((n, x) => n + x.sets, 0);
       const done = Object.values(doneSets).reduce((n, list) => n + list.filter(plannedSet).length, 0);
       const sets = ex ? doneSets[ex.name] || [] : [];
-      const work = sets.filter(D.isWorkSet).length;
+      const work = sets.filter(plannedSet).length; // as the set rows count: a drop set isn't one of the planned
       const isTimed = Boolean(ex && holdRange(ex.reps));
       // Never a 0 kg set for a weighted lift (a fresh start has no weight yet).
-      const loadKnown = Boolean(ex) && (isTimed || weight > 0 || bodyweightFor(ex, entry) === true);
+      const loadKnown = Boolean(ex) && (isTimed || weight > 0 || bodyweightFor(ex, entry) === true
+        // Your own exercise, not in the catalogue: as this screen allows it.
+        || (lockLog && catalogue && !entry && Boolean(exRow) && !D.missingWeight(exRow, weight)));
       const askWeight = lockLog && ex && !loadKnown && work < ex.sets
         ? t('shade.tapWeight', { set: shadeLines({ setNo: work + 1, setsPlanned: ex.sets }).detail }) : '';
       const plain = Boolean(exRow) && !ex.pair && !isPyramid(ex) && loadKnown;
       const chainNow = () => shadeLogChain({
         workoutId: active.id, exerciseId: exRow.id, logged: sets.length, workDone: work, setsPlanned: ex.sets, reps, weightKg: weight,
-        timed: isTimed, workout: day.label, done, planned, step: curStep, loggedText,
+        timed: isTimed, workout: day.label, done, planned, step: curStep, loggedText, eachSide: lockLog && perSide(ex),
       });
       if (restOn && ex) {
         const lines = shadeLines({
@@ -542,14 +544,14 @@ export default function Workout() {
           workout: day.label, done, planned, warmup: barbell && !work ? warmupSets(weight, barKg, settings.plates) : [],
         });
         const st = useTimer.getState();
-        const restS = st.logs?.restS || st.total;
+        const restS = lockLog ? lockRest : st.logs?.restS || st.total;
         // "Log set" on Rest over logs the numbers on this screen.
-        const chain = plain && restS > 0 ? chainNow() : [];
+        const chain = plain && (lockLog || restS > 0) ? chainNow() : [];
         if (askWeight) lines.detail = askWeight;
         st.relabel(ex.name, { ...lines, photo: shadePic(entry) }, chain.length ? { restS, chain } : null);
       }
       sendCard(cardFor({
-        detailText: askWeight, lock: lockLog ? lockCard(plain && !dropArmed ? chainNow() : [], sets, done, planned) : null,
+        detailText: askWeight, lock: lockLog ? lockCard(plain && !dropArmed ? chainNow() : [], ex ? ex.sets - work : 0, done, planned) : null,
         workoutId: active.id, title: day.label, exercise: ex?.name || '', setNo: work + 1, setsPlanned: ex?.sets || 0,
         weightKg: weight, reps, targetReps: ex ? exForSet(ex, sets.filter(plannedSet).length).reps : undefined, timed: isTimed, done, planned,
         exerciseSets: day.exercises.map((x) => x.sets),
@@ -562,8 +564,8 @@ export default function Workout() {
   }, [active, day, doneSets, current, weight, reps, restOn, lockRest, dropArmed, timer.shadeSeen]);
 
   /** The lock screen part of the card, with what comes once this exercise is done. */
-  function lockCard(chain, sets, done, planned) {
-    const left = chain.length;
+  function lockCard(chain, open, done, planned) {
+    const left = chain.length === open ? open : 0; // more sets than the chain holds: nothing follows it yet
     const after = { ...active, sets: [...active.sets, ...Array.from({ length: left }, () => ({ exercise_id: exRow?.id }))] };
     const ni = left ? nextIndex(day, after, data, current) : current;
     const nx = day.exercises[ni];
@@ -575,7 +577,7 @@ export default function Workout() {
       done: done + left, planned, allDone: t('shade.allDone'), detailText: allDone ? t('shade.tapFinish') : '', photo: allDone ? '' : shadePhoto(shadePic(entryOf(nx.name))),
     }) : null;
     return lockPart({
-      on: true, chain, restS: lockRest, seen: timer.shadeSeen?.at || 0, buzz: hapticLevel(settings) !== 'off',
+      on: true, chain, restS: lockRest, seen: timer.shadeSeen?.at || 0, buzz: hapticLevel(settings) !== 'off', sound: settings.sounds !== false,
       next, allDone, last: active.sets[active.sets.length - 1] || null,
     });
   }
@@ -836,7 +838,7 @@ export default function Workout() {
         chain: shadeLogChain({
           workoutId: active.id, exerciseId: exRow.id, logged: nxSets.length, workDone: nxWork, setsPlanned: nx.sets,
           reps: r, weightKg: w, timed, workout: day.label, done: after.sets.filter(D.isWorkSet).length, planned: totalTarget,
-          step: curStep, loggedText,
+          step: curStep, loggedText, eachSide: lockLog && perSide(ex),
         }),
       } : null);
     }

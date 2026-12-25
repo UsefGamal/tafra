@@ -108,9 +108,9 @@ export const SHADE_LOG_MAX = 10;
  * buttons (2.5 for a barbell, 2 for dumbbells, 1 for isolation moves).
  * `loggedText` (with "Log sets from the lock screen" on) makes the line the
  * notification shows once that set is logged there: `logged` on each entry.
- * @param {{ loggedText?: (n: number, set: { kg: number, reps: number, timed: boolean }) => string, workoutId: number, exerciseId: number, logged: number, workDone: number, setsPlanned: number, reps: number, weightKg?: number, timed?: boolean, workout?: string, done?: number, planned?: number, step?: number }} p
+ * @param {{ eachSide?: boolean, loggedText?: (n: number, set: { kg: number, reps: number, timed: boolean }) => string, workoutId: number, exerciseId: number, logged: number, workDone: number, setsPlanned: number, reps: number, weightKg?: number, timed?: boolean, workout?: string, done?: number, planned?: number, step?: number }} p
  */
-export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPlanned, reps, weightKg = 0, timed = false, workout = '', done = 0, planned = 0, step = 2.5, loggedText = undefined }) {
+export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPlanned, reps, weightKg = 0, timed = false, workout = '', done = 0, planned = 0, step = 2.5, loggedText = undefined, eachSide = false }) {
   if (!(workoutId > 0) || !(exerciseId > 0) || !(reps >= 1) || !(setsPlanned > 0)) return [];
   const kg = Number(weightKg) > 0 ? Number(weightKg) : 0;
   const out = [];
@@ -119,7 +119,7 @@ export function shadeLogChain({ workoutId, exerciseId, logged, workDone, setsPla
     if (timed) lines.detail += ` · ${Math.round(reps)}s`;
     // `head` lets the shade rewrite the line when the weight is changed there.
     const head = `Set ${Math.min(workDone + i + 1, 99)} of ${setsPlanned}`;
-    out.push({ ...(loggedText ? { logged: loggedText(Math.min(workDone + i + 1, 99), { kg, reps, timed }) } : {}), head, timed, step: Number(step) > 0 ? Math.min(10, Number(step)) : 2.5, set: { w: workoutId, e: exerciseId, n: logged + i + 1, r: Math.round(reps), kg: timed ? 0 : kg, s: timed ? Math.round(reps) : null }, ...lines });
+    out.push({ ...(loggedText ? { logged: loggedText(Math.min(workDone + i + 1, 99), { kg, reps, timed }) } : {}), head, timed, step: Number(step) > 0 ? Math.min(10, Number(step)) : 2.5, set: { w: workoutId, e: exerciseId, n: logged + i + 1, r: Math.round(reps), kg: timed ? 0 : kg, s: timed ? Math.round(reps) : null, ...(eachSide ? { ps: true } : {}) }, ...lines });
   }
   return out;
 }
@@ -174,7 +174,7 @@ export const LATE_LOG_MS = 6 * 3600000;
  * the workout. A set edited in the app since stays: then nothing is undone.
  * @param {{ workouts?: { id: number, started_at?: number | null, finished_at?: number | null, sets?: { id?: number, exercise_id: number, done_at?: number | null, reps?: number, weight_kg?: number | null, set_type?: string, is_warmup?: boolean, rpe?: number | null }[] }[] }} data
  * @param {unknown} logs
- * @returns {({ undo?: false, workoutId: number, exerciseId: number, reps: number, weightKg: number, seconds: number | null, doneAt: number | null } | { undo: true, workoutId: number, setId: number })[]}
+ * @returns {({ undo?: false, workoutId: number, exerciseId: number, reps: number, weightKg: number, seconds: number | null, doneAt: number | null, perSide?: true } | { undo: true, workoutId: number, setId: number })[]}
  */
 export function shadeLogsToAdd(data, logs) {
   if (!Array.isArray(logs)) return [];
@@ -212,7 +212,7 @@ export function shadeLogsToAdd(data, logs) {
     const seconds = Number.isInteger(s) && Number(s) > 0 ? Math.min(Number(s), 3600) : null;
     // When it was done in the shade (newer APKs); an older one's log has no time.
     const doneAt = Number.isInteger(t) && Number(t) > 0 ? /** @type {number} */ (t) : null;
-    out.push({ workoutId: /** @type {number} */ (w), exerciseId: /** @type {number} */ (e), reps: seconds ?? /** @type {number} */ (r), weightKg, seconds, doneAt });
+    out.push({ workoutId: /** @type {number} */ (w), exerciseId: /** @type {number} */ (e), reps: seconds ?? /** @type {number} */ (r), weightKg, seconds, doneAt, ...(l.ps === true ? { perSide: true } : {}) });
   }
   return out;
 }

@@ -18,9 +18,10 @@ import { migrate, NewerSchemaError } from '../lib/migrate.js';
 import { keepMedia } from '../lib/exerciseMedia.js';
 import { keepPhotoLock } from '../lib/photoLock.js';
 import { todayISO } from '../lib/dates.js';
+import { shadeLogsToAdd } from '../lib/restTimer.js';
 import { closeStaleWorkouts } from '../lib/training.js';
 import { cancelMirror, hasMirror, lastSaveMs, mirrorIdle, onMirrorResult, holdMirror, readMirror, setMirrorAside, writeMirror } from './mirror.js';
-import { logStart } from './native.js';
+import { isNative, logStart, RestTimer } from './native.js';
 import { APP } from '../lib/version.js';
 import { SAVE_OK, recordSave } from '../lib/saveHealth.js';
 import { snapshot } from './snapshots.js';
@@ -133,6 +134,21 @@ function initialData() {
   }
 }
 
+/** Workouts with no sets in the app yet, but with some logged in the
+ * notification while it was closed (LOCK-1): start-up must not drop them. */
+async function waitingInShade(data) {
+  if (!isNative() || !data.workouts.some((w) => w.started_at && !w.finished_at && !w.sets?.length)) return [];
+  try {
+    // An answer that never comes can't hold up the start.
+    const got = await Promise.race([RestTimer.pendingLogs(), new Promise((ok) => { setTimeout(ok, 1500); })]);
+    // As they count once these workouts are closed.
+    const closed = { workouts: data.workouts.map((w) => ({ ...w, finished_at: w.finished_at || Date.now() })) };
+    return shadeLogsToAdd(closed, Array.isArray(got?.logs) ? got.logs : []).filter((l) => !l.undo).map((l) => l.workoutId);
+  } catch {
+    return []; // An older APK.
+  }
+}
+
 export const useData = create((set, get) => ({
   data: initialData(),
   ready: false,
@@ -229,7 +245,7 @@ export const useData = create((set, get) => ({
     }
     // A workout left open on an earlier day is finished, not reopened as
     // today's (audit UX-1).
-    const closed = closeStaleWorkouts(get().data, todayISO());
+    const closed = closeStaleWorkouts(get().data, todayISO(), Date.now(), await waitingInShade(get().data));
     if (closed !== get().data) {
       set({ data: closed });
       pending = closed;

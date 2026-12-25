@@ -10,7 +10,7 @@ export const WHATS_NEW = [
       { icon: 'dumbbell', text: 'New setting: "Log sets from the lock screen". The workout notification then shows Log set between sets, not only when a rest ends.' },
       { icon: 'undo', text: 'Tapped by mistake? "Undo set" is right there until your next set.' },
       { icon: 'gear', text: 'It is off until you turn it on: Settings > Training > Rest & workout.' },
-      { icon: 'info', text: 'Some phones may ask you to unlock first.' },
+      { icon: 'info', text: 'Some phones may ask you to unlock first. Supersets and pyramid sets still need the app.' },
     ],
   },
   {

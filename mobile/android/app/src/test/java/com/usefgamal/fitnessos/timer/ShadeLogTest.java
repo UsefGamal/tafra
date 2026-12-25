@@ -294,9 +294,11 @@ public class ShadeLogTest {
         lifting(1);
         press("Log set");
         long ends = RestTimerService.endsAt;
+        RestTimerService.loggedAt = System.currentTimeMillis();
         tap(RestTimerService.ACTION_ADD);
         assertEquals(ends, RestTimerService.endsAt);
         send(new Intent(c, RestTimerService.class).setAction(RestTimerService.ACTION_STOP).putExtra("fromShade", true));
+        RestTimerService.skippedAt = System.currentTimeMillis();
         press("Pause workout");
         assertFalse(WorkoutCard.paused);
     }
@@ -344,6 +346,28 @@ public class ShadeLogTest {
         assertEquals(Arrays.asList("Log set", "Pause workout"), buttons());
         tap(RestTimerService.ACTION_UNDO_SET);
         assertEquals("nothing left to undo", 2, logged().size());
+    }
+
+    @Test
+    public void undoAfterTheNextExercisesCardCameBringsBackWhatFollows() throws Exception {
+        lifting(3);
+        press("Log set");
+        JSONObject set = new JSONObject(logged().get(0));
+        JSONObject row = card(1, false, 45, true).put("exercise", "Row").put("key", "row").put("seen", set.getLong("t"))
+            .put("last", new JSONObject().put("t", set.getLong("t")).put("r", 8).put("kg", 60));
+        WorkoutCard.set(c, row);
+        press("Undo set");
+        aMomentLater();
+        press("Log set");
+        assertEquals("Row", now().exercise);
+        assertEquals(90_000L, RestTimerService.totalMs);
+    }
+
+    @Test
+    public void aRestFromTheCardKeepsTheSoundSetting() throws Exception {
+        WorkoutCard.set(c, card(1, false, 90, false).put("sound", false));
+        press("Log set");
+        assertFalse(RestTimerService.sound);
     }
 
     @Test

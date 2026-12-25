@@ -16,20 +16,23 @@ export function loggedWhat({ kg = 0, reps, timed = false }) {
  * (workoutCard.cardFor) once this exercise is done, `last` the workout's
  * newest set (Undo set goes when it isn't the one logged there any more),
  * and `seen` when the newest notification tap the app has read happened.
- * @param {{ on?: boolean, chain?: object[], restS?: number, seen?: number, buzz?: boolean,
+ * @param {{ on?: boolean, chain?: object[], restS?: number, seen?: number, buzz?: boolean, sound?: boolean,
  *   next?: { exercise: string, detail: string, progress: string, photo: string } | null, allDone?: boolean,
- *   last?: { done_at?: number | null, reps?: number, weight_kg?: number | null } | null }} p
+ *   last?: { done_at?: number | null, reps?: number, weight_kg?: number | null, rpe?: number | null, set_type?: string, is_warmup?: boolean } | null }} p
  */
-export function lockPart({ on = false, chain = [], restS = 0, seen = 0, buzz = true, next = null, allDone = false, last = null } = {}) {
+export function lockPart({ on = false, chain = [], restS = 0, seen = 0, buzz = true, sound = true, next = null, allDone = false, last = null } = {}) {
   if (!on) return null;
+  // Rated or marked since it was logged: Undo set leaves it (restTimer.shadeLogsToAdd), so the button goes too.
+  const plain = last && last.rpe == null && !last.set_type && !last.is_warmup;
   return {
     lockLog: true,
     logs: chain,
     logRest: Math.max(0, Math.round(restS) || 0),
     after: next ? { exercise: next.exercise, detail: next.detail, progress: next.progress, photo: next.photo, last: allDone } : null,
-    last: last ? { t: last.done_at || 0, r: last.reps || 0, kg: last.weight_kg || 0 } : null,
+    last: plain ? { t: last.done_at || 0, r: last.reps || 0, kg: last.weight_kg || 0 } : null,
     seen,
     buzz,
+    sound,
   };
 }
 
