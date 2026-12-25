@@ -17,7 +17,7 @@ import { pictureFor } from '../lib/movePicture.js';
 import { GROUP16 } from '../lib/muscleGroups.js';
 import { activeBlock, activePlan } from '../lib/plan.js';
 import { SHEET_CLOSE_MS } from '../lib/sheet.js';
-import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, moreMinutes, startPlan } from '../lib/planMaker.js';
+import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlans, moreMinutes, startPlan } from '../lib/planMaker.js';
 import { startsMonday } from '../lib/dates.js';
 import { daysAWeek } from '../lib/splitFit.js';
 import { storedTraining } from '../lib/training.js';
@@ -46,8 +46,12 @@ export default function BuildPlan() {
   const ctx = useMemo(() => makerContext({ data, training, today, entryOf }), [data, training, today, entryOf]);
   const kits = useMemo(() => kitChoices(storedTraining(data), t), [data]);
   const kit = kits.find((k) => k.id === draft.kit) || kits[0];
-  const asked = useMemo(() => ({ days: draft.days || daysAWeek(data, content), goal: ctx.beginner && draft.goal === 'strong' ? 'muscle' : draft.goal, minutes: draft.minutes, kit: kit.kinds, seed: draft.turn }), [data, ctx, draft, kit]);
-  const plan = useMemo(() => makePlan(ctx, asked), [ctx, asked]);
+  const asked = useMemo(() => ({ days: draft.days || daysAWeek(data, content), goal: ctx.beginner && draft.goal === 'strong' ? 'muscle' : draft.goal, minutes: draft.minutes, kit: kit.kinds }), [data, ctx, draft, kit]);
+  // The list "Try another" goes round.
+  const plans = useMemo(() => makePlans(ctx, asked), [ctx, asked]);
+  const at = draft.turn % plans.length;
+  const plan = plans[at];
+  const numbered = plans.length > 1 ? t('make.option', { n: at + 1, of: plans.length }) : null;
 
   // Every change is said once. The button that was tapped may be gone, so
   // focus goes to the title.
@@ -57,7 +61,7 @@ export default function BuildPlan() {
   const said = useRef(null);
   const none = plan.status === 'ok' ? null : noneOf(plan);
   const goalLine = goalOf(plan);
-  const words = none || [t('build.changed', { n: plan.days.length }), goalLine].filter(Boolean).join(' ');
+  const words = none || [t('build.changed', { n: plan.days.length }), goalLine, numbered].filter(Boolean).join(' ');
   useEffect(() => {
     if (!ready) return undefined;
     if (said.current === null || said.current === sig) { said.current = sig; return undefined; }
@@ -79,7 +83,7 @@ export default function BuildPlan() {
     );
   }
 
-  const change = (patch) => setDraft({ ...draft, ...patch });
+  const change = (patch) => setDraft({ ...draft, turn: 0, ...patch });
   const n = plan.asked.days;
   const keys = plan.days.map((d) => d.key);
   const labelOf = (key) => {
@@ -137,7 +141,6 @@ export default function BuildPlan() {
               </button>
             ))}
           </div>
-          <p className="muted small" style={{ margin: '10px 4px 0' }}>{t('build.moveDays')}</p>
           <div className="section-label">{t('build.setsTitle')}</div>
           <section className="card stack">
             <dl className="build-sets">
@@ -145,7 +148,12 @@ export default function BuildPlan() {
             </dl>
             {plan.low.length ? <p className="small" style={{ margin: 0 }}>{t(lowKey, { list: plan.low.map((g) => GROUP16[g].label).join(', ') })}</p> : null}
           </section>
-          <button type="button" className="btn ghost" onClick={() => change({ turn: draft.turn + 1 })}><Icon name="swap" /> {t('make.another')}</button>
+          {numbered ? (
+            <div className="row make-quiet">
+              <span className="muted small">{numbered}</span>
+              <button type="button" className="btn ghost" onClick={() => change({ turn: at + 1 })}><Icon name="swap" /> {t('make.another')}</button>
+            </div>
+          ) : null}
         </>
       )}
 
@@ -190,7 +198,7 @@ export default function BuildPlan() {
       {sheet === 'confirm' ? (
         <ConfirmSheet
           title={t('build.confirm')}
-          body={t('routines.confirmBody')}
+          body={`${t('routines.confirmBody')} ${t('build.moveDays')}`}
           action={t('routines.use')}
           danger={false}
           onConfirm={use}

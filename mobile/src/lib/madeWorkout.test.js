@@ -20,16 +20,16 @@ const base = (() => {
   const d = startRoutine(emptyData(content), content, 'upper-lower-4', '2026-12-01');
   return { ...d, safety: { ...d.safety, screen_version: 1, gates: {} } };
 })();
-const make = (d, seed = 0) => makeWorkout(makerContext({ data: d, training: activePlan(d, content, TODAY), today: TODAY }), { focus: 'upper', seed });
-const add = (d, opts = {}, seed = 0) => addMade(d, make(base, seed), { today: TODAY, name: 'Upper body', frame, ...opts });
+const make = (d, option = 1) => makeWorkout(makerContext({ data: d, training: activePlan(d, content, TODAY), today: TODAY }), { focus: 'upper', option });
+const add = (d, opts = {}, option = 1) => addMade(d, make(base, option), { today: TODAY, name: 'Upper body', frame, ...opts });
 const keys = (d) => activeBlock(d).sessions.map((s) => s.key);
 
 test('it joins the running plan, ready to log, and stays out of the lists', () => {
-  const { data, key } = add(base, { seed: 'x' });
+  const { data, key } = add(base, { option: 3 });
   assert.equal(key, 'made_1');
   const s = mySession(data, key);
   assert.equal(s.label, 'Upper body, 24 Dec');
-  assert.deepEqual(s.made, { v: 1, on: TODAY, focus: 'upper', minutes: 45, seed: 'x' });
+  assert.deepEqual(s.made, { v: 1, on: TODAY, focus: 'upper', minutes: 45, option: 3 });
   assert.ok(s.exercises.every((x) => exerciseByName(data, x.name)), 'every exercise can be logged');
   assert.ok(s.warmup_items.length && s.pre_cardio);
   assert.ok(hiddenMade(s));
@@ -52,7 +52,7 @@ test('a number is never used twice, even after its workout is gone', () => {
 });
 
 test('two on one day get different names', () => {
-  const two = add(add(base).data, {}, 1);
+  const two = add(add(base).data, {}, 2);
   assert.equal(mySession(two.data, two.key).label, 'Upper body, 24 Dec (2)');
 });
 
@@ -92,7 +92,7 @@ test('after it is tidied away, history stays and "do this again" hides', () => {
 });
 
 test('switching plans: saved ones come along, unsaved ones never make a saved plan', () => {
-  const { data, key } = add(add(base).data, {}, 1);
+  const { data, key } = add(add(base).data, {}, 2);
   const kept = keepMade(data, key);
   const next = startRoutine(kept, content, 'full-body-3', TODAY);
   assert.ok(mySession(next, key), 'the saved one is on the new plan');

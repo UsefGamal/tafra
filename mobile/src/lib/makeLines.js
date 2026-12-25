@@ -17,6 +17,12 @@ export function madeName({ focus, muscles = [] }, t) {
   return t(`make.focus.${focus}`);
 }
 
+/** How far the muscle that is furthest behind has come: { group, done, aim,
+ * own }. `own`: only its own exercises count, not the presses and rows. */
+export function behindLine({ group, done, aim, own }) {
+  return { key: own ? 'make.behindOwn' : 'make.behind', vars: { group: groupList([group]), done, aim } };
+}
+
 /** The line under the name, or null. Being short of the time asked or of
  * moves says more than why these muscles, so it goes first. */
 export function sessionLine(result) {
@@ -27,7 +33,8 @@ export function sessionLine(result) {
   if (!w) return null;
   if (w.key === 'light') return { key: 'make.why.light', vars: { list: groupList(w.groups) } };
   if (w.key === 'yesterday' || w.key === 'recent') return { key: `make.why.${w.key}.${w.worked}`, vars: {} };
-  if (w.key === 'low') return { key: 'make.why.low', vars: { group: groupList([w.group]) } };
+  if (w.key === 'low') return behindLine(w);
+  if (w.key === 'easy') return { key: 'make.why.easy', vars: { label: w.label } };
   if (w.key === 'tomorrow') return { key: 'make.why.tomorrow', vars: { label: w.label } };
   return { key: 'make.why.balanced', vars: {} };
 }

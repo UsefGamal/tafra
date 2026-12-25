@@ -406,6 +406,8 @@ const knownLifts = (d) => ({ ...d, workouts: [2, 9, 16, 23, 30].map((n, i) => ({
 const buildReady = (p) => p.locator('.build-day').first().waitFor();
 const buildDay = async (p) => { await p.locator('.list-row:has(.build-day)').first().click(); await p.locator('.sheet .make-row').first().waitFor(); };
 const makeHead = (p) => p.locator('.make-head').waitFor();
+const another = (p) => p.getByRole('button', { name: en['make.another'] }).click();
+const secondOption = (p) => p.locator('p, .make-quiet', { hasText: /Option 2 of \d/ }).waitFor();
 const makeNone = (p) => p.locator('.make-none').waitFor();
 
 const open3d = (p) => p.getByRole('button', { name: en['body3d.open'] }).click();
@@ -419,6 +421,8 @@ export const STATES = [
   { name: 'make: muscle sheet', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); await p.locator('.sheet .chip-btn').first().click(); } },
   { name: 'make: equipment sheet', route: '/plan/make', data: twoGyms, act: makeSheet('dumbbell') },
   { name: 'make: two muscles', route: '/plan/make', act: async (p) => { await makeSheet('person')(p); for (const m of ['Shoulders', 'Arms']) await p.locator('.sheet .chip-btn', { hasText: m }).click(); await inSheet(p, en['make.useMuscles']); }, check: makeHead },
+  { name: 'make: second option', route: '/plan/make', act: another, check: secondOption },
+  { name: 'make: kept, the number stays', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet').getByRole('button', { name: en['make.keep'] }).click(); await p.locator('.sheet-x').click(); await p.locator('.sheet').waitFor({ state: 'detached' }); }, check: (p) => p.locator('p', { hasText: /Option 1 of \d/ }).waitFor() },
   { name: 'make: exercise sheet', route: '/plan/make', act: (p) => makeRow(p) },
   { name: 'light: make: exercise sheet', route: '/plan/make', data: lightTheme, act: (p) => makeRow(p, 1) },
   { name: 'make: kept and swapped', route: '/plan/make', act: async (p) => { await makeRow(p); await p.locator('.sheet .list-row').first().click(); await p.locator('.sheet').waitFor({ state: 'detached' }); await p.getByRole('button', { name: en['make.another'] }).click(); }, check: (p) => p.locator('.make-row [data-icon="lock"]').waitFor() },
@@ -441,6 +445,7 @@ export const STATES = [
   { name: 'make: a workout is running', route: '/workout', act: async (p) => { await startSession(p); await p.evaluate(() => { location.hash = '#/plan/make'; }); }, check: (p) => p.getByText(en['make.running']).waitFor() },
   { name: 'build: light', route: '/plan/build', data: lightTheme, check: buildReady },
   { name: 'build: days sheet, five days', route: '/plan/build', data: skilled, act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); await p.locator('.build-day').nth(4).waitFor(); await makeSheet('calendar')(p); } },
+  { name: 'build: second option', route: '/plan/build', act: another, check: secondOption },
   { name: 'build: goal sheet', route: '/plan/build', act: makeSheet('trend') },
   { name: 'build: time sheet', route: '/plan/build', act: makeSheet('timer') },
   { name: 'build: equipment sheet', route: '/plan/build', act: makeSheet('dumbbell') },
@@ -449,7 +454,7 @@ export const STATES = [
   { name: 'build: short, light on some muscles', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '2')); }, check: (p) => p.getByText(en['build.low'].split('{list}')[1].trim()).waitFor() },
   { name: 'build: get stronger, nothing logged yet', route: '/plan/build', data: (d) => skilled({ ...d, workouts: [] }), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.noHeavy']).first().waitFor() },
   { name: 'build: too few exercises for five days', route: '/plan/build', data: (d) => skilled(kitIs([])(d)), act: async (p) => { await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '5')); }, check: makeNone },
-  { name: 'build: too little time', route: '/plan/build', act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); }, check: makeNone },
+  { name: 'build: too little time', route: '/plan/build', data: skilled, act: async (p) => { await makeSheet('timer')(p); await inSheet(p, en['make.min'].replace('{n}', '20')); await makeSheet('calendar')(p); await inSheet(p, en['build.daysN'].replace('{n}', '4')); }, check: makeNone },
   { name: 'build: get stronger, lifts known', route: '/plan/build', data: (d) => skilled(knownLifts(d)), act: async (p) => { await makeSheet('trend')(p); await inSheet(p, en['build.goal.strong']); }, check: (p) => p.getByText(en['build.heavy'].split('{n}')[0].trim()).first().waitFor() },
   { name: 'build: easier training', route: '/plan/build', data: safetyIs({ needs_clearance: true, beginner_only: true }), act: makeSheet('calendar'), check: (p) => p.getByText(en['build.daysNote']).waitFor() },
   { name: 'build: use this plan', route: '/plan/build', act: async (p) => { await p.locator('.make-start').click(); await p.locator('.sheet').waitFor(); } },

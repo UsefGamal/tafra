@@ -5,13 +5,13 @@ import { addDays } from './dates.js';
 import { emptyData } from './data.js';
 import { effectiveDay } from './planEdit.js';
 import { activeBlock, activePlan, WEEKDAYS } from './plan.js';
-import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, moreMinutes, setsAWeek, startPlan } from './planMaker.js';
+import { COUNTED, dayName, daysFor, fewerDays, GOALS, makePlan, makePlans, moreMinutes, setsAWeek, startPlan } from './planMaker.js';
 import { deleteSaved, savedRoutines } from './savedRoutines.js';
 import { startRoutine } from './routines.js';
 import { INJURY_AREAS, safeDay } from './safety.js';
 import { content } from './testContent.js';
 import { safeSession } from './madeWorkout.js';
-import { CAPS, hasGear, makerContext, makeWorkout } from './workoutMaker.js';
+import { BIG, CAPS, hasGear, makerContext, makeWorkout } from './workoutMaker.js';
 
 const TODAY = '2026-12-24';
 const T = content.training;
@@ -42,7 +42,7 @@ test('every mix: fits the time, the equipment, the limits and the week', () => {
     const cap = ctx.beginner ? CAPS.beginner : CAPS.other;
     for (const kit of KITS) for (const days of [2, 3, 4, 5]) for (const minutes of [20, 30, 45, 60]) for (const goal of GOALS) {
       const say = JSON.stringify({ who, kit, days, minutes, goal });
-      const plan = makePlan(ctx, { days, minutes, goal, kit, seed: 1 });
+      const plan = makePlan(ctx, { days, minutes, goal, kit });
       if (plan.status !== 'ok') {
         assert.ok(['few_kit', 'few_limits', 'few_minutes'].includes(plan.status), `${plan.status} ${say}`);
         assert.ok(plan.status !== 'few_kit' || kit, say);
@@ -62,6 +62,11 @@ test('every mix: fits the time, the equipment, the limits and the week', () => {
         }
         for (const [g, n] of Object.entries(session)) assert.ok(n <= cap.session || d.picks.filter((p) => p.m.main.includes(g)).some((p) => p.sets <= 2 || p.strong), `${g} ${n} in one day ${say}`);
       }
+      // Small exercises never out-set the day's big lifts.
+      for (const d of plan.days) {
+        const of = (big) => d.picks.filter((p) => !p.strong && BIG.has(p.m.pattern) === big).map((p) => p.sets);
+        assert.ok(Math.max(2, ...of(false)) <= Math.max(2, Math.min(9, ...of(true))), `small above big ${d.key} ${say}`);
+      }
       // Moves at their fewest sets are all that may stay over.
       for (const g of COUNTED) assert.ok((week[g] || 0) <= cap.week || plan.days.every((d) => d.picks.every((p) => !p.m.main.includes(g) || p.sets <= 2 || p.strong)), `${g} ${week[g]} a week ${say}`);
     }
@@ -80,6 +85,13 @@ test('a gym week at 45 to 60 minutes leaves no main muscle behind', () => {
   assert.ok(makePlan(ctxOf(person({ level: 'expert' })), { days: 2, minutes: 30 }).low.includes('chest'));
 });
 
+test('in a gym at 45 minutes every muscle gets direct sets, also on two days', () => {
+  for (const level of ['beginner', 'intermediate', 'expert']) for (const days of [2, 3, 4, 5]) {
+    const plan = makePlan(ctxOf(person({ level })), { days });
+    assert.deepEqual(plan.low.filter((g) => plan.sets[g] < 2), [], `${level} ${days}: ${JSON.stringify(plan.sets)}`);
+  }
+});
+
 test('beginners, easier training and under 18: three days at most, never two in a row', () => {
   for (const who of [{ level: 'beginner' }, { gates: { beginner_only: true } }, { birth: '2010-01-01' }]) {
     const ctx = ctxOf(person(who));
@@ -90,15 +102,16 @@ test('beginners, easier training and under 18: three days at most, never two in 
   }
 });
 
-test('every full body day has a chest press', () => {
-  const push = new Set(T.maker.pool.filter((m) => m.pattern === 'push_h').map((m) => m.name));
-  for (const day of names(makePlan(ctxOf(person()), { days: 3 }))) assert.ok(day.some((n) => push.has(n)), day.join());
+test('three full body days: two chest presses and one shoulder press', () => {
+  const kind = new Map(T.maker.pool.map((m) => [m.name, m.pattern]));
+  const push = names(makePlan(ctxOf(person()), { days: 3 })).map((day) => kind.get(day[1]));
+  assert.deepEqual(push.sort(), ['push_h', 'push_h', 'push_v']);
 });
 
 test('the same choices give the same week; another try gives another', () => {
   const ctx = ctxOf(person());
-  assert.deepEqual(names(makePlan(ctx, { seed: 0 })), names(makePlan(ctx, { seed: 0 })));
-  assert.ok([1, 2, 3].some((seed) => JSON.stringify(names(makePlan(ctx, { seed }))) !== JSON.stringify(names(makePlan(ctx, { seed: 0 })))));
+  assert.deepEqual(names(makePlan(ctx, {})), names(makePlan(ctx, {})));
+  assert.ok(makePlans(ctx).length > 1);
 });
 
 test('Get stronger: heavy sets only on lifts logged here four times lately, never for beginners', () => {
@@ -125,6 +138,7 @@ test('Get stronger makes room for the heavy sets, or says it is the time', () =>
   for (const days of [2, 3, 4, 5]) {
     const plan = makePlan(ctx, { goal: 'strong', days, minutes: 45 });
     assert.ok(plan.strong >= 1, `${days} days`);
+    assert.equal(plan.days.flatMap((d) => d.exercises).filter((x) => x.reps === '4-6').length, plan.strong, `${days} days`);
     for (const d of plan.days) { assert.ok(d.minutes <= 45); assert.ok(d.exercises.length >= 4); }
   }
   const short = makePlan(ctx, { goal: 'strong', days: 2, minutes: 20 });
@@ -163,14 +177,13 @@ test('too little equipment for five days: the most days that work are offered', 
   assert.equal(makePlan(ctx, { days: 5, kit: [] }).status, 'few_kit');
   assert.equal(fewerDays(ctx, { days: 5, kit: [] }), 4);
   assert.equal(fewerDays(ctx, { days: 2, kit: [] }), null);
-  const shy = ctxOf(person({ level: 'beginner' }));
-  assert.equal(makePlan(shy, { days: 3, minutes: 20 }).status, 'few_minutes');
-  assert.equal(moreMinutes(shy, { days: 3, minutes: 20 }), 30);
-  assert.equal(moreMinutes(shy, { days: 3, minutes: 60 }), null);
+  assert.equal(makePlan(ctx, { days: 4, minutes: 20 }).status, 'few_minutes');
+  assert.equal(moreMinutes(ctx, { days: 4, minutes: 20 }), 30);
+  assert.equal(moreMinutes(ctx, { days: 4, minutes: 60 }), null);
 });
 
 test('a muscle left out is named, and more time is only offered when it helps', () => {
-  const short = makePlan(ctxOf(person({ level: 'beginner' })), { days: 3, minutes: 30 });
+  const short = makePlan(ctxOf(person({ level: 'beginner' })), { days: 2, minutes: 30 });
   assert.equal(short.sets.shoulders, 0);
   assert.ok(short.low.includes('shoulders') && short.canAdd);
   const none = makePlan(ctxOf(person()), { days: 3, kit: [] });
