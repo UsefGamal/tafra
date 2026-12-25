@@ -585,7 +585,7 @@ export default {
   'timer.pause': 'إيقاف مؤقت',
   'timer.resume': 'استئناف',
   'timer.skipRest': 'تخطّي الراحة',
-  'timer.pauseAria': 'إيقاف التمرين والراحة مؤقتًا',
+  'timer.pauseAria': 'إيقاف مؤقت للتمرين والراحة',
   'timer.resumeAria': 'استئناف التمرين والراحة',
 
   'common.cancel': 'إلغاء',

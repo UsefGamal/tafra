@@ -8530,7 +8530,7 @@
   "errors": 0
  },
  "state: workout: log bar after a set 360 ar": {
-  "axe": 1,
+  "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
@@ -8580,7 +8580,7 @@
   "errors": 0
  },
  "state: gym mode: resting after a set 360 ar": {
-  "axe": 1,
+  "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
@@ -8605,7 +8605,7 @@
   "errors": 0
  },
  "state: rest: remembered length, 15 s taken off 360 ar": {
-  "axe": 1,
+  "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
@@ -8630,7 +8630,7 @@
   "errors": 0
  },
  "state: gym mode: rest full screen 360 ar": {
-  "axe": 1,
+  "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
@@ -9980,7 +9980,7 @@
   "errors": 0
  },
  "state: workout: pyramid set, each side 360 ar": {
-  "axe": 1,
+  "axe": 0,
   "taps": 0,
   "overflow": 0,
   "bars": 0,
@@ -12108,7 +12108,7 @@
   "axe": 0,
   "taps": 0,
   "overflow": 0,
-  "bars": 3,
+  "bars": 0,
   "ring": 0,
   "errors": 0,
   "english": 0
