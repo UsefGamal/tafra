@@ -13,7 +13,7 @@ import { pauseWorkout, resumeWorkout, trainingSettings } from '../lib/training.j
 import { isNative, RestTimer } from './native.js';
 import { useData } from './useData.js';
 import { useLiveSession } from './liveSession.js';
-import { restOwnsShade, shadeTexts, shadeTurns, useTimer } from './useTimer.js';
+import { restOwnsShade, shadeTexts, shownNames, shadeTurns, useTimer } from './useTimer.js';
 
 let lastKey = null;
 
@@ -25,7 +25,7 @@ export function sendCard(card) {
   if (sig === lastKey) return;
   lastKey = sig;
   if (!isNative()) return;
-  RestTimer.card({ card: rest, texts: shadeTexts() }).catch(() => {});
+  RestTimer.card({ card: rest, texts: { ...shadeTexts(), ...shownNames(rest.exercise, rest.title, rest.after?.exercise) } }).catch(() => {});
 }
 
 /** No workout under way: the card goes. */

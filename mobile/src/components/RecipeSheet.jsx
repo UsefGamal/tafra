@@ -35,7 +35,7 @@ export default function RecipeSheet({ mealKey, slot, date, onClose }) {
       </div>
       <div className="section-label">{t('lib.method')}</div>
       <ol className="card method-steps">
-        {meal.steps.map((step) => <li key={step}>{step}</li>)}
+        {meal.steps.map((step) => <li key={step}>{tc(step)}</li>)}
       </ol>
       <Link className="btn secondary" to={`/meals/library/${encodeURIComponent(meal.key)}?slot=${slot}&date=${date}`}><Icon name="book" /> {t('meals.fullRecipe')}</Link>
     </Sheet>

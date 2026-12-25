@@ -119,6 +119,9 @@ test('advice on a stack: a deload goes to about 90%, never a huge drop', () => {
 test('advice on a stack: repeats are left as lifted, easy comebacks go down onto it', () => {
   const rep = { weightKg: 12, reps: 9, kind: 'repeat', reason: 'Last time 3×8 at 12 kg: same weight, aim for 9 reps.' };
   assert.equal(snapTarget(rep, [10, 15], 12), rep);
+  const low = snapTarget({ weightKg: 2, reps: 8, kind: 'easy', ...say('aim.welcomeBackKgTodayAt', { top: 2 }) }, [1, 5, 10], 2.5);
+  assert.equal(low.weightKg, 1);
+  assert.match(low.reason, /: 1 kg today/); // the line says the same weight as the target
   const easy = snapTarget({ weightKg: 13.5, reps: 8, kind: 'easy', ...say('aim.welcomeBackKgTodayA', { kg: 13.5 }) }, [10, 15], 15);
   assert.equal(easy.weightKg, 10);
   assert.match(easy.reason, /10 kg today/);

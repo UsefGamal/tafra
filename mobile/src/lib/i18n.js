@@ -120,12 +120,12 @@ function formOf(value, loc, vars) {
 const FSI = '\u2068';
 const LRI = '\u2066';
 const PDI = '\u2069';
-const isolate = (s) => (/^[\p{Script=Arabic}\s]*$|^\d+$/u.test(s) ? s : `${FSI}${s}${PDI}`);
+const isolate = (s) => (/^[\p{Script=Arabic}\s]*$|^[\d\s،]+$/u.test(s) ? s : `${FSI}${s}${PDI}`);
 
 /** "-3.8", "+20%", "3 × 8", "60 × 8-12": signs and × are written left to
  * right in Arabic too, but between numbers they would flip. A number may
  * already stand between direction marks, from a {gap}. */
-const NUMBER = '[+\\-\u2212]?[\\u2066-\\u2068]*[+\\-\u2212]?\\d[\\d.,:]*%?\\u2069*';
+const NUMBER = '[+\\-\u2212]?[\\u2066-\\u2068]*[+\\-\u2212]?\\d[\\d.,:/]*%?\\u2069*';
 const SUM = new RegExp(`(?<![\\p{L}\\d.,:\u2212-])${NUMBER}(?:\\s?[×\u2013-]\\s?${NUMBER})*`, 'gu');
 const UNIT = /(\d\u2069*) (?=(?:كجم|جم|سعرة|مل|لتر|سم|كم|د|ث)(?!\p{L}))/gu;
 const MARKS = /[\u2066-\u2069]/g;

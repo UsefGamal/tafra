@@ -20,7 +20,7 @@ import { weekHtml, weekText } from '../lib/planShare.js';
 import { dayGroups } from '../lib/insights.js';
 import { effectiveTimes } from '../lib/ramadan.js';
 import { sessionAt } from '../lib/times.js';
-import { t, tc } from '../lib/i18n.js';
+import { t, tc, tEn } from '../lib/i18n.js';
 import * as P from '../lib/planEdit.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
@@ -116,10 +116,10 @@ function EditList({ day, sessionKey }) {
             onClick={() => update((d) => P.setPyramid(d, sessionKey, T, i, !stepsOf(ex)))} />
           {stepsOf(ex) ? (
             <div className="stack pyramid-steps" role="group" aria-label={t('pyramid.stepsAria', { name: ex.name })}>
-              <div className="row muted small" aria-hidden="true" style={{ gap: 12 }}><span style={{ width: 52 }} /><span className="grow">{t('pyramid.reps')}</span><span className="grow">{t('pyramid.rest')}</span></div>
+              <div className="row muted small" aria-hidden="true" style={{ gap: 12 }}><span className="pyramid-no" /><span className="grow">{t('pyramid.reps')}</span><span className="grow">{t('pyramid.rest')}</span></div>
               {stepsOf(ex).map((st, k) => (
                 <div key={k} className="row" style={{ alignItems: 'center', gap: 12 }}>
-                  <span className="muted small" style={{ width: 52, flex: 'none' }}>{t('picker.title', { n: k + 1 })}</span>
+                  <span className="muted small pyramid-no">{t('picker.title', { n: k + 1 })}</span>
                   <input className="grow" style={{ minWidth: 0 }} type="text" inputMode="numeric" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].reps ?? '' : st.reps} aria-label={t('pyramid.repsAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { reps: westernDigits(e.target.value) }))} />
                   <input className="grow" style={{ minWidth: 0 }} type="text" value={Array.isArray(ex.steps) && ex.steps[k] ? ex.steps[k].rest ?? '' : st.rest || ''} placeholder="1.5m" aria-label={t('pyramid.restAria', { n: k + 1 })} onChange={(e) => update((d) => P.editStep(d, sessionKey, T, i, k, { rest: westernDigits(e.target.value) }))} />
                 </div>
@@ -143,7 +143,7 @@ function EditList({ day, sessionKey }) {
             </select>
           </label>
           <details className="ex-more">
-            <summary><span className="grow">{t('edit.moreOptions')}{ex.backup || ex.progression ? ` · ${[ex.progression ? t(`prog.short.${ex.progression}`) : null, ex.backup].filter(Boolean).join(' · ')}` : ''}</span><Icon name="chev" className="icon chev" /></summary>
+            <summary><span className="grow">{t('edit.moreOptions')}{ex.backup || ex.progression ? ` · ${[ex.progression ? t(`prog.short.${ex.progression}`) : null, tc(ex.backup)].filter(Boolean).join(' · ')}` : ''}</span><Icon name="chev" className="icon chev" /></summary>
           <label className="field">
             <span>{t('prog.exRule')}</span>
             <select value={ex.progression || ''} onChange={(e) => update((d) => P.setProgression(d, sessionKey, T, i, e.target.value || null))}>
@@ -155,7 +155,7 @@ function EditList({ day, sessionKey }) {
             <span>{t('backup.label')}</span>
             <select value={ex.backup || ''} onChange={(e) => setBackup(i, e.target.value)}>
               <option value="">{t('backup.none')}</option>
-              {ex.backup && !backupNames(ex.name).includes(ex.backup) ? <option value={ex.backup}>{ex.backup}</option> : null}
+              {ex.backup && !backupNames(ex.name).includes(ex.backup) ? <option value={ex.backup}>{tc(ex.backup)}</option> : null}
               {recommended(ex.name).length ? (
                 <optgroup label={t('backup.similar')}>
                   {recommended(ex.name).map((o) => <option key={o.id} value={o.name}>{tc(o.name)} · {tc(o.equipment) || t('plan.bodyOnly')}</option>)}
@@ -255,7 +255,7 @@ export default function Plan() {
   const addToCalendar = async () => {
     const at = effectiveTimes(data, content, picked.date).session_time;
     try {
-      const ics = sessionIcs({ date: picked.date, time: at, minutes: sessionMinutes(day), title: day.label, description: [day.focus, day.cardio_after ? t('plan.after', { text: day.cooldown[0] }) : null].filter(Boolean).join('\n') });
+      const ics = sessionIcs({ date: picked.date, time: at, minutes: sessionMinutes(day), title: day.label, description: [day.focus, day.cardio_after ? tEn('plan.after', { text: day.cooldown[0] }) : null].filter(Boolean).join('\n') });
       const r = await shareTextFile(t('plan.calendarShare'), `fitness-os-${picked.date}-${picked.key}.ics`, ics);
       setShareMsg(t(r === 'shared' ? 'plan.calendarDone' : 'plan.calendarWeb'));
     } catch {
@@ -299,7 +299,7 @@ export default function Plan() {
         <MoreMenu title={t('plan.options')} actions={options} />
       </div>
       {/* The plan's name and two tags; the week strip shows the days. */}
-      <div className="plan-sub"><span>{shortPlanName(T.trainer_plan.name, trainingDays)}</span><span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: typical })}</span>{sessionAt(times) ? <span className="chip">{times.session_time}</span> : null}</div>
+      <div className="plan-sub"><span>{tc(shortPlanName(T.trainer_plan.name, trainingDays))}</span><span className="chip"><Icon name="timer" className="icon" /> {t('routines.min', { n: typical })}</span>{sessionAt(times) ? <span className="chip">{times.session_time}</span> : null}</div>
 
       {checkInDue(data, today) ? (
         <div className="backup-line" role="status">

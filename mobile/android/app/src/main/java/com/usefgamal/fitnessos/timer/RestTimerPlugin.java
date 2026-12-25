@@ -81,7 +81,7 @@ public class RestTimerPlugin extends Plugin {
         String logsJson = LockLog.limited(logs);
         Number logRest = number(call, "logRest"); // seconds
         long logRestMs = Math.max(0, Math.min(logRest == null ? 0 : (long) (logRest.doubleValue() * 1000), MAX_REST_MS));
-        RestTimerService.setTexts(call.getObject("texts"));
+        RestTimerService.setTexts(getContext(), call.getObject("texts"));
         // Which of the shade's taps the app had read (only the workout's rests
         // say): a warm-up or stretch countdown has no set to undo.
         Number seen = number(call, "seen");
@@ -131,7 +131,7 @@ public class RestTimerPlugin extends Plugin {
     public void card(PluginCall call) {
         JSObject card = call.getObject("card", null);
         // The card's words in the app's language (it can come before any rest).
-        RestTimerService.setTexts(call.getObject("texts"));
+        RestTimerService.setTexts(getContext(), call.getObject("texts"));
         WorkoutCard.set(getContext(), card);
         call.resolve();
     }

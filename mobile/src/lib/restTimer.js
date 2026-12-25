@@ -76,10 +76,11 @@ export function timerToRestore(raw, now = Date.now()) {
  * reps" when the load isn't known yet) and `progress` the workout so far
  * ("Lower A · 7/18 sets"). Empty parts are left out. Before the first set
  * of a barbell lift, `warmup` puts the warm-up ramp first ("Warm up: 20 kg ×
- * 8, 40 × 5 · Set 1 of 3 · 60 kg × 8").
- * @param {{ setNo?: number, setsPlanned?: number, weightKg?: number, reps?: number, targetReps?: string | number, workout?: string, done?: number, planned?: number, warmup?: { kg: number, reps: number }[] }} [next]
+ * 8, 40 × 5 · Set 1 of 3 · 60 kg × 8"). A `timed` hold's target is a time
+ * ("45s"), so it isn't called reps.
+ * @param {{ setNo?: number, setsPlanned?: number, weightKg?: number, reps?: number, targetReps?: string | number, workout?: string, done?: number, planned?: number, warmup?: { kg: number, reps: number }[], timed?: boolean }} [next]
  */
-export function shadeLines({ setNo, setsPlanned, weightKg, reps, targetReps, workout, done, planned, warmup } = {}) {
+export function shadeLines({ setNo, setsPlanned, weightKg, reps, targetReps, workout, done, planned, warmup, timed = false } = {}) {
   const parts = [];
   if (Array.isArray(warmup) && warmup.length) {
     parts.push(t('shade.warmUp', { sets: warmup.slice(0, 4).map((w, i) => (i ? `${+Number(w.kg).toFixed(2)} × ${w.reps}` : t('workout.kg2', { kg: +Number(w.kg).toFixed(2), reps: w.reps }))).join(t('list.sep')) }));
@@ -87,6 +88,7 @@ export function shadeLines({ setNo, setsPlanned, weightKg, reps, targetReps, wor
   if (setNo > 0) parts.push(setsPlanned > 0 ? t('shade.setOf', { n: Math.min(setNo, 99), of: setsPlanned }) : t('shade.setNo', { n: Math.min(setNo, 99) }));
   if (weightKg > 0 && reps > 0) parts.push(t('workout.kg2', { kg: +Number(weightKg).toFixed(2), reps }));
   else if (reps > 0) parts.push(t('shade.reps', { n: reps }));
+  else if (targetReps && timed) parts.push(tc(String(targetReps).slice(0, 12)));
   else if (targetReps) parts.push(t('shade.targetReps', { reps: String(targetReps).slice(0, 12) }));
   const prog = [];
   if (workout) prog.push(tc(String(workout)).slice(0, 60));

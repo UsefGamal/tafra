@@ -221,7 +221,7 @@ export function snapTarget(target, stack, top = null) {
   }
   if (target.kind === 'easy') {
     const kg = stackFloor(target.weightKg, stack);
-    return kg === target.weightKg ? target : resay({ ...target, weightKg: kg }, { kg });
+    return kg === target.weightKg ? target : resay({ ...target, weightKg: kg }, { kg, top: kg });
   }
   return target;
 }

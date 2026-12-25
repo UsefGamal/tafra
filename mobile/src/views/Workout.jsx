@@ -1007,7 +1007,7 @@ export default function Workout() {
       {active.sets.length === 0 && !warmDone ? (
         <section className="card warm-step" aria-labelledby="warm-step-title">
           <h2 className="card-title" id="warm-step-title">{t('warmStep.title')}</h2>
-          <ul className="warm-lines">{warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.map((l) => <li key={l}>{l}</li>)}</ul>
+          <ul className="warm-lines">{warmupFor(day, T, { targetOf: (n) => targetFor(n, T, entryOf(n)), allow: (n) => !unsafe(n) }).lines.map((l) => <li key={l}>{tc(l)}</li>)}</ul>
           <div className="row warm-actions">
             <Link to={`/follow?src=warmup:${day.key}`} className="btn secondary small grow"><Icon name="play" /> {t('warmStep.follow')}</Link>
             <button type="button" className="btn ghost small grow" onClick={() => setWarmDone(true)}><Icon name="check" /> {t('warmStep.done')}</button>
@@ -1109,7 +1109,7 @@ export default function Workout() {
               {howTo.length ? (
                 <details className="how-to" open>
                   <summary><Icon name="bulb" className="icon" /><span className="grow">{t('starter.howTo')}</span><Icon name="chev" className="icon chev" /></summary>
-                  <ol>{howTo.map((step) => <li key={step}>{step}</li>)}</ol>
+                  <ol>{howTo.map((step) => <li key={step}>{tc(step)}</li>)}</ol>
                 </details>
               ) : null}
               {x.note ? <div className="ex-note"><Icon name="info" className="icon" /> {tc(x.note)}</div> : null}

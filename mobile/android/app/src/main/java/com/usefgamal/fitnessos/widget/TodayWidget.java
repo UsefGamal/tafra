@@ -79,6 +79,9 @@ public class TodayWidget extends AppWidgetProvider {
             week(v, day.optJSONArray("week"), accent);
             route = day.optString("route", "workout");
         } else {
+            Words w = Words.of(context);
+            v.setTextViewText(R.id.widget_kicker, w.get("today", "Today"));
+            v.setTextViewText(R.id.widget_subtitle, w.get("openOnce", "Open the app once to fill this in"));
             v.setViewVisibility(R.id.widget_meal, View.GONE);
             v.setViewVisibility(R.id.widget_fast, View.GONE);
         }

@@ -136,7 +136,7 @@ export default function Library() {
       <form className="card stack" onSubmit={add}>
         <strong>{t('library.add')}</strong>
         <input type="text" placeholder={t('library.name')} value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('aria.newExercise')} />
-        <select value={newMuscle} onChange={(e) => setNewMuscle(e.target.value)} aria-label={t('aria.muscleGroup')}>{MUSCLES.map((m) => <option key={m}>{m}</option>)}</select>
+        <select value={newMuscle} onChange={(e) => setNewMuscle(e.target.value)} aria-label={t('aria.muscleGroup')}>{MUSCLES.map((m) => <option key={m} value={m}>{tc(m)}</option>)}</select>
         <button type="submit" className="btn secondary" disabled={!newName.trim()}>{t('library.add2')}</button>
       </form>
     </div>

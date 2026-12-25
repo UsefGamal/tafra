@@ -84,6 +84,8 @@ public class WaterWidget extends AppWidgetProvider {
             v.setProgressBar(R.id.widget_water_bar, 100, Math.min(100, ml * 100 / goal), false);
             v.setContentDescription(R.id.widget_water_open, w.get("waterToday", "Water today {total}. Open Tafra", "total", total));
         }
+        v.setContentDescription(R.id.widget_water_250, w.get("tileAdd", "Add 250 millilitres of water"));
+        v.setContentDescription(R.id.widget_water_500, w.get("add500", "Add 500 millilitres of water"));
         v.setOnClickPendingIntent(R.id.widget_water_open, open(context));
         v.setOnClickPendingIntent(R.id.widget_water_250, add(context, 250));
         v.setOnClickPendingIntent(R.id.widget_water_500, add(context, 500));

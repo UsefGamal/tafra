@@ -48,6 +48,20 @@ const PICK_MS = 180;
 // today?" knows a session time already past at setup was not missed (T-08).
 const minutesNow = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
 
+// Picking a language starts the page again: a name already typed on the
+// first screen comes back once.
+const NAME = 'tafra.setup-name';
+function keepName(name) {
+  try { if (name) sessionStorage.setItem(NAME, name); } catch { /* typed again */ }
+}
+function typedName() {
+  try {
+    const name = sessionStorage.getItem(NAME);
+    return name ? { name } : {};
+  } catch { return {}; }
+}
+const forgetName = () => { try { sessionStorage.removeItem(NAME); } catch { /* gone with the tab */ } };
+
 export default function Setup({ onDone }) {
   const update = useData((s) => s.update);
   const data = useData((s) => s.data);
@@ -55,7 +69,7 @@ export default function Setup({ onDone }) {
   const [id, setId] = useState('welcome');
   const [dir, setDir] = useState('fwd');
   const [help, setHelp] = useState(false);
-  const [a, setA] = useState({ where: 'gym', days: 3, experience: 'new' });
+  const [a, setA] = useState(() => ({ where: 'gym', days: 3, experience: 'new', ...typedName() }));
   // The screen a tapped card moves on to, after a short light-up.
   const [pending, setPending] = useState(null);
   useEffect(() => {
@@ -95,6 +109,7 @@ export default function Setup({ onDone }) {
   const setupAnswers = { ...a, ftest: steps.includes('ftest') ? { ...a.ftest, use: Boolean(tested), routine: tested } : null };
   // A hold and a tap landing together must not save setup twice.
   const finished = useRef(false);
+  useEffect(forgetName, []);
   const finish = () => { if (finished.current) return; finished.current = true; update((d) => markSeen(finishSetup(d, content, setupAnswers, today, { nowMinutes: minutesNow() }), APP.version)); onDone(); };
   const skipAll = () => { update((d) => markSeen(skipSetup(d, today), APP.version)); onDone(); };
   // Restoring goes straight to the backup page, so no tour on top of it.
@@ -168,7 +183,7 @@ export default function Setup({ onDone }) {
         <div className="stack" style={{ marginTop: 'auto' }}>
           {canPickLanguage() ? (
             <div className="seg" role="group" aria-label={t('settings.language')}>
-              {LANGUAGES.map(([k, word]) => <button key={k} type="button" lang={k} className={localeOf(data) === k ? 'on' : ''} aria-pressed={localeOf(data) === k} onClick={() => update((d) => withLanguage(d, k))}>{word}</button>)}
+              {LANGUAGES.map(([k, word]) => <button key={k} type="button" lang={k} className={localeOf(data) === k ? 'on' : ''} aria-pressed={localeOf(data) === k} onClick={() => { keepName(a.name); update((d) => withLanguage(d, k)); }}>{word}</button>)}
             </div>
           ) : null}
           <input className="story-input" type="text" autoComplete="given-name" maxLength={30} aria-label={t('setup.name')} placeholder={t('setup.name')} value={a.name ?? ''} onChange={(e) => set('name', e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') next(); }} />

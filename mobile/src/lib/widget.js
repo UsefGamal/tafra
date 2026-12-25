@@ -58,7 +58,7 @@ export function widgetPrivate(data) {
  * their {gaps} left in (Words.java). `%s` is the running clock. */
 export const widgetWords = () => Object.fromEntries([
   'fillWeek', 'thisWeek', 'openPlan', 'iftar', 'suhoor', 'mealsDone', 'mealsLogged', 'nextMeal',
-  'waterAdded', 'waterTap', 'waterOpen', 'waterTotal', 'waterToday', 'tileLabel', 'tileToday', 'tileAdd',
+  'waterAdded', 'waterTap', 'waterOpen', 'waterTotal', 'add500', 'today', 'openOnce', 'waterToday', 'tileLabel', 'tileToday', 'tileAdd',
 ].map((k) => [k, t(`widgetSays.${k}`)]));
 
 export function widgetDays(data, content, today) {
@@ -175,11 +175,11 @@ export function nextMeal(meals, hhmm) {
 export function weekLine(data, date) {
   const w = weekStreaks(data, date).week;
   if (w.paused && w.done < w.need) return t('widget.weekPaused');
-  return `${w.done} of ${w.need} this week`;
+  return t('widget.weekLine', { done: w.done, need: w.need });
 }
 
 /** The streak as it stands on `date` ("3 wk", or '' when none or back after a gap), for the week widget. */
 export function weekStreakOn(data, date) {
   const n = !D.moduleOn(data, 'quests') || (comeback(data, date) && !pauseHolds(data, date)) ? 0 : weekStreaks(data, date).current;
-  return n > 0 ? `${n} wk` : '';
+  return n > 0 ? t('widget.weeks', { n }) : '';
 }

@@ -8,7 +8,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { create } from 'zustand';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { chainAdjusted, shadeAdjust, shadePhoto, shadeLogsToAdd, syncFromShade, timerToRestore, timerToSave } from '../lib/restTimer.js';
 import { addSet, deleteSet } from '../lib/data.js';
 import { newestTap } from '../lib/lockLog.js';
@@ -64,6 +64,15 @@ function currentWorkout() {
   return w ? { workout: String(w.label || w.notes || '').slice(0, 80), sets: Array.isArray(w.sets) ? w.sets.length : 0 } : { workout: '', sets: 0 };
 }
 
+/** The channels in Android's notification settings. */
+export const channelTexts = () => ({
+  chRunningName: t('shade.restTimer'), chRunning: t('shade.chRunning'), chDoneName: t('shade.done'), chDone: t('shade.chDone'), chSilentName: t('shade.chSilentName'), chSilent: t('shade.chSilent'),
+});
+
+/** The names a notification shows, by the saved (English) name: the phone
+ * keeps the English one, which picks the move's symbol. */
+export const shownNames = (...names) => Object.fromEntries(names.filter(Boolean).map((n) => [`name:${n}`, tc(String(n))]));
+
 /** The notification's words in the app's language, for a rest and for the workout card. */
 export const shadeTexts = () => ({
   rest: t('shade.rest'), restTimer: t('shade.restTimer'), then: t('shade.then'), skip: t('shade.skip'),
@@ -75,8 +84,7 @@ export const shadeTexts = () => ({
   skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
   // With {n} and {of} left in: the phone reads the set numbers back out of the line.
   setOf: t('shade.setOf'),
-  // The channels in Android's notification settings.
-  chRunning: t('shade.chRunning'), chDone: t('shade.chDone'), chSilentName: t('shade.chSilentName'), chSilent: t('shade.chSilent'),
+  ...channelTexts(),
   undoSet: t('shade.undoSet'), restUntil: t('shade.restUntil'),
 });
 
@@ -94,7 +102,7 @@ async function toShade() {
     if (!endsAt && pausedLeft == null) return;
     const { sounds } = trainingSettings(useData.getState().data);
     const w = currentWorkout();
-    const texts = shadeTexts();
+    const texts = { ...shadeTexts(), ...shownNames(label) };
     await RestTimer.start({
       endsAt: endsAt || Date.now(), pausedLeft: pausedLeft || 0, total, label, ...w,
       detail: lines?.detail || '', progress: lines?.progress || w.workout, sound: sounds, texts,

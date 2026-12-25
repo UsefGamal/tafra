@@ -54,18 +54,19 @@ final class WorkoutNotifier {
     /** The workout now, from the one place each part lives. */
     static WorkoutNotif.State snapshot(Context c) {
         WorkoutCard.loadNow(c);
+        RestTimerService.loadTexts(c);
         WorkoutNotif.State s = new WorkoutNotif.State();
         long now = System.currentTimeMillis();
         s.now = now;
         s.done = WorkoutCard.done;
         s.planned = WorkoutCard.planned;
-        s.workout = WorkoutCard.title;
+        s.workout = RestTimerService.shown(WorkoutCard.title);
         s.marks = WorkoutCard.marks;
         org.json.JSONObject undo = WorkoutCard.lockOn(c) ? RestTimerService.undoable(c) : null;
         if (undo != null) s.justLogged = undo.optString("line", "");
         if (RestTimerService.active()) {
             s.phase = RestTimerService.pausedLeft > 0 ? WorkoutNotif.Phase.REST_PAUSED : WorkoutNotif.Phase.REST;
-            s.exercise = RestTimerService.label;
+            s.name = RestTimerService.label;
             s.setLine = RestTimerService.detail;
             s.progressText = RestTimerService.workout;
             s.restEndsAt = RestTimerService.endsAt;
@@ -80,14 +81,14 @@ final class WorkoutNotifier {
             }
         } else if (RestTimerService.setStartedAt > 0) {
             s.phase = WorkoutNotif.Phase.SET;
-            s.exercise = RestTimerService.label;
+            s.name = RestTimerService.label;
             s.setLine = RestTimerService.detail;
             s.progressText = RestTimerService.workout;
             s.setStartedAt = RestTimerService.setStartedAt;
         } else if (WorkoutCard.doneUp) {
             if (RestTimerService.label.isEmpty() && RestTimerService.detail.isEmpty()) RestTimerService.restoreLast(c);
             s.phase = WorkoutNotif.Phase.REST_OVER;
-            s.exercise = RestTimerService.label;
+            s.name = RestTimerService.label;
             s.setLine = RestTimerService.detail;
             s.progressText = RestTimerService.workout;
             org.json.JSONObject head = RestTimerService.firstLog();
@@ -95,7 +96,7 @@ final class WorkoutNotifier {
             s.timed = s.canLog && head.optBoolean("timed", false);
         } else if (WorkoutCard.workoutId > 0) {
             s.phase = WorkoutCard.paused ? WorkoutNotif.Phase.PAUSED : WorkoutNotif.Phase.LIFTING;
-            s.exercise = WorkoutCard.exercise;
+            s.name = WorkoutCard.exercise;
             s.setLine = WorkoutCard.detail;
             s.progressText = WorkoutCard.progress;
             s.activeMs = WorkoutCard.shownMs(now);
@@ -104,6 +105,7 @@ final class WorkoutNotifier {
                 s.timed = LockLog.array(WorkoutCard.logs).optJSONObject(0).optBoolean("timed", false);
             }
         }
+        s.exercise = RestTimerService.shown(s.name);
         return s;
     }
 

@@ -45,7 +45,7 @@ export default function HistoryList() {
               <Link key={w.id} to={`/history/${w.id}`} className="list-row">
                 <Icon name={ICON[w.workout_type] || 'dumbbell'} className="icon hist-icon" />
                 <div className="grow">
-                  <div>{titleOf(w)}</div>
+                  <div>{tc(titleOf(w))}</div>
                   {/* The type only when the title isn't already it (rule 2: "Padel · Padel"). */}
                   <div className="meta">{[formatDate(w.log_date), w.sets.length ? (w.duration_min ? null : t(w.sets.length === 1 ? 'count.set' : 'count.sets', { n: w.sets.length })) : (titleOf(w) !== TYPE[w.workout_type] ? tc(TYPE[w.workout_type]) : null), w.duration_min ? t('unit.minutes', { n: w.duration_min }) : null, cleanCardio(w.cardio)?.distance_km ? t('cardioLog.distanceVal', { n: cleanCardio(w.cardio).distance_km }) : null].filter(Boolean).join(' · ')}</div>
                 </div>

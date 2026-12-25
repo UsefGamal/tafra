@@ -24,7 +24,7 @@ export default function LineChart({ points, unit = 'kg', label = 'Trend', summar
         <path className="draw-line" pathLength="1" d={d} fill="none" stroke="var(--accent-stroke)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => <circle key={p.date} className="draw-dot" cx={x(i)} cy={y(p.value)} r={i === points.length - 1 ? 4 : 2.5} fill="var(--accent-stroke)" />)}
       </svg>
-      <figcaption className="row between muted small"><span>{formatDate(points[0].date)}</span><span>{summary ?? t('lineChart.best', { max: Math.max(...vs), unit: tc(unit) })}</span><span>{formatDate(last.date)}</span></figcaption>
+      <figcaption className="row between muted small" dir="ltr"><span dir="auto">{formatDate(points[0].date)}</span><span dir="auto">{summary ?? t('lineChart.best', { max: Math.max(...vs), unit: tc(unit) })}</span><span dir="auto">{formatDate(last.date)}</span></figcaption>
     </figure>
   );
 }

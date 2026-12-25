@@ -10,6 +10,7 @@
 //   both sides.
 // Cardio: a cardio session can hold `cardio` { speed_kmh, incline_pct,
 //   distance_km }, each optional; distance defaults to speed x time.
+import { nums, tc } from './i18n.js';
 import { say } from './say.js';
 
 export const MAX_STEPS = 10;
@@ -123,8 +124,8 @@ export function stepsText(ex) {
  * pyramid, with "each side" for a per-side move. */
 export function repsLine(ex, tr) {
   const st = stepsOf(ex);
-  const reps = st && st.some((s) => s.reps !== st[0].reps) ? stepsText(ex) : `${ex.sets} × ${st ? st[0].reps : ex.reps}`;
-  return perSide(ex) ? `${reps} ${tr('sets.eachSide')}` : reps;
+  const reps = st && st.some((s) => s.reps !== st[0].reps) ? stepsText(ex) : `${ex.sets} × ${tc(st ? st[0].reps : ex.reps)}`;
+  return nums(perSide(ex) ? `${reps} ${tr('sets.eachSide')}` : reps);
 }
 
 const repsRange = (reps) => {

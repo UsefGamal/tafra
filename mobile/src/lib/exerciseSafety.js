@@ -27,11 +27,20 @@
 // beginner_only limit is on. Other moves above the person's level stay,
 // labelled "Advanced" (levels.js). Pure; exerciseSafety.test.js.
 import { inEnglish } from './arabicMoves.js';
+import { fold } from './searchKey.js';
 import { gateOn, recentBirth, swapLimits } from './safety.js';
 
 // "Split Squats" is the catalogue's own entry, whose steps jump.
 const JUMP = /jump|^split squats$|\bhops?\b|hopping|\bbound|plyo|burpee|skater|butt kick|skipping|split squat jump|tuck jump|star jump/i;
 const BAD_KIND = new Set(['olympic weightlifting', 'strongman']);
+
+// The reviewed moves by their Arabic name in one spelling (أ or ا, ة or ه).
+const folded = new WeakMap();
+function byFolded(arabic) {
+  if (!arabic) return {};
+  if (!folded.has(arabic)) folded.set(arabic, Object.fromEntries(Object.entries(arabic).map(([shown, name]) => [fold(shown), name])));
+  return folded.get(arabic);
+}
 
 const has = (entry, muscle) => (entry?.primary || []).includes(muscle);
 const isStretch = (entry) => entry?.category === 'stretching';
@@ -101,7 +110,7 @@ export function safetyRules(data, today, safetySwaps, level = null) {
     never: birth ? safetySwaps?.after_birth || [] : [],
     swaps: safetySwaps?.swaps || {},
     fine: safetySwaps?.fine || {},
-    arabic: safetySwaps?.arabic || {},
+    arabic: byFolded(safetySwaps?.arabic),
   };
 }
 
@@ -111,7 +120,7 @@ export function safetyRules(data, today, safetySwaps, level = null) {
  * there is one (muscles, category, level). */
 export function blockedBy(rules, typed, entry = null) {
   if (!rules || !typed) return null;
-  const name = rules.arabic?.[typed.trim()] || typed;
+  const name = rules.arabic?.[fold(typed.trim())] || typed;
   if (rules.never?.includes(name)) return 'level';
   for (const why of rules.limits) {
     if (rules.swaps[why]?.[name]) return why;

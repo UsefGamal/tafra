@@ -47,7 +47,7 @@ import { catchErrors, collectNativeCrashes } from './store/errors.js';
 import { startPhoneSync } from './store/phoneSync.js';
 import { startWorkoutShade } from './store/workoutShade.js';
 import { syncAppColours } from './store/native.js';
-import { content, flushSave, useData } from './store/useData.js';
+import { content, saveNow, useData } from './store/useData.js';
 import Meals from './views/Meals.jsx';
 import Plan from './views/Plan.jsx';
 import Settings from './views/Settings.jsx';
@@ -323,8 +323,8 @@ export default function App() {
   const [lang, setLang] = useState(null);
   useEffect(() => {
     if (!lang || lang === wanted) return;
-    flushSave();
-    window.location.reload();
+    // The file copy too, before the page goes.
+    saveNow().catch(() => {}).finally(() => window.location.reload());
   }, [lang, wanted]);
   // Debug builds only: the screen harness switches the language in place,
   // with the sheet it opened still open (e2e/harness.mjs).

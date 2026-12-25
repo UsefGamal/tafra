@@ -954,7 +954,10 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .guide-phone { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 96px; padding: 8px 6px; border: 2px solid var(--surface3); border-radius: var(--r-md); background: var(--bg); overflow: hidden; }
 .guide-line { height: 5px; border-radius: var(--r-pill); background: var(--surface3); }
 .guide-line.short { width: 60%; }
+.pyramid-no { flex: none; width: 52px; }
+[dir="rtl"] .pyramid-no { width: 76px; }
 .guide-pick { display: block; overflow-wrap: anywhere; padding: 4px 5px; border-radius: var(--r-sm); background: var(--accent-dim); color: var(--accent); font-size: calc(var(--fs-caption) * var(--ts)); font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+[dir="rtl"] .guide-pick { overflow-wrap: normal; padding: 4px 1px; font-size: var(--fs-caption); letter-spacing: 0; }
 .guide-switch { display: flex; align-items: center; gap: 4px; text-align: start; }
 .guide-switch span { flex: 1; min-width: 0; }
 .guide-switch i { flex: none; width: 16px; height: 10px; border-radius: var(--r-pill); background: var(--accent-stroke); }
@@ -1233,7 +1236,7 @@ p, .page-sub, .muted, .meta, .session-sub { text-wrap: pretty; }
 
 
 /* Rolling digits (odometer) for the weight on Home. */
-.roll { display: inline-flex; overflow: hidden; line-height: 1; height: 1em; vertical-align: top; }
+.roll { direction: ltr; display: inline-flex; overflow: hidden; line-height: 1; height: 1em; vertical-align: top; }
 .roll-d { display: inline-flex; flex-direction: column; transition: transform 700ms var(--spring-soft); }
 .roll-d > span { height: 1em; }
 .roll-s { display: inline-block; }
@@ -2613,4 +2616,5 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
  * would be its right end. */
 svg text { direction: ltr; unicode-bidi: plaintext; }
 .list-row select { max-width: 60%; }
-[dir="rtl"] .week-day .s { white-space: nowrap; letter-spacing: 0; }
+/* The day names are longer in Arabic: at large text they stop growing where they would touch. */
+[dir="rtl"] .week-day .s { white-space: nowrap; letter-spacing: 0; font-size: min(calc(var(--fs-caption) * var(--ts)), 3.6vw); }

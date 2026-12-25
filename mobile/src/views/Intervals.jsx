@@ -73,7 +73,7 @@ function SetUp() {
   const nameOf = (p) => (gentle && gentlerThan(p) ? t('intervals.gentlerName', { name: plainName(p.label) }) : p.label);
   const shown = (p) => (gentle ? { ...gentleIntervals(p), label: nameOf(p) } : p);
   const metaOf = (p) => {
-    if (!gentle || !(shown(p).rest > 0)) return p.note;
+    if (!gentle || !(shown(p).rest > 0)) return tc(p.note);
     const g = shown(p);
     return g.sets > 1 ? t('intervals.gentleMetaSets', { work: g.work, rest: g.rest, sets: g.sets, rounds: g.rounds }) : t('intervals.gentleMeta', { work: g.work, rest: g.rest });
   };
@@ -106,7 +106,7 @@ function SetUp() {
       <div className="list">
         {INTERVAL_PRESETS.map((p) => (
           <button key={p.key} type="button" className="list-row" aria-pressed={config.key === p.key} onClick={() => pickPreset(p)}>
-            <div className="grow"><div>{nameOf(p)}</div><div className="meta">{metaOf(p)} · {clock(totalSeconds(intervalSteps(shown(p))))}</div></div>
+            <div className="grow"><div>{tc(nameOf(p))}</div><div className="meta">{metaOf(p)} · {clock(totalSeconds(intervalSteps(shown(p))))}</div></div>
             <span className={`check${config.key === p.key ? ' on' : ''}`}>{config.key === p.key ? <Icon name="check" /> : null}</span>
           </button>
         ))}
@@ -188,7 +188,7 @@ function MovesList({ moves, photoOf, hide, onToggle, onClose }) {
           return (
             <button key={m} type="button" className="list-row" aria-pressed={on} onClick={() => onToggle(m)}>
               <MoveThumb src={photoOf(m, true)} />
-              <div className="grow">{m}</div>
+              <div className="grow">{tc(m)}</div>
               <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
             </button>
           );
@@ -223,7 +223,7 @@ function Running({ run }) {
         <div className="muted">{tc(label)}</div>
         <div className="interval-phase work">{t('intervals.done')}</div>
         <div className="big-next">{clock(total)} · {t('intervals.rounds', { n: rounds })}</div>
-        {byMove.length ? <div className="list inset">{byMove.map(([m, n]) => <div key={m} className="list-row"><MoveThumb src={photoOf(m, true)} /><div className="grow">{m}</div><span className="muted small">{t('intervals.rounds', { n })}</span></div>)}</div> : null}
+        {byMove.length ? <div className="list inset">{byMove.map(([m, n]) => <div key={m} className="list-row"><MoveThumb src={photoOf(m, true)} /><div className="grow">{tc(m)}</div><span className="muted small">{t('intervals.rounds', { n })}</span></div>)}</div> : null}
         <p className="muted small" style={{ margin: 0 }}>{run.saved ? t('intervals.saved') : null}</p>
         <div className="stack" style={{ width: '100%' }}>
           <button type="button" className="btn" onClick={() => { clear(); navigate('/history'); }}><Icon name="calendar" /> {t('intervals.seeHistory')}</button>

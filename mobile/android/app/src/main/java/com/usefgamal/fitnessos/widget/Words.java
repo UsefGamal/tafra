@@ -29,11 +29,20 @@ final class Words {
         }
     }
 
+    /** A value going into Arabic text keeps its own order ("7:42 PM"). */
+    private static String isolated(String text, String value) {
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch >= '\u0600' && ch <= '\u06FF') return "\u2068" + value + "\u2069";
+        }
+        return value;
+    }
+
     /** The word, with each {name} filled from name/value pairs. */
     String get(String key, String fallback, String... values) {
         String text = words.optString(key, "");
         if (text.isEmpty()) text = fallback;
-        for (int i = 0; i + 1 < values.length; i += 2) text = text.replace("{" + values[i] + "}", values[i + 1]);
+        for (int i = 0; i + 1 < values.length; i += 2) text = text.replace("{" + values[i] + "}", isolated(text, values[i + 1]));
         return text;
     }
 }

@@ -180,7 +180,7 @@ export default function MakeWorkout() {
       ) : (
         <>
           <div className="make-head">
-            <h2 ref={head} tabIndex={-1}>{tc(name)}<span className="muted">{t('make.about', { n: result.minutes })}</span></h2>
+            <h2 ref={head} tabIndex={-1}>{tc(name)}{' '}<span className="muted">{t('make.about', { n: result.minutes })}</span></h2>
             {line || numbered ? <p className="muted small">{line ? t(line.key, line.vars) : null} {numbered ? <span className="nowrap">{numbered}</span> : null}</p> : null}
           </div>
           <button type="button" className="btn hero make-start" onClick={start}><Icon name="play" /> {t('make.start')}</button>
@@ -268,7 +268,7 @@ function Muscles({ options, value, onPick, onClose }) {
     <>
       <div className="section-label">{t('make.chooseMuscles')}</div>
       <div className="chip-row" role="group" aria-label={t('make.chooseMuscles')}>
-        {options.map((m) => <button key={m} type="button" className={`chip-btn${picked.includes(m) ? ' on' : ''}`} aria-pressed={picked.includes(m)} onClick={() => flip(m)}>{m}</button>)}
+        {options.map((m) => <button key={m} type="button" className={`chip-btn${picked.includes(m) ? ' on' : ''}`} aria-pressed={picked.includes(m)} onClick={() => flip(m)}>{tc(m)}</button>)}
       </div>
       <button type="button" className="btn" disabled={!picked.length} onClick={() => { onPick(picked); close(); }}>{t('make.useMuscles')}</button>
     </>

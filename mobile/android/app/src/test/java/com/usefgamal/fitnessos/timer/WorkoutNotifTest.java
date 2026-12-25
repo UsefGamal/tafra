@@ -262,6 +262,20 @@ public class WorkoutNotifTest {
     }
 
     @Test
+    public void aTimeKeepsItsOrderInArabic() {
+        assertEquals("التالية الساعة \u20687:42 PM\u2069", WorkoutNotif.fill("التالية الساعة {label}", "7:42 PM"));
+        assertEquals("Next set at 7:42 PM", WorkoutNotif.fill("Next set at {label}", "7:42 PM"));
+    }
+
+    @Test
+    public void theSymbolComesFromTheEnglishName() {
+        WorkoutNotif.State s = state(WorkoutNotif.Phase.LIFTING);
+        s.exercise = "سكوات بالبار";
+        s.name = "Barbell Squat";
+        assertEquals(ExerciseSymbol.forName("Barbell Squat"), WorkoutNotif.map(s, EN).symbol);
+    }
+
+    @Test
     public void chipTextFitsSixCharacters() {
         assertTrue(WorkoutNotif.stopwatchChip(59 * 60_000 + 59_000).length() <= 6);
         assertEquals("1h05", WorkoutNotif.stopwatchChip(65 * 60_000));

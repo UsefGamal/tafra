@@ -106,7 +106,7 @@ export function monthLabel(key, locale = dateLocale()) {
 
 /** "Thu 12 Nov, 08:14" for a time in ms. */
 export function dateTime(at, locale = dateLocale()) {
-  return new Date(at).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(at).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', ...(locale.startsWith('ar') ? { hour12: false } : {}) });
 }
 
 /** Whether the phone writes times on a 12-hour clock ("7:00 AM"): its

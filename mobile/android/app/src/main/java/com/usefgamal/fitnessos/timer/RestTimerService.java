@@ -139,14 +139,49 @@ public class RestTimerService extends Service {
     // (P14-12: native text goes through i18n). English until the first start.
     private static final java.util.Map<String, String> TEXTS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    public static void setTexts(org.json.JSONObject texts) {
+    // Saved too: after the phone closes the app, a rest that comes back from
+    // PREFS keeps its language (and WorkoutNotif can read its set line).
+    private static final String TEXTS_KEY = "texts";
+    private static final int TEXTS_MAX = 300;
+
+    /** Keep the words the app sent; `c` null (tests) keeps them in memory only. */
+    public static void setTexts(Context c, org.json.JSONObject texts) {
         if (texts == null) return;
+        loadTexts(c);
+        // Each exercise adds its shown name: start over before they pile up.
+        if (TEXTS.size() > TEXTS_MAX) TEXTS.keySet().removeIf(k -> k.startsWith(NAME));
         java.util.Iterator<String> keys = texts.keys();
         while (keys.hasNext()) {
             String k = keys.next();
             String v = texts.optString(k, null);
             if (v != null && !v.isEmpty()) TEXTS.put(k, v);
         }
+        if (c != null) c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(TEXTS_KEY, new org.json.JSONObject(TEXTS).toString()).apply();
+    }
+
+    /** The words of the last start, when the app was closed since. */
+    static void loadTexts(Context c) {
+        if (c == null || !TEXTS.isEmpty()) return;
+        String saved = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(TEXTS_KEY, null);
+        if (saved == null) return;
+        try {
+            org.json.JSONObject texts = new org.json.JSONObject(saved);
+            java.util.Iterator<String> keys = texts.keys();
+            while (keys.hasNext()) {
+                String k = keys.next();
+                TEXTS.put(k, texts.optString(k, ""));
+            }
+        } catch (org.json.JSONException ignored) {
+            // English until the app sends them again.
+        }
+    }
+
+    private static final String NAME = "name:";
+
+    /** An exercise or workout name as the screen shows it. The state keeps the
+     * English one: ExerciseSymbol reads it. */
+    static String shown(String name) {
+        return name == null || name.isEmpty() ? "" : tx(NAME + name, name);
     }
 
     static String tx(String key, String fallback) {
@@ -880,17 +915,27 @@ public class RestTimerService extends Service {
         ensureChannels(this);
     }
 
+    /** Not made yet, or named in another language: making it again only
+     * changes its name and description; the person's own choices stay. */
+    @androidx.annotation.RequiresApi(26)
+    private static boolean missing(NotificationManager m, String id, String nameKey) {
+        NotificationChannel c = m.getNotificationChannel(id);
+        String name = TEXTS.get(nameKey);
+        return c == null || (name != null && !name.contentEquals(String.valueOf(c.getName())));
+    }
+
     /** The notification channels, made once (also for the workout card, which can come before any rest). */
     static void ensureChannels(Context ctx) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager m = (NotificationManager) ctx.getSystemService(NOTIFICATION_SERVICE);
         if (m == null) return;
+        loadTexts(ctx);
         if (m.getNotificationChannel(CHANNEL_RUNNING_OLD) != null) m.deleteNotificationChannel(CHANNEL_RUNNING_OLD);
-        if (m.getNotificationChannel(CHANNEL_RUNNING) == null) {
+        if (missing(m, CHANNEL_RUNNING, "chRunningName")) {
             // Default importance so it sits with the other notifications and
             // shows its icon in the status bar, but with no sound or buzz:
             // the countdown itself is silent, only "Rest done" alerts.
-            NotificationChannel c = new NotificationChannel(CHANNEL_RUNNING, tx("restTimer", "Rest timer"), NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel c = new NotificationChannel(CHANNEL_RUNNING, tx("chRunningName", "Rest timer"), NotificationManager.IMPORTANCE_DEFAULT);
             c.setDescription(tx("chRunning", "The countdown between sets"));
             c.setShowBadge(false);
             c.setSound(null, null);
@@ -898,14 +943,14 @@ public class RestTimerService extends Service {
             c.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             m.createNotificationChannel(c);
         }
-        if (m.getNotificationChannel(CHANNEL_DONE) == null) {
-            NotificationChannel c = new NotificationChannel(CHANNEL_DONE, tx("done", "Rest done"), NotificationManager.IMPORTANCE_HIGH);
+        if (missing(m, CHANNEL_DONE, "chDoneName")) {
+            NotificationChannel c = new NotificationChannel(CHANNEL_DONE, tx("chDoneName", "Rest done"), NotificationManager.IMPORTANCE_HIGH);
             c.setDescription(tx("chDone", "Buzzes when a rest is over"));
             c.enableVibration(true);
             c.setVibrationPattern(new long[] {0, 300, 150, 300});
             m.createNotificationChannel(c);
         }
-        if (m.getNotificationChannel(CHANNEL_DONE_SILENT) == null) {
+        if (missing(m, CHANNEL_DONE_SILENT, "chSilentName")) {
             NotificationChannel c = new NotificationChannel(CHANNEL_DONE_SILENT, tx("chSilentName", "Rest done (no sound)"), NotificationManager.IMPORTANCE_HIGH);
             c.setDescription(tx("chSilent", "Buzzes when a rest is over, used when sounds are off in the app"));
             c.enableVibration(true);

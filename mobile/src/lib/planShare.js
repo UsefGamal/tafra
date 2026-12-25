@@ -33,11 +33,11 @@ export function weekHtml(days, { title = t('plan.myTrainingWeek'), time = '07:00
     if (!day) return `<section class="rest"><h2>${esc(longWeekday(date))} <small>${esc(t('yearHeatmap.rest'))}</small>${night}</h2></section>`;
     const rows = day.exercises.map((ex) => {
       const img = photoOf(ex.name);
-      return `<tr><td class="ph">${img ? `<img src="${esc(img)}" alt="">` : ''}</td><td>${esc(tc(ex.name))}</td><td>${esc(ex.sets)} × ${esc(tc(ex.reps))}</td><td>${esc(tc(ex.rest || ''))}</td><td>${esc(ex.rir || '')}</td></tr>`;
+      return `<tr><td class="ph">${img ? `<img src="${esc(img)}" alt="">` : ''}</td><td>${esc(tc(ex.name))}</td><td><bdi dir="ltr">${esc(ex.sets)} × ${esc(tc(ex.reps))}</bdi></td><td>${esc(tc(ex.rest || ''))}</td><td>${esc(ex.rir || '')}</td></tr>`;
     }).join('');
     return `<section><h2>${esc(longWeekday(date))} <small>${esc(tc(day.label))}${time ? ` · ${esc(time)}` : ''}</small>${night}</h2><table><thead><tr><th></th><th>${esc(t('share.exercise'))}</th><th>${esc(t('share.setsReps'))}</th><th>${esc(t('intervals.rest'))}</th><th>${esc(t('share.repsLeft'))}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
   }).join('');
-  return `<!doctype html><html lang="${locale()}" dir="${dirOf(locale())}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+  return plainText(`<!doctype html><html lang="${locale()}" dir="${dirOf(locale())}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>
 body{font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;margin:16px;max-width:780px}
 h1{font-size:20px;margin:0 0 2px}p.sub{color:#555;margin:0 0 12px}
@@ -46,5 +46,5 @@ h2 small{color:#555;font-weight:500}.night{margin-inline-start:auto;font-size:12
 table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:3px 6px;border-bottom:1px solid #ddd;vertical-align:middle}
 th{font-size:11px;color:#555;font-weight:600}td.ph{width:40px;padding:2px}td.ph img{width:40px;height:28px;object-fit:cover;border-radius:3px;display:block}
 .rest h2{color:#555}@media print{body{margin:0}@page{margin:12mm}}
-</style></head><body><h1>${esc(title)}</h1><p class="sub">${tempo ? `${esc(t('share.tempo', { tempo }))} · ` : ''}${esc(t('share.madeWith'))}</p>${blocks}</body></html>`;
+</style></head><body><h1>${esc(title)}</h1><p class="sub">${tempo ? `${esc(t('share.tempo', { tempo }))} · ` : ''}${esc(t('share.madeWith'))}</p>${blocks}</body></html>`);
 }

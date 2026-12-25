@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import { dateTime } from '../lib/dates.js';
 import { ImportError, keepSafety, loosenedGates, parseSnapshot, summarize } from '../lib/dataFile.js';
-import { t, tc } from '../lib/i18n.js';
+import { localeOf, t, tc, withLanguage } from '../lib/i18n.js';
 import { listSnapshots, readSnapshot } from '../store/snapshots.js';
 import { content, useData } from '../store/useData.js';
 
@@ -49,7 +49,9 @@ export default function Snapshots() {
   const loosened = picked ? loosenedGates(data, picked.data) : [];
   const restore = async (keep = false) => {
     const c = summarize(picked.data);
-    const done = await replaceAll(keep ? keepSafety(data, picked.data) : picked.data, 'restore');
+    // The app stays in the language it is in now.
+    const copy = withLanguage(picked.data, localeOf(data));
+    const done = await replaceAll(keep ? keepSafety(data, copy) : copy, 'restore');
     setPicked(null);
     if (!done) { setMsg(t('snap.noRoom')); return; }
     setMsg(t('snap.restored', { workouts: n(c.workouts, 'workout'), weighIns: n(c.weighIns, 'weighIn') }));

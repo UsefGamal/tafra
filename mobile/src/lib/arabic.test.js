@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
 import { parity } from '../../scripts/i18n-parity.mjs';
-import { addCatalogue, loadLocale, plainText, setLocale, t, tc, tEn } from './i18n.js';
+import { addCatalogue, loadLocale, nums, plainText, setLocale, t, tc, tEn } from './i18n.js';
 import { tileLabel } from './schedule.js';
 import { content } from './testContent.js';
 import { widgetWords } from './widget.js';
+import { cardFor } from './workoutCard.js';
 
 before(async () => { await loadLocale('ar'); setLocale('ar'); });
 after(() => setLocale('en'));
@@ -27,6 +28,19 @@ test('direction marks: around mixed parts and signed numbers, gone from plain te
   assert.equal(plainText(t('test.a', { n: '-3.8' })), 'الوزن -3.8 كجم');
   assert.match(t('test.b', { s: 3, r: '8-12', name: 'EZ bar' }), /^\u20663 × \S+/);
   assert.equal(plainText(t('test.b', { s: 3, r: '8-12', name: 'X9' })), '3 × 8-12 مع X9');
+});
+
+test('a hold in the notification is a time, not reps', () => {
+  const line = (p) => plainText(cardFor({ workoutId: 1, title: 'Push', exercise: 'Plank', setNo: 1, setsPlanned: 3, ...p }).detail);
+  assert.equal(line({ timed: true, reps: 45 }), `المجموعة 1 من 3 · ${plainText(tc('45s'))}`);
+  assert.doesNotMatch(line({ timed: true, reps: 45 }), /عد/);
+  assert.match(line({ targetReps: '8-12' }), /8-12 عدة$/);
+});
+
+test('sums with a slash stay one run, lists of numbers follow the text', () => {
+  assert.match(nums('10 × 30/30'), /^\u206610 × 30\/30\u2069$/);
+  addCatalogue('ar', { 'test.list': 'الجولات {n}' });
+  assert.equal(t('test.list', { n: '2، 7' }), 'الجولات 2، 7');
 });
 
 test('plan text made of parts, and any capitals', () => {

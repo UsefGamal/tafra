@@ -223,19 +223,19 @@ export function SessionForm({ type, onSaved }) {
       {type === 'home' && !live ? (
         <div className="seg" style={{ marginBottom: 12 }}>
           {T.home_program.map((d, i) => (
-            <button key={d.day_letter} type="button" className={i === homeDay ? 'on' : ''} onClick={() => { setHomeDay(i); setTicked(new Set()); }}>{d.label.replace(' (Home)', '')}</button>
+            <button key={d.day_letter} type="button" className={i === homeDay ? 'on' : ''} onClick={() => { setHomeDay(i); setTicked(new Set()); }}>{tc(d.label.replace(' (Home)', ''))}</button>
           ))}
         </div>
       ) : null}
       {type === 'home' && !live ? <p className="muted small" style={{ margin: '0 4px 12px' }}>{tc(home.focus)}</p> : null}
       {type === 'cardio' && !live ? (
         <section className="card stack">
-          <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{x}</span>)}</div>
+          <div className="tag-row">{T.cardio_session.tags.map((x) => <span key={x} className="chip">{tc(x)}</span>)}</div>
           {/* Opens in place: this form is also shown inside a sheet. */}
           <details className="explain"><summary>{t('cardioLog.about')}</summary><p className="small">{tc(T.cardio_session.target)}</p><p className="small">{tc(T.cardio_session.frequency_note)}</p></details>
           <label className="field"><span>{t('session.machine')}</span>
             <select value={machine} onChange={(e) => setMachine(e.target.value)}>
-              {[tc(T.cardio_session.label), ...T.cardio_alternatives.map((a) => a.split(',')[0])].map((m) => <option key={m}>{m}</option>)}
+              {[T.cardio_session.label, ...T.cardio_alternatives.map((a) => a.split(',')[0])].map((m) => <option key={m} value={m}>{tc(m)}</option>)}
             </select>
           </label>
         </section>

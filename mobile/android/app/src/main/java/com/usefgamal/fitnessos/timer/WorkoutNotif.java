@@ -63,6 +63,8 @@ final class WorkoutNotif {
         String workout = "";
         /** The exercise now (lifting, set clock) or up next (rest). */
         String exercise = "";
+        /** The same exercise as saved (English), for its symbol; '' = `exercise`. */
+        String name = "";
         /** The set line ("Set 3 of 4 · 60 kg × 8"). */
         String setLine = "";
         /** "Push A · 5/15 sets", as the app wrote it. */
@@ -121,8 +123,17 @@ final class WorkoutNotif {
         String get(String key, String fallback);
     }
 
+    /** A value going into Arabic text keeps its own order ("7:42 PM"). */
+    static String isolated(String template, String value) {
+        for (int i = 0; i < template.length(); i++) {
+            char ch = template.charAt(i);
+            if (ch >= '\u0600' && ch <= '\u06FF') return "\u2068" + value + "\u2069";
+        }
+        return value;
+    }
+
     static String fill(String template, String value) {
-        return template.replace("{label}", value);
+        return template.replace("{label}", isolated(template, value));
     }
 
     static Model map(State s, Texts t) {
@@ -163,7 +174,7 @@ final class WorkoutNotif {
                     m.progressMax = max;
                     m.progress = restGone(max, leftS);
                 }
-                m.symbol = s.exercise.isEmpty() ? ExerciseSymbol.REST : ExerciseSymbol.forName(s.exercise);
+                m.symbol = s.exercise.isEmpty() ? ExerciseSymbol.REST : ExerciseSymbol.forName(s.name.isEmpty() ? s.exercise : s.name);
                 if (paused) {
                     m.chip = clock(left);
                 } else {
@@ -178,7 +189,7 @@ final class WorkoutNotif {
                 m.title = part.isEmpty() ? t.get("setGoing", "Set going") : fill(t.get("setGoingN", "{label} going"), part);
                 m.text = joinDot(s.exercise, otherPart(s.setLine, t));
                 m.clockAt = s.setStartedAt;
-                m.symbol = ExerciseSymbol.forName(s.exercise);
+                m.symbol = ExerciseSymbol.forName(s.name.isEmpty() ? s.exercise : s.name);
                 workoutBar(m, s, t);
                 m.actions = list(Action.DONE_SET);
                 return m;
@@ -189,7 +200,7 @@ final class WorkoutNotif {
                 String what = joinDot(s.exercise, otherPart(s.setLine, t));
                 m.text = !what.isEmpty() ? what : t.get("nextSet", "Time for your next set");
                 m.chip = t.get("go", "GO");
-                m.symbol = ExerciseSymbol.forName(s.exercise);
+                m.symbol = ExerciseSymbol.forName(s.name.isEmpty() ? s.exercise : s.name);
                 workoutBar(m, s, t);
                 m.alert = true;
                 m.actions = s.canLog ? withUndo(s, s.timed ? Action.START_SET : Action.LOG_SET, Action.MORE_REST) : withUndo(s, Action.MORE_REST);
@@ -201,7 +212,7 @@ final class WorkoutNotif {
                 String name = !s.exercise.isEmpty() ? s.exercise : (!s.workout.isEmpty() ? s.workout : t.get("workout", "Workout"));
                 m.title = paused ? t.get("workoutPaused", "Workout paused") : name;
                 m.text = paused ? name : s.setLine;
-                m.symbol = ExerciseSymbol.forName(s.exercise);
+                m.symbol = ExerciseSymbol.forName(s.name.isEmpty() ? s.exercise : s.name);
                 workoutBar(m, s, t);
                 if (paused) {
                     m.chip = stopwatchChip(s.activeMs);

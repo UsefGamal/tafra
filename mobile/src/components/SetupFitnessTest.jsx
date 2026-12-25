@@ -85,7 +85,7 @@ function Move({ item, at, saved, onNext }) {
       {title2(item.label, item.how)}
       {item.moves.length > 1 ? (
         <div className="ftest-moves" role="group" aria-label={t('ftest.moveGroup')}>
-          {item.moves.map((m) => <button key={m} type="button" className={`chip-btn${move === m ? ' on' : ''}`} aria-pressed={move === m} onClick={() => setMove(m)}>{m}</button>)}
+          {item.moves.map((m) => <button key={m} type="button" className={`chip-btn${move === m ? ' on' : ''}`} aria-pressed={move === m} onClick={() => setMove(m)}>{tc(m)}</button>)}
         </div>
       ) : null}
       {item.timer ? <section className="card"><TestTimer timer={item.timer} onStop={secs ? (s) => setValue(Math.min(s, item.max)) : null} /></section> : null}

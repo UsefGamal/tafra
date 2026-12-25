@@ -9,7 +9,7 @@ import { ALL_PLATES, BARS } from '../lib/plates.js';
 import { setTraining, storedTraining, trainingSettings, updateStoredTraining } from '../lib/training.js';
 import { useData } from '../store/useData.js';
 
-const gymName = (g) => tc(g.name) || (g.main ? t('gym.main') : t('gym.newName', { n: '' }).trim());
+const gymName = (g) => tc(g.name, 'gym') || (g.main ? t('gym.main') : t('gym.newName', { n: '' }).trim());
 
 /** One chip per gym; tapping one makes it the gym in use. Shown on the
  * workout start screen only when there is more than one gym. */
@@ -119,7 +119,7 @@ export function StackSheet({ name, stack, onSave, onClose }) {
   const [text, setText] = useState(first);
   return (
     <Sheet title={t('stack.title')} onClose={onClose} dirty={text !== first}>
-      <StackBody name={name} stack={stack} text={tc(text)} setText={setText} onSave={onSave} onClose={onClose} />
+      <StackBody name={name} stack={stack} text={text} setText={setText} onSave={onSave} onClose={onClose} />
     </Sheet>
   );
 }

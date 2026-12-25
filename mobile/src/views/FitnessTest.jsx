@@ -202,7 +202,7 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
       <Notes {...notes} />
       <details className="card small" open={!Object.values(last).some(Boolean)}>
         <summary style={{ paddingBlock: 12 }}><strong>{t('ftest.how')}</strong></summary>
-        <ul style={{ margin: '8px 0 0', paddingInlineStart: 20 }}>{FT.guide.map((g) => <li key={g}>{g}</li>)}</ul>
+        <ul style={{ margin: '8px 0 0', paddingInlineStart: 20 }}>{FT.guide.map((g) => <li key={g}>{tc(g)}</li>)}</ul>
       </details>
       {FT.items.map((item) => {
         const input = inputs[item.key];
@@ -215,7 +215,7 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
             {item.moves.length > 1 ? (
               <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
                 {item.moves.map((m) => (
-                  <button key={m} type="button" className={`chip${input.move === m ? ' accent' : ''}`} onClick={() => set(item.key, { move: m })}>{m}</button>
+                  <button key={m} type="button" className={`chip${input.move === m ? ' accent' : ''}`} onClick={() => set(item.key, { move: m })}>{tc(m)}</button>
                 ))}
               </div>
             ) : null}

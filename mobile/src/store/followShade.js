@@ -10,7 +10,7 @@ import { trainingSettings } from '../lib/training.js';
 import { recordError } from './errors.js';
 import { isNative, RestTimer } from './native.js';
 import { useData } from './useData.js';
-import { setShadeOwner } from './useTimer.js';
+import { channelTexts, setShadeOwner } from './useTimer.js';
 
 // The shade's countdown ends a second after the move, so the app has moved
 // it on to the next move first and the "Rest done" alert never fires
@@ -18,6 +18,7 @@ import { setShadeOwner } from './useTimer.js';
 const SLACK_MS = 1000;
 
 const texts = () => ({
+  ...channelTexts(),
   next: '{label}', rest: t('fshade.follow'), restTimer: t('fshade.restTimer'), paused: t('restTimer.paused'), pause: t('followAlong.pause'), resume: t('followAlong.resume'),
   skip: t('fshade.next'), done: t('fshade.moveOn'), go: t('fshade.go'), openWorkout: t('fshade.open'), nextSet: t('fshade.openNext'),
   // The rest card's own words (30 Nov redesign), for a follow-along move.

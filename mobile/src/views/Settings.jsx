@@ -248,7 +248,9 @@ export default function Settings() {
   const loosened = pendingImport ? loosenedGates(data, pendingImport) : [];
   const confirmImport = async (keep = false) => {
     const c = summarize(pendingImport);
-    const done = await replaceAll(keep ? keepSafety(data, pendingImport) : pendingImport, 'import');
+    // The app stays in the language it is in now.
+    const file = withLanguage(pendingImport, localeOf(data));
+    const done = await replaceAll(keep ? keepSafety(data, file) : file, 'import');
     setPendingImport(null);
     if (!done) { setMsg(t('snap.noRoom')); return; }
     setMsg(tr('settings.importedAndWhatWasHere', { workouts: n(c.workouts, 'workout'), sets: n(c.sets, 'set'), weighIns: n(c.weighIns, 'weighIn'), meals: n(c.meals, 'meal') }));

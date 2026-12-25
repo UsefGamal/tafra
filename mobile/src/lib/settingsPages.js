@@ -1,6 +1,8 @@
 // The Settings pages and the hub that leads to them (E5-S1, redesigned
 // 19 Nov 2026 from Yusuf's spec): six categories in two groups, a search
 // over every setting, and one route /settings/<key> per page.
+import { canPickLanguage } from './i18n.js';
+
 export const SETTINGS_PAGES = [
   { key: 'training', icon: 'play', title: 'settings.training', note: 'settings.trainingNote' },
   { key: 'times', icon: 'bell', title: 'settings.times', note: 'settings.timesNote' },
@@ -75,7 +77,7 @@ export const SETTINGS_INDEX = [
   { label: 'set.exportCsv', to: '/settings/data', words: 'csv spreadsheet export excel' },
   { label: 'import.title', to: '/settings/data', words: 'strong hevy import csv history move switch' },
   { label: 'set.autoBackup', to: '/settings/data', words: 'automatic backup cloud drive folder' },
-  { label: 'settings.language', to: '/settings/prefs', words: 'language arabic english عربي لغة' },
+  { label: 'settings.language', to: '/settings/prefs', words: 'language arabic english عربي لغة', when: canPickLanguage },
   { label: 'theme.title', to: '/settings/prefs', words: 'theme dark light look appearance colour' },
   { label: 'theme.palette', to: '/settings/prefs', words: 'colours colors palette blue gold mono black white orange lime green accent' },
   { label: 'theme.textSize', to: '/settings/prefs', words: 'text size font bigger' },
@@ -106,7 +108,8 @@ export function searchSettings(query, tr) {
   if (!typed.length) return [];
   const wordsOf = (s) => s.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(Boolean);
   const hits = [];
-  for (const item of SETTINGS_INDEX) {
+  for (const { when, ...item } of SETTINGS_INDEX) {
+    if (when && !when()) continue;
     const label = wordsOf(tr(item.label));
     const all = [...label, ...wordsOf(item.words)];
     if (!typed.every((q) => all.some((w) => w.startsWith(q)))) continue;

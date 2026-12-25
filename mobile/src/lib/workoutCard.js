@@ -33,12 +33,12 @@ export function marksFor(exerciseSets, planned) {
 export function cardFor({ workoutId, title = '', exercise = '', setNo = 0, setsPlanned = 0, weightKg = 0, reps = 0, targetReps = '', timed = false, done = 0, planned = 0, activeMs = 0, paused = false, allDone = '', photo = '', progressText = '', detailText = '', exerciseSets = [], lock = null } = {}) {
   if (!(workoutId > 0)) return null;
   const finished = planned > 0 && done >= planned;
-  const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
+  const lines = finished || (setsPlanned > 0 && setNo > setsPlanned) ? { detail: '' } : shadeLines({ setNo, setsPlanned, timed, ...(timed ? { targetReps: reps ? `${Math.round(reps)}s` : targetReps } : { weightKg, reps, targetReps }) });
   const card = {
     workoutId,
     title: String(title).slice(0, 80),
     exercise: String(finished ? allDone : exercise).slice(0, 80),
-    detail: detailText ? String(detailText).slice(0, 120) : timed && lines.detail ? lines.detail.replace(/ reps$/, '') : lines.detail,
+    detail: detailText ? String(detailText).slice(0, 120) : lines.detail,
     // A session that isn't sets (lib/liveSession.js) says its own line.
     progress: progressText ? String(progressText).slice(0, 80) : planned > 0 ? `${tc(String(title)).slice(0, 60)} · ${t('shade.setsDone', { done: Math.max(0, done), n: planned })}` : tc(String(title)).slice(0, 60),
     paused: Boolean(paused),

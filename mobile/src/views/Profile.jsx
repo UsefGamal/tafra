@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import InfoButton from '../components/InfoButton.jsx';
 import { formatDate } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { ACTIVITY, DIRECTIONS, GAIN_SURPLUS, PROTEIN_G_PER_KG, goalIssues, macroShares, macroTargets, minGoalWeight, profileOf, safeGoalDate, saveProfile } from '../lib/macros.js';
 import { activePlan } from '../lib/plan.js';
 import { weekdaysOnly, weekView } from '../lib/schedule.js';
@@ -172,7 +172,7 @@ export default function Profile() {
             <span className="muted small">{t('profile.jobNote')}</span>
           </label>
           <label className="field"><span>{t('profile.activity')}</span>
-            <select value={p.activity_level} onChange={set('activity_level')}>{Object.keys(ACTIVITY).map((k) => <option key={k} value={k}>{ACTIVITY_LABELS[k]}</option>)}</select>
+            <select value={p.activity_level} onChange={set('activity_level')}>{Object.keys(ACTIVITY).map((k) => <option key={k} value={k}>{tc(ACTIVITY_LABELS[k])}</option>)}</select>
           </label>
         </section>
         <div className="stack">

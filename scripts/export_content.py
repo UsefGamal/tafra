@@ -67,7 +67,8 @@ def _reviewed_in_arabic() -> dict:
     a move typed by the Arabic name the app shows keeps the reviewed answer."""
     arabic = json.loads((TRANSLATIONS / "ar.json").read_text(encoding="utf-8"))
     reviewed = [n for table in (*safety_swaps.SWAPS.values(), *safety_swaps.FINE.values()) for n in table]
-    return {arabic[n]: n for n in sorted(reviewed + generator_pool.NOT_AFTER_BIRTH) if n in arabic}
+    also = {"سكوات خلفي": "Back Squat", "باك سكوات": "Back Squat"}  # as people type them
+    return {arabic[n]: n for n in sorted(reviewed + generator_pool.NOT_AFTER_BIRTH) if n in arabic} | also
 
 
 def build_content() -> dict:

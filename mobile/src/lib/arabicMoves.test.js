@@ -31,6 +31,9 @@ test('every reviewed move gets the same answer by its Arabic name', () => {
 // What people type themselves, with a phone keyboard's spellings and joined
 // words, beside the same move typed in English.
 const TYPED = [
+  ['حبل', 'Jump Rope'], ['جمبينج جاك', 'Jumping Jacks'], ['ضغط بالتصفيق', 'Jump Push-up'], ['لونجز', 'Lunges'], ['سكواتس', 'Squats'],
+  ['ديد لفت', 'Deadlift Heavy'], ['شولدر برس', 'Shoulder Press'], ['كرنشات', 'Crunches'], ['سيت-أب', 'Sit-ups'], ['ليج بريس', 'Leg Press'],
+  ['هاند ستاند', 'Handstand'], ['تريد ميل', 'Treadmill Run'], ['ثني الارجل', 'Leg Curl'], ['سكوات خلفي', 'Back Squat'],
   ['سكوات بالقفز', 'Jump Squats'],
   ['نط الحبل السريع', 'Fast Rope Jumps'],
   ['بيربي', 'Burpees'],

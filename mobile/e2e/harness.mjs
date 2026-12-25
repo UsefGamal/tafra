@@ -1481,7 +1481,7 @@ export async function run({ shots = false } = {}) {
             Object.assign(rows[key], { words: Math.max(0, first - WORDS_MAX), long: long.length });
             Object.assign(rows[key].where, { words: [`${first} words`], long });
           }
-          if (width === 360 && dir === 'rtl') countEnglish(rows[key], await notTranslated(await page.evaluate(leftEnglish)));
+          if (width === 360 && dir === 'rtl') countEnglish(rows[key], await page.evaluate(leftEnglish));
         }
         await ctx.close();
         return rows;
