@@ -1534,7 +1534,8 @@ export async function run({ shots = false } = {}) {
         if (width === 360 && !row.errors) {
           const arKey = `${key} ar`;
           await page.evaluate((loc) => window.__tafraLang(loc), 'ar');
-          await page.waitForTimeout(300);
+          // The tour's card moves to a new place once its longer text is in.
+          await page.waitForTimeout(state.name.startsWith('tour') ? 1200 : 300);
           rows[arKey] = await measure(page, errors, arKey, shots && `state-${state.name.replace(/\W+/g, '_')}-${width}-ar`, state.floor);
           countEnglish(rows[arKey], await notTranslated(await page.evaluate(leftEnglish)));
         }
