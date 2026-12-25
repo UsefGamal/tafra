@@ -33,3 +33,21 @@ test('food: a name, kcal and protein', () => {
   assert.deepEqual(parseFood('koshari'), { name: 'Koshari' });
   assert.deepEqual(parseFood(''), {});
 });
+
+test('Arabic speech: digits or words, kilos and reps', () => {
+  assert.deepEqual(parseSet('60 كيلو 10 عدات'), { kg: 60, reps: 10 });
+  assert.deepEqual(parseSet('٦٠ كيلو في ١٠'), { kg: 60, reps: 10 });
+  assert.deepEqual(parseSet('ستين كيلو ونص تمن عدات'), { kg: 60.5, reps: 8 });
+  assert.deepEqual(parseSet('مية خمسة وعشرين كيلو خمس عدات'), { kg: 125, reps: 5 });
+  assert.deepEqual(parseSet('مية خمس عدات'), { reps: 5 });
+  assert.deepEqual(parseSet('مية وخمسة وعشرين كيلو خمس عدات'), { kg: 125, reps: 5 });
+  assert.deepEqual(parseSet('عشر عدات بستين كيلو'), { kg: 60, reps: 10 });
+  assert.deepEqual(parseSet('خمسة وأربعين ثانية'), { secs: 45 });
+  assert.deepEqual(parseSet('اتناشر'), { reps: 12 });
+  assert.deepEqual(parseSet('أهلا'), {});
+});
+
+test('Arabic food: the name as said, kcal and protein', () => {
+  assert.deepEqual(parseFood('شاورما فراخ 600 سعرة حرارية 35 جرام بروتين'), { name: 'شاورما فراخ', kcal: 600, protein: 35 });
+  assert.deepEqual(parseFood('كشري خمسمية سعرة'), { name: 'كشري', kcal: 500 });
+});

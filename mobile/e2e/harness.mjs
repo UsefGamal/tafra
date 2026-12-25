@@ -369,6 +369,7 @@ export const OWN_VIDEO = { name: 'mine.webm', mimeType: 'video/webm', buffer: re
 // stands in. The harness runs with Reduce motion on; `still` keeps it so.
 const clipMove = (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'Jumping jacks', muscle_group: 'Legs', equipment: null }] });
 const picLabel = (key, name) => en[key].replace('{name}', name);
+const HOW_TO = ['Repeat for the recommended amount of repetitions.', 'Repeat for the recommended amount of times.'];
 const withClip = ({ still = false, broken = false } = {}) => async (p) => {
   await p.route('**/move-clips/*.webm', (r) => (broken ? r.fulfill({ status: 404 }) : r.fulfill({ contentType: OWN_VIDEO.mimeType, body: OWN_VIDEO.buffer })));
   await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: [{ ...climber('Jumping_Jacks', 'Jumping Jacks', 'body only', 'push', ['calves']), photos: ['a/0.webp', 'a/1.webp'], instructions: ['Jump.'] }] } }));
@@ -774,6 +775,17 @@ export const STATES = [
   { name: 'workout: clip', route: '/workout', act: async (p) => { await withClip()(p); await startSession(p); await btnNamed(p, en['workout.showPhoto']).first().click(); }, check: clipPlays },
   // Your own picture on any exercise, not only ones you added.
   { name: 'exercise: own photo on a built-in one', route: `/library/${SQUAT}`, act: (p) => addOwn(p, OWN_PHOTO), check: (p) => p.locator('.own-media img').waitFor() },
+  // Steps with an Arabic version (content/i18n/ar.json): the numbers stay inside the card in both directions.
+  {
+    name: 'catalogue: how-to steps',
+    route: '/catalogue/Leg_Press',
+    act: async (p) => {
+      await p.route('**/exercise-db/index.json', (r) => r.fulfill({ json: { exercises: [{ ...climber('Leg_Press', 'Leg Press', 'machine', 'push', ['calves']), photos: [], instructions: HOW_TO }] } }));
+      await p.reload();
+      await p.locator('.seg button, [role="tab"]').nth(1).click();
+    },
+    check: (p) => p.locator('ol.steps li').nth(HOW_TO.length - 1).waitFor(),
+  },
   { name: 'catalogue: own photo adds it to the Library', route: '/catalogue/Jumping_Jacks', act: async (p) => { await withClip()(p); await addOwn(p, OWN_PHOTO); }, check: async (p) => { await p.locator('.own-media img').waitFor(); await p.getByRole('link', { name: 'In your Library' }).waitFor(); } },
   { name: 'follow: own video', route: '/catalogue/Jumping_Jacks', act: async (p) => { await withClip()(p); await addOwn(p, OWN_VIDEO); await p.waitForTimeout(1200); await p.goto(p.url().replace(/#.*/, '#/follow?src=guided:sweat.0')); await p.getByRole('button', { name: /^Start / }).click(); for (let i = 0; i < 30 && !(await p.locator('.move-own video').count()); i++) { await btnNamed(p, en['aria.next']).click(); await p.waitForTimeout(150); } }, check: (p) => p.locator('.move-own video').waitFor() },
   { name: 'exercise: absent files take no room', route: '/library/9401', data: (d) => ({ ...ownMove(d), exercises: ownMove(d).exercises.map((e) => (e.id === SQUAT ? { ...e, media: { kind: 'video', file: 'exercise-media/1-1.mp4', thumb: 'exercise-media/1-1-t.jpg', w: 4, h: 3, bytes: 500 * 1024 * 1024 } } : e)) }), act: async (p) => { await addOwn(p, OWN_PHOTO); }, check: (p) => p.locator('.own-media img').waitFor() },

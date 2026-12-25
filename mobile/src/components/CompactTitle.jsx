@@ -30,5 +30,5 @@ export default function CompactTitle({ pathname }) {
     return () => { clearTimeout(timer); io?.disconnect(); };
   }, [pathname]);
   if (!title) return null;
-  return <div className={`compact-title${shown ? ' on' : ''}`} aria-hidden="true"><span>{tc(title)}</span></div>;
+  return <div className={`compact-title${shown ? ' on' : ''}`} aria-hidden="true"><span dir="auto">{tc(title)}</span></div>;
 }
