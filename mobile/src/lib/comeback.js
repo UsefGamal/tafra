@@ -1,6 +1,8 @@
 // An easy way back after a gap (BACK-1). The biggest quit point is coming
 // back: so a returning person gets a welcome, no lapsed streak, and a
 // lighter first session instead of last month's loads. Pure; comeback.test.js.
+import { say } from './say.js';
+import { t } from './i18n.js';
 import { addDays, daysBetween } from './dates.js';
 import { sessionKeyOn } from './schedule.js';
 import { holdRange, repRange } from './progression.js';
@@ -62,19 +64,19 @@ const kgOf = (s) => s.weight_kg || 0;
 export function comebackTarget(target, level, { planReps, sessions = [], step = 2.5, barKg = null } = {}) {
   if (!level || !target) return target;
   // A hold back after a gap: the bottom of its range, any weight kept.
-  if (target.timed) return { ...target, reps: holdRange(planReps)?.[0] ?? target.reps, kind: 'easy', reason: 'Welcome back: an easy hold today, the bottom of the range.' };
+  if (target.timed) return { ...target, reps: holdRange(planReps)?.[0] ?? target.reps, kind: 'easy', ...say('aim.welcomeBackAnEasyHold') };
   const range = repRange(planReps);
   const lo = range ? range[0] : target.reps;
   const last = sessions[0];
   if (level === 'fresh') {
-    return { weightKg: null, reps: lo, kind: 'fresh', reason: `Welcome back: pick a weight you could lift 3 more times${lo ? ` for ${lo} reps` : ''}.` };
+    return { weightKg: null, reps: lo, kind: 'fresh', ...say('aim.welcomeBackPickAWeight', { more: lo ? t('aim.forReps', { lo }) : '' }) };
   }
   if (!last?.length) return target; // never done: the usual first-time advice
   const top = Math.max(...last.map(kgOf));
   if (level === 'short') {
     if (target.kind !== 'add') return target;
     const hi = range ? range[1] : target.reps;
-    return { weightKg: top, reps: hi, kind: 'repeat', reason: `Welcome back: same weight as last time, ${top} kg.` };
+    return { weightKg: top, reps: hi, kind: 'repeat', ...say('aim.welcomeBackSameWeightAs', { top }) };
   }
   const share = SHARE[level];
   if (!share || top <= 0) return { ...target, kind: target.kind === 'add' ? 'repeat' : target.kind, weightKg: target.kind === 'add' ? top : target.weightKg };
@@ -83,8 +85,8 @@ export function comebackTarget(target, level, { planReps, sessions = [], step = 
   // Never under the empty bar once on it (red-team F7).
   const kg = barKg && top >= barKg ? Math.max(barKg, down) : down;
   // Nothing lighter to go to (a 2 kg dumbbell, the empty bar): keep it, at the bottom of the range.
-  if (kg <= 0 || kg >= top) return { weightKg: top, reps: lo, kind: 'easy', reason: `Welcome back: ${top} kg today, at the bottom of the range.` };
-  return { weightKg: kg, reps: lo, kind: 'easy', reason: `Welcome back: ${kg} kg today, a little lighter than last time.` };
+  if (kg <= 0 || kg >= top) return { weightKg: top, reps: lo, kind: 'easy', ...say('aim.welcomeBackKgTodayAt', { top }) };
+  return { weightKg: kg, reps: lo, kind: 'easy', ...say('aim.welcomeBackKgTodayA', { kg }) };
 }
 
 /** The session after the easy one back (audit TRN-4): the easy session is
@@ -96,7 +98,7 @@ export function afterComeback(target, sessions, easyJustBefore) {
   if (!easyJustBefore || !target || target.kind !== 'add' || !sessions?.[0]?.length) return target;
   const top = Math.max(...sessions[0].map(kgOf));
   if (!(top > 0)) return target;
-  return { ...target, weightKg: top, kind: 'repeat', reason: `Back to ${top} kg, your weight before the break. Add again once it feels solid.` };
+  return { ...target, weightKg: top, kind: 'repeat', ...say('aim.backToKgYourWeight', { top }) };
 }
 
 // ── "Still time today?" ───────────────────────────────────────────────

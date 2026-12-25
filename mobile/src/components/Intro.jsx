@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { MARK } from '../lib/brand.js';
 import { INTRO_MS, goldenLayout, slitDir } from '../lib/intro.js';
 import { tap } from '../store/feedback.js';
@@ -149,7 +149,7 @@ export default function Intro({ kind = 'full', line, onDone }) {
 
   const skip = () => { if (!done.current) { done.current = true; onDone(); } };
   return (
-    <button type="button" className={`intro intro-${kind}`} onClick={skip} aria-label={`${t('intro.slogan')} ${line ? `${line}. ` : ''}Tap to skip the intro`}>
+    <button type="button" className={`intro intro-${kind}`} onClick={skip} aria-label={t('intro.tapToSkipTheIntro', { t: t('intro.slogan'), more: line ? `${tc(line)}. ` : '' })}>
       <span className="intro-cover" ref={coverRef} aria-hidden="true" />
       {kind === 'full' ? (
         <>

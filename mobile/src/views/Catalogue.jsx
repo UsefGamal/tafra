@@ -6,11 +6,12 @@ import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
 import MuscleTags from '../components/MuscleTags.jsx';
 import { filterCatalogue, isStretch, thumbOf } from '../lib/catalogue.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { countByGroup, GROUP16, GROUPS16, musclesOfGroup } from '../lib/muscleGroups.js';
 import { MUSCLE, anglesOf, musclesOf, targetText } from '../lib/muscles.js';
 import { useCatalogue } from '../store/catalogue.js';
 import useViewState from '../components/useViewState.js';
+import MoveName from '../components/MoveName.jsx';
 
 const PAGE = 40;
 
@@ -27,7 +28,7 @@ export function ByMuscle({ counts, onPick }) {
           <div key={g.key} role="listitem" className="m-card-item">
             <button type="button" className="r-card m-card" onClick={() => onPick(g.key)}>
               <span className="muscle-thumb" aria-hidden="true"><BodyMap bare zoom primary={g.muscles} size={96} label="" /></span>
-              <span className="r-card-name">{g.label}</span>
+              <span className="r-card-name">{tc(g.label)}</span>
               {counts ? <span className="r-card-meta">{counts.stretch[g.key] ? t('mg.countStretch', { n: counts.train[g.key], s: counts.stretch[g.key] }) : t('mg.count', { n: counts.train[g.key] })}</span> : null}
             </button>
           </div>
@@ -70,7 +71,7 @@ export default function Catalogue({ q, muscle, equipment = '', onPick }) {
   const shownKind = kind === 'stretch' ? (stretches ? 'stretch' : 'train') : (both.length - stretches || !stretches ? 'train' : 'stretch');
   const list = both.filter((e) => (shownKind === 'stretch') === isStretch(e));
   const chip = (on, label, onClick) => (
-    <button key={label} type="button" className={`chip-btn${on ? ' on' : ''}`} aria-pressed={on} onClick={() => { onClick(); setLimit(PAGE); }}>{label}</button>
+    <button key={label} type="button" className={`chip-btn${on ? ' on' : ''}`} aria-pressed={on} onClick={() => { onClick(); setLimit(PAGE); }}>{tc(label)}</button>
   );
   return (
     <>
@@ -96,14 +97,14 @@ export default function Catalogue({ q, muscle, equipment = '', onPick }) {
         {list.slice(0, limit).map((e) => (
           <Link key={e.id} to={`/catalogue/${encodeURIComponent(e.id)}`} className="list-row">
             {thumbOf(e) ? <img className="thumb" src={`exercise-db/${thumbOf(e)}`} alt="" loading="lazy" decoding="async" /> : <span className="thumb blank" />}
-            <div className="grow"><div>{e.name}</div><MuscleTags target={{ main: musclesOf(e) }} /><div className="meta">{[isStretch(e) ? t('kind.tag') : null, targetText(e), e.equipment].filter(Boolean).join(' · ')}</div></div>
+            <div className="grow"><div><MoveName name={e.name} /></div><MuscleTags target={{ main: musclesOf(e) }} /><div className="meta">{[isStretch(e) ? t('kind.tag') : null, targetText(e), tc(e.equipment)].filter(Boolean).join(' · ')}</div></div>
             <Icon name="chev" className="icon chev" />
           </Link>
         ))}
         {!list.length ? <EmptyState art="search" className="in-list" note={t('empty.search')} /> : null}
       </div>
-      {list.length > limit ? <button type="button" className="btn secondary" onClick={() => setLimit(limit + PAGE)}>Show more ({list.length - limit} left)</button> : null}
-      <p className="muted small" style={{ margin: '12px 16px' }}>Photos and instructions: free-exercise-db, public domain.</p>
+      {list.length > limit ? <button type="button" className="btn secondary" onClick={() => setLimit(limit + PAGE)}>{t('catalogue.showMoreLeft', { x: list.length - limit })}</button> : null}
+      <p className="muted small" style={{ margin: '12px 16px' }}>{t('catalogue.photosAndInstructionsFreeexercisedbPublic')}</p>
     </>
   );
 }

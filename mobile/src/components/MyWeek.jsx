@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activeBlock, isWeekEdited, planRule, resetWeek, setPlanRule, setWeekday, WEEKDAYS } from '../lib/plan.js';
 import { hiddenMade } from '../lib/madeWorkout.js';
 import { RULES } from '../lib/progression.js';
@@ -45,7 +45,7 @@ export default function MyWeek({ data, update, content, training, open = false }
           <label key={day} className="field" style={{ margin: 0 }}>
             <span>{t(`day.${day}`)}</span>
             <select value={sessionOf(day)} onChange={(e) => set(day, e.target.value)}>
-              {training.program.filter((p) => !hiddenMade(p)).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
+              {training.program.filter((p) => !hiddenMade(p)).map((p) => <option key={p.key} value={p.key}>{tc(p.label)}</option>)}
               <option value="rest">{t('week.rest')}</option>
             </select>
           </label>

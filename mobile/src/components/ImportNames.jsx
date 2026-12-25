@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { closeNames } from '../lib/exerciseMatch.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { pushOverlay } from '../lib/overlays.js';
-import { matchesSearch } from '../lib/searchKey.js';
+import { findsMove } from '../lib/arabicMoves.js';
 import Icon from './Icon.jsx';
 
 /** "Check 6 exercise names": where each name of the file goes that isn't one
@@ -58,11 +58,11 @@ function PickOne({ row, exercises, onBack, onPick }) {
   const asked = q.trim() !== '';
   const now = row.how === 'new' ? null : exercises.find((e) => e.name === row.to);
   const shown = asked
-    ? exercises.filter((e) => matchesSearch(q, e.name)).sort((x, y) => x.name.localeCompare(y.name))
+    ? exercises.filter((e) => findsMove(q, `${e.name} ${tc(e.name)}`)).sort((x, y) => x.name.localeCompare(y.name))
     : [...(now ? [now] : []), ...closeNames(row.from, exercises).filter((e) => e !== now)];
   const option = (e) => (
     <button key={e.name} type="button" className="list-row" aria-pressed={row.how !== 'new' && row.to === e.name} onClick={() => onPick(e.name)}>
-      <div className="grow"><bdi>{e.name}</bdi></div>
+      <div className="grow"><bdi>{tc(e.name)}</bdi></div>
       {row.how !== 'new' && row.to === e.name ? <Icon name="check" className="icon tone-accent" /> : null}
     </button>
   );

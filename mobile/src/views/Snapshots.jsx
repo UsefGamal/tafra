@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import { dateTime } from '../lib/dates.js';
 import { ImportError, keepSafety, loosenedGates, parseSnapshot, summarize } from '../lib/dataFile.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { listSnapshots, readSnapshot } from '../store/snapshots.js';
 import { content, useData } from '../store/useData.js';
 
@@ -91,7 +91,7 @@ export default function Snapshots() {
           {list.map((s) => (
             <button key={s.name} type="button" className="list-row" onClick={() => open(s)}>
               <Icon name="undo" />
-              <div className="grow"><div>{when(s.at)}</div><div className="meta">{s.label}</div></div>
+              <div className="grow"><div>{when(s.at)}</div><div className="meta">{tc(s.label)}</div></div>
               <Icon name="chev" className="icon chev" />
             </button>
           ))}

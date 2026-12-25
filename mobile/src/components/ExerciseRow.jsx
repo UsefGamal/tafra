@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { tagGroups, targetLabel } from '../lib/muscles.js';
 import { repsLeft } from '../lib/repsLeft.js';
 import BodyMap from './BodyMap.jsx';
@@ -23,12 +23,12 @@ export default function ExerciseRow({ ex, target, to }) {
         {target ? <BodyMap bare zoom primary={target.main} secondary={target.helpers} focus={target.angle} size={68} /> : <Icon name="dumbbell" />}
       </div>
       <div className="grow">
-        <div className="ex-name">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{ex.name}</div>
-        {target ? <div className="ex-target"><MuscleTags groups={groups} shapes={Boolean(showDetail)} />{showDetail ? <span className="ex-detail">{detail}</span> : null}</div> : null}
+        <div className="ex-name">{ex.pair ? <span className="pair">{ex.pair}</span> : null}{tc(ex.name)}</div>
+        {target ? <div className="ex-target"><MuscleTags groups={groups} shapes={Boolean(showDetail)} />{showDetail ? <span className="ex-detail">{tc(detail)}</span> : null}</div> : null}
         <div className="ex-meta ex-dose"><strong className="nowrap">{t('plan.meta', { sets: ex.sets, reps: ex.reps })}</strong>{left ? <span className="chip">{left}</span> : null}</div>
         {ex.low_impact ? <div className="ex-meta"><span className="chip small">{t('safety.lowImpactSwap')}</span></div> : null}
         {ex.swapped_from ? <div className="ex-meta">{t('plan.instead', { name: ex.swapped_from })}</div> : null}
-        {ex.note ? <div className="ex-note"><Icon name="info" className="icon" /> {ex.note}</div> : null}
+        {ex.note ? <div className="ex-note"><Icon name="info" className="icon" /> {tc(ex.note)}</div> : null}
         {ex.film_form ? <div className="ex-meta"><Icon name="video" className="icon inline" /> {t('plan.film')}</div> : null}
       </div>
       {to ? <Icon name="chev" className="icon chev" /> : null}

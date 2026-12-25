@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import Icon from '../components/Icon.jsx';
-import { fromISO, LOCALE } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { fromISO, dateLocale } from '../lib/dates.js';
+import { t, tc } from '../lib/i18n.js';
 import { monthRecap } from '../lib/monthRecap.js';
 import { feedback } from '../store/feedback.js';
 import { reducedMotion } from '../store/motionFx.js';
@@ -32,7 +32,7 @@ export default function Recap() {
   const data = useData((s) => s.data);
   const r = useMemo(() => monthRecap(data, month, content.nutrition.meal_slots.length), [data, month]);
   const [i, setI] = useState(0);
-  const monthName = r ? fromISO(`${r.month}-01`).toLocaleDateString(LOCALE, { month: 'long' }) : '';
+  const monthName = r ? fromISO(`${r.month}-01`).toLocaleDateString(dateLocale(), { month: 'long' }) : '';
   const cards = r ? cardsOf(r, monthName) : [];
   const last = cards.length - 1;
   // Auto-advance stops for good once the person taps, or with reduced motion.
@@ -67,10 +67,10 @@ export default function Recap() {
       </div>
       <button ref={closeRef} type="button" className="icon-btn recap-close" aria-label={t('common.close')} onClick={close}><Icon name="x" /></button>
       {/* One live region that stays, so TalkBack reads each new card. */}
-      <p className="sr-only" aria-live="polite">{`${card.big}. ${card.line}`}</p>
+      <p className="sr-only" aria-live="polite">{`${card.big}. ${tc(card.line)}`}</p>
       <div key={i} className={`recap-card${card.end ? ' end' : ''}`}>
         <div className="recap-big" aria-hidden="true">{card.big}</div>
-        <p className="recap-line" aria-hidden="true">{card.line}</p>
+        <p className="recap-line" aria-hidden="true">{tc(card.line)}</p>
         {card.end ? <button type="button" className="btn primary recap-done" onClick={close}>{t('common.done')}</button> : null}
       </div>
       <div className="recap-taps">

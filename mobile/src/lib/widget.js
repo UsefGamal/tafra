@@ -14,8 +14,9 @@
 //                          (a past day not trained shows as plain as a rest
 //                          day: no orange 'missed', BACK-1)
 //   route                  where tapping the session opens: 'workout' or 'plan'
+import { t, tc } from './i18n.js';
 import { comeback } from './comeback.js';
-import { addDays, longWeekday, shortWeekday } from './dates.js';
+import { addDays, longWeekday, weekdayLetter } from './dates.js';
 import * as D from './data.js';
 import { eveningDone, eveningOn } from './evening.js';
 import { weekStreaks } from './insights.js';
@@ -41,10 +42,10 @@ function optionFor(meal, log) {
  * content already merges repeats (P14-19); any left are counted here. */
 export function mealWhat(option) {
   // Library meals (lib/mealLibrary.js) have a name; older options list foods.
-  if (option.name) return option.name;
+  if (option.name) return tc(option.name);
   const counts = new Map();
-  for (const i of option.ingredients || []) counts.set(i, (counts.get(i) || 0) + 1);
-  const s = [...counts].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', ');
+  for (const i of (option.ingredients || []).map((x) => tc(x))) counts.set(i, (counts.get(i) || 0) + 1);
+  const s = [...counts].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(t('list.sep'));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -52,6 +53,13 @@ export function mealWhat(option) {
 export function widgetPrivate(data) {
   return data?.settings?.widget_private === true;
 }
+
+/** The words the widgets and the water tile put together themselves, with
+ * their {gaps} left in (Words.java). `%s` is the running clock. */
+export const widgetWords = () => Object.fromEntries([
+  'fillWeek', 'thisWeek', 'openPlan', 'iftar', 'suhoor', 'mealsDone', 'mealsLogged', 'nextMeal',
+  'waterAdded', 'waterTap', 'waterOpen', 'waterTotal', 'waterToday', 'tileLabel', 'tileToday', 'tileAdd',
+].map((k) => [k, t(`widgetSays.${k}`)]));
 
 export function widgetDays(data, content, today) {
   const T = activePlan(data, content);
@@ -87,7 +95,7 @@ export function widgetDays(data, content, today) {
         .map((m) => {
           const log = D.mealLog(data, date, m.slot);
           // Something else was eaten here (UX-20): show and count that.
-          if (log?.custom) return { time: times.meal_times[m.slot] || '', name: slotLabel(m.slot), what: log.custom.name || 'Something else', done: Boolean(log.completed), protein: log.custom.protein || 0 };
+          if (log?.custom) return { time: times.meal_times[m.slot] || '', name: slotLabel(m.slot), what: log.custom.name || t('widget.somethingElse'), done: Boolean(log.completed), protein: log.custom.protein || 0 };
           return { time: times.meal_times[m.slot] || '', name: slotLabel(m.slot), what: mealWhat(optionFor(m, log)), done: Boolean(log?.completed), protein: (log?.completed && log.eaten ? log.eaten.protein : optionFor(m, log).protein) || 0 };
         })
         .sort((a, b) => (a.time < b.time ? -1 : 1))
@@ -97,19 +105,19 @@ export function widgetDays(data, content, today) {
     const stats = [];
     // The trend first: the line is one row and the end gets cut.
     if (i === 0 && trendLine) stats.push(trendLine);
-    if (showMeals) stats.push(`Protein ${eaten}/${protein} g`);
-    if (showWater) stats.push(`Water ${(D.waterOn(data, date) / 1000).toFixed(1)}/${D.waterGoal(data) / 1000} L`);
+    if (showMeals) stats.push(t('widget.protein', { eaten, protein }));
+    if (showWater) stats.push(t('widget.water', { l: (D.waterOn(data, date) / 1000).toFixed(1), goal: D.waterGoal(data) / 1000 }));
 
     const week = weekView(date, T, moves, data).map((w) => ({
-      d: shortWeekday(w.date)[0],
+      d: weekdayLetter(w.date),
       s: trained.has(w.date) ? 'done' : w.key === 'rest' || w.date < date ? 'rest' : 'train',
       today: w.date === date,
     }));
 
     const base = {
       date,
-      streak: i === 0 && streak > 0 ? `${streak} wk` : '',
-      tonight: evening && !eveningDone(data, date, evening) ? `Tonight ${times.evening_time} · ${evening.label}` : '',
+      streak: i === 0 && streak > 0 ? t('widget.weeks', { n: streak }) : '',
+      tonight: evening && !eveningDone(data, date, evening) ? t('widget.tonight', { time: times.evening_time, label: evening.label }) : '',
       meals: meals.map(({ protein: _p, ...m }) => (hide ? { ...m, what: '' } : m)),
       stats: hide ? '' : stats.join(' · '),
       week,
@@ -121,14 +129,14 @@ export function widgetDays(data, content, today) {
     };
     out.push(
       !next
-        ? { ...base, kicker: 'Rest day', title: 'No session this week', subtitle: 'Rest and recover', route: 'plan' }
+        ? { ...base, kicker: t('widget.restDay'), title: t('widget.noSession'), subtitle: t('widget.restRecover'), route: 'plan' }
         : next.isRestToday
-        ? { ...base, kicker: 'Rest day', title: `Next: ${next.label}`, subtitle: sessionAt(times) ? `${longWeekday(next.onDate)} at ${times.session_time}` : longWeekday(next.onDate), route: 'plan' }
+        ? { ...base, kicker: t('widget.restDay'), title: t('restTimer.next', { label: next.label }), subtitle: sessionAt(times) ? t('widget.dayAt', { day: longWeekday(next.onDate), time: times.session_time }) : longWeekday(next.onDate), route: 'plan' }
         : {
             ...base,
-            kicker: done?.finished_at ? 'Done today ✓' : sessionAt(times) ? `Today · ${times.session_time}` : 'Today',
-            title: next.label,
-            subtitle: next.focus,
+            kicker: done?.finished_at ? t('widget.doneToday') : sessionAt(times) ? t('widget.todayAt', { time: times.session_time }) : t('widget.today'),
+            title: tc(next.label),
+            subtitle: tc(next.focus),
             route: done?.finished_at ? 'plan' : 'workout',
           },
     );
@@ -144,7 +152,7 @@ export function weekTrend(logs, today) {
   const now = s[s.length - 1];
   const weekAgo = addDays(today, -7);
   const before = [...s].reverse().find((p) => p.date <= weekAgo);
-  const kg = `${now.weight.toFixed(1)} kg`;
+  const kg = t('unit.kg', { n: now.weight.toFixed(1) });
   if (!before) return kg;
   const d = Math.round((now.trend - before.trend) * 10) / 10;
   return `${kg} ${d === 0 ? '=' : d > 0 ? '▲' : '▼'}${Math.abs(d).toFixed(1)}`;
@@ -166,7 +174,7 @@ export function nextMeal(meals, hhmm) {
 /** "2 of 3 sessions this week", or "Week paused" (UX-12), for the week widget. */
 export function weekLine(data, date) {
   const w = weekStreaks(data, date).week;
-  if (w.paused && w.done < w.need) return 'Week paused';
+  if (w.paused && w.done < w.need) return t('widget.weekPaused');
   return `${w.done} of ${w.need} this week`;
 }
 

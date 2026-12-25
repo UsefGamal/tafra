@@ -48,6 +48,7 @@ from content.tdee import ACTIVITY_LEVELS, ACTIVITY_MULTIPLIERS, GENDERS  # noqa:
 CONTENT_FORMAT = "fitness-os-content"
 CONTENT_VERSION = 1
 MEAL_CYCLE_DAYS = 14
+TRANSLATIONS = Path(__file__).resolve().parent.parent / "content" / "i18n"
 
 
 def _plain(value):
@@ -59,6 +60,14 @@ def _plain(value):
     if isinstance(value, date):
         return value.isoformat()
     return value
+
+
+def _reviewed_in_arabic() -> dict:
+    """Arabic name -> English name for every move safety_swaps.py reviewed, so
+    a move typed by the Arabic name the app shows keeps the reviewed answer."""
+    arabic = json.loads((TRANSLATIONS / "ar.json").read_text(encoding="utf-8"))
+    reviewed = [n for table in (*safety_swaps.SWAPS.values(), *safety_swaps.FINE.values()) for n in table]
+    return {arabic[n]: n for n in sorted(reviewed + generator_pool.NOT_AFTER_BIRTH) if n in arabic}
 
 
 def build_content() -> dict:
@@ -121,7 +130,7 @@ def build_content() -> dict:
                         for name, (amount, floor, muscles) in warmup_drills.WARMUP_DRILLS.items()
                     ],
                 },
-                "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE, "after_birth": generator_pool.NOT_AFTER_BIRTH},
+                "safety_swaps": {"areas": safety_swaps.AREAS, "swaps": safety_swaps.SWAPS, "fine": safety_swaps.FINE, "after_birth": generator_pool.NOT_AFTER_BIRTH, "arabic": _reviewed_in_arabic()},
                 # The moves "Build a workout for me" picks from.
                 "maker": {
                     # The warm-up every made workout gets: the gym routines' own.
@@ -178,6 +187,11 @@ def main() -> None:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "content.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(build_content(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    # The plan text in other languages, {English: translation}, one file each.
+    for source in sorted(TRANSLATIONS.glob("*.json")):
+        words = json.loads(source.read_text(encoding="utf-8"))
+        target = out.with_name(f"{out.stem}.{source.stem}.json")
+        target.write_text(json.dumps(words, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Wrote {out}")
 
 

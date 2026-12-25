@@ -14,9 +14,9 @@ import useViewState from './useViewState.js';
 import YearHeatmap from './YearHeatmap.jsx';
 import { bento } from '../lib/bento.js';
 import * as D from '../lib/data.js';
-import { formatDate, formatNumber, fromISO, LOCALE } from '../lib/dates.js';
+import { formatDate, formatNumber, fromISO, dateLocale } from '../lib/dates.js';
 import { nextDue } from '../lib/fitnessTest.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { weekStreaks, yearGrid } from '../lib/insights.js';
 import { macroTargets } from '../lib/macros.js';
 import { monthOf, recapMonths } from '../lib/monthRecap.js';
@@ -48,9 +48,9 @@ function Tile({ label, value, unit, sub, tone, wide, to, onClick }) {
   const cls = `bento-tile${wide ? ' wide' : ''}`;
   const inner = (
     <>
-      <span className="bento-label">{label}</span>
-      <span className={`bento-value${tone ? ` ${tone}` : ''}`}>{value}{unit ? <span className="of"> {unit}</span> : null}</span>
-      {sub ? <span className="bento-label">{sub}</span> : null}
+      <span className="bento-label">{tc(label)}</span>
+      <span className={`bento-value${tone ? ` ${tone}` : ''}`}>{value}{unit ? <span className="of"> {tc(unit)}</span> : null}</span>
+      {sub ? <span className="bento-label">{tc(sub)}</span> : null}
     </>
   );
   if (to) return <Link to={to} className={cls}>{inner}</Link>;
@@ -70,7 +70,7 @@ function WeekCard({ s, onOpen }) {
         {kept && !s.paused ? <Icon name="check" className="icon" /> : <span aria-hidden="true">{s.paused ? <Icon name="pause" className="icon" /> : t('bento.ringShort', { done: s.done, need: s.need })}</span>}
       </span>
       <span className="grow">
-        <span className="week-title">{title}</span>
+        <span className="week-title">{tc(title)}</span>
         <span className="bento-label">{kept || s.paused ? t(s.done === 1 ? 'week.dayOne' : 'week.days', { n: s.done }) : t('week.daysOf', { n: s.done, need: s.need })}</span>
       </span>
       {s.weeks > 0 ? <span className="chip accent"><Icon name="bolt" className="icon" /> <span className="sr-only">{t('tiles.streak')} </span>{t(s.weeks === 1 ? 'week.streakOne' : 'week.streak', { n: s.weeks })}</span> : null}
@@ -94,8 +94,8 @@ function Tiles({ data, b, tabs, onTab, onWeek, onEdit }) {
       : null,
     sleep: b.sleepH != null ? (wide) => <Tile wide={wide} onClick={go('body')} label={t('bento.sleep')} value={formatNumber(b.sleepH)} unit={t('bento.unitH')} sub={t('bento.sleepSub')} tone="sleep" /> : null,
     best: b.best
-      ? (wide) => <Tile wide={wide} onClick={go('strength')} label={t('bento.best')} value={formatNumber(b.best.kg)} unit={t('bento.unitKg')} sub={b.best.name} />
-      : body ? (wide) => <Tile wide={wide} onClick={go('strength')} label={t(body.reps ? 'bento.bestReps' : 'bento.bestHold')} value={formatNumber(body.reps ?? body.hold)} unit={t(body.reps ? 'bento.unitReps' : 'bento.unitS')} sub={body.name} /> : null,
+      ? (wide) => <Tile wide={wide} onClick={go('strength')} label={t('bento.best')} value={formatNumber(b.best.kg)} unit={t('bento.unitKg')} sub={tc(b.best.name)} />
+      : body ? (wide) => <Tile wide={wide} onClick={go('strength')} label={t(body.reps ? 'bento.bestReps' : 'bento.bestHold')} value={formatNumber(body.reps ?? body.hold)} unit={t(body.reps ? 'bento.unitReps' : 'bento.unitS')} sub={tc(body.name)} /> : null,
   };
   const keys = tileOrder(data).filter((k) => !tileHidden(data, k) && tile[k]);
   const wide = wideTile(keys);
@@ -127,7 +127,7 @@ function TilesSheet({ data, update, empty = [], onClose }) {
             <div key={k} className="list-row layout-row">
               <button type="button" className="grow layout-show" role="switch" aria-checked={on} disabled={k === 'week'} onClick={() => update((d) => toggleTile(d, k))}>
                 <Switch on={on} />
-                <span>{name}{empty.includes(k) ? <span className="meta" style={{ display: 'block' }}>{t('tiles.empty')}</span> : null}</span>
+                <span>{tc(name)}{empty.includes(k) ? <span className="meta" style={{ display: 'block' }}>{t('tiles.empty')}</span> : null}</span>
               </button>
               <button type="button" className="icon-btn" disabled={i === 0} aria-label={t('layout.up', { name })} onClick={() => update((d) => moveTile(d, k, -1))}><Icon name="chev" className="icon layout-up" /></button>
               <button type="button" className="icon-btn" disabled={i === all.length - 1} aria-label={t('layout.down', { name })} onClick={() => update((d) => moveTile(d, k, 1))}><Icon name="chev" className="icon layout-down" /></button>
@@ -211,7 +211,7 @@ export default function StatsOverview({ data, update, today, tabs, onTab }) {
             {recaps.map((m) => (
               <Link key={m} to={`/recap/${m}`} className="list-row recap-link">
                 <Icon name="star" className="icon" />
-                <span className="grow">{t(m === monthOf(today) ? 'recap.entrySoFar' : 'recap.entry', { month: fromISO(`${m}-01`).toLocaleDateString(LOCALE, { month: 'long' }) })}</span>
+                <span className="grow">{t(m === monthOf(today) ? 'recap.entrySoFar' : 'recap.entry', { month: fromISO(`${m}-01`).toLocaleDateString(dateLocale(), { month: 'long' }) })}</span>
                 <Icon name="chev" className="icon chev" />
               </Link>
             ))}

@@ -1,4 +1,4 @@
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { painRecent } from '../lib/painNote.js';
 import { isRecoveryWeek } from '../lib/recovery.js';
 import { answerRecentBirth } from '../lib/safety.js';
@@ -10,7 +10,7 @@ import { useCloseSheet } from './Sheet.jsx';
 
 /** A chip that opens a sheet with one choice. */
 export function Choice({ icon, label, aria, onClick }) {
-  return <button type="button" className="chip-btn" aria-label={aria} aria-haspopup="dialog" onClick={onClick}><Icon name={icon} /> <span>{label}</span></button>;
+  return <button type="button" className="chip-btn" aria-label={aria} aria-haspopup="dialog" onClick={onClick}><Icon name={icon} /> <span>{tc(label)}</span></button>;
 }
 
 /** One choice from a list; picking closes the sheet. */
@@ -20,7 +20,7 @@ export function Options({ items, value, onPick, onClose }) {
     <div className="list inset">
       {items.map((o) => (
         <button key={o.id} type="button" className="list-row" aria-pressed={o.id === value} onClick={() => { onPick(o.id); close(); }}>
-          <div className="grow">{o.note ? <><div>{o.label}</div><div className="meta">{o.note}</div></> : o.label}</div>
+          <div className="grow">{o.note ? <><div>{tc(o.label)}</div><div className="meta">{tc(o.note)}</div></> : tc(o.label)}</div>
           {o.id === value ? <Icon name="check" className="icon tone-accent" /> : null}
         </button>
       ))}
@@ -62,7 +62,7 @@ export function Notes({ data, update, today, ctx, onLimit, plan = false }) {
       {pain ? (
         <section className="card small stack" role="note">
           {pain.twice ? <div><strong>{t('pain.twice')}</strong></div> : null}
-          <div><span className="chip warn">{t('pain.lastTime')}</span> {pain.note}</div>
+          <div><span className="chip warn">{t('pain.lastTime')}</span> {tc(pain.note)}</div>
           <div className="muted">{t('pain.urgent')}</div>
           <button type="button" className="btn secondary small" onClick={onLimit}><Icon name="person" /> {t('pain.setLimit')}</button>
         </section>

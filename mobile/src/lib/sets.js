@@ -16,6 +16,7 @@
 // from its default, and setFields() fills the rest in when reading.
 // Writing all six on every set made a three-year backup grow from 2.6 MB
 // to 4.2 MB, and the phone's main copy has to fit in about 5 MB.
+import { t } from './i18n.js';
 
 export const SET_TYPES = ['work', 'warmup', 'drop', 'failure'];
 export const TRACKS = ['load', 'bodyweight', 'time', 'distance'];
@@ -102,6 +103,6 @@ export function typeChoices({ gentle = false } = {}) {
  * with a plate on the back). A hold keeps its seconds in reps too. */
 export function setLabel(set) {
   const kg = set?.weight_kg || 0;
-  if (setFields(set).track === 'time') return `${set.reps} s${kg > 0 ? ` + ${kg} kg` : ''}`;
-  return `${kg} kg × ${set?.reps}`;
+  if (setFields(set).track === 'time') return kg > 0 ? t('sets.holdKg', { n: set.reps, kg }) : t('unit.seconds', { n: set.reps });
+  return t('workout.kg2', { kg, reps: set?.reps });
 }

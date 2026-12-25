@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import StarDust from '../components/StarDust.jsx';
 import { todayISO } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { nightState, sessionOn, tomorrowOf } from '../lib/night.js';
 import { activePlan } from '../lib/plan.js';
 import { effectiveTimes } from '../lib/ramadan.js';
@@ -33,7 +33,7 @@ export default function Night() {
       {next ? (
         <section className="night-next">
           <div className="muted small">{t('night.tomorrow')}</div>
-          <div className="night-session"><bdi>{next.label}</bdi></div>
+          <div className="night-session"><bdi>{tc(next.label)}</bdi></div>
           {next.time ? <div className="night-time">{next.time}</div> : null}
           {bed ? <p className="small" style={{ margin: '8px 0 0' }}>{t('night.bed', { bed })}</p> : null}
         </section>

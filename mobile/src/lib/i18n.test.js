@@ -4,7 +4,7 @@ import test from 'node:test';
 
 import en from '../i18n/en.js';
 import { countLiterals, countSentences } from '../../scripts/i18n-lint.mjs';
-import { addCatalogue, dirOf, locale, localeOf, setLocale, t } from './i18n.js';
+import { addCatalogue, dirOf, locale, localeOf, setLocale, t, canPickLanguage, firstLanguage, withLanguage } from './i18n.js';
 
 test('t() looks up, fills placeholders, and falls back', () => {
   setLocale('en');
@@ -64,4 +64,22 @@ test('every key the screens ask for by name exists', () => {
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('the language: phone first, then the person, and never a finished setup by itself', () => {
+  const debug = { release: false }, release = { release: true };
+  assert.equal(firstLanguage('ar-EG', debug), 'ar');
+  assert.equal(firstLanguage('en-GB', debug), 'en');
+  assert.equal(firstLanguage('fr', debug), 'en');
+  assert.equal(firstLanguage(undefined, debug), 'en');
+  assert.equal(firstLanguage('ar-EG', release), canPickLanguage(release) ? 'ar' : 'en');
+  const fresh = { settings: { x: 1 } };
+  const picked = withLanguage(fresh, 'ar');
+  assert.deepEqual(picked, { settings: { x: 1, locale: 'ar' } });
+  assert.equal(localeOf(picked, debug), 'ar');
+  // Setup makes the profile without a language: the one picked stays.
+  assert.equal(localeOf({ ...picked, profile: { name: 'A' } }, debug), 'ar');
+  const own = withLanguage({ ...picked, profile: { name: 'A' } }, 'en');
+  assert.equal(localeOf(own, debug), 'en');
+  assert.equal(withLanguage(own, 'xx').profile.locale, 'en');
 });

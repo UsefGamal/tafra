@@ -891,7 +891,7 @@ public class RestTimerService extends Service {
             // shows its icon in the status bar, but with no sound or buzz:
             // the countdown itself is silent, only "Rest done" alerts.
             NotificationChannel c = new NotificationChannel(CHANNEL_RUNNING, tx("restTimer", "Rest timer"), NotificationManager.IMPORTANCE_DEFAULT);
-            c.setDescription("The countdown between sets");
+            c.setDescription(tx("chRunning", "The countdown between sets"));
             c.setShowBadge(false);
             c.setSound(null, null);
             c.enableVibration(false);
@@ -900,14 +900,14 @@ public class RestTimerService extends Service {
         }
         if (m.getNotificationChannel(CHANNEL_DONE) == null) {
             NotificationChannel c = new NotificationChannel(CHANNEL_DONE, tx("done", "Rest done"), NotificationManager.IMPORTANCE_HIGH);
-            c.setDescription("Buzzes when a rest is over");
+            c.setDescription(tx("chDone", "Buzzes when a rest is over"));
             c.enableVibration(true);
             c.setVibrationPattern(new long[] {0, 300, 150, 300});
             m.createNotificationChannel(c);
         }
         if (m.getNotificationChannel(CHANNEL_DONE_SILENT) == null) {
-            NotificationChannel c = new NotificationChannel(CHANNEL_DONE_SILENT, "Rest done (no sound)", NotificationManager.IMPORTANCE_HIGH);
-            c.setDescription("Buzzes when a rest is over, used when sounds are off in the app");
+            NotificationChannel c = new NotificationChannel(CHANNEL_DONE_SILENT, tx("chSilentName", "Rest done (no sound)"), NotificationManager.IMPORTANCE_HIGH);
+            c.setDescription(tx("chSilent", "Buzzes when a rest is over, used when sounds are off in the app"));
             c.enableVibration(true);
             c.setVibrationPattern(new long[] {0, 300, 150, 300});
             c.setSound(null, null);

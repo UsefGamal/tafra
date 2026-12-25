@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { tap } from '../store/feedback.js';
+import { tc } from '../lib/i18n.js';
 
 const ROW = 52; // px per row; five rows show
 
@@ -50,12 +51,12 @@ export default function WheelPicker({ value, onChange, options, unit, label }) {
   };
 
   return (
-    <div className="wheel" role="group" aria-label={label}>
+    <div className="wheel" role="group" aria-label={tc(label)}>
       <div className="wheel-band" aria-hidden="true" />
       <div className="wheel-scroll" ref={box}>
         {options.map((o) => (
           <button key={o} type="button" className={`wheel-row${o === value ? ' on' : ''}`} aria-pressed={o === value} onClick={pick(o)}>
-            <span className="wheel-n">{o}</span>{o === value ? <span className="wheel-unit">{unit}</span> : null}
+            <span className="wheel-n">{o}</span>{o === value ? <span className="wheel-unit">{tc(unit)}</span> : null}
           </button>
         ))}
       </div>

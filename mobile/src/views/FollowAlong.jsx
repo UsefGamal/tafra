@@ -24,14 +24,14 @@ import { isRecoveryWeek, recoveryDay } from '../lib/recovery.js';
 import { allowedFor, safetyRules } from '../lib/exerciseSafety.js';
 import { activePlan } from '../lib/plan.js';
 import { clock, COUNTDOWN_BEEPS, stepAt, totalSeconds, trainingSettings } from '../lib/training.js';
-import { DONE_CUE, followCue } from '../lib/cues.js';
+import { doneCue, followCue } from '../lib/cues.js';
 import { speak, stopSpeaking } from '../store/speak.js';
 import { useKeepAwake } from '../store/awake.js';
 import { followShadeOff, followToShade, onFollowShade } from '../store/followShade.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { feedback, unlockAudio } from '../store/feedback.js';
 import { content, useData } from '../store/useData.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, tEn } from '../lib/i18n.js';
 
 /** What to play for `src`: recovery | warmup:<day> | cooldown:<day> |
  * home-warmup:<i> | home-cooldown:<i> | stretch:<workout id> (STR-1) |
@@ -64,7 +64,7 @@ function source(src, data, catalogue, activeId) {
   if (kind === 'stretch') {
     const w = data.workouts.find((x) => x.id === Number(arg));
     const lines = w ? cooldownLines(workedMuscles(w, data.exercises, content.training), content.training.cooldown) : [];
-    return lines.length ? { title: t('cooldown.title'), lines, log: 'recovery' } : null;
+    return lines.length ? { title: tEn('cooldown.title'), lines, log: 'recovery' } : null;
   }
   if (kind === 'guided') {
     const at = parseGuided(arg);
@@ -122,7 +122,7 @@ export default function FollowAlong() {
   useEffect(() => {
     if (!run || run.pausedAt) return;
     if (at.done) {
-      if (last.current !== 'done') { last.current = 'done'; feedback('workoutSaved'); speak(DONE_CUE); }
+      if (last.current !== 'done') { last.current = 'done'; feedback('workoutSaved'); speak(doneCue()); }
       return;
     }
     const key = `${at.index}:${at.left}`;
@@ -173,7 +173,7 @@ export default function FollowAlong() {
     });
   }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!src) return <div className="page"><div className="card empty">Nothing to follow here.</div></div>;
+  if (!src) return <div className="page"><div className="card empty">{t('followAlong.nothingToFollowHere')}</div></div>;
 
   const start = () => {
     unlockAudio();
@@ -201,11 +201,11 @@ export default function FollowAlong() {
     if (at.done) {
       return (
         <div className="timer-full" role="timer" aria-live="polite">
-          <div className="muted">{src.title}</div>
-          <div className="interval-phase work">Done</div>
+          <div className="muted">{tc(src.title)}</div>
+          <div className="interval-phase work">{t('followAlong.done')}</div>
           <div className="big-next">{clock(total)} · {t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })}</div>
-          {src.log ? (saved ? <div className="muted">Saved to History.</div> : <button type="button" className="btn" style={{ width: 240 }} onClick={save}><Icon name="check" /> Save to History</button>) : null}
-          <button type="button" className="btn ghost" style={{ width: 240 }} onClick={() => navigate(-1)}>Close</button>
+          {src.log ? (saved ? <div className="muted">{t('followAlong.savedToHistory')}</div> : <button type="button" className="btn" style={{ width: 240 }} onClick={save}><Icon name="check" /> {t('followAlong.saveToHistory')}</button>) : null}
+          <button type="button" className="btn ghost" style={{ width: 240 }} onClick={() => navigate(-1)}>{t('followAlong.close')}</button>
         </div>
       );
     }
@@ -216,19 +216,19 @@ export default function FollowAlong() {
     const pic = media ? { kind: 'own', media, next: stock } : stock;
     return (
       <div className="timer-full follow" role="timer" aria-live="polite">
-        <div className="muted small">{src.title} · {at.index + 1} of {steps.length}</div>
+        <div className="muted small">{t('followAlong.of', { title: tc(src.title), x: at.index + 1, length: steps.length })}</div>
         {pic ? <MovePicture key={step.name} picture={pic} name={step.name} /> : null}
-        <div className="follow-name">{step.name}</div>
+        <div className="follow-name">{tc(step.name)}</div>
         {step.side ? <div className="interval-phase rest">{step.side}</div> : null}
         {amountOf(step) ? <div className="muted small follow-line">{amountOf(step)}</div> : null}
         <div style={{ fontSize: 80, fontWeight: 800, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{clock(at.left)}</div>
-        <div className="muted">{next ? `Next: ${next.name}${next.side ? ` (${next.side.toLowerCase()})` : ''}` : 'Last one'}</div>
+        <div className="muted">{next ? t('followAlong.next', { name: tc(next.name), more: next.side ? ` (${next.side.toLowerCase()})` : '' }) : t('followAlong.lastOne')}</div>
         <div className="row" style={{ gap: 12 }}>
           <button type="button" className="icon-btn" aria-label={t('aria.backOne')} disabled={at.index === 0} onClick={() => jump(at.index - 1)}><Icon name="back" /></button>
-          <button type="button" className="btn secondary" style={{ width: 140 }} onClick={togglePause}><Icon name={run.pausedAt ? 'play' : 'pause'} /> {run.pausedAt ? 'Resume' : 'Pause'}</button>
+          <button type="button" className="btn secondary" style={{ width: 140 }} onClick={togglePause}><Icon name={run.pausedAt ? 'play' : 'pause'} /> {run.pausedAt ? t('followAlong.resume') : t('followAlong.pause')}</button>
           <button type="button" className="icon-btn" aria-label={t('aria.next')} onClick={() => jump(at.index + 1)}><Icon name="skip" /></button>
         </div>
-        <button type="button" className="btn ghost" style={{ width: 200 }} onClick={() => setStopping(true)}><Icon name="x" /> Stop</button>
+        <button type="button" className="btn ghost" style={{ width: 200 }} onClick={() => setStopping(true)}><Icon name="x" /> {t('followAlong.stop')}</button>
         {stopping ? <ConfirmSheet title={t('follow.stopTitle')} body={t('follow.stopBody')} action={t('follow.stop')} onConfirm={() => setRun(null)} onClose={() => setStopping(false)} /> : null}
       </div>
     );
@@ -236,19 +236,19 @@ export default function FollowAlong() {
 
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <div className="row info-head"><h1 className="page-title">{src.title}</h1><InfoButton title={src.title}><p>{t('follow.note')}</p></InfoButton></div>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
+      <div className="row info-head"><h1 className="page-title">{tc(src.title)}</h1><InfoButton title={tc(src.title)}><p>{t('follow.note')}</p></InfoButton></div>
       <p className="page-sub">{t(moves === 1 ? 'follow.moveOne' : 'follow.moves', { n: moves })} · {clock(total)}</p>
       <div className="list">
         {steps.map((s, i) => (
           <div key={`${s.label}-${i}`} className="list-row">
             {s.side !== 'Right side' ? <MovePicture picture={picture(s.name)} size="thumb" /> : <span className="move-pic thumb" style={{ background: 'none' }} aria-hidden="true" />}
-            <div className="grow"><div>{s.name}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{s.side !== 'Right side' && amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
+            <div className="grow"><div>{tc(s.name)}{s.side ? <span className="meta"> · {s.side.toLowerCase()}</span> : null}</div>{s.side !== 'Right side' && amountOf(s) ? <div className="meta">{amountOf(s)}</div> : null}</div>
             <span className="meta">{clock(s.seconds)}</span>
           </div>
         ))}
       </div>
-      <button type="button" className="btn" onClick={start}><Icon name="play" /> Start {clock(total)}</button>
+      <button type="button" className="btn" onClick={start}><Icon name="play" /> {t('followAlong.start', { clock: clock(total) })}</button>
     </div>
   );
 }

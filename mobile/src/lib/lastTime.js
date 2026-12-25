@@ -3,6 +3,7 @@
 // compares. Same exercise only, so a swap never shows a false change.
 // Timed holds compare seconds; load sets compare kg, then reps. Pure,
 // tested in lastTime.test.js.
+import { t, nums } from './i18n.js';
 import { e1rm, isLoadSet, isWorkSet } from './data.js';
 
 /** A change smaller than this share of the last best is noise: "held". */
@@ -95,14 +96,14 @@ const kgText = (kg) => String(Math.round(kg * 100) / 100);
  * "60 × 8, 57.5 × 7"; holds as "45 s, 50 s"; bodyweight as "12, 10". */
 export function setsText(sets) {
   if (!sets.length) return '';
-  if (sets.every((s) => s.track === 'time')) return sets.map((s) => `${s.duration_s ?? s.reps} s`).join(', ');
+  if (sets.every((s) => s.track === 'time')) return sets.map((s) => t('unit.seconds', { n: s.duration_s ?? s.reps })).join(t('list.sep'));
   const kgs = new Set(sets.map((s) => s.weight_kg || 0));
   if (kgs.size === 1) {
     const kg = sets[0].weight_kg || 0;
-    const reps = sets.map((s) => s.reps ?? 0).join(', ');
-    return kg > 0 ? `${kgText(kg)} × ${reps}` : reps;
+    const reps = sets.map((s) => s.reps ?? 0).join(t('list.sep'));
+    return kg > 0 ? nums(`${kgText(kg)} × ${reps}`) : reps;
   }
-  return sets.map((s) => (s.weight_kg > 0 ? `${kgText(s.weight_kg)} × ${s.reps}` : String(s.reps))).join(', ');
+  return sets.map((s) => (s.weight_kg > 0 ? nums(`${kgText(s.weight_kg)} × ${s.reps}`) : String(s.reps))).join(t('list.sep'));
 }
 
 /** Home's "last time" lines for today's session: the last run's date,

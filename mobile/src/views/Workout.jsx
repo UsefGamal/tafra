@@ -63,7 +63,7 @@ import { cardFor } from '../lib/workoutCard.js';
 import { doneThisWeek } from '../lib/startList.js';
 import { explainRir, howToSteps, showHowTo, starterProgress } from '../lib/starter.js';
 import MoreMenu from '../components/MoreMenu.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { announce, setLoggedLine } from '../lib/announce.js';
 import { isShortSession } from '../lib/summary.js';
 import { shortKeep, shortMinutes } from '../lib/shortSession.js';
@@ -80,6 +80,7 @@ import { plannedSet, readNumber, setRows, stopwatch } from '../lib/liveStats.js'
 import { reducedMotion } from '../store/motionFx.js';
 import { exForSet, isPyramid, perSide, pyramidTarget, repsLine } from '../lib/setPlan.js';
 import { repsLeft } from '../lib/repsLeft.js';
+import MoveName from '../components/MoveName.jsx';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
 const UNDO_MS = 7000;
@@ -90,7 +91,7 @@ const rpeKey = (s) => {
   if (!r || r < 1 || r > 10) return null;
   return r >= 9.5 ? 'max' : r >= 8 ? 'hard' : 'easy';
 };
-const setsText = (n) => `${n} logged set${n === 1 ? '' : 's'}`;
+const setsText = (n) => t(n === 1 ? 'workout.loggedSetsOne' : 'workout.loggedSets', { n });
 
 /** Run `fn` after the next frame is painted, in a task of its own, so
  * slow work never holds up what a tap shows. Returns a cancel function. */
@@ -111,7 +112,7 @@ const REST_STEPS = [...Array.from({ length: 12 }, (_, i) => (i + 1) * 15), ...Ar
 
 function elapsed(ms) {
   const m = Math.floor(ms / 60000);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  return m < 60 ? t('unit.minutes', { n: m }) : t('unit.hoursMin', { h: Math.floor(m / 60), m: m % 60 });
 }
 
 /** After logging a set, which exercise comes next: the pair partner while
@@ -154,7 +155,7 @@ function HeadLine({ workout, restEndsAt, done, all, tempo, lengthMin }) {
       <i className={`live-dot ${state}`} aria-hidden="true" />
       {state === 'lifting' ? null : <span className={`head-state ${state}`}>{t(paused ? 'workout.paused' : 'workout.resting')}</span>}
       {state === 'lifting' ? null : <span aria-hidden="true">{SEP}</span>}
-      {paused ? null : <><span className="head-clock">{lengthMin ? `${elapsed(ms)} / ${lengthMin} min` : stopwatch(ms)}</span><span aria-hidden="true">{SEP}</span></>}
+      {paused ? null : <><span className="head-clock">{lengthMin ? t('workout.min', { elapsed: elapsed(ms), lengthMin }) : stopwatch(ms)}</span><span aria-hidden="true">{SEP}</span></>}
       <span>{t('workout.setsOf', { done, all })}</span>
       {tempo && !paused && !resting ? <><span aria-hidden="true">{SEP}</span><span>{t('plan.tempo', { tempo })}</span></> : null}
     </div>
@@ -172,7 +173,7 @@ function NumBox({ value, onChange, whole = false, max, label }) {
       className="st-input"
       type="text"
       inputMode={whole ? 'numeric' : 'decimal'}
-      aria-label={label}
+      aria-label={tc(label)}
       value={text}
       onFocus={(e) => { setEditing(true); e.target.select(); }}
       onBlur={() => { setEditing(false); setText(String(value)); }}
@@ -191,7 +192,7 @@ function NumBox({ value, onChange, whole = false, max, label }) {
 const Thumb = memo(function Thumb({ entry, target, onClick, label, media = null, name = '' }) {
   if (media) {
     const pic = <OwnThumb media={media} fallback={<Icon name="barbell" />} />;
-    return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{pic}</button> : <span className="ex-thumb" aria-hidden="true">{pic}</span>;
+    return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={tc(label)}>{pic}</button> : <span className="ex-thumb" aria-hidden="true">{pic}</span>;
   }
   // A move with no catalogue photo may have its own (content/move_photos.py).
   const own = entry?.photos?.length || !name ? null : exercisePicture({ name, training: content.training });
@@ -199,7 +200,7 @@ const Thumb = memo(function Thumb({ entry, target, onClick, label, media = null,
   if (!src && target?.main?.length) return <span className="ex-thumb map-sm" aria-hidden="true"><MapImage target={target} size={50} /></span>;
   if (!src) return <span className="ex-thumb empty" aria-hidden="true"><Icon name="barbell" /></span>;
   const img = <img src={src} alt="" decoding="async" />;
-  return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={label}>{img}</button> : <span className="ex-thumb" aria-hidden="true">{img}</span>;
+  return onClick ? <button type="button" className="ex-thumb" onClick={onClick} aria-label={tc(label)}>{img}</button> : <span className="ex-thumb" aria-hidden="true">{img}</span>;
 });
 
 const OTHER_ICONS = { intervals: 'waves', home: 'dumbbell', recovery: 'heart', cardio: 'chart', padel: 'racket' };
@@ -228,8 +229,8 @@ function OtherSessions() {
           <div key={c.key} role="listitem" className="other-item">
             <button type="button" className={`flow-card other-card deck-${c.key}`} onClick={c.go}>
               <span className="other-icon" aria-hidden="true"><Icon name={c.done ? 'check' : OTHER_ICONS[c.key] || 'play'} /></span>
-              <span className="flow-name">{c.label}</span>
-              <span className="other-note">{c.note}</span>
+              <span className="flow-name">{tc(c.label)}</span>
+              <span className="other-note">{tc(c.note)}</span>
             </button>
           </div>
         ))}
@@ -251,7 +252,7 @@ function Picker({ onPick }) {
       <div className="list" data-tour="start-pick">
         {plan.program.filter((d) => !hiddenMade(d)).map((d) => (
           <button key={d.key} type="button" className="list-row" onClick={() => onPick(d.key)}>
-            <div className="grow"><div>{d.label}</div>{d.focus ? <div className="meta">{d.focus}</div> : null}{done.has(d.key) ? <div className="meta">{t('start.doneWeek')}</div> : null}</div>
+            <div className="grow"><div>{tc(d.label)}</div>{d.focus ? <div className="meta">{tc(d.focus)}</div> : null}{done.has(d.key) ? <div className="meta">{t('start.doneWeek')}</div> : null}</div>
             {done.has(d.key) ? <Icon name="check" className="icon tone-accent" /> : <Icon name="chev" className="icon chev" />}
           </button>
         ))}
@@ -646,8 +647,8 @@ export default function Workout() {
   if (!day) {
     return (
       <div className="page">
-        <h1 className="page-title tab-title">Start</h1>
-        <p className="page-sub">Rest day. {programDayFor(today, T, data.session_moves || []) ? `Next up: ${programDayFor(today, T, data.session_moves || []).label}. ` : ''}Training anyway? Pick a session.</p>
+        <h1 className="page-title tab-title">{t('workout.start')}</h1>
+        <p className="page-sub">{t('workout.restDayTrainingAnywayPick', { more: programDayFor(today, T, data.session_moves || []) ? t('workout.nextUp', { label: tc(programDayFor(today, T, data.session_moves || []).label) }) : '' })}</p>
         <Picker onPick={(k) => setParams({ session: k })} />
       </div>
     );
@@ -703,13 +704,13 @@ export default function Workout() {
     const painLast = painBefore(data, day.key);
     return (
       <div className="page">
-        <h1 className="page-title">{day.label}</h1>
-        <p className="page-sub">{day.focus}{day.cardio_after ? `, then ${day.cardio_after.minutes} min cycling` : ''}</p>
+        <h1 className="page-title">{tc(day.label)}</h1>
+        <p className="page-sub">{tc(day.focus)}{day.cardio_after ? t('workout.thenMinCycling', { minutes: day.cardio_after.minutes }) : ''}</p>
         {recovery ? <div className="card small" role="note"><span className="chip warn">{t('recovery.chip')}</span> {t('recovery.banner')}</div> : null}
         {painLast ? (
           <div className="card small stack" role="note">
             {painLast.twice ? <div><strong>{t('pain.twice')}</strong></div> : null}
-            <div><span className="chip warn">{t('pain.lastTime')}</span> {painLast.note}</div>
+            <div><span className="chip warn">{t('pain.lastTime')}</span> {tc(painLast.note)}</div>
             <div className="muted">{t('pain.before')}</div>
             <div className="muted">{t('pain.urgent')}</div>
             <button type="button" className="btn secondary small" onClick={() => setPainLimit(true)}><Icon name="person" /> {t('pain.setLimit')}</button>
@@ -724,21 +725,21 @@ export default function Workout() {
             {Object.entries(carried).map(([i, to]) => <div key={i} className="muted">{t('again.swap', { from: day.exercises[Number(i)]?.name, to })}</div>)}
           </div>
         ) : null}
-        {prev?.finished_at ? <div className="card muted small">You already finished a session today ({prev.notes}, {prev.sets.length} sets).</div> : null}
+        {prev?.finished_at ? <div className="card muted small">{t('workout.youAlreadyFinishedASession', { notes: prev.notes, length: prev.sets.length })}</div> : null}
         {build && build.some((b) => b.status !== 'keep') ? (
           <section className="card stack">
-            <div className="row between"><strong>With your equipment</strong><button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={() => setEquipOpen(true)}>Change</button></div>
+            <div className="row between"><strong>{t('workout.withYourEquipment')}</strong><button type="button" className="btn ghost small" style={{ width: 'auto' }} onClick={() => setEquipOpen(true)}>{t('workout.change')}</button></div>
             {build.filter((b) => b.status !== 'keep').map((b) => (
               <div key={b.orig} className="small">
-                {b.status === 'swap' ? <>{b.name} <span className="muted">→</span> <strong>{b.to.name}</strong></> : null}
-                {b.status === 'none' ? <>{b.name} <span className="muted">· {b.limited ? t('build.noneSafe') : t('build.none')}</span></> : null}
-                {b.status === 'unknown' ? <span className="muted">{b.name} · kept (can't tell its equipment)</span> : null}
+                {b.status === 'swap' ? <>{tc(b.name)} <span className="muted">→</span> <strong>{tc(b.to.name)}</strong></> : null}
+                {b.status === 'none' ? <>{tc(b.name)} <span className="muted">· {b.limited ? t('build.noneSafe') : t('build.none')}</span></> : null}
+                {b.status === 'unknown' ? <span className="muted">{t('workout.keptCantTellItsEquipment', { name: tc(b.name) })}</span> : null}
               </div>
             ))}
             {Object.keys(buildSwaps(build)).length ? (
               <label className="row" style={{ gap: 10, minHeight: 44 }}>
                 <input type="checkbox" checked={useBuild} onChange={(e) => setUseBuild(e.target.checked)} style={{ width: 22, height: 22 }} />
-                <span>Use these swaps today</span>
+                <span>{t('workout.useTheseSwapsToday')}</span>
               </label>
             ) : null}
           </section>
@@ -761,11 +762,11 @@ export default function Workout() {
         <div className="list">
           {(shortOn && keepN ? day.exercises.slice(0, keepN) : day.exercises).map((x, i) => (
             <div key={`${x.name}-${i}`} className="list-row">
-              <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div><div className="meta">{repsLine(x, t)}{x.rir ? ` · ${repsLeft(x.rir)}` : ''}</div></div>
+              <div className="grow"><div>{x.pair ? <span className="pair">{x.pair}</span> : null}{tc(x.name)}</div><div className="meta">{repsLine(x, t)}{x.rir ? ` · ${repsLeft(x.rir)}` : ''}</div></div>
             </div>
           ))}
         </div>
-        {requested ? <button type="button" className="btn ghost" onClick={() => setParams({})}>Back to today's plan</button> : null}
+        {requested ? <button type="button" className="btn ghost" onClick={() => setParams({})}>{t('workout.backToTodaysPlan')}</button> : null}
         {otherOpen ? <Sheet title={t('start.other')} onClose={() => setOtherOpen(false)}><OtherSessions /></Sheet> : null}
         {equipOpen ? <EquipmentSheet onClose={() => setEquipOpen(false)} /> : null}
       </div>
@@ -966,7 +967,7 @@ export default function Workout() {
 
   return (
     <div className={`page${barMode ? ' with-log-bar' : ''}`}>
-      {toast ? <Toast hidden onDismiss={() => setToast('')}><LeapMark size={18} /> <span className="pr">PR</span> {toast}</Toast> : null}
+      {toast ? <Toast hidden onDismiss={() => setToast('')}><LeapMark size={18} /> <span className="pr">{t('workout.pr')}</span> {toast}</Toast> : null}
       {startedUndo && !toast && !undo ? (
         <Toast className="undo-toast" role="status" ms={UNDO_MS} onDismiss={() => setStartedUndo(false)}>
           {t('workout.started', { label: day.label })}
@@ -975,7 +976,7 @@ export default function Workout() {
       ) : null}
       {undo && !toast ? (
         <Toast className="undo-toast" role="status" ms={UNDO_MS} onDismiss={() => setUndo(null)}>
-          {undo.label}
+          {tc(undo.label)}
           <button type="button" className="undo" onClick={() => { update((d) => restoreSet(d, active.id, undo.set)); setUndo(null); }}><Icon name="undo" className="icon" /> {t('workout.undo')}</button>
         </Toast>
       ) : null}
@@ -983,7 +984,7 @@ export default function Workout() {
       <section className="card workout-head">
         <div className="row between" style={{ gap: 8 }}>
           <div className="grow" style={{ minWidth: 0 }}>
-            <h1 className="section-title" style={{ margin: 0 }}>{day.label}</h1>
+            <h1 className="section-title" style={{ margin: 0 }}>{tc(day.label)}</h1>
           </div>
           <MoreMenu title={t('workout.more')} actions={[
             { key: 'pause', label: t(paused ? 'workout.resume' : 'workout.pause'), note: paused ? null : t('workout.pauseNote'), icon: paused ? 'play' : 'pause', onClick: () => update((d) => (paused ? resumeWorkout(d, active.id) : pauseWorkout(d, active.id))) },
@@ -1061,8 +1062,8 @@ export default function Workout() {
           return (
             <button key={`${x.name}-${i}`} type="button" className={`ex-lrow${work >= x.sets ? ' finished' : ''}`} onClick={() => setCurrent(i)} aria-expanded={false}>
               <div className="grow" style={{ minWidth: 0 }}>
-                <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
-                <div className="small ex-next">{row ? <>{row.text}{row.left ? <span className="muted">{` · +${row.left}`}</span> : null}</> : status}</div>
+                <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{tc(x.name)}</div>
+                <div className="small ex-next">{row ? <>{tc(row.text)}{row.left ? <span className="muted">{` · +${row.left}`}</span> : null}</> : status}</div>
               </div>
               {x.sets <= work ? <span className="st-tick on small" aria-hidden="true"><Icon name="check" /></span> : null}
             </button>
@@ -1074,7 +1075,7 @@ export default function Workout() {
               <div className="ex-line">
                 <Thumb entry={xEntry} target={targets[i]} media={xMedia} name={x.name} />
                 <div className="grow" style={{ minWidth: 0 }}>
-                  <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
+                  <div className="ex-name">{x.pair ? <span className="pair">{x.pair}</span> : null}{tc(x.name)}</div>
                   <div className="small ex-next">{status}</div>
                 </div>
                 {x.sets <= work ? <span className="st-tick on small" aria-hidden="true"><Icon name="check" /></span> : null}
@@ -1095,7 +1096,7 @@ export default function Workout() {
             <div className="ex-line" style={{ alignItems: 'flex-start' }}>
               <Thumb entry={xEntry} target={targets[i]} media={xMedia} name={x.name} onClick={picture ? () => setShowPhoto(!showPhoto) : null} label={t(showPhoto ? 'workout.hidePhoto' : 'workout.showPhoto')} />
               <div className="grow" style={{ minWidth: 0 }}>
-                <div className="ex-name big">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</div>
+                <div className="ex-name big">{x.pair ? <span className="pair">{x.pair}</span> : null}<MoveName name={x.name} /></div>
                 {x.low_impact ? <span className="chip small">{t('safety.lowImpactSwap')}</span> : null}
                 <MuscleTags target={targets[i]} />
                 <div className="ex-status">{status}</div>
@@ -1111,9 +1112,9 @@ export default function Workout() {
                   <ol>{howTo.map((step) => <li key={step}>{step}</li>)}</ol>
                 </details>
               ) : null}
-              {x.note ? <div className="ex-note"><Icon name="info" className="icon" /> {x.note}</div> : null}
+              {x.note ? <div className="ex-note"><Icon name="info" className="icon" /> {tc(x.note)}</div> : null}
               {exerciseNote(data, x.name) ? <div className="ex-note"><Icon name="info" className="icon" /> {t('workout.yourNote', { note: exerciseNote(data, x.name) })}</div> : null}
-              {target && work === 0 ? <div className={`reason ${target.kind}`}>{target.reason}</div> : null}
+              {target && work === 0 ? <div className={`reason ${target.kind}`}>{tc(target.reason)}</div> : null}
               {x === ex && work === 0 && backupFor(x, { unsafe, inDay: day.exercises.map((e) => e.name) }) ? (
                 <button type="button" className="btn ghost small" style={{ alignSelf: 'flex-start', textAlign: 'start' }} onClick={() => swapToName(x.backup)}><Icon name="swap" /> {t('backup.use', { name: x.backup })}</button>
               ) : null}
@@ -1122,7 +1123,7 @@ export default function Workout() {
                 <div className="warm-card" role="group" aria-label={t('warm.title')}>
                   <div className="grow">
                     <div><strong>{t('warm.title')}</strong></div>
-                    <div className="warm-sets">{warm.map((w) => `${w.kg}\u00a0kg\u00a0×\u00a0${w.reps}`).join(' · ')}</div>
+                    <div className="warm-sets">{warm.map((w) => t('workout.kgReps', { kg: w.kg, reps: w.reps })).join(' · ')}</div>
                     <div className="muted small">{t('warm.note')}</div>
                   </div>
                   <button type="button" className="btn secondary small" aria-label={t('warm.logAria', { n: warm.length, name: x.name })} onClick={() => logWarmups(warm)}>{t('warm.log')}</button>
@@ -1149,7 +1150,7 @@ export default function Workout() {
                       <SwipeRow onLeft={() => removeSet(s)} onRight={() => logSet(s.weight_kg, s.reps)}>
                         <button type="button" className="set-done" aria-label={t('sets.editAria', { line: chg ? `${line} ${chg}` : line })} onClick={() => setTyping(s)}>
                           <Icon name="check" className="icon set-done-tick" />
-                          <span className="grow">{line}</span>
+                          <span className="grow">{tc(line)}</span>
                           {chg ? <span className="set-chg">{chg}</span> : null}
                           {rpeKey(s) ? <span className="set-chg">{t(`rpe.${rpeKey(s)}`)}</span> : null}
                         </button>
@@ -1274,7 +1275,7 @@ export default function Workout() {
         />
       ) : null}
       {sheet === 'exmore' && ex ? (
-        <Sheet title={ex.name} onClose={() => setSheet(null)}>
+        <Sheet title={tc(ex.name)} onClose={() => setSheet(null)}>
           <div className="list">
             <button type="button" className="list-row" onClick={openSwap}><Icon name="undo" /><div className="grow"><div>{t('workout.swap')}</div>{ex.alternative ? <div className="meta">{t('plan.taken', { alt: ex.alternative })}</div> : null}</div><Icon name="chev" className="icon chev" /></button>
             {!barbell && (stack || isMachine(ex.name, entry)) ? <button type="button" className="list-row" onClick={() => setSheet('stack')}><Icon name="dumbbell" /><div className="grow"><div>{t('stack.menu')}</div><div className="meta">{stack ? t('gym.stackLine', stackSummary(stack)) : t('stack.menuNote')}</div></div><Icon name="chev" className="icon chev" /></button> : null}
@@ -1309,30 +1310,30 @@ export default function Workout() {
         <ConfirmSheet title={t('workout.discard')} body={t('workout.discardConfirm', { label: day.label, sets: setsText(active.sets.length) })} action={t('workout.discard')} onConfirm={discard} onClose={() => setSheet(null)} />
       ) : null}
       {sheet === 'warmups' && ex ? (
-        <Sheet title={`Warm-ups for ${weight} kg`} onClose={() => setSheet(null)}>
+        <Sheet title={t('workout.warmupsForKg', { weight })} onClose={() => setSheet(null)}>
           {warmupSets(weight, barKg, settings.plates).length ? (
             <div className="list">
               {warmupSets(weight, barKg, settings.plates).map((w) => (
                 <div key={w.kg} className="list-row">
-                  <div className="grow"><div>{w.kg} kg × {w.reps}</div><div className="meta">{w.pct}% · {w.kg === barKg ? 'empty bar' : `${plateText(platesPerSide(w.kg, barKg, settings.plates).plates)} kg per side`}</div></div>
+                  <div className="grow"><div>{t('workout.kg2', { kg: w.kg, reps: w.reps })}</div><div className="meta">{w.pct}% · {w.kg === barKg ? t('workout.emptyBar') : t('workout.kgPerSide', { plateText: plateText(platesPerSide(w.kg, barKg, settings.plates).plates) })}</div></div>
                 </div>
               ))}
             </div>
-          ) : <div className="card empty">Set a working weight above the empty bar first.</div>}
+          ) : <div className="card empty">{t('workout.setAWorkingWeightAbove')}</div>}
           <p className="muted small">{t('warm.setsNote')}</p>
         </Sheet>
       ) : null}
       {sheet === 'swap' && ex ? (
-        <Sheet title={`Swap ${ex.swapped_from || ex.name}`} onClose={() => setSheet(null)}>
-          <p className="muted small" style={{ marginTop: 0 }}>For today only; your plan stays the same.</p>
+        <Sheet title={t('workout.swapWhat', { name: ex.swapped_from || ex.name })} onClose={() => setSheet(null)}>
+          <p className="muted small" style={{ marginTop: 0 }}>{t('workout.forTodayOnlyYourPlan')}</p>
           <div className="chip-row scroll" role="group" aria-label={t('swap.byMuscle')}>
             <button type="button" className={`chip-btn${!swapGroup ? ' on' : ''}`} aria-pressed={!swapGroup} onClick={() => setSwapGroup(null)}>{t('swap.similar')}</button>
             {swapGroups.map((k) => (
-              <button key={k} type="button" className={`chip-btn${swapGroup === k ? ' on' : ''}`} aria-pressed={swapGroup === k} onClick={() => setSwapGroup(k)}>{GROUP16[k].label}</button>
+              <button key={k} type="button" className={`chip-btn${swapGroup === k ? ' on' : ''}`} aria-pressed={swapGroup === k} onClick={() => setSwapGroup(k)}>{tc(GROUP16[k].label)}</button>
             ))}
           </div>
           <div className="list">
-            {ex.swapped_from ? <button type="button" className="list-row" onClick={() => swapTo(null)}><div className="grow">Back to {ex.swapped_from}</div></button> : null}
+            {ex.swapped_from ? <button type="button" className="list-row" onClick={() => swapTo(null)}><div className="grow">{t('workout.backTo', { swapped_from: ex.swapped_from })}</div></button> : null}
             {[['easier', 'ladder.swapEasier', 'ladder.down'], ['harder', 'ladder.swapHarder', 'ladder.up']].map(([side, label, dir]) => {
               const step = ladderSteps?.[side];
               // The plan's own move already has its "Back to" row.
@@ -1345,13 +1346,13 @@ export default function Workout() {
             })}
             {ex.alternative && !unsafe(ex.alternative) ? (
               <button type="button" className="list-row" onClick={() => swapToName(ex.alternative)}>
-                <div className="grow"><div>{t('workout.planBackup')}</div><div className="meta">{ex.alternative}</div></div>
+                <div className="grow"><div>{t('workout.planBackup')}</div><div className="meta">{tc(ex.alternative)}</div></div>
                 <Icon name="chev" className="icon chev" />
               </button>
             ) : null}
             {swapOptions.map((o) => (
               <button key={o.id} type="button" className="list-row" onClick={() => swapTo(o)}>
-                <div className="grow"><div>{o.name}</div><div className="meta">{swapGroup ? `${targetText(o)} · ${o.equipment || 'body only'}` : o.equipment || 'body only'}</div></div>
+                <div className="grow"><div><MoveName name={o.name} /></div><div className="meta">{swapGroup ? `${targetText(o)} · ${tc(o.equipment) || t('plan.bodyOnly')}` : tc(o.equipment) || t('plan.bodyOnly')}</div></div>
                 <Icon name="chev" className="icon chev" />
               </button>
             ))}
@@ -1360,9 +1361,9 @@ export default function Workout() {
         </Sheet>
       ) : null}
       {sheet === 'note' && ex ? (
-        <Sheet title={`Note for ${ex.name}`} onClose={() => { update((d) => setExerciseNote(d, ex.name, noteText)); setSheet(null); }}>
-          <label className="field"><span>Seat height, grip, pin… shown next time</span>
-            <input type="text" value={noteText} maxLength={200} onChange={(e) => setNoteText(e.target.value)} placeholder="e.g. seat 4, pin 7" />
+        <Sheet title={t('workout.noteFor', { name: tc(ex.name) })} onClose={() => { update((d) => setExerciseNote(d, ex.name, noteText)); setSheet(null); }}>
+          <label className="field"><span>{t('workout.seatHeightGripPinShown')}</span>
+            <input type="text" value={noteText} maxLength={200} onChange={(e) => setNoteText(e.target.value)} placeholder={t('workout.egSeat4Pin7')} />
           </label>
         </Sheet>
       ) : null}
@@ -1389,7 +1390,7 @@ function Stepper({ value, unit, label, pick, onPick, onStep }) {
   return (
     <div className="set-step">
       <button type="button" className="step-btn" aria-label={t('aria.less', { label })} onClick={() => onStep(-1)}><Icon name="minus" /></button>
-      <button type="button" className="step-val" aria-haspopup="dialog" aria-label={pick} onClick={onPick}><b>{value}</b>{' '}<span>{unit}</span></button>
+      <button type="button" className="step-val" aria-haspopup="dialog" aria-label={pick} onClick={onPick}><b>{value}</b>{' '}<span>{tc(unit)}</span></button>
       <button type="button" className="step-btn" aria-label={t('aria.more', { label })} onClick={() => onStep(1)}><Icon name="plus" /></button>
     </div>
   );

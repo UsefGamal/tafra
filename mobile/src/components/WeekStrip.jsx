@@ -1,3 +1,5 @@
+import { tc, t } from '../lib/i18n.js';
+
 /** The week as seven day tabs: weekday, session name, a tick when done.
  * With `onPick` each day is a tab button; `picked` (a date) is the open one
  * (BeFit item 9). */
@@ -10,10 +12,10 @@ export default function WeekStrip({ week, doneDates = new Set(), onPick, picked 
           <>
             <div className="d">{d.short}<span className="sr-only">:</span>{doneDates.has(d.date) ? <span className="tick" aria-hidden="true">✓</span> : null}</div>
             {d.tile && d.tile !== d.label ? (
-              <div className="s"><span aria-hidden="true">{d.tile}</span><span className="sr-only">{d.label}</span></div>
-            ) : <div className="s">{d.label}</div>}
-            {d.isToday ? <span className="sr-only">, today</span> : null}
-            {onPick && doneDates.has(d.date) ? <span className="sr-only">, done</span> : null}
+              <div className="s"><span aria-hidden="true">{d.tile}</span><span className="sr-only">{tc(d.label)}</span></div>
+            ) : <div className="s">{tc(d.label)}</div>}
+            {d.isToday ? <span className="sr-only">{t('weekStrip.today')}</span> : null}
+            {onPick && doneDates.has(d.date) ? <span className="sr-only">{t('weekStrip.done')}</span> : null}
           </>
         );
         return onPick ? (

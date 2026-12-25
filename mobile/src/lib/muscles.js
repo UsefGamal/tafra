@@ -2,6 +2,7 @@
 // (E4-S16). free-exercise-db names 17 muscles and has one "shoulders" and
 // no angles, so the deltoid heads and angles come from rules on the
 // exercise name. Pure helpers; muscles.test.js holds the cases.
+import { t, tc } from './i18n.js';
 
 // group: the app's six groups (Library, Plan). shapes: body-map outlines.
 export const MUSCLES = [
@@ -135,7 +136,7 @@ export function tagGroups(target) {
 export function targetLabel(target) {
   if (!target) return '';
   if (target.angle) return ANGLES[target.angle]?.label || '';
-  return target.main.map((m) => MUSCLE[m]?.label || m).join(', ');
+  return target.main.map((m) => tc(MUSCLE[m]?.label || m)).join(t('list.sep'));
 }
 
 const name = (entry) => String(entry?.name || '').toLowerCase();
@@ -234,7 +235,7 @@ export function anglesOf(muscle) {
 export function targetText(entry) {
   const a = angleOf(entry);
   if (a) return ANGLES[a].label;
-  return musclesOf(entry).map((m) => MUSCLE[m]?.label || m).join(', ');
+  return musclesOf(entry).map((m) => tc(MUSCLE[m]?.label || m)).join(t('list.sep'));
 }
 
 /** Main muscles a day's exercises hit, for the small day maps on Today and

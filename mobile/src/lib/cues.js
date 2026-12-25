@@ -4,6 +4,8 @@
 // switched off: settings.training.voice !== false). The words come from
 // here; store/speak.js says them with the phone's own offline voice.
 // Pure; cues.test.js.
+import { t, tc } from './i18n.js';
+import { sideText } from './followAlong.js';
 import { moveAt, nextMove, PHASE_LABEL } from './intervals.js';
 
 /** Spoken cues are on unless switched off, and only with Sounds on. */
@@ -24,20 +26,21 @@ export function sayTime(seconds) {
 export function intervalCue(steps, index, moves) {
   const step = steps[index];
   if (!step) return '';
-  if (step.kind === 'work') return `${moveAt(steps, index, moves) || PHASE_LABEL.work}, ${sayTime(step.seconds)}`;
+  if (step.kind === 'work') return t('cue.step', { what: moveAt(steps, index, moves) || PHASE_LABEL.work, time: sayTime(step.seconds) });
   const coming = nextMove(steps, index, moves);
-  if (step.kind === 'cooldown') return `${PHASE_LABEL.cooldown}, ${sayTime(step.seconds)}`;
-  return `${PHASE_LABEL[step.kind] || 'Rest'}, ${sayTime(step.seconds)}${coming ? `. Next: ${coming}` : ''}`;
+  if (step.kind === 'cooldown') return t('cue.step', { what: PHASE_LABEL.cooldown, time: sayTime(step.seconds) });
+  const said = t('cue.step', { what: PHASE_LABEL[step.kind] || 'Rest', time: sayTime(step.seconds) });
+  return coming ? t('cue.next', { said, next: coming }) : said;
 }
 
 /** What is said as follow-along move `index` starts: name, side, time, and the next move. */
 export function followCue(steps, index) {
   const step = steps[index];
   if (!step) return '';
-  const side = step.side ? `, ${String(step.side).toLowerCase()}` : '';
+  const named = (s) => (s.side ? t('cue.step', { what: s.name, time: sideText(s.side) }) : tc(s.name));
   const next = steps[index + 1];
-  const tail = next ? `. Next: ${next.name}${next.side ? `, ${String(next.side).toLowerCase()}` : ''}` : '. Last one';
-  return `${step.name}${side}, ${sayTime(step.seconds)}${tail}`;
+  const said = t('cue.step', { what: named(step), time: sayTime(step.seconds) });
+  return next ? t('cue.next', { said, next: named(next) }) : t('cue.last', { said });
 }
 
-export const DONE_CUE = 'Done. Nice work.';
+export const doneCue = () => t('cue.done');

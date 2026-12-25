@@ -2604,3 +2604,13 @@ svg text[fill="var(--chart-label)"] { font-weight: 600; }
 .macro-rings .p-ring-t { font-size: var(--fs-t2); }
 .meal-tags { margin-top: 4px; }
 .fold-gap { margin-bottom: 12px; }
+
+/* The English exercise name under the Arabic one (MoveName.jsx). */
+.move-en { display: block; text-align: start; unicode-bidi: isolate; font-size: calc(var(--fs-sub) * var(--ts)); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+:dir(rtl) > .move-en { text-align: right; }
+
+/* Charts are drawn left to right in Arabic too: without this a label's start
+ * would be its right end. */
+svg text { direction: ltr; unicode-bidi: plaintext; }
+.list-row select { max-width: 60%; }
+[dir="rtl"] .week-day .s { white-space: nowrap; letter-spacing: 0; }

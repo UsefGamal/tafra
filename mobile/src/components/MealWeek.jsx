@@ -1,8 +1,8 @@
-import { formatDate, fromISO, LOCALE } from '../lib/dates.js';
+import { formatDate, fromISO, dateLocale } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import { mealWeek } from '../lib/mealWeek.js';
 
-const dayLetter = (iso) => fromISO(iso).toLocaleDateString(LOCALE, { weekday: 'narrow' });
+const dayLetter = (iso) => fromISO(iso).toLocaleDateString(dateLocale(), { weekday: 'narrow' });
 
 /** The last 7 days (DV-13 + BI-11): how much of each day was logged, and
  * protein at 90% of the target on logged days. No calorie dots: ticked

@@ -9,7 +9,7 @@ import useViewState from './useViewState.js';
 import { readiness, recoveryExtraDays } from '../lib/activity.js';
 import { entryFor } from '../lib/catalogue.js';
 import { addDays, formatDate, weekStart } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { GROUP16, GROUPS16, groupsOfTarget, groupStats, recoverDays, recoveryOf, trainedGroups } from '../lib/muscleGroups.js';
 import { AVG_WEEKS, muscleVolume, plannedVolume } from '../lib/muscleVolume.js';
 import { activePlan } from '../lib/plan.js';
@@ -147,16 +147,16 @@ export default function StatsMuscles({ data, today }) {
           const rest = recoveryTag(r.keys.map((k) => status[k]));
           return (
             <button key={r.group} type="button" className="list-row" data-group={r.group} onClick={() => setSheet({ group: r.group })}>
-              <span className="six-name">{r.group}</span>
+              <span className="six-name">{tc(r.group)}</span>
               <span className="grow six-dots" aria-hidden="true">
                 {r.keys.map((k) => <i key={k} className={mode === 'volume' && vol.ready ? `d-${vol.groups[k].band}` : undefined} style={mode === 'recovery' && STATUS_FILL[status[k]] ? { background: STATUS_FILL[status[k]], borderColor: 'transparent' } : undefined} />)}
               </span>
               {mode === 'volume'
-                ? <span className={`chip${r.inRange === r.keys.length ? ' accent' : ''}`}>{vol.ready ? t('mvol.inRange', { n: r.inRange, all: r.keys.length }) : t('wavg.dash')}<span className="sr-only"> {t('mvol.inRangeAria')}. {r.keys.map((k) => `${GROUP16[k].label}: ${t(`mvol.band.${vol.groups[k].band}`)}`).join(', ')}</span></span>
+                ? <span className={`chip${r.inRange === r.keys.length ? ' accent' : ''}`}>{vol.ready ? t('mvol.inRange', { n: r.inRange, all: r.keys.length }) : t('wavg.dash')}<span className="sr-only"> {t('mvol.inRangeAria')}. {r.keys.map((k) => `${tc(GROUP16[k].label)}: ${t(`mvol.band.${vol.groups[k].band}`)}`).join(t('list.sep'))}</span></span>
                 : (
                   <span className={`chip${rest.state === 'ready' ? ' accent' : ''}`}>
                     {rest.state === 'recovering' ? <><Icon name="timer" className="icon" /> {rest.n}</> : rest.state === 'part' ? t('mvol.inRange', { n: rest.n, all: r.keys.length }) : t(`stats.st.${rest.state}`)}
-                    <span className="sr-only"> {r.keys.map((k) => `${GROUP16[k].label}: ${t(`stats.st.${status[k]}`)}`).join(', ')}</span>
+                    <span className="sr-only"> {r.keys.map((k) => `${tc(GROUP16[k].label)}: ${t(`stats.st.${status[k]}`)}`).join(t('list.sep'))}</span>
                   </span>
                 )}
               <Icon name="chev" className="icon chev" />
@@ -180,7 +180,7 @@ export default function StatsMuscles({ data, today }) {
       ) : null}
 
       {open ? (
-        <Sheet title={open.group} onClose={() => setSheet(null)} focusBody>
+        <Sheet title={tc(open.group)} onClose={() => setSheet(null)} focusBody>
           <GroupMuscles key={`${open.group}-${sheet.muscle || ''}`} muscles={openMuscles} first={sheet.muscle || (open.keys.length === 1 ? open.keys[0] : null)} data={data} today={today} groupsOf={groupsOf}
             row={(k) => (mode === 'volume' ? <VolumeRow k={k} vol={vol} planned={hasPlan ? planned[k] : null} /> : <RecoveryRow k={k} stats={stats[k]} status={status[k]} extra={extra} today={today} />)} />
           {mode === 'volume' ? (
@@ -201,7 +201,7 @@ export default function StatsMuscles({ data, today }) {
         <Sheet title={t('mvol.planLow', { low: GUIDE.low })} onClose={() => setSheet(null)} focusBody>
           <p className="small" style={{ margin: '0 0 8px' }}>{t('mvol.planLowNote')}</p>
           <div className="list inset">
-            {low.map((k) => <div key={k} className="list-row"><span className="grow">{GROUP16[k].label}</span><span className="meta">{planned[k] === 1 ? t('mvol.sets1') : t('mvol.setsN', { n: planned[k] })}</span></div>)}
+            {low.map((k) => <div key={k} className="list-row"><span className="grow">{tc(GROUP16[k].label)}</span><span className="meta">{planned[k] === 1 ? t('mvol.sets1') : t('mvol.setsN', { n: planned[k] })}</span></div>)}
           </div>
           <Link to="/plan" className="btn block" style={{ marginTop: 12 }}>{t('mvol.openPlan')}</Link>
         </Sheet>
@@ -231,7 +231,7 @@ function VolumeRow({ k, vol, planned }) {
   const v = vol.groups[k];
   return (
     <>
-      <span className="mvol-name">{GROUP16[k].label}</span>
+      <span className="mvol-name">{tc(GROUP16[k].label)}</span>
       <span className="mvol-bar" aria-hidden="true">
         <span className="wset-guide" style={{ insetInlineStart: pct(GUIDE.low), width: pct(GUIDE.high - GUIDE.low) }} />
         {vol.ready ? <span className={`mvol-avg b-${v.band}`} style={{ width: pct(v.avg) }} /> : null}
@@ -260,7 +260,7 @@ function RecoveryRow({ k, stats, status, extra, today }) {
   return (
     <span className="rec-row">
       <span className={`status-dot st-${status}`}><Icon name={STATUS_ICON[status]} className="icon" /></span>
-      <span className="grow">{GROUP16[k].label}<small>{status === 'recovering' ? recoveringText(stats, extra, ago) : t(`stats.st.${status}`)}</small></span>
+      <span className="grow">{tc(GROUP16[k].label)}<small>{status === 'recovering' ? recoveringText(stats, extra, ago) : t(`stats.st.${status}`)}</small></span>
       <span className="muted small">{ago == null ? t('stats.never') : ago === 0 ? t('stats.todayShort') : t('stats.daysAgo', { n: ago })}</span>
     </span>
   );
@@ -278,7 +278,7 @@ function GroupExercises({ data, group, groupsOf }) {
     <div className="list inset mvol-ex">
       {list.map((e) => (
         <Link key={e.id} to={`/library/${e.id}`} className="list-row">
-          <div className="grow"><div>{e.name}</div><div className="meta">{last.get(e.id) ? t('stats.lastOn', { date: formatDate(last.get(e.id)) }) : t('stats.notDoneYet')}</div></div>
+          <div className="grow"><div>{tc(e.name)}</div><div className="meta">{last.get(e.id) ? t('stats.lastOn', { date: formatDate(last.get(e.id)) }) : t('stats.notDoneYet')}</div></div>
           <Icon name="chev" className="icon chev" />
         </Link>
       ))}

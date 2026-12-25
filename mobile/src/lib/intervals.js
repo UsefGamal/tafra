@@ -3,6 +3,7 @@
 // timer can show the move's photo and the notification can name it. What
 // was done is saved as a cardio session with one row per move and the
 // rounds it got. Pure helpers, tested in intervals.test.js.
+import { t, tc } from './i18n.js';
 import { clock } from './training.js';
 
 export const MAX_MOVES = 12;
@@ -56,12 +57,13 @@ export function intervalLines(steps, index, moves, { sets = 1 } = {}) {
   const coming = nextMove(steps, index, moves);
   const after = steps[index + 1];
   if (step.kind === 'work') {
-    const round = `Round ${workBefore(steps, index) + 1} of ${works}${sets > 1 ? ` · set ${step.set} of ${sets}` : ''}`;
-    const next = after ? `Next: ${PHASE_LABEL[after.kind]}${after.kind === 'work' && coming ? ` (${coming})` : ''} ${clock(after.seconds)}` : 'Last one';
-    return { title: moveAt(steps, index, moves) || PHASE_LABEL.work, detail: `${round} · ${next}` };
+    const vars = { n: workBefore(steps, index) + 1, of: works, set: step.set, sets };
+    const round = t(sets > 1 ? 'intervals.roundSet' : 'intervals.roundOf', vars);
+    const next = after ? t('intervals.next', { what: `${tc(PHASE_LABEL[after.kind])}${after.kind === 'work' && coming ? ` (${tc(coming)})` : ''} ${clock(after.seconds)}` }) : t('followAlong.lastOne');
+    return { title: tc(moveAt(steps, index, moves) || PHASE_LABEL.work), detail: `${round} · ${next}` };
   }
-  if (step.kind === 'cooldown') return { title: PHASE_LABEL.cooldown, detail: 'Nice work, ease off' };
-  return { title: PHASE_LABEL[step.kind], detail: coming ? `Next: ${coming}` : after ? `Next: ${PHASE_LABEL[after.kind]}` : 'Last one' };
+  if (step.kind === 'cooldown') return { title: tc(PHASE_LABEL.cooldown), detail: t('intervals.easeOff') };
+  return { title: tc(PHASE_LABEL[step.kind]), detail: coming ? t('intervals.next', { what: coming }) : after ? t('intervals.next', { what: PHASE_LABEL[after.kind] }) : t('followAlong.lastOne') };
 }
 
 /** Work rounds done after `elapsedS` seconds: { rounds, byMove: [[name, n]] }

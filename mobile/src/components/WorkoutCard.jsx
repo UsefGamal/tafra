@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { longWeekday } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import Icon from './Icon.jsx';
 import SplitStart from './SplitStart.jsx';
 
@@ -59,7 +59,7 @@ export default function WorkoutCard({ next, time, todays, changed, ready, readyT
             options arrow sits above it. */}
         <Link className="grow today-what today-open" to={todays?.finished_at ? `/history/${todays.id}` : '/workout'}>
           <span className="today-when">{todays?.finished_at ? t('home.done') : todays ? t('home.resume') : time ? t('home.todayAt', { time }) : t('home.today')}{changed ? ` · ${t('week.changed')}` : ''}</span>
-          <span className="today-name">{name}</span>
+          <span className="today-name">{tc(name)}</span>
         </Link>
         {todays ? <Icon name="chev" className="icon chev today-chev" /> : (
           <SplitStart compact noMain id="start-more" open={menu} setOpen={setMenu} items={[
@@ -75,7 +75,7 @@ export default function WorkoutCard({ next, time, todays, changed, ready, readyT
       {!todays && !menu && (size || still?.move) ? (
         <div className="today-tags">
           {size ? <><span className="chip"><Icon name="dumbbell" className="icon" /> {t('home.moves', { n: size.moves })}</span><span className="chip"><Icon name="timer" className="icon" /> {t('home.mins', { n: size.minutes })}</span></> : null}
-          {still?.move ? <button type="button" className="chip today-move" aria-label={still.move.label} onClick={still.move.go}><Icon name="calendar" className="icon" /> {still.move.short}</button> : null}
+          {still?.move ? <button type="button" className="chip today-move" aria-label={tc(still.move.label)} onClick={still.move.go}><Icon name="calendar" className="icon" /> {still.move.short}</button> : null}
         </div>
       ) : null}
       {why ? <div className="muted small ready-text">{why}</div> : null}

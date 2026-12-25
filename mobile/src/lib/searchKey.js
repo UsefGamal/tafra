@@ -38,7 +38,7 @@ function stem(w) {
  * letters people type in place of each other become one (أ إ آ ا, ى ي, ة ه,
  * and the Persian ی ک). NFKD splits أ into ا and its hamza, and é into e and
  * its accent, so taking the marks away folds both. */
-function fold(text) {
+export function fold(text) {
   return westernDigits(text).normalize('NFKD')
     .replace(/\u0640|(?=[\p{Script=Arabic}\p{Script=Inherited}])\p{Mn}/gu, '')
     .normalize('NFC').toLowerCase()

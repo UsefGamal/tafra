@@ -4,6 +4,7 @@
 // dumbbell step and machine stacks. settings.training.gym_id picks the gym
 // in use (missing = main), so old data loads unchanged. No location is ever
 // kept. Pure helpers, tested in gyms.test.js.
+import { resay } from './say.js';
 import { westernDigits } from './digits.js';
 
 /** The settings each gym keeps for itself. */
@@ -197,6 +198,9 @@ export function stackFloor(kg, stack) {
   return [...stack].reverse().find((w) => w <= kg + 1e-9) ?? stack[0];
 }
 
+/** The sentence for "add weight" when the machine has no more. */
+const STACK_FULL = { 'aim.lastTimeAllAtThe3': 'aim.machineTop', 'aim.lastTimeEverySetHit2': 'aim.machineTopSteps' };
+
 /** The weight advice moved onto a machine's stack. `top` is last time's
  * heaviest work set. Add goes one weight up the stack; a deload goes to the
  * heaviest weight at or under 90% (else one down); a lighter comeback goes
@@ -204,22 +208,20 @@ export function stackFloor(kg, stack) {
  * and is left alone. */
 export function snapTarget(target, stack, top = null) {
   if (!target || target.weightKg == null || !stack?.length) return target;
-  const say = (from, to) => (typeof target.reason === 'string' ? target.reason.split(from).join(to) : target.reason);
   if (target.kind === 'add' && top) {
     const kg = stackMove(top, stack, 1);
-    const addText = /add [\d.]+ kg\.$/;
-    if (kg <= top) return { ...target, weightKg: top, kind: 'repeat', reason: typeof target.reason === 'string' ? target.reason.replace(addText, 'the top of this machine, so add a rep instead.') : target.reason };
-    const add = r2(kg - top);
-    return { ...target, weightKg: kg, reason: typeof target.reason === 'string' ? target.reason.replace(addText, `add ${add} kg.`) : target.reason };
+    const full = STACK_FULL[target.said?.key];
+    if (kg <= top) return resay({ ...target, weightKg: top, kind: 'repeat' }, {}, full);
+    return resay({ ...target, weightKg: kg }, { add: r2(kg - top) });
   }
   if (target.kind === 'deload' && top) {
     const below = stackFloor(top * 0.9, stack);
     const kg = below < top ? below : stackMove(top, stack, -1);
-    return { ...target, weightKg: kg, reason: say(`to ${target.weightKg} kg`, `to ${kg} kg`) };
+    return resay({ ...target, weightKg: kg }, { kg });
   }
   if (target.kind === 'easy') {
     const kg = stackFloor(target.weightKg, stack);
-    return kg === target.weightKg ? target : { ...target, weightKg: kg, reason: say(`${target.weightKg} kg`, `${kg} kg`) };
+    return kg === target.weightKg ? target : resay({ ...target, weightKg: kg }, { kg });
   }
   return target;
 }

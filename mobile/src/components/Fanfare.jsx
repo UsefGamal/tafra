@@ -7,7 +7,7 @@ import { questsOn } from '../lib/quests.js';
 import { rankSeries, syncRanks } from '../lib/ranks.js';
 import { feedback } from '../store/feedback.js';
 import { useFinishBadges } from '../store/finishBadges.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { content, useData } from '../store/useData.js';
 import Icon from './Icon.jsx';
 
@@ -122,8 +122,8 @@ export default function Fanfare() {
     <button type="button" className="fanfare" onClick={() => setShown(null)}>
       <span className="medal"><Icon name="trophy" /></span>
       <span className="grow" style={{ textAlign: 'start' }}>
-        <strong><bdi>{shown.length > 1 ? t('fanfare.many', { n: shown.length }) : t('fanfare.one')}</bdi>: <bdi>{top.label}</bdi></strong>
-        <div className="muted small">{top.note}</div>
+        <strong><bdi>{shown.length > 1 ? t('fanfare.many', { n: shown.length }) : t('fanfare.one')}</bdi>: <bdi>{tc(top.label)}</bdi></strong>
+        <div className="muted small">{tc(top.note)}</div>
       </span>
     </button>
     </div>

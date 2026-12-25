@@ -2,6 +2,7 @@
 // ("5 min hamstring stretch", "Chest doorway stretch, 30s/side",
 // "Wall Slide 1x10") becomes timed steps that play one after another with
 // the interval sounds. Pure helpers, tested in followAlong.test.js.
+import { t, tc } from './i18n.js';
 
 export const DEFAULT_HOLD = 30;
 
@@ -49,6 +50,10 @@ export function startOf(steps, index) {
   return steps.slice(0, Math.max(0, index)).reduce((n, s) => n + s.seconds, 0);
 }
 
+/** "Hip circles (left side)". */
+export const sideText = (side) => t(side === 'Left side' ? 'followAlong.left' : 'followAlong.right');
+const withSide = (s) => `${tc(s.name)}${s.side ? ` (${sideText(s.side)})` : ''}`;
+
 /** What the notification shows while following along (warm-up, cool-down,
  * stretches): the move now as its title, "2 of 6 · Next: Hip circles" under
  * it, and the routine's name below.
@@ -57,7 +62,7 @@ export function followShadeLines(steps, index, title) {
   const step = steps[index];
   if (!step) return null;
   const next = steps[index + 1];
-  const now = `${step.name}${step.side ? ` (${step.side.toLowerCase()})` : ''}`;
-  const after = next ? `Next: ${next.name}${next.side ? ` (${next.side.toLowerCase()})` : ''}` : 'Last one';
-  return { label: now.slice(0, 120), detail: `${index + 1} of ${steps.length} · ${after}`.slice(0, 200), progress: String(title || '').slice(0, 80) };
+  const now = withSide(step);
+  const after = next ? t('intervals.next', { what: withSide(next) }) : t('followAlong.lastOne');
+  return { label: now.slice(0, 120), detail: t('followAlong.progress', { n: index + 1, of: steps.length, after }).slice(0, 200), progress: tc(String(title || '')).slice(0, 80) };
 }

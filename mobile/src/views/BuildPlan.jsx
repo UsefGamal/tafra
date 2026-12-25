@@ -11,7 +11,7 @@ import Sheet from '../components/Sheet.jsx';
 import useViewState from '../components/useViewState.js';
 import { announce } from '../lib/announce.js';
 import { entryFor } from '../lib/catalogue.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, tEn } from '../lib/i18n.js';
 import { kitChoices, timesFor } from '../lib/makeLines.js';
 import { pictureFor } from '../lib/movePicture.js';
 import { GROUP16 } from '../lib/muscleGroups.js';
@@ -86,11 +86,10 @@ export default function BuildPlan() {
   const change = (patch) => setDraft({ ...draft, turn: 0, ...patch });
   const n = plan.asked.days;
   const keys = plan.days.map((d) => d.key);
-  const labelOf = (key) => {
+  const labelOf = (key, tr = t) => {
     const d = dayName(key, keys);
-    return d.letter ? t('build.dayLetter', { name: t(d.key), letter: d.letter }) : t(d.key);
+    return d.letter ? tr('build.dayLetter', { name: tr(d.key), letter: d.letter }) : tr(d.key);
   };
-  const name = t('build.name', { n });
   const times = timesFor(ctx.limited);
   const allDays = daysFor(ctx);
   const few = plan.status !== 'ok' && plan.status !== 'needs_check';
@@ -100,7 +99,7 @@ export default function BuildPlan() {
   const open = typeof sheet === 'object' && sheet ? plan.days.find((d) => d.key === sheet.day) : null;
   const lowKey = !plan.canAdd ? 'build.lowKit' : plan.asked.minutes < times[times.length - 1] ? 'build.low' : n < allDays[allDays.length - 1] ? 'build.lowMax' : 'build.lowKit';
   const use = () => {
-    update((d) => startPlan(d, content, plan, { today, name, labelOf, level: ctx.level, frame: content.training.maker.session, equipmentOf: (x) => entryOf(x)?.equipment || null }));
+    update((d) => startPlan(d, content, plan, { today, name: tEn('build.name', { n }), labelOf: (key) => labelOf(key, tEn), level: ctx.level, frame: content.training.maker.session, equipmentOf: (x) => entryOf(x)?.equipment || null }));
     navigate('/plan', { replace: true });
   };
 
@@ -112,7 +111,7 @@ export default function BuildPlan() {
         <Choice icon="calendar" label={t('build.daysN', { n })} aria={t('build.daysAria', { n })} onClick={() => setSheet('days')} />
         <Choice icon="trend" label={t(`build.goal.${plan.asked.goal}`)} aria={t('build.goalAria', { name: t(`build.goal.${plan.asked.goal}`) })} onClick={() => setSheet('goal')} />
         <Choice icon="timer" label={t('make.min', { n: plan.asked.minutes })} aria={t('make.timeAria', { n: plan.asked.minutes })} onClick={() => setSheet('time')} />
-        <Choice icon="dumbbell" label={kit.label} aria={t('make.kitAria', { name: kit.label })} onClick={() => setSheet('kit')} />
+        <Choice icon="dumbbell" label={tc(kit.label)} aria={t('make.kitAria', { name: kit.label })} onClick={() => setSheet('kit')} />
       </div>
 
       <Notes data={data} update={update} today={today} ctx={ctx} onLimit={() => setSheet('pain')} plan />
@@ -144,9 +143,9 @@ export default function BuildPlan() {
           <div className="section-label">{t('build.setsTitle')}</div>
           <section className="card stack">
             <dl className="build-sets">
-              {COUNTED.map((g) => <div key={g}><dt>{GROUP16[g].label}</dt><dd>{Math.round(plan.sets[g])}</dd></div>)}
+              {COUNTED.map((g) => <div key={g}><dt>{tc(GROUP16[g].label)}</dt><dd>{Math.round(plan.sets[g])}</dd></div>)}
             </dl>
-            {plan.low.length ? <p className="small" style={{ margin: 0 }}>{t(lowKey, { list: plan.low.map((g) => GROUP16[g].label).join(', ') })}</p> : null}
+            {plan.low.length ? <p className="small" style={{ margin: 0 }}>{t(lowKey, { list: plan.low.map((g) => tc(GROUP16[g].label)).join(t('list.sep')) })}</p> : null}
           </section>
           {numbered ? (
             <div className="row make-quiet">
@@ -187,7 +186,7 @@ export default function BuildPlan() {
               <div key={x.name} className="list-row make-row">
                 <MovePicture picture={pictureFor(x.name, content.training, catalogue?.byId)} size="thumb" />
                 <div className="grow">
-                  <div>{x.name}</div>
+                  <div>{tc(x.name)}</div>
                   <div className="meta"><bdi>{t('plan.meta', { sets: x.sets, reps: x.reps })}</bdi></div>
                 </div>
               </div>
@@ -211,7 +210,7 @@ export default function BuildPlan() {
 
 /** The first exercises of a day, so a change shows without opening it. */
 function peek(list) {
-  const first = list.slice(0, 2).map((x) => x.name).join(', ');
+  const first = list.slice(0, 2).map((x) => tc(x.name)).join(t('list.sep'));
   return list.length > 2 ? t('build.dayMeta', { list: first, n: list.length - 2 }) : first;
 }
 

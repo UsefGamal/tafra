@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import Icon from '../components/Icon.jsx';
 import { betterRoutine, checkInExercises, finishCheckIn, weeksOnPlan } from '../lib/checkIn.js';
 import * as D from '../lib/data.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import * as P from '../lib/planEdit.js';
 import { routineById, startRoutine } from '../lib/routines.js';
@@ -35,7 +35,7 @@ export default function CheckIn() {
         <h1 className="page-title">{t('checkin.title')}</h1>
         <p className="page-sub">{t('checkin.planSub', { n: weeks })}</p>
         <div className="card stack">
-          <strong>{r.name}</strong>
+          <strong>{tc(r.name)}</strong>
           <div className="small">{t(`why.${r.id}`)}</div>
           <div className="muted small">{t('setup.daysAWeek', { n: r.days })}</div>
         </div>
@@ -69,8 +69,8 @@ export default function CheckIn() {
       {back}
       <h1 className="page-title">{t('checkin.title')}</h1>
       <p className="page-sub">{t('checkin.exSub')}</p>
-      <div className="muted small" role="status">{t('checkin.count', { n: step + 1, of: list.length })} · {item.label}</div>
-      <div className="card" style={{ marginTop: 8 }}><div className="session-name">{item.name}</div></div>
+      <div className="muted small" role="status">{t('checkin.count', { n: step + 1, of: list.length })} · {tc(item.label)}</div>
+      <div className="card" style={{ marginTop: 8 }}><div className="session-name">{tc(item.name)}</div></div>
       <div className="row" style={{ gap: 10, marginTop: 12 }}>
         <button type="button" className="btn grow" onClick={() => setStep(step + 1)}><Icon name="check" /> {t('checkin.keep')}</button>
         <button type="button" className="btn secondary grow" onClick={() => setSwapping(true)}><Icon name="dumbbell" /> {t('checkin.swap')}</button>

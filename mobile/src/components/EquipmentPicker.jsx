@@ -1,7 +1,7 @@
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
 import { KINDS, ownedKinds, PRESETS } from '../lib/equipment.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { setTraining, trainingSettings } from '../lib/training.js';
 import { useData } from '../store/useData.js';
 
@@ -18,7 +18,7 @@ export function EquipmentPicker() {
       <div className="chip-row">
         {PRESETS.map((p) => {
           const on = p.kinds === null ? owned === null : owned !== null && owned.length === p.kinds.length && p.kinds.every((k) => owned.includes(k));
-          return <button key={p.key} type="button" className={`chip${on ? ' accent' : ''}`} aria-pressed={on} onClick={() => set({ equipment: p.kinds })}>{p.label}</button>;
+          return <button key={p.key} type="button" className={`chip${on ? ' accent' : ''}`} aria-pressed={on} onClick={() => set({ equipment: p.kinds })}>{tc(p.label)}</button>;
         })}
       </div>
       <div className="equip-grid">

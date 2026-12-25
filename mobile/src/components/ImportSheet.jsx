@@ -206,7 +206,7 @@ function Preview({ found, planned, busy, onNames, onUnit, onAdd, onOther }) {
         <div className="stack" style={{ gap: 6 }}>
           <div id="import-unit" style={{ margin: '0 4px' }}>{t('import.unit')}</div>
           <div className="seg" role="group" aria-labelledby="import-unit">
-            {['kg', 'lb'].map((u) => <button key={u} type="button" aria-pressed={unit === u} className={unit === u ? 'on' : ''} onClick={() => onUnit(u)}>{u}</button>)}
+            {['kg', 'lb'].map((u) => <button key={u} type="button" aria-pressed={unit === u} className={unit === u ? 'on' : ''} onClick={() => onUnit(u)}>{t(u === 'kg' ? 'history.kg' : 'importSheet.lb')}</button>)}
           </div>
         </div>
       ) : null}

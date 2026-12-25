@@ -9,7 +9,7 @@ import { bodyViewer } from './body3dGl.js';
 import BodyMap from './BodyMap.jsx';
 import Sheet from './Sheet.jsx';
 import { dragAngle, isTap, PART_GROUP, parseModel, partColours, SLOW_FRAMES, START_ANGLE, tooSlow, turnBy, viewAt, VIEWS } from '../lib/body3d.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { GROUP16 } from '../lib/muscleGroups.js';
 import { stillPictures } from '../store/motionFx.js';
 
@@ -228,7 +228,7 @@ export default function Body3DSheet({ modes, legend, fill, empty, fact, onExerci
       {legend}
       <div className="body3d-fact">
         <div className="grow" role="status">
-          {f ? <><strong>{GROUP16[picked].label}</strong> {f.tag ? <span className="chip">{f.tag}</span> : null}<small>{f.line}</small></> : <span className="muted">{t(empty ? 'body3d.empty' : state === 'off' ? 'body3d.tap' : 'body3d.hint')}</span>}
+          {f ? <><strong>{tc(GROUP16[picked].label)}</strong> {f.tag ? <span className="chip">{f.tag}</span> : null}<small>{tc(f.line)}</small></> : <span className="muted">{t(empty ? 'body3d.empty' : state === 'off' ? 'body3d.tap' : 'body3d.hint')}</span>}
         </div>
         <button type="button" className="btn ghost" onClick={() => (f ? onExercises(picked) : onList())}>{t(f ? 'body3d.exercises' : 'body3d.list')}</button>
       </div>

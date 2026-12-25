@@ -5,14 +5,14 @@ import Stepper from './Stepper.jsx';
 import TestTimer from './TestTimer.jsx';
 import { clock } from '../lib/fitnessTest.js';
 import { fitnessLevel, LEVELS, routineForLevel, TEST_KEYS } from '../lib/fitnessLevel.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { routineById } from '../lib/routines.js';
 import { pickRoutine, setupBeginnerOnly } from '../lib/setup.js';
 import { content } from '../store/useData.js';
 
 const FT = content.training.fitness_test;
 const itemOf = (key) => FT.items.find((i) => i.key === key);
-const title2 = (text, sub) => (<><h1 className="story-title">{text}</h1>{sub ? <p className="story-sub">{sub}</p> : null}</>);
+const title2 = (text, sub) => (<><h1 className="story-title">{tc(text)}</h1>{sub ? <p className="story-sub">{tc(sub)}</p> : null}</>);
 
 /** The level as three bars, Starting to Strong. */
 export function LevelBars({ level }) {
@@ -31,7 +31,7 @@ export function ResultRows({ results, bands }) {
     <div className="list">
       {FT.items.filter((i) => results[i.key]).map((i) => (
         <div key={i.key} className="list-row">
-          <div className="grow"><div>{i.label}</div><div className="meta small">{results[i.key].move}</div></div>
+          <div className="grow"><div>{tc(i.label)}</div><div className="meta small">{results[i.key].move}</div></div>
           <strong>{i.unit === 'seconds' ? clock(results[i.key].value) : results[i.key].value}{bands[i.key] != null ? ` · ${t(`ftest.level.${LEVELS[bands[i.key]]}`)}` : ''}</strong>
         </div>
       ))}
@@ -52,7 +52,7 @@ export default function SetupFitnessTest({ id, a, today, beginnerOnly, onNext })
         {title2(t('ftest.offerTitle'), t('ftest.offerSub'))}
         <div className="list">
           {FT.items.map((i) => (
-            <div key={i.key} className="list-row"><Icon name={i.timer ? 'timer' : 'dumbbell'} /><div className="grow"><div>{i.label}</div><div className="meta small">{i.how}</div></div></div>
+            <div key={i.key} className="list-row"><Icon name={i.timer ? 'timer' : 'dumbbell'} /><div className="grow"><div>{tc(i.label)}</div><div className="meta small">{tc(i.how)}</div></div></div>
           ))}
         </div>
         {beginnerOnly ? <div className="story-info"><Icon name="info" /><div>{t('ftest.easy')}</div></div> : null}
@@ -91,7 +91,7 @@ function Move({ item, at, saved, onNext }) {
       {item.timer ? <section className="card"><TestTimer timer={item.timer} onStop={secs ? (s) => setValue(Math.min(s, item.max)) : null} /></section> : null}
       <div className="ftest-count">
         {secs ? <div className="story-big ftest-big" aria-hidden="true">{clock(value)}</div> : null}
-        <Stepper value={value} min={0} max={item.max} step={step} label={`${item.label} (${t(`ftest.unit.${item.unit}`)})`} onChange={setValue} />
+        <Stepper value={value} min={0} max={item.max} step={step} label={`${tc(item.label)} (${t(`ftest.unit.${item.unit}`)})`} onChange={setValue} />
       </div>
       {/* Nothing counted is a skip, not a 0 in the history (a real 0 can be typed on the test page). */}
       <div className="story-foot"><button type="button" className="btn story-next" onClick={() => onNext(value > 0 ? { value, move } : null)}>{value > 0 ? (last ? t('ftest.seeLevel') : t('ftest.next')) : t('ftest.skipMove')}</button></div>

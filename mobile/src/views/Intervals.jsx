@@ -16,7 +16,7 @@ import { useCatalogue } from '../store/catalogue.js';
 import { unlockAudio } from '../store/feedback.js';
 import { elapsedOf, positionOf, useIntervalRun } from '../store/intervalRun.js';
 import { content, useData } from '../store/useData.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import NumField from '../components/NumField.jsx';
 
 const T = content.training;
@@ -25,7 +25,7 @@ const SWAPS = T.safety_swaps?.swaps;
 function Num({ label, value, onChange, unit }) {
   return (
     <label className="field grow">
-      <span>{label}{unit ? ` (${unit})` : ''}</span>
+      <span>{tc(label)}{unit ? ` (${tc(unit)})` : ''}</span>
       <NumField inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
@@ -101,7 +101,7 @@ function SetUp() {
   };
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
       <div className="row info-head"><h1 className="page-title">{t('intervals.title')}</h1><InfoButton title={t('intervals.title')}><p>{t('intervals.sub')}</p><p>{t('intervals.savedNote')}</p></InfoButton></div>
       <div className="list">
         {INTERVAL_PRESETS.map((p) => (
@@ -121,7 +121,7 @@ function SetUp() {
           <button type="button" className="btn secondary" onClick={() => update(markClearanceSeen)}>{t('intervals.clearanceDone')}</button>
         </section>
       ) : (
-        <button type="button" className="btn" onClick={start}><Icon name="play" /> Start {clock(total)}</button>
+        <button type="button" className="btn" onClick={start}><Icon name="play" /> {t('followAlong.start', { clock: clock(total) })}</button>
       )}
 
       <div className="section-label">{t('intervals.moves')}</div>
@@ -141,11 +141,11 @@ function SetUp() {
       </div>
       {adding ? <MovesSheet moves={moves} photoOf={photoOf} hide={unsafe} onToggle={(m) => setMoves((ms) => toggleMove(ms, m))} onClose={() => setAdding(false)} /> : null}
 
-      <Fold id="adjust" title={t('intervals.adjust')} tag={`${clean.sets > 1 ? `${clean.sets} × ` : ''}${clean.rounds} × ${clean.work}${clean.rest ? `/${clean.rest}` : ''} s`} open={adjust} onToggle={() => setAdjust(!adjust)}>
+      <Fold id="adjust" title={t('intervals.adjust')} tag={t('unit.seconds', { n: `${clean.sets > 1 ? `${clean.sets} × ` : ''}${clean.rounds} × ${clean.work}${clean.rest ? `/${clean.rest}` : ''}` })} open={adjust} onToggle={() => setAdjust(!adjust)}>
       <section className="card stack">
-        <div className="row"><Num label="Work" unit="s" value={config.work} onChange={custom('work')} /><Num label="Rest" unit="s" value={config.rest} onChange={custom('rest')} /><Num label="Rounds" value={config.rounds} onChange={custom('rounds')} /></div>
-        <div className="row"><Num label="Sets" value={config.sets} onChange={custom('sets')} /><Num label="Between sets" unit="s" value={config.setRest} onChange={custom('setRest')} /></div>
-        <div className="row"><Num label="Warm-up" unit="s" value={config.warmup} onChange={custom('warmup')} /><Num label="Cool-down" unit="s" value={config.cooldown} onChange={custom('cooldown')} /></div>
+        <div className="row"><Num label={t('intervals.work')} unit="s" value={config.work} onChange={custom('work')} /><Num label={t('intervals.rest')} unit="s" value={config.rest} onChange={custom('rest')} /><Num label={t('intervals.rounds2')} value={config.rounds} onChange={custom('rounds')} /></div>
+        <div className="row"><Num label={t('intervals.sets')} value={config.sets} onChange={custom('sets')} /><Num label={t('intervals.betweenSets')} unit="s" value={config.setRest} onChange={custom('setRest')} /></div>
+        <div className="row"><Num label={t('intervals.warmup')} unit="s" value={config.warmup} onChange={custom('warmup')} /><Num label={t('intervals.cooldown')} unit="s" value={config.cooldown} onChange={custom('cooldown')} /></div>
         {gentle && (clean.work !== Number(config.work) || clean.rest !== Number(config.rest) || clean.setRest !== Number(config.setRest)) ? (
           <div className="small intervals-capped" role="note"><Icon name="info" className="icon" /> <span>{t('intervals.gentleCapped', { work: clean.work, rest: clean.rest })}</span></div>
         ) : null}
@@ -165,7 +165,7 @@ function roundsList(steps, moves, i) {
     n += 1;
     if (moveAt(steps, s, moves) === moves[i]) out.push(n);
   }
-  return out.length > 4 ? `${out.slice(0, 3).join(', ')} … ${out[out.length - 1]}` : out.join(', ') || '–';
+  return out.length > 4 ? `${out.slice(0, 3).join(t('list.sep'))} … ${out[out.length - 1]}` : out.join(t('list.sep')) || '–';
 }
 
 function MovesSheet({ moves, photoOf, hide, onToggle, onClose }) {
@@ -214,13 +214,13 @@ function Running({ run }) {
   const { steps, at } = positionOf(run);
   const total = totalSeconds(steps);
   const elapsedS = Math.floor(elapsedOf(run) / 1000);
-  const label = run.config.label || 'Intervals';
+  const label = tc(run.config.label) || t('intervals.name');
 
   if (at.done) {
     const { rounds, byMove } = roundsDone(steps, elapsedS, run.moves);
     return (
       <div className="page interval-run">
-        <div className="muted">{label}</div>
+        <div className="muted">{tc(label)}</div>
         <div className="interval-phase work">{t('intervals.done')}</div>
         <div className="big-next">{clock(total)} · {t('intervals.rounds', { n: rounds })}</div>
         {byMove.length ? <div className="list inset">{byMove.map(([m, n]) => <div key={m} className="list-row"><MoveThumb src={photoOf(m, true)} /><div className="grow">{m}</div><span className="muted small">{t('intervals.rounds', { n })}</span></div>)}</div> : null}
@@ -241,23 +241,23 @@ function Running({ run }) {
   return (
     <div className="page interval-run" role="timer" aria-live="polite">
       <div className="row between" style={{ width: '100%' }}>
-        <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-        <span className="muted small">{label}</span>
+        <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
+        <span className="muted small">{tc(label)}</span>
       </div>
-      <div className={`interval-phase ${step.kind}`}>{PHASE_LABEL[step.kind]}</div>
+      <div className={`interval-phase ${step.kind}`}>{tc(PHASE_LABEL[step.kind])}</div>
       {img ? (
         <figure className={`interval-photo${move ? '' : ' next'}`}>
           <img key={img} src={img} alt="" onError={(e) => { e.currentTarget.parentElement.hidden = true; }} />
           {move ? null : <figcaption>{t('intervals.nextUp')}</figcaption>}
         </figure>
       ) : null}
-      <div className="follow-name">{move || (shown ? t('intervals.nextIs', { name: shown }) : lines.title)}</div>
+      <div className="follow-name">{move || (shown ? t('intervals.nextIs', { name: shown }) : tc(lines.title))}</div>
       <div className="interval-clock">{clock(at.left)}</div>
-      <div className="muted">{move || !shown ? lines.detail : t('intervals.roundNext', { n: workBefore(steps, at.index) + 1, of: steps.filter((x) => x.kind === 'work').length })}</div>
+      <div className="muted">{move || !shown ? tc(lines.detail) : t('intervals.roundNext', { n: workBefore(steps, at.index) + 1, of: steps.filter((x) => x.kind === 'work').length })}</div>
       <div className="muted small">{t('intervals.left', { time: clock(Math.max(0, total - elapsedS)) })}</div>
       <div className="row" style={{ gap: 12, justifyContent: 'center' }}>
         <button type="button" className="icon-btn" aria-label={t('aria.backOne')} disabled={at.index === 0} onClick={() => jump(at.index - 1)}><Icon name="back" /></button>
-        <button type="button" className="btn secondary" style={{ minWidth: 140 }} onClick={togglePause}><Icon name={run.pausedAt ? 'play' : 'pause'} /> {run.pausedAt ? 'Resume' : 'Pause'}</button>
+        <button type="button" className="btn secondary" style={{ minWidth: 140 }} onClick={togglePause}><Icon name={run.pausedAt ? 'play' : 'pause'} /> {run.pausedAt ? t('followAlong.resume') : t('followAlong.pause')}</button>
         <button type="button" className="icon-btn" aria-label={t('aria.next')} onClick={() => jump(at.index + 1)}><Icon name="skip" /></button>
       </div>
       <button type="button" className="btn ghost" onClick={() => setStopping(true)}><Icon name="x" /> {t('intervals.stop')}</button>

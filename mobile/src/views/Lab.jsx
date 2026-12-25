@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { FLAGS, flagOn } from '../lib/flags.js';
 import { APP } from '../lib/version.js';
+import { tc } from '../lib/i18n.js';
 
 export default function Lab() {
   const [boom, setBoom] = useState(false);
@@ -14,7 +15,7 @@ export default function Lab() {
       <p className="page-sub">Debug build {APP.version} ({APP.build}). Release builds don't have this screen.</p>
       <div className="list">
         {Object.entries(FLAGS).map(([name, f]) => (
-          <div key={name} className="list-row"><div className="grow"><div>{name}</div><div className="meta">{f.note}</div></div><span className="meta">{flagOn(name, APP) ? 'on' : 'off'}</span></div>
+          <div key={name} className="list-row"><div className="grow"><div>{tc(name)}</div><div className="meta">{tc(f.note)}</div></div><span className="meta">{flagOn(name, APP) ? 'on' : 'off'}</span></div>
         ))}
       </div>
       <button type="button" className="btn secondary" style={{ marginTop: 16 }} onClick={() => setBoom(true)}>Trigger a test crash</button>

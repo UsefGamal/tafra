@@ -2,6 +2,7 @@
 // that isn't open is one short row with its sets. settings.training
 // .workout_layout = 'list'; 'cards' (the default) is the usual screen.
 // Pure helpers, tested in workoutList.test.js.
+import { nums, t } from './i18n.js';
 import { setFields } from './sets.js';
 
 /** Is the list layout on? Anything else is cards. */
@@ -13,12 +14,12 @@ export function listLayout(settings) {
  * or "20 min" (cardio). */
 export function shortSet(set) {
   const f = setFields(set);
-  if (f.track === 'time') return `${f.duration_s || set.reps || 0} s`;
+  if (f.track === 'time') return t('unit.seconds', { n: f.duration_s || set.reps || 0 });
   if (f.track === 'distance') {
-    if (f.distance_m) return f.distance_m >= 1000 ? `${Math.round(f.distance_m / 100) / 10} km` : `${f.distance_m} m`;
-    return `${Math.round((f.duration_s || 0) / 60)} min`;
+    if (f.distance_m) return f.distance_m >= 1000 ? t('unit.km', { n: Math.round(f.distance_m / 100) / 10 }) : t('unit.metres', { n: f.distance_m });
+    return t('unit.minutes', { n: Math.round((f.duration_s || 0) / 60) });
   }
-  return set.weight_kg ? `${set.weight_kg}×${set.reps}` : `${set.reps}`;
+  return set.weight_kg ? nums(`${set.weight_kg}×${set.reps}`) : `${set.reps}`;
 }
 
 /** The sets line of a row: each logged set, then "+N" for sets still to do

@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import Icon from './Icon.jsx';
 import Sheet from './Sheet.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc, upperFirst } from '../lib/i18n.js';
 import { libraryMeal } from '../lib/mealLibrary.js';
 import { fitOption, planFit } from '../lib/portions.js';
 import { kcalHidden } from '../lib/safety.js';
@@ -23,15 +23,15 @@ export default function RecipeSheet({ mealKey, slot, date, onClose }) {
   const scaled = shown !== meal && shown.changed;
   const hideKcal = kcalHidden(data);
   return (
-    <Sheet title={meal.name} onClose={onClose}>
+    <Sheet title={tc(meal.name)} onClose={onClose}>
       <div className="chip-row">
-        <span className="chip"><Icon name="timer" className="icon inline" /> {meal.minutes} min</span>
+        <span className="chip"><Icon name="timer" className="icon inline" /> {t('unit.minutes', { n: meal.minutes })}</span>
         {hideKcal ? null : <span className="chip">{Math.round(shown.kcal)} {t('lib.kcal')}</span>}
-        <span className="chip">{Math.round(shown.protein)} g {t('lib.proteinLabel').toLowerCase()}</span>
+        <span className="chip">{t('recipeSheet.g', { round: Math.round(shown.protein), t: t('lib.proteinLabel').toLowerCase() })}</span>
       </div>
       <div className="section-label">{t('lib.ingredients')}{scaled ? ` · ${t('lib.yourPortion')}` : ''}</div>
       <div className="list">
-        {shown.ingredients.map((line) => <div key={line} className="list-row"><div className="grow">{line.charAt(0).toUpperCase() + line.slice(1)}</div></div>)}
+        {shown.ingredients.map((line) => <div key={line} className="list-row"><div className="grow">{upperFirst(tc(line))}</div></div>)}
       </div>
       <div className="section-label">{t('lib.method')}</div>
       <ol className="card method-steps">

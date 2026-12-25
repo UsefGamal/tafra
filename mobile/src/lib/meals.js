@@ -6,6 +6,7 @@
 // Past meals never change (DA-1): when a meal is ticked, its numbers are
 // copied into the row as `eaten`, so later edits to the meal plan, or
 // scaled portions, can't rewrite what someone ate last month.
+import { tc } from './i18n.js';
 import { mealLog, setMeal } from './data.js';
 import { daysBetween } from './dates.js';
 
@@ -93,7 +94,7 @@ export function backfillEaten(data, nutrition) {
 const DISPLAY = { snack1: 'Morning snack', snack2: 'Afternoon snack' };
 
 export function slotLabel(slot) {
-  return DISPLAY[slot] || slot[0].toUpperCase() + slot.slice(1);
+  return tc(DISPLAY[slot] || slot[0].toUpperCase() + slot.slice(1));
 }
 
 /** Is today's refeed label shown (T-11)? Only for someone in a deficit:

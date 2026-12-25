@@ -6,6 +6,7 @@
 //   overflow pages that scroll sideways
 //   words    words over 60 on the first screen (360 px, wordCheck.mjs)
 //   long     sentences over 12 words
+//   english  words left in English on the Arabic screens (360 px)
 // Like the i18n lint, the counts may only go down: e2e/baseline.json holds
 // today's numbers and a PR that raises one fails.
 //
@@ -27,6 +28,7 @@ import { addExercise, createSession, setDays } from '../src/lib/myRoutine.js';
 import { startRoutine } from '../src/lib/routines.js';
 import { toDataFile } from '../src/lib/dataFile.js';
 import { fillSet, kgCell } from './setPick.mjs';
+import { leftEnglish, notTranslated } from './arabicCheck.mjs';
 import { LINE_MAX, READING, WORDS_MAX, wordCounts } from './wordCheck.mjs';
 
 const require = createRequire(import.meta.url);
@@ -596,7 +598,7 @@ export const STATES = [
   { name: 'start: done this week', route: '/workout', data: (d) => ({ ...d, workouts: [...d.workouts, { id: 9801, log_date: '2026-11-03', workout_type: 'gym', session_key: 'full_a', notes: 'Full body A', started_at: 1, finished_at: '2026-11-03T08:00:00Z', sets: [] }] }), check: async (p) => { const done = p.getByText(en['start.doneWeek'], { exact: true }); await done.first().waitFor(); if (await done.count() !== 1) throw new Error('only the session done this week says so'); } },
   { name: 'start: log another session', route: '/workout', act: async (p) => { await p.getByRole('button', { name: /^Padel/ }).first().click(); await p.locator('.sheet').first().waitFor(); } },
   { name: 'library: search', route: '/library', act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('press') },
-  { name: 'library: search in Arabic', route: '/library', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'سكوات خلفي', muscle_group: 'Legs', equipment: null, custom: true }] }), act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('سكوات'), check: async (p) => { await p.getByText('سكوات خلفي').first().waitFor(); if (await p.getByText('Back Squat', { exact: true }).count()) throw new Error('an Arabic search lists every exercise'); } },
+  { name: 'library: search in Arabic', route: '/library', data: (d) => ({ ...d, exercises: [...d.exercises, { id: 9402, name: 'سكوات خلفي', muscle_group: 'Legs', equipment: null, custom: true }] }), act: (p) => p.getByRole('textbox', { name: 'Search exercises' }).fill('سكوات'), check: async (p) => { await p.getByText('سكوات خلفي').first().waitFor(); if (await p.getByText('Bench Press', { exact: true }).count()) throw new Error('an Arabic search lists every exercise'); } },
   { name: 'quests: weekly and milestones unfold', route: '/quests', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['quests.group.once']}`) }).click(); }, check: (p) => p.locator('#fold-once .list-row').first().waitFor() },
   { name: 'intervals: adjust open', route: '/intervals', act: async (p) => { await p.getByRole('button', { name: new RegExp(`^${en['intervals.adjust']}`) }).click(); }, check: (p) => p.locator('#fold-adjust input').first().waitFor() },
   { name: 'settings: photo and clip credits', route: '/settings/credits', check: (p) => p.getByText(en['about.photos']).waitFor() },
@@ -630,7 +632,7 @@ export const STATES = [
   { name: 'stats: recovery by group', route: '/stats?tab=muscles', act: (p) => p.getByRole('button', { name: 'Recovery' }).click() },
   // The typed welcome line (PR 6): the first Home after setup. The harness
   // runs with reduced motion, so this one shows the whole line at once.
-  { name: 'home: welcome line reduced motion', route: '/', data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: d.setup?.done_on || '2026-11-01', welcome_due: true } }), check: (p) => p.locator('.welcome-line .typed-text').getByText(/ at | is today|First up/).waitFor() },
+  { name: 'home: welcome line reduced motion', route: '/', data: (d) => ({ ...d, settings: { ...d.settings, tour: { done_on: '2026-10-01' } }, setup: { ...(d.setup || {}), done_on: d.setup?.done_on || '2026-11-01', welcome_due: true } }), check: (p) => p.locator('.welcome-line .typed-text').getByText(/ at | is today|First up/).waitFor() },
   // With motion on: the line starts typing (the harness clock stands still),
   // and a tap shows it all.
   { name: 'home: welcome line', route: '/', data: (d) => ({ ...d, setup: { ...(d.setup || {}), done_on: d.setup?.done_on || '2026-11-01', welcome_due: true } }), act: async (p) => {
@@ -1420,6 +1422,12 @@ async function measure(page, errors, key, shot, floor) {
   };
 }
 
+/** English left on an Arabic screen, on the row (arabicCheck.mjs). */
+function countEnglish(row, left) {
+  row.english = left.length;
+  row.where.english = left;
+}
+
 /** Run jobs a few at a time; results come back in job order. */
 async function pool(jobs, size) {
   const out = new Array(jobs.length);
@@ -1464,9 +1472,6 @@ export async function run({ shots = false } = {}) {
         for (const route of ROUTES) {
           await page.goto(`http://localhost:${PORT}/#${route}`, { timeout: 15000 });
           await page.waitForTimeout(700);
-          // Arabic strings arrive in phase 13; until then the RTL pass sets
-          // the direction itself, so the layout is tested both ways now.
-          if (dir === 'rtl') await page.evaluate(() => { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar'; });
           const key = `${route} ${width} ${dir}`;
           rows[key] = await measure(page, errors, key, shots && `${route.replace(/\W+/g, '_') || 'home'}-${width}-${dir}`);
           // Text is the same at every width, so it is counted once, after
@@ -1476,15 +1481,17 @@ export async function run({ shots = false } = {}) {
             Object.assign(rows[key], { words: Math.max(0, first - WORDS_MAX), long: long.length });
             Object.assign(rows[key].where, { words: [`${first} words`], long });
           }
+          if (width === 360 && dir === 'rtl') countEnglish(rows[key], await notTranslated(await page.evaluate(leftEnglish)));
         }
         await ctx.close();
         return rows;
       });
     }
   }
+  // E2E_WIDTH=360 runs the states at that width only (a quick look at the Arabic).
   // E2E_ONLY=text runs only the states whose name has it.
   for (const state of STATES.filter((s) => !process.env.E2E_ONLY || s.name.includes(process.env.E2E_ONLY))) {
-    for (const width of STATE_WIDTHS) {
+    for (const width of STATE_WIDTHS.filter((w) => !process.env.E2E_WIDTH || w === Number(process.env.E2E_WIDTH))) {
       jobs.push(async () => {
         const raw = structuredClone(FIXTURE);
         const data = state.data ? state.data(raw) : raw;
@@ -1521,8 +1528,17 @@ export async function run({ shots = false } = {}) {
           errors.push(`could not open: ${err.message.split('\n')[0]}`);
         }
         const row = await measure(page, errors, key, shots && `state-${state.name.replace(/\W+/g, '_')}-${width}`, state.floor);
+        const rows = { [key]: row };
+        // The same screen in Arabic, once: what is open stays open.
+        if (width === 360 && !row.errors) {
+          const arKey = `${key} ar`;
+          await page.evaluate((loc) => window.__tafraLang(loc), 'ar');
+          await page.waitForTimeout(300);
+          rows[arKey] = await measure(page, errors, arKey, shots && `state-${state.name.replace(/\W+/g, '_')}-${width}-ar`, state.floor);
+          countEnglish(rows[arKey], await notTranslated(await page.evaluate(leftEnglish)));
+        }
         await ctx.close();
-        return { [key]: row };
+        return rows;
       });
     }
   }
@@ -1534,7 +1550,7 @@ export async function run({ shots = false } = {}) {
   }
 }
 
-const CHECKS = ['axe', 'taps', 'overflow', 'bars', 'ring', 'errors', 'words', 'long'];
+const CHECKS = ['axe', 'taps', 'overflow', 'bars', 'ring', 'errors', 'words', 'long', 'english'];
 
 export function compare(now, base) {
   const worse = [];
@@ -1556,7 +1572,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.argv.includes('--update')) {
     // The counts only go down: a part run would drop the other rows, and a
     // worse count needs a decision, not a new record.
-    if (process.env.E2E_ONLY || process.env.E2E_STATES_ONLY || (worse.length && !process.argv.includes('--allow-worse'))) {
+    if (process.env.E2E_ONLY || process.env.E2E_STATES_ONLY || process.env.E2E_WIDTH || (worse.length && !process.argv.includes('--allow-worse'))) {
       console.log('Baseline not updated: run every screen, and fix what got worse (or pass --allow-worse).');
       process.exit(1);
     }

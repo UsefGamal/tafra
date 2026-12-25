@@ -1,7 +1,7 @@
 
 import { dateTicks, weightFrame } from '../lib/bodyStats.js';
 import { CHART_LABEL as LABEL, dateScale, thinTicks } from '../lib/chartScale.js';
-import { formatDate, fromISO, LOCALE } from '../lib/dates.js';
+import { formatDate, fromISO, dateLocale } from '../lib/dates.js';
 import { t } from '../lib/i18n.js';
 import useViewState from './useViewState.js';
 
@@ -13,7 +13,7 @@ const R = 8;
 const T = 10;
 const B = 22; // room for the date labels
 
-const tickLabel = (tk) => fromISO(tk.date).toLocaleDateString(LOCALE, tk.kind === 'year' ? { year: 'numeric' } : tk.kind === 'month' ? { month: 'short' } : { day: 'numeric', month: 'short' });
+const tickLabel = (tk) => fromISO(tk.date).toLocaleDateString(dateLocale(), tk.kind === 'year' ? { year: 'numeric' } : tk.kind === 'month' ? { month: 'short' } : { day: 'numeric', month: 'short' });
 
 /**
  * Stats > Body weight chart (charts step 4, C-1): the trend as the line,

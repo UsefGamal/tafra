@@ -15,12 +15,13 @@
 // shape again. v3 (V3, Nov 2026) lets a set hold six more fields and
 // nothing else: set_type, group, track, added_kg, distance_m, duration_s
 // (lib/sets.js). The rewards ledger once planned for v3 was dropped.
+import { t } from './i18n.js';
 
 export const CURRENT_SCHEMA = 3;
 
 export class NewerSchemaError extends Error {
   constructor(version) {
-    super(`This data is from a newer version of the app (data version ${version}). Update the app first, then try again.`);
+    super(t('file.newer', { version }));
     this.version = version;
   }
 }
@@ -127,7 +128,7 @@ function v1ToV2(raw, content) {
   if (merged) {
     const profile = { ...merged };
     for (const k of GOAL_FIELDS) delete profile[k];
-    out.profile = { ...profile, week_start: profile.week_start ?? 'sun', experience: profile.experience ?? null, locale: profile.locale ?? 'en', units: profile.units ?? 'kg' };
+    out.profile = { ...profile, week_start: profile.week_start ?? 'sun', experience: profile.experience ?? null, locale: profile.locale ?? raw.settings?.locale ?? 'en', units: profile.units ?? 'kg' };
     out.goals = [{
       id: 'g1',
       set_on: planStart,

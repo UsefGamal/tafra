@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { feedback } from '../store/feedback.js';
+import { tc } from '../lib/i18n.js';
 
 const PULL_AT = 72; // px of pull that starts a refresh
 
@@ -49,7 +50,7 @@ export default function PullRefresh({ onRefresh, enabled, label }) {
   return (
     <div ref={box} className={`ptr${busy ? ' busy' : ''}`} role="status" aria-live="polite">
       <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" /></svg>
-      {busy ? <span className="sr-only">{label}</span> : null}
+      {busy ? <span className="sr-only">{tc(label)}</span> : null}
     </div>
   );
 }

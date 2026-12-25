@@ -3,6 +3,8 @@
 // reminders come. Stored in data.settings.times; pure helpers, tested in
 // times.test.js.
 
+import { t } from './i18n.js';
+
 export const REMIND_CHOICES = [0, 10, 15, 30, 45, 60, 90];
 
 export function defaultTimes(content) {
@@ -87,5 +89,5 @@ export function shiftTime(hhmm, minutes) {
 
 /** "on time" or "30 min before". */
 export function leadText(minutes) {
-  return minutes ? `${minutes} min before` : 'on time';
+  return minutes ? t('times.leadBefore', { n: minutes }) : t('times.leadOn');
 }

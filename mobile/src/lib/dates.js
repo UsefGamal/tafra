@@ -1,3 +1,7 @@
+import { dateLocale, locale as appLocale } from './i18n.js';
+
+export { dateLocale };
+
 // Dates are plain local 'YYYY-MM-DD' strings everywhere in the app, the
 // same shape the server used (date.isoformat()). Never UTC: a 7:00 session
 // in Cairo must land on the local day.
@@ -44,11 +48,21 @@ export function weekdayName(iso) {
 }
 
 export function shortWeekday(iso) {
+  // Arabic has no short names; without "ال" seven of them fit a phone's width.
+  if (appLocale() !== 'en') return fromISO(iso).toLocaleDateString(dateLocale(), { weekday: 'short' }).replace(/^ال(?=...)/, '');
   const n = weekdayName(iso);
   return n[0].toUpperCase() + n.slice(1, 3);
 }
 
+/** One letter for the day, for the narrowest rows. Arabic day names all
+ * start the same way ("الأحد"), so its own one-letter forms are used. */
+export function weekdayLetter(iso) {
+  if (appLocale() !== 'en') return fromISO(iso).toLocaleDateString(dateLocale(), { weekday: 'narrow' });
+  return shortWeekday(iso)[0];
+}
+
 export function longWeekday(iso) {
+  if (appLocale() !== 'en') return fromISO(iso).toLocaleDateString(dateLocale(), { weekday: 'long' });
   const n = weekdayName(iso);
   return n[0].toUpperCase() + n.slice(1);
 }
@@ -66,37 +80,32 @@ export function weekStart(iso, data) {
   return addDays(iso, -(startsMonday(data) ? (dow + 6) % 7 : dow));
 }
 
-/** The language dates and numbers are written in: the app's, not the
- * phone's, so a phone set to Arabic doesn't show Arabic dates and digits
- * above English text. One constant, for the day the app speaks Arabic. */
-export const LOCALE = 'en-GB';
-
-export function formatDate(iso, locale = LOCALE) {
+export function formatDate(iso, locale = dateLocale()) {
   return fromISO(iso).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /** "12 Nov". */
-export function dayMonth(iso, locale = LOCALE) {
+export function dayMonth(iso, locale = dateLocale()) {
   return fromISO(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
 /** "12 Nov 2026". */
-export function longDate(iso, locale = LOCALE) {
+export function longDate(iso, locale = dateLocale()) {
   return fromISO(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** "Nov 2026" for a day. */
-export function monthYear(iso, locale = LOCALE) {
+export function monthYear(iso, locale = dateLocale()) {
   return fromISO(iso).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
 }
 
 /** "November 2026" for a "YYYY-MM" key. */
-export function monthLabel(key, locale = LOCALE) {
+export function monthLabel(key, locale = dateLocale()) {
   return new Date(`${key}-15T12:00`).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 }
 
 /** "Thu 12 Nov, 08:14" for a time in ms. */
-export function dateTime(at, locale = LOCALE) {
+export function dateTime(at, locale = dateLocale()) {
   return new Date(at).toLocaleString(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
@@ -124,6 +133,6 @@ export function clockTime(hhmm, { hour12 = phoneHour12(), am = 'AM', pm = 'PM' }
 }
 
 /** 12345 as "12,345". */
-export function formatNumber(n, locale = LOCALE) {
+export function formatNumber(n, locale = dateLocale()) {
   return Number(n).toLocaleString(locale);
 }

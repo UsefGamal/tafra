@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { extrasTotals, repeatChoices, repeatDay } from '../lib/foodExtras.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { feedback } from '../store/feedback.js';
 import Icon from './Icon.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
@@ -27,7 +27,7 @@ function Body({ data, update, from, to, slots, label, nameOf, hideKcal }) {
               <span className={`check${on ? ' on' : ''}`} aria-hidden="true">{on ? <Icon name="check" /> : null}</span>
               <div className="grow" style={{ textAlign: 'start' }}>
                 <div>{label(c.slot)}</div>
-                <div className="meta">{[c.meal ? nameOf(c.meal) : null, ...c.extras.map((e) => e.name || t('other.unnamed'))].filter(Boolean).join(', ')}</div>
+                <div className="meta">{[c.meal ? nameOf(c.meal) : null, ...c.extras.map((e) => tc(e.name) || t('other.unnamed'))].filter(Boolean).join(t('list.sep'))}</div>
                 <div className="meta">{t(hideKcal ? 'meals.proteinOnly' : 'meals.kcalProtein', n)}</div>
               </div>
             </button>
@@ -47,7 +47,7 @@ function Body({ data, update, from, to, slots, label, nameOf, hideKcal }) {
  * are not offered, so nothing is overwritten. */
 export default function RepeatDaySheet({ onClose, title, ...props }) {
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={tc(title)} onClose={onClose}>
       <Body {...props} />
     </Sheet>
   );

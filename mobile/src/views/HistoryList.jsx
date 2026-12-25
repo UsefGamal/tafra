@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import EmptyState from '../components/EmptyState.jsx';
 import Icon from '../components/Icon.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { cleanCardio } from '../lib/setPlan.js';
 import { formatDate, monthLabel } from '../lib/dates.js';
 import { recordWorkouts } from '../lib/summary.js';
@@ -39,7 +39,7 @@ export default function HistoryList() {
       <h1 className="page-title">{t('stats.history')}</h1>
       {months.length ? months.map((m) => (
         <div key={m.key}>
-          <div className="section-label">{m.label} · {m.items.length}</div>
+          <div className="section-label">{tc(m.label)} · {m.items.length}</div>
           <div className="list">
             {m.items.map((w) => (
               <Link key={w.id} to={`/history/${w.id}`} className="list-row">
@@ -47,10 +47,10 @@ export default function HistoryList() {
                 <div className="grow">
                   <div>{titleOf(w)}</div>
                   {/* The type only when the title isn't already it (rule 2: "Padel · Padel"). */}
-                  <div className="meta">{[formatDate(w.log_date), w.sets.length ? (w.duration_min ? null : `${w.sets.length} set${w.sets.length === 1 ? '' : 's'}`) : (titleOf(w) !== TYPE[w.workout_type] ? TYPE[w.workout_type] : null), w.duration_min ? `${w.duration_min} min` : null, cleanCardio(w.cardio)?.distance_km ? t('cardioLog.distanceVal', { n: cleanCardio(w.cardio).distance_km }) : null].filter(Boolean).join(' · ')}</div>
+                  <div className="meta">{[formatDate(w.log_date), w.sets.length ? (w.duration_min ? null : t(w.sets.length === 1 ? 'count.set' : 'count.sets', { n: w.sets.length })) : (titleOf(w) !== TYPE[w.workout_type] ? tc(TYPE[w.workout_type]) : null), w.duration_min ? t('unit.minutes', { n: w.duration_min }) : null, cleanCardio(w.cardio)?.distance_km ? t('cardioLog.distanceVal', { n: cleanCardio(w.cardio).distance_km }) : null].filter(Boolean).join(' · ')}</div>
                 </div>
                 {records.has(w.id) && !(w.started_at && !w.finished_at) ? <span className="chip accent"><Icon name="trophy" className="icon" /> {t('history.pb')}</span> : null}
-                {w.started_at && !w.finished_at ? <span className="chip accent">In progress</span> : null}
+                {w.started_at && !w.finished_at ? <span className="chip accent">{t('historyList.inProgress')}</span> : null}
                 <Icon name="chev" className="icon chev" />
               </Link>
             ))}

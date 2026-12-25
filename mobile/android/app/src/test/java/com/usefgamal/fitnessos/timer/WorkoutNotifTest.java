@@ -246,6 +246,21 @@ public class WorkoutNotifTest {
         assertEquals(null, WorkoutNotif.setOf(null));
     }
 
+    /** The app's own words for the set (lib/i18n.js), here Arabic: the same bar and texts. */
+    @Test
+    public void readsTheSetInTheAppsLanguage() {
+        WorkoutNotif.Texts ar = (key, fallback) -> key.equals("setOf") ? "المجموعة {n} من {of}" : fallback;
+        String line = "المجموعة 2 من 4 · 60 كجم × 8";
+        assertEquals(Arrays.toString(new int[] {2, 4}), Arrays.toString(WorkoutNotif.setOf(line, ar)));
+        assertEquals("المجموعة 2 من 4", WorkoutNotif.setPart(line, ar));
+        assertEquals("60 كجم × 8", WorkoutNotif.otherPart(line, ar));
+        // With the direction marks the app puts around numbers.
+        assertEquals(Arrays.toString(new int[] {3, 4}), Arrays.toString(WorkoutNotif.setOf("المجموعة \u20683\u2069 من \u20684\u2069 · 60 كجم", ar)));
+        // A line from before the switch, and a template without its numbers.
+        assertEquals(Arrays.toString(new int[] {2, 4}), Arrays.toString(WorkoutNotif.setOf("Set 2 of 4 · 60 kg × 8", ar)));
+        assertEquals("Set 2 of 4", WorkoutNotif.setPart("Set 2 of 4 · 60 kg × 8", (key, fallback) -> "?"));
+    }
+
     @Test
     public void chipTextFitsSixCharacters() {
         assertTrue(WorkoutNotif.stopwatchChip(59 * 60_000 + 59_000).length() <= 6);

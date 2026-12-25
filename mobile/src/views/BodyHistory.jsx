@@ -50,7 +50,7 @@ function WeighIns({ data, onEdit }) {
           <button key={b.id} type="button" className="list-row" onClick={() => onEdit(b)}>
             <div className="grow">
               <div><span className="sr-only">{t('body.edit')} </span>{t('wchart.kg', { kg: b.weight_kg })}</div>
-              {cms.length ? <div className="meta">{cms.join(' · ')} cm</div> : null}
+              {cms.length ? <div className="meta">{t('bodyHistory.cm', { cms: cms.join(' · ') })}</div> : null}
             </div>
             <span className="meta">{dayText(b.log_date)}</span>
             <Icon name="chev" className="icon chev" />

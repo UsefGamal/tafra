@@ -1,10 +1,10 @@
 import { dateScale } from '../lib/chartScale.js';
 import { formatDate } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 /** Inline SVG line of { date, value } points, oldest first. */
 export default function LineChart({ points, unit = 'kg', label = 'Trend', summary = null }) {
-  if (points.length < 2) return <div className="empty small">Two sessions and a trend line shows up here.</div>;
+  if (points.length < 2) return <div className="empty small">{t('lineChart.twoSessionsAndATrend')}</div>;
   const W = 340;
   const H = 150;
   const P = 14;
@@ -24,7 +24,7 @@ export default function LineChart({ points, unit = 'kg', label = 'Trend', summar
         <path className="draw-line" pathLength="1" d={d} fill="none" stroke="var(--accent-stroke)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => <circle key={p.date} className="draw-dot" cx={x(i)} cy={y(p.value)} r={i === points.length - 1 ? 4 : 2.5} fill="var(--accent-stroke)" />)}
       </svg>
-      <figcaption className="row between muted small"><span>{formatDate(points[0].date)}</span><span>{summary ?? `Best ${Math.max(...vs)} ${unit}`}</span><span>{formatDate(last.date)}</span></figcaption>
+      <figcaption className="row between muted small"><span>{formatDate(points[0].date)}</span><span>{summary ?? t('lineChart.best', { max: Math.max(...vs), unit: tc(unit) })}</span><span>{formatDate(last.date)}</span></figcaption>
     </figure>
   );
 }

@@ -20,6 +20,9 @@
 //   wrap-up    the Sunday after a week of training: Your week opens
 //   target-check  3 flat weeks with every meal ticked: Lower is offered
 //              and changes the target
+//   arabic     the language is changed in Settings and the app is Arabic,
+//              right to left; the same workout done in both languages
+//              saves the same data, with English names
 //   maintenance   at the goal: Start maintenance, then Meals says week 1
 //
 //   npm run e2e:journeys   builds with VITE_FAKE_FS=1 into dist-device/,
@@ -31,6 +34,7 @@ import { chromium } from 'playwright';
 
 import en from '../src/i18n/en.js';
 import { addDays } from '../src/lib/dates.js';
+import { loadLocale, plainText, setLocale, t } from '../src/lib/i18n.js';
 import { harnessPerson, TODAY as PERSON_DAY } from './harnessPerson.mjs';
 import { fillSet, nextKg } from './setPick.mjs';
 
@@ -551,7 +555,65 @@ const TIME_TRAVEL = {
   maintenance: { fn: maintenance, opts: () => ({ store: storeOf(person((d) => ({ ...d, goals: d.goals.map((g) => (g.ended_on ? g : { ...g, target_low_kg: 94, target_high_kg: 97 })) }))), time: at9(PERSON_DAY) }) },
 };
 
-const JOURNEYS = { setup, 'fitness-check': fitnessCheck, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate, 'snapshot-limits': snapshotLimits };
+/** The workout from Start to saved, with the app in `loc`. Returns the data
+ * without what differs by the clock or by the language itself. */
+async function workoutIn(loc) {
+  const p = await phone(browser, { store: storeOf(person()), time: NOW });
+  const { page } = p;
+  page.setDefaultTimeout(8000);
+  const press = (key, vars) => { setLocale(loc); const name = t(key, vars); setLocale('en'); return btn(page, name).first().click(); };
+  try {
+    if (loc !== 'en') {
+      await page.goto(`${URL0}#/settings/prefs`);
+      await page.getByLabel(en['settings.language']).selectOption(loc);
+      await page.waitForFunction((l) => document.documentElement.lang === l && document.documentElement.dir === 'rtl', loc);
+      await page.locator('#root > *').first().waitFor();
+      await settle(page);
+    }
+    await page.goto(`${URL0}#/workout`);
+    await page.getByRole('button', { name: loc === 'en' ? /^Start / : /^بدء / }).first().click();
+    // The first weight is typed, as in fillSet, by the words of this language.
+    const says = (key) => {
+      setLocale(loc);
+      const letters = [...plainText(t(key, { n: '#', kg: '#' }))];
+      setLocale('en');
+      return new RegExp(letters.map((c) => (c === '#' ? '[\\d.–-]+' : c === ' ' ? '\\s' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('[\u2066-\u2069]*'));
+    };
+    await page.getByRole('button', { name: says('workout.pickKg') }).first().click();
+    await page.getByRole('dialog').getByRole('textbox', { name: says('workout.editKg') }).fill('22.5');
+    await page.getByRole('dialog').getByRole('button', { name: says('common.close') }).first().click();
+    await settle(page, 600);
+    for (const n of [1, 2]) { await press('workout.logSet', { n }); await settle(page, 300); }
+    await press('workout.finishWorkout');
+    const all = page.getByRole('dialog').getByRole('button');
+    setLocale(loc);
+    const names = [t('workout.save'), t('workout.saveShort')];
+    setLocale('en');
+    await all.filter({ hasText: new RegExp(names.join('|')) }).first().click();
+    await settle(page);
+    const d = await read(page);
+    await noCrash(page);
+    if (p.problems.length) throw new Error(p.problems.join('; '));
+    if ((d.profile.locale || 'en') !== loc) throw new Error(`the data says ${d.profile.locale}, not ${loc}`);
+    const w = d.workouts[d.workouts.length - 1];
+    if (!w.finished_at || w.sets.length !== 2) throw new Error(`${loc}: the workout was not saved with 2 sets`);
+    return JSON.stringify({ ...d, profile: { ...d.profile, locale: null }, saved_at: null }).replace(/"[\w]*_at":"[^"]*"|"\w*(_at|_ms|_s|_min)":\d+/g, '""');
+  } finally {
+    await p.ctx.close();
+  }
+}
+
+async function arabic() {
+  await loadLocale('ar');
+  const [english, own] = [await workoutIn('en'), await workoutIn('ar')];
+  if (/[\u0600-\u06FF]/.test(own)) throw new Error(`Arabic was saved: ${own.match(/.{60}[\u0600-\u06FF]+.{20}/)?.[0]}`);
+  if (english !== own) {
+    const i = [...english].findIndex((c, k) => c !== own[k]);
+    throw new Error(`the saved data differs: ${english.slice(i - 60, i + 60)} / ${own.slice(i - 60, i + 60)}`);
+  }
+}
+
+const JOURNEYS = { arabic, setup, 'fitness-check': fitnessCheck, workout, bodyweight, setkinds, resume, 'weigh-in': weighIn, 'ate-else': ateElse, restore, gate, 'snapshot-limits': snapshotLimits };
 const STORES = { gate: () => ({ [KEY]: unscreened() }), 'snapshot-limits': limitsOn };
 
 const server = await serve();

@@ -2,9 +2,10 @@
 // scripts/fetch_exercise_photos.py into public/exercise-db/. Pure helpers;
 // the loader lives in store/catalogue.js.
 
-import { ANGLES, angleOf, musclesOf } from './muscles.js';
+import { ANGLES, angleOf, MUSCLE, musclesOf } from './muscles.js';
 import { groupOfMuscle } from './muscleGroups.js';
-import { matchesSearch } from './searchKey.js';
+import { findsMove } from './arabicMoves.js';
+import { locale, tc } from './i18n.js';
 
 // The dataset's muscles folded into the app's six groups (Library, BodyMap).
 export const MUSCLE_GROUP = {
@@ -25,6 +26,9 @@ export function groupsOf(entry) {
 }
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** What the app calls it in its own language, for the search. */
+const inLanguage = (e) => [e.name, ...musclesOf(e).map((m) => MUSCLE[m]?.label), ANGLES[angleOf(e)]?.label, e.equipment].filter(Boolean).map((x) => tc(x)).join(' ');
 
 /** Search by name, muscle group and equipment. Every word of the query
  * must appear. `group` is one of the six old groups, `group16` one of the
@@ -47,7 +51,8 @@ export function filterCatalogue(entries, { q = '', group = null, group16 = null,
     const a = angleOf(e);
     if (!query) return true;
     // Shared spelling rules and aliases ("rdl", "pushups"), red-team F3.
-    return matchesSearch(query, `${e.name} ${e.primary.join(' ')} ${musclesOf(e).join(' ')} ${a ? ANGLES[a].label : ''} ${e.equipment || ''}`);
+    const english = `${e.name} ${e.primary.join(' ')} ${musclesOf(e).join(' ')} ${a ? ANGLES[a].label : ''} ${e.equipment || ''}`;
+    return findsMove(query, locale() === 'en' ? english : `${english} ${inLanguage(e)}`);
   });
 }
 

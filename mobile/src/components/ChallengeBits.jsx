@@ -5,7 +5,7 @@ import Icon from './Icon.jsx';
 import Ring from './Ring.jsx';
 import { asksOn, askDone } from '../lib/challenges.js';
 import { formatDate } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 /** What one ask is called: the session, or the habit's short name. */
 export const askName = (ask) => (ask === 'training' ? t('chal.ask.training') : t(`habit.name.${ask}`));
@@ -23,7 +23,7 @@ export function ChallengeEntry({ ch, st, today }) {
           <Link to="/challenge" className="list-row">
             <ChallengeRing n={ch.start > today ? 0 : st.dayNumber} days={st.days} />
             <div className="grow">
-              <div className="habit-name">{ch.def.name}</div>
+              <div className="habit-name">{tc(ch.def.name)}</div>
               <div className="muted small">{ch.start > today ? t('chal.notYet', { date: formatDate(ch.start) }) : t('chal.dayOf', { n: st.dayNumber, days: st.days })}</div>
             </div>
             <Icon name="chev" className="icon chev" />
@@ -54,7 +54,7 @@ export function ChallengeLine({ data, ch, st, today, training, quests, update })
         <ChallengeRing n={st.dayNumber} days={st.days} size={40} />
         <span className="grow habit-line-text">
           <strong>{t('chal.home', { name: ch.def.name, n: st.dayNumber, days: st.days })}</strong>
-          <span className="muted small">{t('chal.homeOpen', { asks: open.map(askName).join(', ') })}</span>
+          <span className="muted small">{t('chal.homeOpen', { asks: open.map(askName).join(t('list.sep')) })}</span>
         </span>
       </Link>
       {hand ? (

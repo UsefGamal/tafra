@@ -19,12 +19,14 @@
 //   hip, lower_back, shoulder, elbow_wrist  the moves that load that spot;
 //                shoulder and elbow_wrist also lose jumps that land on
 //                the hands (plyo push-ups)
+// A name typed in Arabic is read in English first (arabicMoves.js).
 // Stretches are not loaded, so injuries leave them alone; pregnancy still
 // checks them (lying stretches).
 //
 // Level: an expert move is never offered to a beginner, nor while the
 // beginner_only limit is on. Other moves above the person's level stay,
 // labelled "Advanced" (levels.js). Pure; exerciseSafety.test.js.
+import { inEnglish } from './arabicMoves.js';
 import { gateOn, recentBirth, swapLimits } from './safety.js';
 
 // "Split Squats" is the catalogue's own entry, whose steps jump.
@@ -99,20 +101,22 @@ export function safetyRules(data, today, safetySwaps, level = null) {
     never: birth ? safetySwaps?.after_birth || [] : [],
     swaps: safetySwaps?.swaps || {},
     fine: safetySwaps?.fine || {},
+    arabic: safetySwaps?.arabic || {},
   };
 }
 
-/** Why `name` isn't allowed for these rules: the limit ('pregnancy',
+/** Why the exercise `typed` isn't allowed for these rules: the limit ('pregnancy',
  * 'knee', 'impact'...), 'level' for an expert move a beginner shouldn't
  * get, or null when it is allowed. `entry` is its catalogue entry, when
  * there is one (muscles, category, level). */
-export function blockedBy(rules, name, entry = null) {
-  if (!rules || !name) return null;
+export function blockedBy(rules, typed, entry = null) {
+  if (!rules || !typed) return null;
+  const name = rules.arabic?.[typed.trim()] || typed;
   if (rules.never?.includes(name)) return 'level';
   for (const why of rules.limits) {
     if (rules.swaps[why]?.[name]) return why;
     if ((rules.fine[why] || []).includes(name)) continue;
-    if (RULES[why]?.(name, entry)) return why;
+    if (RULES[why]?.(inEnglish(name), entry)) return why;
   }
   if (rules.beginner && entry?.level === 'expert') return 'level';
   return null;

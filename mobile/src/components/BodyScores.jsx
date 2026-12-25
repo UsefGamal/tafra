@@ -7,7 +7,7 @@ import { hm } from '../lib/activity.js';
 import { bodyScores, SCORE_KEYS } from '../lib/bodyScores.js';
 import { entryFor } from '../lib/catalogue.js';
 import { dayMonth, formatNumber } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { questsOn } from '../lib/quests.js';
 import { BAND_MIN, bandsFor, capOf, nextStep, RANK_KEYS, rankSeries, storedRank, syncRanks } from '../lib/ranks.js';
 import { useCatalogue } from '../store/catalogue.js';
@@ -16,7 +16,7 @@ import HoloCard from './HoloCard.jsx';
 
 const liftNames = (lifts) => {
   const names = lifts.map((l) => t(`scores.lift.${l}`));
-  return names.length > 1 ? t('scores.and', { a: names.slice(0, -1).join(', '), b: names[names.length - 1] }) : names[0];
+  return names.length > 1 ? t('scores.and', { a: names.slice(0, -1).join(t('list.sep')), b: names[names.length - 1] }) : names[0];
 };
 
 /** The meta line under a score: where it came from, or what to log. */
@@ -49,7 +49,7 @@ function partLine(p) {
     case 'watch': return [t('scores.part.watch', { steps: formatNumber(p.steps) }), p.hrLow ? t('scores.part.watchHr') : null];
     case 'stretch': return [t('scores.part.stretch', { n: p.days, goal: p.goal }), null];
     case 'cooldown': return [t('scores.part.cooldown', { n: p.done, of: p.of }), null];
-    case 'check': return [t('scores.part.check', { date: dayMonth(p.date) }), p.weak.length ? t('scores.part.checkWeak', { areas: p.weak.join(', ') }) : t('scores.part.checkFull')];
+    case 'check': return [t('scores.part.check', { date: dayMonth(p.date) }), p.weak.length ? t('scores.part.checkWeak', { areas: p.weak.map((x) => tc(x)).join(t('list.sep')) }) : t('scores.part.checkFull')];
     case 'sleep': return [t('scores.part.sleep', { time: hm(p.minutes) }), p.short ? t('scores.part.sleepMeta', { n: p.short }) : null];
     case 'load': return [t('scores.part.load', { n: p.of - p.over, of: p.of }), null];
     case 'deload': return [t('scores.part.deload', { n: p.weeks }), t('scores.part.deloadMeta')];
@@ -120,7 +120,7 @@ function ScoreSheet({ k, s, rank, showRanks = true, onClose }) {
         <div className="list score-parts">
           {rows.map((r) => (
             <div key={r.key} className="list-row">
-              <div className="grow"><div>{r.label}</div>{r.meta ? <div className="meta">{r.meta}</div> : null}</div>
+              <div className="grow"><div>{tc(r.label)}</div>{r.meta ? <div className="meta">{r.meta}</div> : null}</div>
               <span className="muted small"><bdi>{r.pts}</bdi></span>
             </div>
           ))}
@@ -173,7 +173,7 @@ export default function BodyScores({ data, today }) {
           return (
             <button key={k} type="button" className="score-ring" data-score={k} onClick={() => setOpen(k)}>
               <Ring value={(s.value ?? 0) / 100} size={58} stroke={11} tone={k === 'recovery' ? 'nile' : 'accent'}>{s.value ?? t('wavg.dash')}</Ring>
-              <span className="bento-label">{name}</span>
+              <span className="bento-label">{tc(name)}</span>
               <span className="sr-only">{s.value == null ? t('scores.notEnough') : `${t('scores.of100', { n: s.value })}${rank}`}</span>
             </button>
           );

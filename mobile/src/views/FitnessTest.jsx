@@ -11,7 +11,7 @@ import Toast from '../components/Toast.jsx';
 import { formatDate } from '../lib/dates.js';
 import { deleteTest, nextDue, saveTest, series, summary, testItems, testList, withItems } from '../lib/fitnessTest.js';
 import { suggestionAfterTest } from '../lib/fitnessLevel.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { routineById, startRoutine } from '../lib/routines.js';
 import { gateOn } from '../lib/safety.js';
 import { useKeepAwake } from '../store/awake.js';
@@ -101,7 +101,7 @@ export default function FitnessTest() {
             {rows.map(({ item, latest, change, best }) => (
               <div key={item.key} className="list-row">
                 <div className="grow">
-                  <div>{item.label}</div>
+                  <div>{tc(item.label)}</div>
                   <div className="meta">{latest ? `${latest.move} · ${formatDate(latest.date)}` : t('ftest.notYet')}</div>
                 </div>
                 {latest ? (
@@ -123,7 +123,7 @@ export default function FitnessTest() {
               <div key={test.date} className="list-row">
                 <div className="grow">
                   <div>{formatDate(test.date)}</div>
-                  <div className="meta">{testItems(FT).filter((i) => test.results[i.key]).map((i) => `${i.label} ${i.choices ? i.choices[test.results[i.key].value] ?? '' : test.results[i.key].value}`).join(' · ')}</div>
+                  <div className="meta">{testItems(FT).filter((i) => test.results[i.key]).map((i) => `${tc(i.label)} ${i.choices ? i.choices[test.results[i.key].value] ?? '' : test.results[i.key].value}`).join(' · ')}</div>
                 </div>
                 <button type="button" className="btn ghost small" aria-label={t('ftest.delete')} onClick={() => setDeleting(test.date)}><Icon name="trash" /></button>
               </div>
@@ -173,10 +173,10 @@ function Trends({ data, rows }) {
       <div className="section-label">{t('ftest.trend')}</div>
       <div className="row" style={{ flexWrap: 'wrap', gap: 6, margin: '0 4px 10px' }}>
         {tested.map((r) => (
-          <button key={r.item.key} type="button" className={`chip${r.item.key === row.item.key ? ' accent' : ''}`} onClick={() => setKey(r.item.key)}>{r.item.label}</button>
+          <button key={r.item.key} type="button" className={`chip${r.item.key === row.item.key ? ' accent' : ''}`} onClick={() => setKey(r.item.key)}>{tc(r.item.label)}</button>
         ))}
       </div>
-      <section className="card"><LineChart points={points} unit={unit(row.item)} label={`${row.item.label}, ${row.latest.move}`} /></section>
+      <section className="card"><LineChart points={points} unit={unit(row.item)} label={`${tc(row.item.label)}, ${row.latest.move}`} /></section>
     </>
   );
 }
@@ -209,8 +209,8 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
         return (
           <section key={item.key} className="card stack">
             <div>
-              <strong>{item.label}</strong>
-              <div className="muted small">{item.how}</div>
+              <strong>{tc(item.label)}</strong>
+              <div className="muted small">{tc(item.how)}</div>
             </div>
             {item.moves.length > 1 ? (
               <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
@@ -224,7 +224,7 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
               <button type="button" className="btn secondary" onClick={() => set(item.key, { value: last[item.key]?.move === input.move ? last[item.key].value : 0 })}>{t('ftest.enter')}</button>
             ) : (
               <>
-                <Stepper value={input.value} min={0} max={item.max} step={1} label={`${item.label} (${unit(item)})`} onChange={(v) => set(item.key, { value: v })} />
+                <Stepper value={input.value} min={0} max={item.max} step={1} label={`${tc(item.label)} (${unit(item)})`} onChange={(v) => set(item.key, { value: v })} />
                 <button type="button" className="btn ghost small" onClick={() => set(item.key, { value: null })}>{t('ftest.skip')}</button>
               </>
             )}
@@ -238,8 +238,8 @@ function TestForm({ data, today, notes, onCancel, onSave }) {
         return (
           <section key={item.key} className="card stack" role="group" aria-labelledby={`mob-${item.key}`}>
             <div>
-              <strong id={`mob-${item.key}`}>{item.label}</strong>
-              <div className="muted small">{item.how}</div>
+              <strong id={`mob-${item.key}`}>{tc(item.label)}</strong>
+              <div className="muted small">{tc(item.how)}</div>
             </div>
             <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
               {[...item.choices.keys()].reverse().map((v) => (

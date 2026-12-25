@@ -1,6 +1,7 @@
 // The words around a made workout (views/MakeWorkout.jsx): its name, the one
 // line on why, and what to say and offer when no workout came out. Pure:
 // text comes back as { key, vars } for t(). makeLines.test.js.
+import { t, tc } from './i18n.js';
 import { currentGymId, gymList, withGym } from './gyms.js';
 import { ownedKinds } from './equipment.js';
 import { GROUP16 } from './muscleGroups.js';
@@ -9,12 +10,12 @@ import { MINUTES, LIMITED_MINUTES } from './workoutMaker.js';
 export const FOCUSES = ['best', 'full', 'upper', 'lower'];
 
 const AREAS = new Set(['shoulder', 'elbow_wrist', 'lower_back', 'hip', 'knee', 'ankle']);
-const groupList = (groups) => [...new Set((groups || []).map((g) => GROUP16[g]?.label || g))].join(', ');
+const groupList = (groups) => [...new Set((groups || []).map((g) => tc(GROUP16[g]?.label || g)))].join(t('list.sep'));
 
 /** "Upper body", or the muscles picked: "Chest and Back". */
-export function madeName({ focus, muscles = [] }, t) {
-  if (muscles.length) return muscles.join(t('recovery.and'));
-  return t(`make.focus.${focus}`);
+export function madeName({ focus, muscles = [] }, tr) {
+  if (muscles.length) return muscles.map((m) => (tr === t ? tc(m) : m)).join(tr('recovery.and'));
+  return tr(`make.focus.${focus}`);
 }
 
 /** How far the muscle that is furthest behind has come: { group, done, aim,
@@ -71,17 +72,17 @@ export const timesFor = (limited) => MINUTES.filter((m) => !limited || m <= LIMI
 
 /** Today's equipment choices: each gym (or "My equipment"), dumbbells and
  * bands, nothing. `kinds` is null for a full gym. Never saved to Settings. */
-export function kitChoices(stored, t) {
+export function kitChoices(stored, tr) {
   const gyms = gymList(stored);
   const now = currentGymId(stored);
   const own = [...gyms].sort((a, b) => Number(b.id === now) - Number(a.id === now)).map((g) => ({
     id: `gym:${g.id}`,
-    label: gyms.length > 1 ? g.name || t('gym.main') : t('make.kit.mine'),
+    label: gyms.length > 1 ? g.name || tr('gym.main') : tr('make.kit.mine'),
     kinds: ownedKinds(withGym({ ...stored, gym_id: g.id })),
   }));
   return [
     ...own,
-    { id: 'dumbbells', label: t('make.kit.dumbbells'), kinds: ['Dumbbell', 'Kettlebell & bands'] },
-    { id: 'none', label: t('make.kit.none'), kinds: [] },
+    { id: 'dumbbells', label: tr('make.kit.dumbbells'), kinds: ['Dumbbell', 'Kettlebell & bands'] },
+    { id: 'none', label: tr('make.kit.none'), kinds: [] },
   ];
 }

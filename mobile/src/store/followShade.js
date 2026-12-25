@@ -4,6 +4,7 @@
 // screen too. The app's clock stays in charge: FollowAlong sends each move
 // as it starts, and the shade's buttons come back here as pause, resume,
 // skip and ±15 s.
+import { t } from '../lib/i18n.js';
 import { followShadeLines } from '../lib/followAlong.js';
 import { trainingSettings } from '../lib/training.js';
 import { recordError } from './errors.js';
@@ -16,12 +17,12 @@ import { setShadeOwner } from './useTimer.js';
 // between moves. If the app is asleep, that alert is the fallback.
 const SLACK_MS = 1000;
 
-const TEXTS = {
-  next: '{label}', rest: 'Follow along', restTimer: 'Rest timer', paused: 'Paused', pause: 'Pause', resume: 'Resume',
-  skip: 'Next', done: 'Time to move on', go: 'GO', openWorkout: 'Open app', nextSet: 'Open the app for the next move',
+const texts = () => ({
+  next: '{label}', rest: t('fshade.follow'), restTimer: t('fshade.restTimer'), paused: t('restTimer.paused'), pause: t('followAlong.pause'), resume: t('followAlong.resume'),
+  skip: t('fshade.next'), done: t('fshade.moveOn'), go: t('fshade.go'), openWorkout: t('fshade.open'), nextSet: t('fshade.openNext'),
   // The rest card's own words (30 Nov redesign), for a follow-along move.
-  resting: 'Follow along', workoutPaused: 'Paused', skipRest: 'Next', plus15: '+15 sec', plus30: '+30 sec', open: 'Open app',
-};
+  resting: t('fshade.follow'), workoutPaused: t('restTimer.paused'), skipRest: t('fshade.next'), plus15: t('fshade.plus', { n: 15 }), plus30: t('fshade.plus', { n: 30 }), open: t('fshade.open'),
+});
 
 /** Show move `index` of `steps` with `leftMs` to go (paused or running). */
 export async function followToShade({ steps, index, title, leftMs, totalS, paused = false }) {
@@ -32,7 +33,7 @@ export async function followToShade({ steps, index, title, leftMs, totalS, pause
 
 /** Any timed step in the shade (a follow-along move, an interval round):
  * `label` as the title, `detail` under it, `progress` below. */
-export async function stepToShade({ label, detail, progress, leftMs, totalS, paused = false, texts = {} }) {
+export async function stepToShade({ label, detail, progress, leftMs, totalS, paused = false, words = {} }) {
   if (!isNative()) return;
   setShadeOwner('follow');
   try {
@@ -41,7 +42,7 @@ export async function stepToShade({ label, detail, progress, leftMs, totalS, pau
       endsAt: Date.now() + Math.max(0, leftMs) + SLACK_MS,
       pausedLeft: paused ? Math.max(1000, leftMs) : 0,
       total: totalS, label, workout: progress, progress, detail,
-      sets: 0, sound: sounds, texts: { ...TEXTS, ...texts },
+      sets: 0, sound: sounds, texts: { ...texts(), ...words },
     });
   } catch (err) {
     recordError(new Error(`Timer in notifications: ${err?.message || err}`));

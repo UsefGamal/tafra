@@ -10,13 +10,14 @@ import { OwnThumb } from '../components/OwnMedia.jsx';
 import { hasFiles } from '../lib/exerciseMedia.js';
 import { useMediaFiles } from '../store/exerciseMedia.js';
 import * as D from '../lib/data.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, nums } from '../lib/i18n.js';
 import { TAG_GROUPS } from '../lib/muscles.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
 import Catalogue from './Catalogue.jsx';
 import useViewState from '../components/useViewState.js';
-import { matchesSearch } from '../lib/searchKey.js';
+import { findsMove } from '../lib/arabicMoves.js';
+import MoveName from '../components/MoveName.jsx';
 
 // The six groups an exercise you add yourself is saved with.
 export const MUSCLES = ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs', 'Core'];
@@ -67,7 +68,7 @@ export default function Library() {
   const gear = (e) => (catalogue ? entryFor(e.name, content.training, catalogue.byId)?.equipment : null) || own(e);
   const list = data.exercises
     .filter((e) => (filtered || !catalogue || e.custom))
-    .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && matchesSearch(query, e.name))
+    .filter((e) => (!muscle || mainOf.get(e.id)?.includes(muscle)) && findsMove(query, `${e.name} ${tc(e.name)}`))
     .filter((e) => !equipment || gear(e) === equipment)
     .sort((a, b) => a.name.localeCompare(b.name));
 
@@ -90,13 +91,13 @@ export default function Library() {
 
   return (
     <div className="page">
-      <h1 className="page-title tab-title">Library</h1>
-      <input type="text" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('aria.searchExercises')} style={{ marginBottom: 12 }} data-tour="library-search" />
+      <h1 className="page-title tab-title">{t('library.library')}</h1>
+      <input type="text" placeholder={t('library.searchExercises')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('aria.searchExercises')} style={{ marginBottom: 12 }} data-tour="library-search" />
       {/* Search and muscle chips first; the body map opens on request so the list starts on the first screen (UX-25). */}
       <div ref={chips} data-tour="library-chips" className="chip-row scroll" role="group" aria-label={t('library.filter')}>
         <button type="button" className={`chip-btn${!muscle ? ' on' : ''}`} aria-pressed={!muscle} onClick={() => setMuscle(null)}>{t('library.all')}</button>
         {GROUPS16.map((g) => (
-          <button key={g.key} type="button" className={`chip-btn${muscle === g.key ? ' on' : ''}`} aria-pressed={muscle === g.key} onClick={() => setMuscle(muscle === g.key ? null : g.key)}>{g.label}</button>
+          <button key={g.key} type="button" className={`chip-btn${muscle === g.key ? ' on' : ''}`} aria-pressed={muscle === g.key} onClick={() => setMuscle(muscle === g.key ? null : g.key)}>{tc(g.label)}</button>
         ))}
       </div>
       {kinds.length ? (
@@ -122,8 +123,8 @@ export default function Library() {
           return (
             <Link key={e.id} to={`/library/${e.id}`} className="list-row">
               {rowThumb(e)}
-              <div className="grow"><div>{e.name}</div>{TAG_GROUPS.includes(e.muscle_group) ? <><MuscleTags groups={[e.muscle_group]} />{e.equipment ? <div className="meta">{e.equipment}</div> : null}</> : <div className="meta">{e.muscle_group}{e.equipment ? ` · ${e.equipment}` : ''}</div>}</div>
-              {b ? <span className="meta">{b.weight_kg} × {b.reps}</span> : null}
+              <div className="grow"><div><MoveName name={e.name} /></div>{TAG_GROUPS.includes(e.muscle_group) ? <><MuscleTags groups={[e.muscle_group]} />{e.equipment ? <div className="meta">{tc(e.equipment)}</div> : null}</> : <div className="meta">{tc(e.muscle_group)}{e.equipment ? ` · ${tc(e.equipment)}` : ''}</div>}</div>
+              {b ? <span className="meta">{nums(`${b.weight_kg} × ${b.reps}`)}</span> : null}
               <Icon name="chev" className="icon chev" />
             </Link>
           );
@@ -134,9 +135,9 @@ export default function Library() {
       <Catalogue q={query} muscle={muscle} equipment={equipment} onPick={setMuscle} />
       <form className="card stack" onSubmit={add}>
         <strong>{t('library.add')}</strong>
-        <input type="text" placeholder="Name" value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('aria.newExercise')} />
+        <input type="text" placeholder={t('library.name')} value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('aria.newExercise')} />
         <select value={newMuscle} onChange={(e) => setNewMuscle(e.target.value)} aria-label={t('aria.muscleGroup')}>{MUSCLES.map((m) => <option key={m}>{m}</option>)}</select>
-        <button type="submit" className="btn secondary" disabled={!newName.trim()}>Add</button>
+        <button type="submit" className="btn secondary" disabled={!newName.trim()}>{t('library.add2')}</button>
       </form>
     </div>
   );

@@ -12,7 +12,7 @@ import Toast from '../components/Toast.jsx';
 import { announce } from '../lib/announce.js';
 import { entryFor } from '../lib/catalogue.js';
 import { formatDate } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, tEn } from '../lib/i18n.js';
 import { addMade, keepMade } from '../lib/madeWorkout.js';
 import { behindLine, emptyState, FOCUSES, kitChoices, madeName, moveLine, sessionLine, timesFor } from '../lib/makeLines.js';
 import { pictureFor } from '../lib/movePicture.js';
@@ -117,7 +117,7 @@ export default function MakeWorkout() {
   // Kept, but no longer possible in this time or with this equipment.
   const dropped = draft.locked.filter((n) => !names.includes(n));
   const allNew = result.picks.every((p) => p.isNew); // on every row it says nothing
-  const line = dropped.length ? { key: 'make.dropped', vars: { list: dropped.join(', ') } } : sessionLine(result);
+  const line = dropped.length ? { key: 'make.dropped', vars: { list: dropped.map((x) => tc(x)).join(t('list.sep')) } } : sessionLine(result);
   const shown = result.day ? plannedDay(data, result.day, today).exercises : [];
   const askedName = nameOf(draft);
   const open = typeof sheet === 'object' && sheet ? result.picks.find((p) => p.name === sheet.move) : null;
@@ -126,7 +126,7 @@ export default function MakeWorkout() {
     if (saved) return saved.key;
     let key = null;
     update((d) => {
-      const r = addMade(d, result, { today, name, option: draft.fixed ? null : at + 1, keep, frame: content.training.maker.session, equipmentOf: (n) => entryOf(n)?.equipment || null });
+      const r = addMade(d, result, { today, name: madeName({ focus: result.focus, muscles: result.muscles }, tEn), option: draft.fixed ? null : at + 1, keep, frame: content.training.maker.session, equipmentOf: (n) => entryOf(n)?.equipment || null });
       key = r.key;
       return r.data;
     });
@@ -167,7 +167,7 @@ export default function MakeWorkout() {
       <div className="chip-row make-chips">
         <Choice icon="timer" label={t('make.min', { n: result.asked || draft.minutes })} aria={t('make.timeAria', { n: result.asked || draft.minutes })} onClick={() => setSheet('time')} />
         <Choice icon="person" label={askedName} aria={t('make.muscleAria', { name: askedName })} onClick={() => setSheet('muscles')} />
-        <Choice icon="dumbbell" label={kit.label} aria={t('make.kitAria', { name: kit.label })} onClick={() => setSheet('kit')} />
+        <Choice icon="dumbbell" label={tc(kit.label)} aria={t('make.kitAria', { name: kit.label })} onClick={() => setSheet('kit')} />
       </div>
 
       <Notes data={data} update={update} today={today} ctx={ctx} onLimit={() => setSheet('pain')} />
@@ -175,12 +175,12 @@ export default function MakeWorkout() {
       {empty ? (
         <section className="card stack make-none">
           <strong ref={head} tabIndex={-1}>{t(empty.key, { name: askedName })}</strong>
-          {offers.map((a, i) => <button key={a} type="button" className={`btn${i ? ' secondary' : ''}`} onClick={act[a].go}>{act[a].label}</button>)}
+          {offers.map((a, i) => <button key={a} type="button" className={`btn${i ? ' secondary' : ''}`} onClick={act[a].go}>{tc(act[a].label)}</button>)}
         </section>
       ) : (
         <>
           <div className="make-head">
-            <h2 ref={head} tabIndex={-1}>{name}<span className="muted">{t('make.about', { n: result.minutes })}</span></h2>
+            <h2 ref={head} tabIndex={-1}>{tc(name)}<span className="muted">{t('make.about', { n: result.minutes })}</span></h2>
             {line || numbered ? <p className="muted small">{line ? t(line.key, line.vars) : null} {numbered ? <span className="nowrap">{numbered}</span> : null}</p> : null}
           </div>
           <button type="button" className="btn hero make-start" onClick={start}><Icon name="play" /> {t('make.start')}</button>
@@ -189,7 +189,7 @@ export default function MakeWorkout() {
               <button key={p.name} type="button" className="list-row make-row" onClick={() => setSheet({ move: p.name })}>
                 <MovePicture picture={picOf(p.name)} size="thumb" />
                 <div className="grow">
-                  <div>{p.name}</div>
+                  <div>{tc(p.name)}</div>
                   <div className="meta"><bdi>{t('plan.meta', { sets: shown[i].sets, reps: shown[i].reps })}</bdi>{p.lastKg ? <> · <bdi>{t('make.last', { kg: p.lastKg })}</bdi></> : null}{p.isNew && !allNew ? <> · {t('make.new')}</> : null}</div>
                 </div>
                 {p.locked ? <Icon name="lock" className="icon tone-accent" title={t('make.kept')} /> : null}
@@ -227,7 +227,7 @@ export default function MakeWorkout() {
           pick={open}
           line={moveText(open.why)}
           behind={open.behind ? behindText(open.behind) : ''}
-          note={result.day.exercises.find((x) => x.name === open.name)?.note}
+          note={tc(result.day.exercises.find((x) => x.name === open.name)?.note)}
           picture={picOf(open.name)}
           picOf={picOf}
           swaps={swapsFor(ctx, result, open.name, { kit: kit.kinds })}

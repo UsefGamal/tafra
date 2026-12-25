@@ -1,11 +1,11 @@
 import Sheet, { useCloseSheet } from './Sheet.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 /** A confirm step as a bottom sheet instead of the browser's confirm()
  * (E6-S4): a plain sentence on what is lost, a red action, and Cancel. */
 export default function ConfirmSheet({ title, body, action, onConfirm, onClose, danger = true }) {
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={tc(title)} onClose={onClose}>
       <ConfirmButtons body={body} action={action} onConfirm={onConfirm} onClose={onClose} danger={danger} />
     </Sheet>
   );

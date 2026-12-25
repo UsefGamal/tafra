@@ -14,6 +14,7 @@
 //   folder, so "Delete photo" can never remove the data file;
 // - drops an exercise's own picture whose files aren't in the media folder;
 // - drops fitness test rows without a date or a sensible number.
+import { t } from './i18n.js';
 import { cleanExerciseMedia, withoutMedia } from './exerciseMedia.js';
 import { seedExercises, defaultSettings } from './data.js';
 import { CURRENT_SCHEMA, migrate, NewerSchemaError, schemaOf, schemaReadable } from './migrate.js';
@@ -36,7 +37,7 @@ export class ImportError extends Error {}
  * folder plugin's MAX_READ (BackupFolderPlugin.java) must not be lower. */
 export const MAX_FILE_MB = 20;
 export const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
-export const TOO_BIG = `That file is too big to be a Tafra backup (over ${MAX_FILE_MB} MB), so nothing was changed.`;
+export const tooBig = () => t('file.tooBig', { mb: MAX_FILE_MB });
 
 /** Every top-level key the app reads or writes. dataFile.test.js checks that
  * each key the source writes is listed. */
@@ -92,25 +93,25 @@ function isObject(v) {
 /** trusted: a snapshot this install wrote, whose keys stay where they are. */
 export function parseDataFile(text, content, { trusted = false } = {}) {
   if (typeof text === 'string' && text.length > MAX_FILE_BYTES) {
-    throw new ImportError(TOO_BIG);
+    throw new ImportError(tooBig());
   }
   let raw;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new ImportError("That file isn't complete or isn't valid JSON, so nothing was changed.");
+    throw new ImportError(t('file.notJson'));
   }
   if (isObject(raw) && raw.format === SHARE_FORMAT) {
-    throw new ImportError("That's a shared copy without health data, so it can't be restored. Use a full backup (Settings > Data & backups > \"Export backup\").");
+    throw new ImportError(t('file.sharedCopy'));
   }
   if (!isObject(raw) || raw.format !== FILE_FORMAT) {
-    throw new ImportError('That isn\'t a Tafra data file. Use Settings > Data & backups > "Export backup" in the app.');
+    throw new ImportError(t('file.notTafra'));
   }
   const version = schemaOf(raw);
-  if (version < 1 || !schemaReadable(raw)) throw new ImportError("That file's version can't be read, so nothing was changed.");
+  if (version < 1 || !schemaReadable(raw)) throw new ImportError(t('file.version'));
   if (version > CURRENT_SCHEMA) throw new ImportError(new NewerSchemaError(version).message);
   for (const key of LISTS) {
-    if (!Array.isArray(raw[key])) throw new ImportError(`The file is missing its ${key.replace('_', ' ')}, so nothing was changed.`);
+    if (!Array.isArray(raw[key])) throw new ImportError(t('file.missing', { key: key.replace('_', ' ') }));
   }
 
   raw = sortKeys(raw, trusted);
@@ -258,9 +259,9 @@ export function parseSnapshot(text, content) {
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new ImportError("That snapshot isn't complete, so nothing was changed.");
+    throw new ImportError(t('file.snapshotCut'));
   }
-  if (!isObject(raw)) throw new ImportError("That snapshot can't be read.");
+  if (!isObject(raw)) throw new ImportError(t('file.snapshotBad'));
   return parseDataFile(JSON.stringify({ ...raw, format: FILE_FORMAT }), content, { trusted: true });
 }
 

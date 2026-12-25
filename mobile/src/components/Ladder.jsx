@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { exerciseIdFor, ladderFor, ladderRows } from '../lib/progressions.js';
 import Icon from './Icon.jsx';
 
@@ -22,8 +22,8 @@ export default function Ladder({ name, ladders, exercises }) {
             <>
               <span className={`ladder-step ${r.place}`} aria-label={t('ladder.level', { n: r.level })}>{r.level}</span>
               <div className="grow">
-                <div>{r.name}{tag ? <> <span className={`chip${r.place === 'current' ? ' accent' : ''}`}>{tag}</span></> : null}</div>
-                <div className="meta">{r.cue}</div>
+                <div>{tc(r.name)}{tag ? <> <span className={`chip${r.place === 'current' ? ' accent' : ''}`}>{tag}</span></> : null}</div>
+                <div className="meta">{tc(r.cue)}</div>
               </div>
               {id != null ? <Icon name="chev" className="icon chev" /> : null}
             </>
@@ -33,7 +33,7 @@ export default function Ladder({ name, ladders, exercises }) {
             : <div key={r.name} className={`list-row${r.place === 'current' ? ' ladder-current' : ''}`}>{body}</div>;
         })}
       </div>
-      <p className="muted small" style={{ margin: '8px 16px 0' }}>{found.ladder.move_up}</p>
+      <p className="muted small" style={{ margin: '8px 16px 0' }}>{tc(found.ladder.move_up)}</p>
     </>
   );
 }

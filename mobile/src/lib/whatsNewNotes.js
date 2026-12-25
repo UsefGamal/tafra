@@ -5,6 +5,14 @@
 // of these a phone still has to see.
 export const WHATS_NEW = [
   {
+    version: '1.1.210',
+    items: [
+      { icon: 'search', text: 'Type an exercise in Arabic in the Library and it finds the move: "سكوات" finds every squat.' },
+      { icon: 'info', text: 'Exercises you add with an Arabic name now follow your safety limits too, like "No jumping".' },
+      { icon: 'gear', text: 'Behind the scenes: the app is ready for a full Arabic version. It comes in a later update.' },
+    ],
+  },
+  {
     version: '1.1.209',
     items: [
       { icon: 'dumbbell', text: 'New setting: "Log sets from the lock screen". The workout notification then shows Log set between sets, not only when a rest ends.' },

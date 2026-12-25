@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { ingredientLine } from '../lib/mealsList.js';
 import { portionsOf } from '../lib/portions.js';
 import { content } from '../store/useData.js';
@@ -27,7 +27,7 @@ export default function MealSheet({ title, slotLine, opt, custom, hideKcal, swap
   const kcal = custom ? custom.kcal : Math.round(opt.kcal);
   const protein = custom ? custom.protein : Math.round(opt.protein);
   return (
-    <Sheet title={title} onClose={onClose}>
+    <Sheet title={tc(title)} onClose={onClose}>
       <div className="msheet-head">
         {custom ? null : <MealThumb photo={opt.photo} />}
         <div className="grow">
@@ -46,7 +46,7 @@ export default function MealSheet({ title, slotLine, opt, custom, hideKcal, swap
               const tail = `${amount ? `\u00a0${amount}` : ''}${i < all.length - 1 ? '\u00a0·' : ''}`;
               return (
                 <span key={key}>
-                  <span className="msheet-item">{name}{tail ? <span className="muted">{tail}</span> : null}</span>
+                  <span className="msheet-item">{tc(name)}{tail ? <span className="muted">{tail}</span> : null}</span>
                   {i < all.length - 1 ? ' ' : null}
                 </span>
               );

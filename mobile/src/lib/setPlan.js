@@ -10,6 +10,7 @@
 //   both sides.
 // Cardio: a cardio session can hold `cardio` { speed_kmh, incline_pct,
 //   distance_km }, each optional; distance defaults to speed x time.
+import { say } from './say.js';
 
 export const MAX_STEPS = 10;
 
@@ -120,10 +121,10 @@ export function stepsText(ex) {
 
 /** The plan line for an exercise: "3 × 8-10", "12 / 10 / 8" for a
  * pyramid, with "each side" for a per-side move. */
-export function repsLine(ex, t) {
+export function repsLine(ex, tr) {
   const st = stepsOf(ex);
   const reps = st && st.some((s) => s.reps !== st[0].reps) ? stepsText(ex) : `${ex.sets} × ${st ? st[0].reps : ex.reps}`;
-  return perSide(ex) ? `${reps} ${t('sets.eachSide')}` : reps;
+  return perSide(ex) ? `${reps} ${tr('sets.eachSide')}` : reps;
 }
 
 const repsRange = (reps) => {
@@ -149,13 +150,13 @@ export function pyramidTarget(ex, sessions, { step = 2.5, bodyweight = false } =
   const hit = ranges.every((r, i) => r && last[i] && last[i].reps >= r[1]);
   const short = ranges.some((r, i) => r && last[i] && last[i].reps < r[0]);
   const reps = first ? first[0] : null;
-  if (hit && top === 0 && bodyweight !== false) return { weightKg: 0, reps, kind: 'harder', reason: 'Last time every set hit the top of its reps: try a harder version, or add a rep.' };
+  if (hit && top === 0 && bodyweight !== false) return { weightKg: 0, reps, kind: 'harder', ...say('aim.lastTimeEverySetHit') };
   if (hit && top > 0) {
     const kg = Math.round((top + step) * 100) / 100;
-    return { weightKg: kg, reps, kind: 'add', reason: `Last time every set hit the top of its reps: add ${step} kg.` };
+    return { weightKg: kg, reps, kind: 'add', ...say('aim.lastTimeEverySetHit2', { add: step }) };
   }
-  if (short) return { weightKg: top, reps, kind: 'repeat', reason: `Last time a set came up short: stay at ${top} kg and aim for each set's reps.` };
-  return { weightKg: top, reps, kind: 'repeat', reason: `Last time ${top} kg: same weight, aim for the top of each set's reps.` };
+  if (short) return { weightKg: top, reps, kind: 'repeat', ...say('aim.lastTimeASetCame', { top }) };
+  return { weightKg: top, reps, kind: 'repeat', ...say('aim.lastTimeKgSameWeight', { top }) };
 }
 
 // ── Cardio ───────────────────────────────────────────────────────────
@@ -190,13 +191,13 @@ export function cleanCardio(raw, minutes) {
 }
 
 /** "6.5 km/h · 8% incline · 3.25 km" for a workout's cardio, or ''. */
-export function cardioText(cardio, t) {
+export function cardioText(cardio, tr) {
   const c = cleanCardio(cardio);
   if (!c) return '';
   return [
-    c.speed_kmh != null ? t('cardioLog.speedVal', { n: c.speed_kmh }) : null,
-    c.incline_pct ? t('cardioLog.inclineVal', { n: c.incline_pct }) : null,
-    c.distance_km != null ? t('cardioLog.distanceVal', { n: c.distance_km }) : null,
+    c.speed_kmh != null ? tr('cardioLog.speedVal', { n: c.speed_kmh }) : null,
+    c.incline_pct ? tr('cardioLog.inclineVal', { n: c.incline_pct }) : null,
+    c.distance_km != null ? tr('cardioLog.distanceVal', { n: c.distance_km }) : null,
   ].filter(Boolean).join(' · ');
 }
 

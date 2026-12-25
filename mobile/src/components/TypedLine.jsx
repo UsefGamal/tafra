@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { typeDuration, typedAt } from '../lib/typedLine.js';
 import { reducedMotion } from '../store/motionFx.js';
+import { tc } from '../lib/i18n.js';
 
 /** One line that types itself out once (lib/typedLine.js), then stays as
  * plain text. It waits while a pop-up, the tour or the intro covers the
@@ -45,8 +46,8 @@ export default function TypedLine({ text, onShown, className = '' }) {
   return (
     // A tap on the line only hurries it; the words are there for TalkBack already.
     <p ref={ref} className={`typed-line ${className}`.trim()} dir="auto" onClick={finish}>
-      <span className="sr-only">{text}</span>
-      <span className="typed-ghost" aria-hidden="true">{text}</span>
+      <span className="sr-only">{tc(text)}</span>
+      <span className="typed-ghost" aria-hidden="true">{tc(text)}</span>
       <span className="typed-text" aria-hidden="true">{view}</span>
     </p>
   );

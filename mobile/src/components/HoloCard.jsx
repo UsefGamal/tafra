@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import Icon from './Icon.jsx';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 import { tiltFromPhone, tiltFromPoint } from '../lib/tilt.js';
 import { drawHoloPicture } from '../store/holoPicture.js';
@@ -73,8 +73,8 @@ export default function HoloCard({ big, label, sub, share = null, small = false 
     <div className="holo-wrap" aria-hidden="true">
       <div ref={ref} className={`holo${small ? ' holo-num' : ''}`}>
         <span className="holo-big">{big}</span>
-        {label ? <span className="holo-label">{label}</span> : null}
-        {sub ? <span className="holo-sub">{sub}</span> : null}
+        {label ? <span className="holo-label">{tc(label)}</span> : null}
+        {sub ? <span className="holo-sub">{tc(sub)}</span> : null}
       </div>
     </div>
     {share ? (

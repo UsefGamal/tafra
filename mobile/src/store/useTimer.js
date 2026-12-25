@@ -73,6 +73,10 @@ export const shadeTexts = () => ({
   logSet: t('shade.logSet'), startSet: t('shade.startSet'), doneSet: t('shade.doneSet'), setGoing: t('shade.setGoing'),
   resting: t('shade.resting'), restNextSet: t('shade.restNextSet'), nextSetAt: t('shade.nextSetAt'), restPausedLeft: t('shade.restPausedLeft'), setGoingN: t('shade.setGoingN'), goSet: t('shade.goSet'), workoutPaused: t('shade.workoutPaused'), less15: t('shade.less15'), more15: t('shade.more15'), less15Aria: t('shade.less15Aria'), more15Aria: t('shade.more15Aria'), pauseAria: t('shade.pauseAria'), resumeAria: t('shade.resumeAria'), plus15: t('shade.plus15'), plus30: t('shade.plus30'),
   skipRest: t('shade.skipRest'), logSetShort: t('shade.logSetShort'), open: t('shade.open'), pauseWorkout: t('shade.pauseWorkout'),
+  // With {n} and {of} left in: the phone reads the set numbers back out of the line.
+  setOf: t('shade.setOf'),
+  // The channels in Android's notification settings.
+  chRunning: t('shade.chRunning'), chDone: t('shade.chDone'), chSilentName: t('shade.chSilentName'), chSilent: t('shade.chSilent'),
   undoSet: t('shade.undoSet'), restUntil: t('shade.restUntil'),
 });
 

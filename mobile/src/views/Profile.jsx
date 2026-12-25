@@ -55,16 +55,16 @@ export default function Profile() {
     name: typeof p.name === 'string' ? p.name.trim().slice(0, 30) : undefined,
   };
   const errors = [];
-  if (!(clean.height_cm >= 100 && clean.height_cm <= 250)) errors.push('Height must be between 100 and 250 cm.');
+  if (!(clean.height_cm >= 100 && clean.height_cm <= 250)) errors.push(t('profile.heightMustBeBetween100'));
   // Keeping or gaining weight needs no goal weight or date (setup leaves
   // them empty); losing does. Whatever is filled in is still checked.
   const needsGoal = !['maintain', 'gain'].includes(p.direction || 'lose');
   const noGoalWeights = clean.goal_weight_low_kg == null && clean.goal_weight_high_kg == null;
-  if (!(noGoalWeights && !needsGoal) && !(clean.goal_weight_low_kg >= 30 && clean.goal_weight_high_kg <= 300 && clean.goal_weight_low_kg <= clean.goal_weight_high_kg)) errors.push('Goal weights must be 30-300 kg, low first.');
-  if (clean.start_weight_kg != null && !(clean.start_weight_kg >= 30 && clean.start_weight_kg <= 300)) errors.push('Start weight must be 30-300 kg.');
-  if (!p.gender) errors.push('Pick the sex used for the calorie formula.');
-  if (!p.date_of_birth || p.date_of_birth > today) errors.push('Pick a date of birth in the past.');
-  if (!p.goal_date && needsGoal) errors.push('Pick a goal date.');
+  if (!(noGoalWeights && !needsGoal) && !(clean.goal_weight_low_kg >= 30 && clean.goal_weight_high_kg <= 300 && clean.goal_weight_low_kg <= clean.goal_weight_high_kg)) errors.push(t('profile.goalWeightsMustBe30300'));
+  if (clean.start_weight_kg != null && !(clean.start_weight_kg >= 30 && clean.start_weight_kg <= 300)) errors.push(t('profile.startWeightMustBe30300'));
+  if (!p.gender) errors.push(t('profile.pickTheSexUsedFor'));
+  if (!p.date_of_birth || p.date_of_birth > today) errors.push(t('profile.pickADateOfBirth'));
+  if (!p.goal_date && needsGoal) errors.push(t('profile.pickAGoalDate'));
   if (goalIssues(clean).includes('bmi')) errors.push(t('profile.bmiLow', { min: minGoalWeight(clean.height_cm) }));
 
   const preview = macroTargets(saveProfile(data, clean, today), content.nutrition, today);
@@ -87,18 +87,18 @@ export default function Profile() {
 
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
       <div className="row info-head"><h1 className="page-title">{t('profile.title')}</h1><InfoButton title={t('profile.title')}><p>{t(hideKcal ? 'profile.subNoKcal' : 'profile.sub')}</p>{hideKcal || preview.source === 'plan' ? null : <p>{t('profile.estimate')}</p>}</InfoButton></div>
 
       <section className="card">
-        <div className="muted small">Daily target{preview.source === 'plan' ? ' (the plan\'s default until your profile is filled in and you log a weigh-in)' : ''}</div>
+        <div className="muted small">{t('profile.dailyTarget', { more: preview.source === 'plan' ? t('profile.thePlansDefaultUntilYour') : '' })}</div>
         {hideKcal ? (
           <div className="row" style={{ alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
             <span className="hero-num">{preview.protein}</span><span className="muted">{t('profile.proteinDay')}</span>
           </div>
         ) : (
           <div className="row" style={{ alignItems: 'baseline', gap: 6, margin: '4px 0 8px' }}>
-            <span className="hero-num">{preview.kcal}</span><span className="muted">kcal</span>
+            <span className="hero-num">{preview.kcal}</span><span className="muted">{t('profile.kcal')}</span>
           </div>
         )}
         <div className="macro-rings" role="img" aria-label={t(hideKcal ? 'profile.macrosNoKcal' : 'profile.macros', preview)}>
@@ -120,14 +120,12 @@ export default function Profile() {
         {preview.source !== 'plan' && preview.mode === 'gain' ? <div className="muted small" style={{ marginTop: 8 }}>{t('profile.gain', { ...preview, surplus: GAIN_SURPLUS })}</div> : null}
         {preview.source === 'profile' && preview.mode === 'lose' ? (
           <div className="muted small" style={{ marginTop: 8 }}>
-            BMR {preview.bmr} × activity = {preview.tdee} kcal maintenance at {preview.weight} kg
-            {preview.pace > 0 ? `, minus ${preview.deficit} kcal a day for about ${preview.pace} kg a week.` : '.'}
+            {t('profile.bmrActivityKcalMaintenanceAt', { bmr: preview.bmr, tdee: preview.tdee, weight: preview.weight, more: preview.pace > 0 ? t('profile.minusKcalADayFor', { deficit: preview.deficit, pace: preview.pace }) : '.' })}
           </div>
         ) : null}
         {preview.source === 'watch' && preview.mode === 'lose' ? (
           <div className="muted small" style={{ marginTop: 8 }}>
-            BMR {preview.bmr} × 1.2 + ¾ of your {preview.active_avg} active kcal a day (last week, days with the phone or watch on) = {preview.tdee} kcal maintenance at {preview.weight} kg
-            {preview.pace > 0 ? `, minus ${preview.deficit} kcal a day for about ${preview.pace} kg a week.` : '.'} {t('profile.watchOff')}
+            {t('profile.bmr12OfYourActive', { bmr: preview.bmr, active_avg: preview.active_avg, tdee: preview.tdee, weight: preview.weight, more: preview.pace > 0 ? t('profile.minusKcalADayFor', { deficit: preview.deficit, pace: preview.pace }) : '.', t: t('profile.watchOff') })}
           </div>
         ) : null}
         {preview.source !== 'plan' && preview.mode === 'lose' ? <div className="muted small" style={{ marginTop: 8 }}>{preview.goal_weight != null ? t('profile.protein', { goal: preview.goal_weight }) : t('profile.proteinNoGoal')}</div> : null}
@@ -146,12 +144,12 @@ export default function Profile() {
         <div className="section-label">{t('profile.group.body')}</div>
         <section className="card stack">
           <div className="row">
-            <label className="field grow"><span>Height (cm)</span><NumField value={p.height_cm ?? ''} onChange={set('height_cm')} /></label>
-            <label className="field grow"><span>Sex</span>
-              <select value={p.gender} onChange={set('gender')}><option value="" disabled>Choose</option>{content.nutrition.tdee.genders.map((g) => <option key={g} value={g}>{g === 'male' ? 'Male' : 'Female'}</option>)}</select>
+            <label className="field grow"><span>{t('profile.heightCm')}</span><NumField value={p.height_cm ?? ''} onChange={set('height_cm')} /></label>
+            <label className="field grow"><span>{t('profile.sex')}</span>
+              <select value={p.gender} onChange={set('gender')}><option value="" disabled>{t('profile.choose')}</option>{content.nutrition.tdee.genders.map((g) => <option key={g} value={g}>{g === 'male' ? t('profile.male') : t('profile.female')}</option>)}</select>
             </label>
           </div>
-          <label className="field"><span>Date of birth</span><input type="date" value={p.date_of_birth || ''} max={today} onChange={set('date_of_birth')} /></label>
+          <label className="field"><span>{t('profile.dateOfBirth')}</span><input type="date" value={p.date_of_birth || ''} max={today} onChange={set('date_of_birth')} /></label>
           <label className="field"><span>{t('profile.name')}</span><input type="text" autoComplete="given-name" maxLength={30} value={p.name ?? ''} onChange={set('name')} /></label>
         </section>
         <div className="section-label">{t('profile.group.goal')}</div>
@@ -160,12 +158,12 @@ export default function Profile() {
             <select value={p.direction || 'lose'} onChange={set('direction')}>{DIRECTIONS.map((k) => <option key={k} value={k}>{t(`profile.dir.${k}`)}</option>)}</select>
             {preview.gated?.includes('no_deficit') ? <span className="muted small">{t(hideKcal ? 'safety.noCutGoalNoKcal' : 'safety.noCutGoal')}</span> : null}
           </label>
-          <label className="field"><span>Start weight (kg, blank = first weigh-in)</span><NumField value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
+          <label className="field"><span>{t('profile.startWeightKgBlankFirst')}</span><NumField value={p.start_weight_kg ?? ''} onChange={set('start_weight_kg')} /></label>
           <div className="row">
-            <label className="field grow"><span>Goal low (kg)</span><NumField value={p.goal_weight_low_kg ?? ''} onChange={set('goal_weight_low_kg')} /></label>
-            <label className="field grow"><span>Goal high (kg)</span><NumField value={p.goal_weight_high_kg ?? ''} onChange={set('goal_weight_high_kg')} /></label>
+            <label className="field grow"><span>{t('profile.goalLowKg')}</span><NumField value={p.goal_weight_low_kg ?? ''} onChange={set('goal_weight_low_kg')} /></label>
+            <label className="field grow"><span>{t('profile.goalHighKg')}</span><NumField value={p.goal_weight_high_kg ?? ''} onChange={set('goal_weight_high_kg')} /></label>
           </div>
-          <label className="field"><span>Goal date</span><input type="date" value={p.goal_date || ''} onChange={set('goal_date')} /></label>
+          <label className="field"><span>{t('profile.goalDate')}</span><input type="date" value={p.goal_date || ''} onChange={set('goal_date')} /></label>
         </section>
         <div className="section-label">{t('profile.group.activity')}</div>
         <section className="card stack">
@@ -173,14 +171,14 @@ export default function Profile() {
             <select value={p.job || ''} onChange={setJob}><option value="">{t('job.unset')}</option>{JOBS.map((j) => <option key={j} value={j}>{t(`job.${j}`)}</option>)}</select>
             <span className="muted small">{t('profile.jobNote')}</span>
           </label>
-          <label className="field"><span>Activity</span>
+          <label className="field"><span>{t('profile.activity')}</span>
             <select value={p.activity_level} onChange={set('activity_level')}>{Object.keys(ACTIVITY).map((k) => <option key={k} value={k}>{ACTIVITY_LABELS[k]}</option>)}</select>
           </label>
         </section>
         <div className="stack">
           {pastDate && !errors.length ? <div className="small muted" role="note">{t('profile.pastDate')}</div> : null}
           {errors.length ? <div className="small" style={{ color: 'var(--danger)' }} role="alert">{errors[0]}</div> : null}
-          <button type="submit" className="btn" disabled={!!errors.length}>{saved ? <><Icon name="check" /> Saved</> : 'Save'}</button>
+          <button type="submit" className="btn" disabled={!!errors.length}>{saved ? <><Icon name="check" /> {t('profile.saved')}</> : t('profile.save')}</button>
         </div>
       </form>
     </div>

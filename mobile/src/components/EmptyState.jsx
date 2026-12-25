@@ -1,3 +1,5 @@
+import { tc } from '../lib/i18n.js';
+
 /** An empty screen gets a small line drawing and, where there is one, the
  * one action that fills it (LF-10). The drawings are our own duotone SVG:
  * grey shapes with one green stroke that rises like the Tafra mark. */
@@ -49,8 +51,8 @@ export default function EmptyState({ art = 'chart', title, note, children, class
   return (
     <section className={`card empty-state${className ? ` ${className}` : ''}`}>
       <svg className="empty-art" viewBox="0 0 120 80" width="120" height="80" aria-hidden="true">{ART[art]}</svg>
-      {title ? <h2 className="section-title empty-title">{title}</h2> : null}
-      {note ? <p className="muted small empty-note">{note}</p> : null}
+      {title ? <h2 className="section-title empty-title">{tc(title)}</h2> : null}
+      {note ? <p className="muted small empty-note">{tc(note)}</p> : null}
       {children}
     </section>
   );

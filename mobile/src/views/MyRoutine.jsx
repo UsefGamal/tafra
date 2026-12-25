@@ -8,13 +8,13 @@ import Sheet from '../components/Sheet.jsx';
 import Stepper from '../components/Stepper.jsx';
 import { entryFor, filterCatalogue, groupOf } from '../lib/catalogue.js';
 import { ownedKinds } from '../lib/equipment.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { dayGroups } from '../lib/insights.js';
 import { isAdvanced, swapOptions } from '../lib/levels.js';
 import { musclesIn } from '../lib/muscles.js';
 import { hiddenMade } from '../lib/madeWorkout.js';
 import * as M from '../lib/myRoutine.js';
-import { matchesSearch } from '../lib/searchKey.js';
+import { findsMove } from '../lib/arabicMoves.js';
 import { offerUndo } from '../store/undo.js';
 import { pairedWithNext } from '../lib/superset.js';
 import { activePlan } from '../lib/plan.js';
@@ -63,7 +63,7 @@ function MyList() {
           {mine.map((s) => (
             <button key={s.key} type="button" className="list-row" onClick={() => navigate(`/plan/mine/${s.key}`)}>
               <div className="grow">
-                <div>{s.label}</div>
+                <div>{tc(s.label)}</div>
                 <div className="meta small">{t('my.rowMeta', { n: s.exercises.length, days: M.daysOf(data, s.key).map((d) => t(SHORT[d])).join(' · ') || t('my.noDays') })}</div>
               </div>
               <Icon name="chev" className="icon chev" />
@@ -129,7 +129,7 @@ function Editor({ sessionKey }) {
       <p className="muted small" style={{ margin: '6px 4px 0' }}>{t('my.daysNote')}</p>
 
       <div className="row" style={{ alignItems: 'center', gap: 12, margin: '14px 4px 8px' }}>
-        <div style={{ width: 96, flex: 'none' }}><BodyMap hit={groups} size={96} label={t('my.hits', { list: [...groups].join(', ') || '-' })} /></div>
+        <div style={{ width: 96, flex: 'none' }}><BodyMap hit={groups} size={96} label={t('my.hits', { list: [...groups].map((x) => tc(x)).join(t('list.sep')) || '-' })} /></div>
         <p className="small grow" style={{ margin: 0 }}>
           {sets.length ? sets.map(([g, n]) => t('my.setsOf', { n, group: g })).join(' · ') : t('my.empty')}
         </p>
@@ -139,7 +139,7 @@ function Editor({ sessionKey }) {
         {session.exercises.map((x, i) => (
           <section key={`${x.name}-${i}`} className="card">
             <div className="row between" style={{ alignItems: 'center' }}>
-              <strong className="grow">{x.pair ? <span className="pair">{x.pair}</span> : null}{x.name}</strong>
+              <strong className="grow">{x.pair ? <span className="pair">{x.pair}</span> : null}{tc(x.name)}</strong>
               <button type="button" className="btn ghost small" style={{ width: 'auto' }} aria-label={t('my.swapAria', { name: x.name })} onClick={() => setSwapping(i)}>{t('my.swap')}</button>
               <button type="button" className="icon-btn" aria-label={t('my.up', { name: x.name })} disabled={i === 0} onClick={() => update((d) => M.moveExercise(d, sessionKey, i, -1))}><span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="back" /></span></button>
               <button type="button" className="icon-btn" aria-label={t('my.down', { name: x.name })} disabled={i === session.exercises.length - 1} onClick={() => update((d) => M.moveExercise(d, sessionKey, i, 1))}><span style={{ display: 'inline-flex', transform: 'rotate(-90deg)' }}><Icon name="back" /></span></button>
@@ -210,15 +210,15 @@ export function SwapSheet({ data, name, others, onPick, onClose }) {
         {options.map((r) => (
           <button key={r.entry.id} type="button" className="list-row" onClick={() => onPick({ name: r.entry.name, group: groupOf(r.entry), equipment: r.entry.equipment })}>
             <div className="grow">
-              <div>{r.entry.name}</div>
-              <div className="meta small">{[r.entry.equipment || t('my.bodyOnly'), t('my.match', { pct: Math.round(r.score * 100) }), r.doable ? null : t('my.needsKit')].filter(Boolean).join(' · ')}</div>
+              <div>{tc(r.entry.name)}</div>
+              <div className="meta small">{[tc(r.entry.equipment) || t('my.bodyOnly'), t('my.match', { pct: Math.round(r.score * 100) }), r.doable ? null : t('my.needsKit')].filter(Boolean).join(' · ')}</div>
             </div>
             {r.advanced ? <span className="chip">{t('levels.advanced')}</span> : null}
           </button>
         ))}
         {own.map((e) => (
           <button key={e.id} type="button" className="list-row" onClick={() => onPick({ name: e.name, group: e.muscle_group, equipment: e.equipment })}>
-            <div className="grow"><div>{e.name}</div><div className="meta small">{e.muscle_group}</div></div>
+            <div className="grow"><div>{tc(e.name)}</div><div className="meta small">{tc(e.muscle_group)}</div></div>
           </button>
         ))}
         {!options.length && !own.length ? <div className="empty">{!catalogue ? t('my.swapLoading') : limited ? t('my.swapNoneSafe', { name }) : t('my.swapNone')}</div> : null}
@@ -239,7 +239,7 @@ function AddSheet({ data, onPick, onClose }) {
   const [added, setAdded] = useState([]);
   const fine = group ? musclesIn(group) : [];
   const own = data.exercises
-    .filter((e) => (!group || e.muscle_group === group) && matchesSearch(q, e.name))
+    .filter((e) => (!group || e.muscle_group === group) && findsMove(q, `${e.name} ${tc(e.name)}`))
     .slice(0, LIMIT);
   const ownNames = new Set(own.map((e) => e.name.toLowerCase()));
   const more = catalogue && (group || q.trim())
@@ -249,7 +249,7 @@ function AddSheet({ data, onPick, onClose }) {
   const pick = (p) => { onPick(p); setAdded((a) => [...a, p.name]); };
   const row = (key, name, meta, p) => (
     <button key={key} type="button" className="list-row" onClick={() => pick(p)}>
-      <div className="grow"><div>{name}</div>{meta ? <div className="meta small">{meta}</div> : null}</div>
+      <div className="grow"><div>{tc(name)}</div>{meta ? <div className="meta small">{meta}</div> : null}</div>
       {added.includes(name) ? <Icon name="check" /> : <Icon name="plus" />}
     </button>
   );
@@ -259,7 +259,7 @@ function AddSheet({ data, onPick, onClose }) {
       {fine.length > 1 ? (
         <div className="chip-row" role="group" aria-label={t('my.muscle')} style={{ marginTop: 8 }}>
           {fine.map((m) => (
-            <button key={m.key} type="button" className={`chip-btn${muscle === m.key ? ' on' : ''}`} aria-pressed={muscle === m.key} onClick={() => setMuscle(muscle === m.key ? null : m.key)}>{m.label}</button>
+            <button key={m.key} type="button" className={`chip-btn${muscle === m.key ? ' on' : ''}`} aria-pressed={muscle === m.key} onClick={() => setMuscle(muscle === m.key ? null : m.key)}>{tc(m.label)}</button>
           ))}
         </div>
       ) : null}

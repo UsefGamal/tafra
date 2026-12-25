@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 
 import { formatDate, todayISO } from '../lib/dates.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { currentReport } from '../store/errors.js';
 import { shareText, shareTextFile } from '../store/share.js';
 import { listSnapshots, readSnapshot } from '../store/snapshots.js';
@@ -50,7 +50,7 @@ export default function RecoveryScreen({ kind }) {
           <div className="list">
             {snaps.map((s) => (
               <button key={s.name} type="button" className="list-row" onClick={() => restore(s.name)}>
-                <div className="grow"><div>{s.label} · {formatDate(todayISO(new Date(s.at)))}</div><div className="meta small">{t('recover.snapNote')}</div></div>
+                <div className="grow"><div>{tc(s.label)} · {formatDate(todayISO(new Date(s.at)))}</div><div className="meta small">{t('recover.snapNote')}</div></div>
               </button>
             ))}
           </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { addExtra } from '../lib/foodExtras.js';
 import { kcalHidden } from '../lib/safety.js';
 import { SIZE_FACTORS, sizedFood, cleanBarcode, cleanFood, foodByBarcode, forgetFood, logCustomMeal, MAX_CARBS_FAT, MAX_FOOD_NAME, MAX_KCAL, MAX_PROTEIN, myFoods, quietKcal, replacesFood } from '../lib/myFoods.js';
@@ -137,7 +137,7 @@ function Form({ data, update, date, slot, entry, adding, planned, onDirty }) {
             {saved.map((f) => (
               <div key={f.name} className="list-row my-food">
                 <button type="button" className="grow my-food-pick" onClick={() => log(f)}>
-                  <div>{f.name}</div>
+                  <div>{tc(f.name)}</div>
                   <div className="meta small">{line(f)}</div>
                 </button>
                 <button type="button" className="icon-btn" aria-label={t('other.forget', { name: f.name })} onClick={() => update((d) => forgetFood(d, f.name))}><Icon name="x" /></button>

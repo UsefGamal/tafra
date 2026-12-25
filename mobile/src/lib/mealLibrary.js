@@ -14,10 +14,12 @@
 // plan pick already uses, so the data format doesn't change. Pure;
 // mealLibrary.test.js.
 import { fitOption, planDayFor, planFit } from './portions.js';
+import { tc } from './i18n.js';
+import { fold } from './searchKey.js';
 import { parseShoppingUnit } from './shopping.js';
 import { applyLeftovers } from './leftovers.js';
 
-const norm = (s) => String(s ?? '').toLowerCase();
+const norm = (s) => fold(String(s ?? ''));
 
 /** The library, keyed. Cached per nutrition object. */
 const index = new WeakMap();
@@ -89,7 +91,8 @@ export function filterMeals(list, { query = '', tags = [], protein = null, slot 
     if (tags.length && !tags.every((t) => (m.tags || []).includes(t))) return false;
     if (slot && !suits(m, slot, nutrition, fasting)) return false;
     if (!words.length) return true;
-    const hay = norm([m.name, ...ingredientsOf(m).map((k) => names[k] || k)].join(' '));
+    const parts = [m.name, ...ingredientsOf(m).map((k) => names[k] || k)];
+    const hay = norm([...parts, ...parts.map((x) => tc(x))].join(' '));
     return words.every((w) => hay.includes(w));
   });
 }

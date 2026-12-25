@@ -4,6 +4,7 @@
 // A screen reader double-tap or the keyboard (a click with no pointer
 // before it) commits at once, so nobody is locked out.
 
+import { t } from './i18n.js';
 import { shortWeekday } from './dates.js';
 
 export const HOLD_COMMIT_MS = 1800;
@@ -103,5 +104,5 @@ export function sessionDays(week) {
 export function promiseParts(week, time, varies = false, clock = shortTime) {
   const days = sessionDays(week);
   if (!days.length) return null;
-  return { days: days.join(', '), time: varies ? null : clock(time) };
+  return { days: days.join(t('list.sep')), time: varies ? null : clock(time) };
 }

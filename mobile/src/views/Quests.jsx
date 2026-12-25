@@ -9,7 +9,7 @@ import InfoButton from '../components/InfoButton.jsx';
 import { startsMonday } from '../lib/dates.js';
 import { activeChallenge, challengeState } from '../lib/challenges.js';
 import { pickedHabits, syncHabits } from '../lib/habits.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { activePlan } from '../lib/plan.js';
 import { badgeProgress, doneKeys, questList, syncQuests, toggleDaily, totalPoints } from '../lib/quests.js';
 import { content, useData } from '../store/useData.js';
@@ -38,13 +38,13 @@ export default function Quests() {
 
   const rows = (group) => (
     <div className="list">
-      {group.map((q) => {
+      {tc(group).map((q) => {
         const on = done.has(q.key);
         const inner = (
           <>
             <span className={`check${on ? ' on' : ''}`}>{on ? <Icon name="check" /> : null}</span>
-            <div className="grow">{q.label}</div>
-            <span className="meta">+{q.points}</span>
+            <div className="grow">{tc(q.label)}</div>
+            <span className="meta" dir="ltr">+{q.points}</span>
           </>
         );
         return q.frequency === 'daily' ? (
@@ -72,7 +72,7 @@ export default function Quests() {
         <div className="row between">
           <div>
             {/* No "Level N" (round 2): points are what you did, ranks on Stats are what you can do. */}
-            {badge.current ? <div className="muted small">{badge.current.name}</div> : null}
+            {badge.current ? <div className="muted small">{tc(badge.current.name)}</div> : null}
             <div className="hero-num">{points} <span className="muted" style={{ fontSize: 'calc(var(--fs-sub) * var(--ts))', fontWeight: 600 }}>{t('quests.points')}</span></div>
           </div>
           <Icon name="star" className="icon" />

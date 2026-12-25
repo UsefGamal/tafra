@@ -7,12 +7,12 @@ import ExercisePicture from '../components/ExercisePicture.jsx';
 import Icon from '../components/Icon.jsx';
 import OwnMediaEditor from '../components/OwnMediaEditor.jsx';
 import { capitalize, groupOf, isStretch } from '../lib/catalogue.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import { hasFiles } from '../lib/exerciseMedia.js';
 import { exercisePicture } from '../lib/movePicture.js';
 import { ANGLES, MUSCLE, angleOf, helpersOf, musclesOf } from '../lib/muscles.js';
 
-export const labels = (keys) => keys.map((m) => MUSCLE[m]?.label || capitalize(m)).join(', ');
+export const labels = (keys) => keys.map((m) => tc(MUSCLE[m]?.label || capitalize(m))).join(t('list.sep'));
 import * as D from '../lib/data.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { useMediaFiles } from '../store/exerciseMedia.js';
@@ -20,6 +20,7 @@ import { isAdvanced } from '../lib/levels.js';
 import { trainingSettings } from '../lib/training.js';
 import { content, useData } from '../store/useData.js';
 import useViewState from '../components/useViewState.js';
+import MoveName from '../components/MoveName.jsx';
 
 const TABS = ['target', 'howto', 'equipment'];
 
@@ -45,7 +46,7 @@ export function ExerciseTabs({ entry, target = null, map, others = null }) {
           {main.length ? (
             <div className="card small">
               <div><span className="muted">{t('muscles.works')}</span> {labels(main)}</div>
-              {angle ? <div><span className="muted">{t('muscles.focus')}</span> {ANGLES[angle].label}</div> : null}
+              {angle ? <div><span className="muted">{t('muscles.focus')}</span> {tc(ANGLES[angle].label)}</div> : null}
               {helpers.length ? <div><span className="muted">{t('muscles.also')}</span> {labels(helpers)}</div> : null}
             </div>
           ) : null}
@@ -80,18 +81,18 @@ export default function CatalogueDetail() {
   const update = useData((s) => s.update);
   const { catalogue, error } = useCatalogue();
   const { files, read } = useMediaFiles();
-  const back = <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>;
-  if (error) return <div className="page">{back}<div className="card empty">The exercise photos aren't in this build.</div></div>;
-  if (!catalogue) return <div className="page">{back}<div className="card empty">Loading…</div></div>;
+  const back = <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>;
+  if (error) return <div className="page">{back}<div className="card empty">{t('catalogueDetail.theExercisePhotosArentIn')}</div></div>;
+  if (!catalogue) return <div className="page">{back}<div className="card empty">{t('catalogueDetail.loading')}</div></div>;
   const entry = catalogue.byId.get(id);
-  if (!entry) return <div className="page">{back}<div className="card empty">Exercise not found.</div></div>;
+  if (!entry) return <div className="page">{back}<div className="card empty">{t('catalogueDetail.exerciseNotFound')}</div></div>;
   const mine = D.exerciseByName(data, entry.name);
   const here = Boolean(mine?.media) && hasFiles(mine.media, files);
 
   return (
     <div className="page">
       {back}
-      <h1 className="page-title" style={{ marginTop: 4 }}>{entry.name}</h1>
+      <h1 className="page-title" style={{ marginTop: 4 }}><MoveName name={entry.name} /></h1>
       <ExercisePicture picture={exercisePicture({ name: entry.name, entry, media: here ? mine.media : null, training: content.training })} name={entry.name} />
       <OwnMediaEditor key={entry.id} ex={mine} add={{ name: entry.name, muscle_group: groupOf(entry), equipment: entry.equipment }} missing={read && Boolean(mine?.media) && !here} />
       <ExerciseTabs
@@ -101,10 +102,10 @@ export default function CatalogueDetail() {
       />
       <AddToWorkout name={entry.name} group={groupOf(entry)} equipment={entry.equipment} />
       {mine ? (
-        <Link to={`/library/${mine.id}`} className="btn secondary"><Icon name="book" /> In your Library</Link>
+        <Link to={`/library/${mine.id}`} className="btn secondary"><Icon name="book" /> {t('catalogueDetail.inYourLibrary')}</Link>
       ) : (
         <button type="button" className="btn secondary" onClick={() => update((d) => D.addCustomExercise(d, { name: entry.name, muscle_group: groupOf(entry), equipment: entry.equipment }))}>
-          <Icon name="plus" /> Add to your Library
+          <Icon name="plus" /> {t('catalogueDetail.addToYourLibrary')}
         </button>
       )}
     </div>

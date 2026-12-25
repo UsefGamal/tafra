@@ -152,7 +152,7 @@ final class WorkoutNotif {
                     m.title = s.justLogged;
                     if (!s.restEndsClock.isEmpty()) m.text = fill(t.get("restUntil", "Rest until {label}"), s.restEndsClock);
                 }
-                int[] set = setOf(s.setLine);
+                int[] set = setOf(s.setLine, t);
                 if (s.planned > 0 && s.marks.length > 0) {
                     wholeWorkout(m, s);
                 } else if (set != null) {
@@ -174,23 +174,23 @@ final class WorkoutNotif {
                 return m;
             }
             case SET: {
-                String part = setPart(s.setLine);
+                String part = setPart(s.setLine, t);
                 m.title = part.isEmpty() ? t.get("setGoing", "Set going") : fill(t.get("setGoingN", "{label} going"), part);
-                m.text = joinDot(s.exercise, otherPart(s.setLine));
+                m.text = joinDot(s.exercise, otherPart(s.setLine, t));
                 m.clockAt = s.setStartedAt;
                 m.symbol = ExerciseSymbol.forName(s.exercise);
-                workoutBar(m, s);
+                workoutBar(m, s, t);
                 m.actions = list(Action.DONE_SET);
                 return m;
             }
             case REST_OVER: {
-                String part = setPart(s.setLine);
+                String part = setPart(s.setLine, t);
                 m.title = part.isEmpty() ? t.get("go", "GO") : fill(t.get("goSet", "Go · {label}"), part);
-                String what = joinDot(s.exercise, otherPart(s.setLine));
+                String what = joinDot(s.exercise, otherPart(s.setLine, t));
                 m.text = !what.isEmpty() ? what : t.get("nextSet", "Time for your next set");
                 m.chip = t.get("go", "GO");
                 m.symbol = ExerciseSymbol.forName(s.exercise);
-                workoutBar(m, s);
+                workoutBar(m, s, t);
                 m.alert = true;
                 m.actions = s.canLog ? withUndo(s, s.timed ? Action.START_SET : Action.LOG_SET, Action.MORE_REST) : withUndo(s, Action.MORE_REST);
                 return m;
@@ -202,7 +202,7 @@ final class WorkoutNotif {
                 m.title = paused ? t.get("workoutPaused", "Workout paused") : name;
                 m.text = paused ? name : s.setLine;
                 m.symbol = ExerciseSymbol.forName(s.exercise);
-                workoutBar(m, s);
+                workoutBar(m, s, t);
                 if (paused) {
                     m.chip = stopwatchChip(s.activeMs);
                     m.actions = list(Action.RESUME_WORKOUT);
@@ -221,12 +221,12 @@ final class WorkoutNotif {
 
     /** The exercise's sets as the bar (one part each, the sets before this one full),
      * else the whole workout's sets when the app sent them. */
-    private static void workoutBar(Model m, State s) {
+    private static void workoutBar(Model m, State s, Texts t) {
         if (s.planned > 0 && s.marks.length > 0) {
             wholeWorkout(m, s);
             return;
         }
-        int[] set = setOf(s.setLine);
+        int[] set = setOf(s.setLine, t);
         if (set != null) {
             m.segments = set[1];
             m.progressMax = set[1];
@@ -264,15 +264,22 @@ final class WorkoutNotif {
 
     /** "Set 3 of 4" from a set line, or "". */
     static String setPart(String line) {
-        if (line == null) return "";
-        java.util.regex.Matcher mt = SET_OF.matcher(line);
-        return mt.find() ? mt.group(0) : "";
+        return setPart(line, ENGLISH);
+    }
+
+    static String setPart(String line, Texts t) {
+        java.util.regex.Matcher mt = findSet(line, t);
+        return mt == null ? "" : mt.group(0);
     }
 
     /** The set line without its "Set 3 of 4" part ("60 kg × 8"). */
     static String otherPart(String line) {
+        return otherPart(line, ENGLISH);
+    }
+
+    static String otherPart(String line, Texts t) {
         if (line == null) return "";
-        String part = setPart(line);
+        String part = setPart(line, t);
         if (part.isEmpty()) return line.trim();
         StringBuilder out = new StringBuilder();
         for (String bit : line.split(" · ")) {
@@ -292,14 +299,46 @@ final class WorkoutNotif {
         return a + " · " + b;
     }
 
-    private static final java.util.regex.Pattern SET_OF = java.util.regex.Pattern.compile("Set (\\d{1,2}) of (\\d{1,2})");
+    private static final Texts ENGLISH = (key, fallback) -> fallback;
+    private static final String SET_OF = "Set {n} of {of}";
+    private static String lastTemplate = null;
+    private static java.util.regex.Pattern lastPattern = null;
+
+    /** The "Set 3 of 4" words of the app's language ("المجموعة 3 من 4"), as a pattern. */
+    private static synchronized java.util.regex.Pattern setPattern(String template) {
+        if (!template.equals(lastTemplate)) {
+            int n = template.indexOf("{n}");
+            int of = template.indexOf("{of}");
+            // A template without the two numbers in that order can't be read: use the English one.
+            if (n < 0 || of < n) return setPattern(SET_OF);
+            // The app puts direction marks around a number in Arabic (AR-6).
+            String num = "[\\u2066-\\u2069]*(\\d{1,2})[\\u2066-\\u2069]*";
+            lastPattern = java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(template.substring(0, n)) + num
+                + java.util.regex.Pattern.quote(template.substring(n + 3, of)) + num + java.util.regex.Pattern.quote(template.substring(of + 4)));
+            lastTemplate = template;
+        }
+        return lastPattern;
+    }
+
+    /** The set words found in a line: the app's language first, then English
+     * (a card kept from before the language was changed), else null. */
+    private static java.util.regex.Matcher findSet(String line, Texts t) {
+        if (line == null) return null;
+        java.util.regex.Matcher own = setPattern(t.get("setOf", SET_OF)).matcher(line);
+        if (own.find()) return own;
+        java.util.regex.Matcher english = setPattern(SET_OF).matcher(line);
+        return english.find() ? english : null;
+    }
 
     /** {set, of} from a set line ("Warm up: … · Set 2 of 4 · 60 kg × 8"), when the
      * bar can show it in parts (2 to 10 sets, the set within them), else null. */
     static int[] setOf(String line) {
-        if (line == null) return null;
-        java.util.regex.Matcher mt = SET_OF.matcher(line);
-        if (!mt.find()) return null;
+        return setOf(line, ENGLISH);
+    }
+
+    static int[] setOf(String line, Texts t) {
+        java.util.regex.Matcher mt = findSet(line, t);
+        if (mt == null) return null;
         int n = Integer.parseInt(mt.group(1));
         int of = Integer.parseInt(mt.group(2));
         if (of < 2 || of > 10 || n < 1 || n > of) return null;

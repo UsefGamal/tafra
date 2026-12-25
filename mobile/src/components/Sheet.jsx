@@ -7,7 +7,7 @@ import { pushOverlay } from '../lib/overlays.js';
 import Icon from './Icon.jsx';
 import { feedback } from '../store/feedback.js';
 import { SHEET_CLOSE_MS } from '../lib/sheet.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 const CloseContext = createContext(null);
 
@@ -102,12 +102,12 @@ export default function Sheet({ title, onClose, children, focusBody = false, dir
   // box instead of on the screen, so the sheet showed off the screen.
   return createPortal(
     <CloseContext.Provider value={close}>
-      <div ref={wrap} className={`sheet-wrap${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={wrap} className={`sheet-wrap${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label={tc(title)}>
         <button type="button" className="sheet-backdrop" tabIndex={-1} aria-hidden="true" onClick={ask} />
         <div ref={panel} tabIndex={-1} className="sheet" style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
           <div className="sheet-handle" onPointerDown={down} onPointerMove={moveP} onPointerUp={up} onPointerCancel={up}><span /></div>
           <div className="row between" style={{ margin: '0 4px 10px' }}>
-            <h2 style={{ margin: 0 }}>{title}</h2>
+            <h2 style={{ margin: 0 }}>{tc(title)}</h2>
             <button type="button" className="icon-btn sheet-x" aria-label={t('aria.close')} onClick={ask}><Icon name="x" /></button>
           </div>
           {asking ? (

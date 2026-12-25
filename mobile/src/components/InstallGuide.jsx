@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { guideFor, INSTALL_GUIDE } from '../lib/installGuide.js';
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 
 /** A small drawn phone with the thing to tap picked out. Our own CSS, no
  * image files and no copies of another company's screens. */
@@ -9,10 +9,10 @@ function StepCard({ card, label }) {
   return (
     <div className={`guide-card ${card}`} aria-hidden="true">
       <div className="guide-phone">
-        {card === 'file' ? <><span className="guide-line" /><span className="guide-pick">{label}</span><span className="guide-line" /></> : null}
-        {card === 'switch' ? <><span className="guide-line" /><span className="guide-pick guide-switch"><span>{label}</span><i /></span></> : null}
-        {card === 'button' ? <><span className="guide-line" /><span className="guide-line short" /><span className="guide-pick">{label}</span></> : null}
-        {card === 'over' ? <><span className="guide-old" /><span className="guide-pick">{label}</span></> : null}
+        {card === 'file' ? <><span className="guide-line" /><span className="guide-pick">{tc(label)}</span><span className="guide-line" /></> : null}
+        {card === 'switch' ? <><span className="guide-line" /><span className="guide-pick guide-switch"><span>{tc(label)}</span><i /></span></> : null}
+        {card === 'button' ? <><span className="guide-line" /><span className="guide-line short" /><span className="guide-pick">{tc(label)}</span></> : null}
+        {card === 'over' ? <><span className="guide-old" /><span className="guide-pick">{tc(label)}</span></> : null}
       </div>
     </div>
   );

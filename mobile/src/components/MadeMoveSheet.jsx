@@ -1,13 +1,14 @@
-import { t } from '../lib/i18n.js';
+import { t, tc } from '../lib/i18n.js';
 import Icon from './Icon.jsx';
 import MovePicture from './MovePicture.jsx';
 import Sheet, { useCloseSheet } from './Sheet.jsx';
+import MoveName from './MoveName.jsx';
 
 /** One exercise of a made workout: its picture, why it is there, keep it,
  * change it for another that fits, or take it out. */
 export default function MadeMoveSheet({ pick, line, behind, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }) {
   return (
-    <Sheet title={pick.name} onClose={onClose}>
+    <Sheet title={tc(pick.name)} onClose={onClose}>
       <Body {...{ pick, line, behind, note, picture, swaps, picOf, canRemove, onKeep, onSwap, onRemove, onClose }} />
     </Sheet>
   );
@@ -19,7 +20,7 @@ function Body({ pick, line, behind, note, picture, swaps, picOf, canRemove, onKe
   return (
     <div className="stack">
       {picture ? <MovePicture picture={picture} name={pick.name} /> : null}
-      <p className="muted small" style={{ margin: '10px 4px 0' }}>{line}{note ? `. ${note}` : ''}{behind ? <><br />{behind}</> : null}</p>
+      <p className="muted small" style={{ margin: '10px 4px 0' }}>{tc(line)}{note ? `. ${tc(note)}` : ''}{behind ? <><br />{behind}</> : null}</p>
       <button type="button" className={`chip-btn${pick.locked ? ' on' : ''}`} aria-pressed={pick.locked} onClick={onKeep}><Icon name="lock" /> {t('make.keep')}</button>
       {swaps.length ? (
         <>
@@ -28,7 +29,7 @@ function Body({ pick, line, behind, note, picture, swaps, picOf, canRemove, onKe
             {swaps.map((s) => (
               <button key={s.name} type="button" className="list-row" onClick={then(() => onSwap(s.name))}>
                 <MovePicture picture={picOf(s.name)} size="thumb" />
-                <div className="grow">{s.name}</div>
+                <div className="grow"><MoveName name={s.name} /></div>
                 <Icon name="swap" className="icon chev" />
               </button>
             ))}

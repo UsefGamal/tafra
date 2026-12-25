@@ -1,5 +1,6 @@
 // Keeps the phone extras in step with the data: the home-screen widget, the
 // rest timer in the shade, and Health Connect (when switched on in Settings).
+import { t } from '../lib/i18n.js';
 import { maybeBackup } from './autoBackup.js';
 import { App } from '@capacitor/app';
 
@@ -10,7 +11,7 @@ import { linkRoute } from '../lib/routes.js';
 import { clearHealthDeletes, healthRecordId, healthWorkouts, mergeWeighIns, pendingHealthDeletes, RECORD_GEN, recordKeyFor } from '../lib/health.js';
 import { applyHeartRate, workoutsWantingHr } from '../lib/heartRate.js';
 import { timesOf } from '../lib/times.js';
-import { widgetDays } from '../lib/widget.js';
+import { widgetDays, widgetWords } from '../lib/widget.js';
 import { applyWidgetWater, waterWidgetSnapshot } from '../lib/widgetWater.js';
 import { openFromReminders, replanIfNeeded, watchReminders } from './notify.js';
 import { Health, isNative, Widget } from './native.js';
@@ -29,7 +30,7 @@ function pushWidget() {
     const water = waterWidgetSnapshot(data, today);
     // Not saved to the phone: the widget keeps its taps (upTo 0) until it is.
     if (saveFailing) water.upTo = 0;
-    Widget.update({ days: widgetDays(data, content, today), water }).catch(() => {});
+    Widget.update({ days: widgetDays(data, content, today), water, words: widgetWords() }).catch(() => {});
   }, 800);
 }
 
@@ -118,7 +119,7 @@ export async function syncHealth({ all = false } = {}) {
   const days = await readDaily(all ? 60 : 15);
   const heart = await readSetHeartRate();
   // What worked is kept; a failed step is said, not swallowed (most likely a removed permission).
-  if (failed.length) throw new Error(failed.includes('weights') ? 'Health Connect didn’t let Tafra read weight. Check its permissions.' : 'Health Connect didn’t take the workouts. Check its permissions.');
+  if (failed.length) throw new Error(failed.includes('weights') ? t('health.noRead') : t('health.noWrite'));
   return { weighIns: added, workouts: workouts.length, days, heart };
 }
 

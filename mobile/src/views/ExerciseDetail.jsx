@@ -29,10 +29,11 @@ import { effectiveDay } from '../lib/planEdit.js';
 import { activePlan } from '../lib/plan.js';
 import { useCatalogue } from '../store/catalogue.js';
 import { content, useData } from '../store/useData.js';
-import { t } from '../lib/i18n.js';
+import { t, tc, nums } from '../lib/i18n.js';
 import { targetFor } from '../lib/muscles.js';
 import { repsLeft } from '../lib/repsLeft.js';
 import { ExerciseTabs, labels } from './CatalogueDetail.jsx';
+import MoveName from '../components/MoveName.jsx';
 
 const RECENT = 5; // sessions listed before "See all"
 
@@ -45,7 +46,7 @@ export default function ExerciseDetail() {
   const { files, read } = useMediaFiles();
   const [all, setAll] = useViewState('ex-all', false);
   const ex = data.exercises.find((e) => e.id === Number(id));
-  if (!ex) return <div className="page"><div className="card empty">Exercise not found.</div></div>;
+  if (!ex) return <div className="page"><div className="card empty">{t('catalogueDetail.exerciseNotFound')}</div></div>;
   const history = D.exerciseHistory(data, ex.id);
   const best = D.personalBests(data).get(ex.id);
   const plan = activePlan(data, content);
@@ -61,14 +62,14 @@ export default function ExerciseDetail() {
 
   return (
     <div className="page">
-      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> Back</button>
-      <h1 className="page-title" style={{ marginTop: 4 }}>{ex.name}</h1>
-      <p className="page-sub">{ex.muscle_group}{ex.equipment ? ` · ${ex.equipment}` : ''}</p>
+      <button type="button" className="btn ghost small" style={{ paddingInlineStart: 0 }} onClick={() => navigate(-1)}><Icon name="back" /> {t('nav.back')}</button>
+      <h1 className="page-title" style={{ marginTop: 4 }}><MoveName name={ex.name} /></h1>
+      <p className="page-sub">{tc(ex.muscle_group)}{ex.equipment ? ` · ${tc(ex.equipment)}` : ''}</p>
       <ExercisePicture picture={picture} name={ex.name} />
       {/* What you did with it comes first; what it is comes after. */}
       {best && best.weight_kg > 0 ? (
         <div className="stat-grid">
-          <div className="stat"><div className="label">{t('ex.bestSet')}</div><div className="value">{best.weight_kg}×{best.reps}</div></div>
+          <div className="stat"><div className="label">{t('ex.bestSet')}</div><div className="value">{nums(`${best.weight_kg}×${best.reps}`)}</div></div>
           <div className="stat"><div className="label">{t('ex.oneRm')}</div><div className="value">{D.oneRm(best.score)}<span className="unit">{t('home.kg')}</span></div></div>
         </div>
       ) : null}
@@ -86,18 +87,18 @@ export default function ExerciseDetail() {
       <OwnMediaEditor key={ex.id} ex={ex} missing={read && Boolean(ex.media) && !here} />
       {inPlan.length ? (
         <div className="card small">
-          <div className="muted">In your plan</div>
-          {inPlan.map(({ d, x }) => <div key={d.key}>{d.label}: {x.sets} × {x.reps}{x.rir ? `, ${repsLeft(x.rir)}` : ''}</div>)}
-          {video ? <a href={video} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8 }}><Icon name="video" className="icon" /> Form video</a> : null}
+          <div className="muted">{t('exerciseDetail.inYourPlan')}</div>
+          {inPlan.map(({ d, x }) => <div key={d.key}>{tc(d.label)}: {nums(`${x.sets} × ${tc(x.reps)}`)}{x.rir ? `, ${repsLeft(x.rir)}` : ''}</div>)}
+          {video ? <a href={video} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 8 }}><Icon name="video" className="icon" /> {t('exerciseDetail.formVideo')}</a> : null}
         </div>
       ) : null}
       <Ladder name={ex.name} ladders={content.training.progressions} exercises={data.exercises} />
-      <div className="section-label">History</div>
+      <div className="section-label">{t('exerciseDetail.history')}</div>
       {history.length ? (
         <div className="list">
           {(all ? history : history.slice(0, RECENT)).map((h) => (
             <Link key={h.workoutId} to={`/history/${h.workoutId}`} className="list-row">
-              <div className="grow"><div>{formatDate(h.log_date)}</div><div className="meta">{h.sets.map((s) => `${s.weight_kg}×${s.reps}`).join(' · ')}</div></div>
+              <div className="grow"><div>{formatDate(h.log_date)}</div><div className="meta">{h.sets.map((s) => nums(`${s.weight_kg}×${s.reps}`)).join(' · ')}</div></div>
               <Icon name="chev" className="icon chev" />
             </Link>
           ))}
@@ -143,7 +144,7 @@ function BodyRecords({ rec }) {
       <div className="list">
         {rows.map(([label, value, date]) => (
           <div key={label} className="list-row">
-            <div className="grow"><div>{label}</div><div className="meta">{formatDate(date)}</div></div>
+            <div className="grow"><div>{tc(label)}</div><div className="meta">{formatDate(date)}</div></div>
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</strong>
           </div>
         ))}
@@ -157,10 +158,10 @@ function Records({ rec }) {
   const [open, setOpen] = useState(false);
   if (!rec) return null;
   const rows = [
-    [t('records.heaviest'), `${rec.heaviest.kg} kg × ${rec.heaviest.reps}`, rec.heaviest.date],
-    rec.e1rm ? [t('records.e1rm'), `${D.oneRm(rec.e1rm.kg)} kg`, rec.e1rm.date, `${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`] : null,
-    [t('records.bestSet'), `${rec.setVolume.kg} kg`, rec.setVolume.date, `${rec.setVolume.from.kg} × ${rec.setVolume.from.reps}`],
-    [t('records.bestSession'), `${rec.session.kg} kg`, rec.session.date],
+    [t('records.heaviest'), t('workout.kg2', { kg: rec.heaviest.kg, reps: rec.heaviest.reps }), rec.heaviest.date],
+    rec.e1rm ? [t('records.e1rm'), t('unit.kg', { n: D.oneRm(rec.e1rm.kg) }), rec.e1rm.date, nums(`${rec.e1rm.from.kg} × ${rec.e1rm.from.reps}`)] : null,
+    [t('records.bestSet'), t('unit.kg', { n: rec.setVolume.kg }), rec.setVolume.date, nums(`${rec.setVolume.from.kg} × ${rec.setVolume.from.reps}`)],
+    [t('records.bestSession'), t('unit.kg', { n: rec.session.kg }), rec.session.date],
   ].filter(Boolean);
   return (
     <>
@@ -173,7 +174,7 @@ function Records({ rec }) {
       <div className="list inset">
         {rows.map(([label, value, date, from]) => (
           <div key={label} className="list-row">
-            <div className="grow"><div>{label}</div><div className="meta">{formatDate(date)}{from ? ` · ${from}` : ''}</div></div>
+            <div className="grow"><div>{tc(label)}</div><div className="meta">{formatDate(date)}{from ? ` · ${from}` : ''}</div></div>
             <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{value}</strong>
           </div>
         ))}
@@ -184,7 +185,7 @@ function Records({ rec }) {
           <thead><tr><th>{t('records.reps')}</th><th>{t('records.done')}</th><th>{t('records.estimated')}</th></tr></thead>
           <tbody>
             {rec.repMax.map((r) => (
-              <tr key={r.reps}><td>{r.reps}</td><td>{r.actual ? `${r.actual.kg} kg` : '–'}</td><td className="muted">{r.estimated != null ? `${r.estimated} kg` : '–'}</td></tr>
+              <tr key={r.reps}><td>{r.reps}</td><td>{r.actual ? t('unit.kg', { n: r.actual.kg }) : '–'}</td><td className="muted">{r.estimated != null ? t('unit.kg', { n: r.estimated }) : '–'}</td></tr>
             ))}
           </tbody>
         </table>
