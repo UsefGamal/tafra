@@ -1848,6 +1848,7 @@ details.warm-more[open] { padding-bottom: 16px; }
 :root.xbar .stats-tabs { top: calc(var(--sat) + var(--appbar) + 8px); transition: top var(--dur-std) var(--ease-emph); }
 .tabbar { transition: transform var(--dur-std) var(--ease-emph); }
 /* Only the open tab shows its name (X-style); the icon moves to the middle on the others. */
+.tab-label { line-height: 1.2; }
 .tab:not(.active) .tab-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tab.active .tab-label { animation: appbar-in var(--dur-std) var(--ease-emph); }
 :root.bars-hidden .appbar { transform: translateY(-100%); }
