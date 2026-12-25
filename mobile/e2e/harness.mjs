@@ -731,6 +731,7 @@ export const STATES = [
   { name: 'stats: quests off, no badges tab', route: '/stats', data: (d) => ({ ...d, settings: { ...d.settings, modules: { ...d.settings.modules, quests: false } } }) },
   { name: 'undo: weigh-in deleted', route: '/stats/body/weigh-ins', act: async (p) => { await p.locator('.list-row').first().click(); await btnNamed(p, en['weighIn.delete']).click(); await p.addStyleTag({ content: '.toast.undo-toast{display:flex!important}' }); await p.locator('.undo-toast').waitFor(); } },
   // The fitness test at the end of setup, and its level on the test page (Dec 2026).
+  { name: 'setup: welcome', route: '/', data: freshInstall, act: (p) => p.locator('.story-welcome').waitFor() },
   { name: 'setup: fitness check offer', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'offer') },
   { name: 'setup: fitness check squats', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'squats') },
   { name: 'setup: fitness level and plan', route: '/', data: freshInstall, act: (p) => toSetupTest(p, 'result') },

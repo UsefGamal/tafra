@@ -1448,6 +1448,8 @@ export default {
   'starter.finished': 'كانت هذه الجلسة {all} من {all}. اكتمل أول أسبوعين لك.',
   'starter.howTo': 'طريقة الأداء',
 
+  'steps.inEnglish': 'الشرح بالإنجليزية',
+
   'settings.waterGoal': 'هدف الماء اليومي (مل)',
   'settings.waterGoalNote': 'يُستخدم في الرئيسية والوجبات والأداة. إلى أن تغيّره، يتبع آخر وزن لك (35 مل لكل كجم)، أو 3000 مل بدون وزن.',
 

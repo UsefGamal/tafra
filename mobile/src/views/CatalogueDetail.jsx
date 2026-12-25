@@ -20,6 +20,7 @@ import { isAdvanced } from '../lib/levels.js';
 import { trainingSettings } from '../lib/training.js';
 import { content, useData } from '../store/useData.js';
 import useViewState from '../components/useViewState.js';
+import HowToSteps from '../components/HowToSteps.jsx';
 import MoveName from '../components/MoveName.jsx';
 
 const TABS = ['target', 'howto', 'equipment'];
@@ -54,7 +55,7 @@ export function ExerciseTabs({ entry, target = null, map, others = null }) {
       ) : null}
       {tab === 'howto' ? (
         steps.length
-          ? <ol className="card steps">{steps.map((st, i) => <li key={i}>{st.replace(/^\d+\.\s*/, '')}</li>)}</ol>
+          ? <HowToSteps className="card steps" steps={steps} />
           : <div className="card empty">{t('ex.noSteps')}</div>
       ) : null}
       {tab === 'equipment' ? (

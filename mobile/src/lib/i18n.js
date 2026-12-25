@@ -239,6 +239,7 @@ export const canPickLanguage = (build = APP) => flagOn('arabic', build);
  * would look like a finished setup. */
 export function withLanguage(data, loc) {
   const locale = LANGUAGES.some(([k]) => k === loc) ? loc : 'en';
+  if (localeOf(data) === locale) return data;
   return data.profile
     ? { ...data, profile: { ...data.profile, locale } }
     : { ...data, settings: { ...data.settings, locale } };

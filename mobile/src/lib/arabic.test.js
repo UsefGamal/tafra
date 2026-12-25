@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
 import { parity } from '../../scripts/i18n-parity.mjs';
-import { addCatalogue, loadLocale, nums, plainText, setLocale, t, tc, tEn } from './i18n.js';
+import { addCatalogue, loadLocale, nums, plainText, setLocale, t, tc, tEn, translated } from './i18n.js';
 import { tileLabel } from './schedule.js';
 import { content } from './testContent.js';
 import { widgetWords } from './widget.js';
@@ -51,6 +51,8 @@ test('plan text made of parts, and any capitals', () => {
   assert.equal(says('Full body A warm-up'), 'إحماء الجسم كله أ');
   assert.equal(tc('Back'), 'الظهر');
   assert.equal(tc('Back', 'photo'), 'خلف');
+  assert.equal(translated('Back'), true);
+  assert.equal(translated('Cable Y raise'), false);
   // What the person typed is never changed.
   assert.equal(tc('Ahmed special'), 'Ahmed special');
   assert.equal(tc('constructor'), 'constructor');

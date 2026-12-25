@@ -80,6 +80,7 @@ import { plannedSet, readNumber, setRows, stopwatch } from '../lib/liveStats.js'
 import { reducedMotion } from '../store/motionFx.js';
 import { exForSet, isPyramid, perSide, pyramidTarget, repsLine } from '../lib/setPlan.js';
 import { repsLeft } from '../lib/repsLeft.js';
+import HowToSteps from '../components/HowToSteps.jsx';
 import MoveName from '../components/MoveName.jsx';
 
 // Long enough to notice and reach the button (E6-S2: at least 6 s).
@@ -1109,7 +1110,7 @@ export default function Workout() {
               {howTo.length ? (
                 <details className="how-to" open>
                   <summary><Icon name="bulb" className="icon" /><span className="grow">{t('starter.howTo')}</span><Icon name="chev" className="icon chev" /></summary>
-                  <ol>{howTo.map((step) => <li key={step}>{tc(step)}</li>)}</ol>
+                  <HowToSteps steps={howTo} />
                 </details>
               ) : null}
               {x.note ? <div className="ex-note"><Icon name="info" className="icon" /> {tc(x.note)}</div> : null}

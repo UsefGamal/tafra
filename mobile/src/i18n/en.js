@@ -1580,6 +1580,7 @@ export default {
   'starter.done': 'Session {n} of {all} done. Learn the moves first; the weights come later.',
   'starter.finished': 'That was session {all} of {all}. Your first two weeks are done.',
   'starter.howTo': 'How to do it',
+  'steps.inEnglish': 'These steps are in English',
   'settings.waterGoal': 'Daily water goal (ml)',
   'settings.waterGoalNote': 'Used on Home, Meals and the widget. Until you change it, it follows your latest weight (35 ml a kg), or 3000 ml without one.',
   'whatsNew.title': "What's new",
