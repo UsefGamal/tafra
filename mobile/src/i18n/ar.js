@@ -1763,7 +1763,7 @@ export default {
   'workout.colKg': 'كجم',
   'workout.editReps': 'عدات المجموعة {n}',
   'workout.pickReps': 'المجموعة {n}: {reps} عدة. اضغط للتغيير بالمسطرة',
-  'workout.pickRepsSide': 'المجموعة {n}: {reps:rep} لكل جهة. اضغط للتغيير بالمسطرة',
+  'workout.pickRepsSide': 'المجموعة {n}: {reps} عدة/جهة. اضغط للتغيير بالمسطرة',
   'workout.pickSecs': 'المجموعة {n}: {secs} ث. اضغط للتغيير بالمسطرة',
   'workout.pickKg': 'المجموعة {n}: {kg} كجم. اضغط للتغيير بالمسطرة',
 
@@ -3065,7 +3065,7 @@ export default {
   'split.newNote': 'جديد على التمرين: الجسم كله أولًا. بعد 8 أسابيع يقترح التطبيق التقسيمة المناسبة لأيامك.',
 
   'sets.eachSide': 'لكل جهة',
-  'sets.repsSideUnit': 'عدات/جهة',
+  'sets.repsSideUnit': 'عدة/جهة',
 
   'pyramid.toggle': 'عدات مختلفة لكل مجموعة',
   'pyramid.offNote': 'كل مجموعة تستخدم العدات والراحة أعلاه',
