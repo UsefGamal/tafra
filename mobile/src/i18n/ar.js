@@ -736,7 +736,7 @@ export default {
 
   'still.moved': 'نُقل إلى {day}',
   'still.skipped': 'تم تخطّي اليوم',
-  'still.tomorrowShort': 'غدًا',
+  'still.tomorrowShort': 'إلى الغد',
   'still.tomorrow': 'نقل إلى الغد',
   'still.moveTo': 'نقل إلى {day}',
   'still.skip': 'تخطّي اليوم',
@@ -1760,7 +1760,7 @@ export default {
   'workout.colReps': 'العدات',
   'workout.colKg': 'كجم',
   'workout.editReps': 'عدات المجموعة {n}',
-  'workout.pickReps': 'المجموعة {n}: {reps:rep}. اضغط للتغيير بالمسطرة',
+  'workout.pickReps': 'المجموعة {n}: {reps} عدة. اضغط للتغيير بالمسطرة',
   'workout.pickRepsSide': 'المجموعة {n}: {reps:rep} لكل جهة. اضغط للتغيير بالمسطرة',
   'workout.pickSecs': 'المجموعة {n}: {secs} ث. اضغط للتغيير بالمسطرة',
   'workout.pickKg': 'المجموعة {n}: {kg} كجم. اضغط للتغيير بالمسطرة',
@@ -2249,7 +2249,7 @@ export default {
   'badge.next': 'أقرب وسام',
 
   'body3d.button': '3D',
-  'body3d.open': 'عرض عضلاتك بشكل ثلاثي الأبعاد',
+  'body3d.open': 'عرض عضلاتك 3D',
   'body3d.title': 'عضلاتك',
   'body3d.front': 'أمام',
   'body3d.side': 'جانب',

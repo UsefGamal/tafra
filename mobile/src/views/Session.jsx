@@ -303,7 +303,7 @@ export function SessionForm({ type, onSaved }) {
         ) : null}
         {showResult ? (
           <div className="seg">
-            {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} aria-pressed={result === k} onClick={() => setResult(result === k ? null : k)}>{l}</button>)}
+            {RESULTS.map(([k, l]) => <button key={k} type="button" className={result === k ? 'on' : ''} aria-pressed={result === k} onClick={() => setResult(result === k ? null : k)}>{tc(l)}</button>)}
           </div>
         ) : null}
         <label className="field"><span>{t('session.date')}</span><input type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} /></label>

@@ -41,4 +41,4 @@ Simple Modern Standard Arabic with the words Egyptian gyms use. Digits 0-9. Spea
 | Lunge | لانجز | Core | الجذع |
 | Resistance band | أستك مقاومة | Swap / Skip | تبديل / تخطّي |
 | Warm-up | إحماء | Safety check | أسئلة السلامة |
-| Streak | أيام متتالية | Backup | نسخة احتياطية |
+| Streak | أسابيع متتالية | Backup | نسخة احتياطية |

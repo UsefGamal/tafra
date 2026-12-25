@@ -130,7 +130,7 @@ function SetUp() {
         {moves.map((m, i) => (
           <div key={m} className="list-row">
             <MoveThumb src={photoOf(m, true)} />
-            <div className="grow"><div>{m}{lowImpact.has(m) ? <> <span className="chip small">{t('safety.lowImpactSwap')}</span></> : null}</div><div className="meta">{t('intervals.roundsOf', { list: roundsList(steps, moves, i) })}</div></div>
+            <div className="grow"><div>{tc(m)}{lowImpact.has(m) ? <> <span className="chip small">{t('safety.lowImpactSwap')}</span></> : null}</div><div className="meta">{t('intervals.roundsOf', { list: roundsList(steps, moves, i) })}</div></div>
             <button type="button" className="icon-btn" aria-label={t('intervals.removeMove', { name: m })} onClick={() => setMoves((ms) => ms.filter((x) => x !== m))}><Icon name="x" /></button>
           </div>
         ))}

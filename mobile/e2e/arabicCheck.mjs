@@ -6,7 +6,7 @@ import en from '../src/i18n/en.js';
 import { loadLocale, setLocale, tc } from '../src/lib/i18n.js';
 
 export function leftEnglish() {
-  const KEEP = /Tafra|Health Connect|Apple Health|FitNotes|Strong|Hevy|Google( Play)?|Play (Store|Protect)|Drive|Samsung|One UI( \d)?|Xiaomi|Infinix|Tecno|itel|Redmi|Poco|Oppo|Realme|OnePlus|Vivo|Huawei|Honor|Phone Master|i Manager|Auto Blocker|Widgets|iPhone|Pexels|Goulart|wger|Z-Anatomy|BodyParts3D|Wikimedia Commons|free-exercise-db|CC[ -]BY(-SA)?( \d\.\d)?|USDA FoodData Central|SR Legacy|HIIT|Tabata|EMOM|Greyskull|RIR|BMR|1RM|TVA|PDF|CSV|APK|JSON|MB|HD|3D|DELETE|Setup|\bx\b/g;
+  const KEEP = /Tafra|Health Connect|Apple Health|FitNotes|Strong|Hevy|Google( Play)?|Play (Store|Protect)|Drive|Samsung|One UI( \d)?|Xiaomi|Infinix|Tecno|itel|Redmi|Poco|Oppo|Realme|OnePlus|Vivo|Huawei|Honor|Phone Master|i Manager|Auto Blocker|Widgets|iPhone|Pexels|Goulart|wger|Z-Anatomy|BodyParts3D|Wikimedia Commons|free-exercise-db|CC[ -]BY(-SA)?( \d\.\d)?|USDA FoodData Central|SR Legacy|HIIT|Tabata|EMOM|Greyskull|RIR|BMR|1RM|TVA|PDF|CSV|APK|JSON|MB|HD|3D|DELETE|Setup|Language|Settings|Export data|\bx\b/g;
   const out = new Set();
   const seen = (el) => {
     const r = el.getBoundingClientRect();
