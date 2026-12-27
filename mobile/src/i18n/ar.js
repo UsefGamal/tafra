@@ -3425,6 +3425,12 @@ export default {
   'cue.step': '{what}، {time}',
   'cue.next': '{said}. التالي: {next}',
   'cue.last': '{said}. الأخيرة',
+  'cue.sec': '{n:second}',
+  'cue.secOne': '{n:second}',
+  'cue.min': '{n:minute}',
+  'cue.minOne': '{n:minute}',
+  'cue.minSec': '{min} و{n:second}',
+  'cue.noVoice': 'لا يوجد صوت عربي على هذا الهاتف. ستسمع النغمات فقط.',
   'cue.done': 'انتهينا. أحسنت.',
 
   'sets.holdKg': '{n} ث + {kg} كجم',

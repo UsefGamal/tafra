@@ -251,8 +251,8 @@ input[type='text'], input[type='password'], input[type='search'], input[type='nu
 }
 input:focus, select:focus, textarea:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 label.field { display: block; }
-label.field > span { display: block; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); margin: 0 0 6px 4px; }
-label.field > span.field-error { color: var(--danger); font-size: calc(var(--fs-foot) * var(--ts)); margin: 6px 0 0 4px; }
+label.field > span { display: block; color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); margin: 0 0 6px; margin-inline-start: 4px; }
+label.field > span.field-error { color: var(--danger); font-size: calc(var(--fs-foot) * var(--ts)); margin: 6px 0 0; margin-inline-start: 4px; }
 label.field input[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--danger); }
 
 .stepper { display: flex; align-items: stretch; gap: 4px; }
@@ -439,7 +439,7 @@ details.more > summary::-webkit-details-marker { display: none; }
 .own-remove, .own-remove .icon { color: var(--danger); }
 .thumb { width: 56px; height: 44px; border-radius: var(--r-sm); object-fit: cover; background: #fff; flex: none; }
 .thumb.blank { background: var(--surface2); }
-.steps { padding: 14px 16px 14px 34px; margin: 0 0 12px; }
+.steps { padding: 14px 16px; padding-inline-start: 34px; margin: 0 0 12px; }
 .steps li + li { margin-top: 8px; }
 
 /* Page changes: a quick fade between tabs, a slide for detail pages. */
@@ -922,7 +922,7 @@ details.how-to { background: var(--surface2); border-radius: var(--r-md); paddin
 details.how-to > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; font-size: calc(var(--fs-sub) * var(--ts)); }
 details.how-to > summary::-webkit-details-marker { display: none; }
 details.how-to[open] > summary .chev { transform: rotate(90deg); }
-details.how-to ol { margin: 0; padding: 0 0 12px 20px; font-size: calc(var(--fs-sub) * var(--ts)); line-height: 1.4; color: var(--muted); }
+details.how-to ol { margin: 0; padding: 0 0 12px; padding-inline-start: 20px; font-size: calc(var(--fs-sub) * var(--ts)); line-height: 1.4; color: var(--muted); }
 details.how-to li + li { margin-top: 6px; }
 /* Press states: everything tappable answers a touch (pre-pilot polish).
    Buttons, rows, tiles and cards had theirs; these are the rest. */
@@ -977,7 +977,7 @@ a.banner:active { transform: scale(0.99); background: var(--surface2); }
 .accent-line { color: var(--accent); }
 .live-session .live-clock { font-size: calc(var(--fs-display) * var(--ts)); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .meal-hero { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r-lg); margin: 8px 0 4px; background: var(--surface2); }
-.method-steps { margin: 0; padding: 14px 16px 14px 36px; display: grid; gap: 8px; }
+.method-steps { margin: 0; padding: 14px 16px; padding-inline-start: 36px; display: grid; gap: 8px; }
 
 
 /* HELP-1: Help answers and the Delete everything sheet. */
@@ -1756,7 +1756,7 @@ button.backup-link { background: none; border: 0; font: inherit; text-align: sta
 /* Effort chips on the finish sheet. */
 .effort-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .effort-chips .chip { min-width: 56px; justify-content: center; }
-.field-label { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); margin: 0 0 6px 4px; }
+.field-label { color: var(--muted); font-size: calc(var(--fs-sub) * var(--ts)); margin: 0 0 6px; margin-inline-start: 4px; }
 
 /* Targets view meal ticks (design laws #9): one row per meal, whole row taps. */
 .slot-ticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-bottom: 8px; }

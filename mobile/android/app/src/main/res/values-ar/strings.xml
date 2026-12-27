@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- What Android itself shows on a phone set to Arabic: its widget list and
+     the shortcuts under the app icon. The rest of the Arabic comes from the app. -->
+<resources>
+    <string name="widget_week_description">أسبوعك وأسابيعك المتتالية في نظرة</string>
+    <string name="widget_water_description">سجّل كوب ماء بضغطة واحدة</string>
+    <string name="widget_description">جلسة اليوم وأسابيعك المتتالية ووجباتك</string>
+    <string name="shortcut_workout">بدء التمرين</string>
+    <string name="shortcut_water">إضافة 250 مل ماء</string>
+    <string name="shortcut_weigh">تسجيل الوزن</string>
+    <string name="shortcut_meals">وجبات اليوم</string>
+</resources>

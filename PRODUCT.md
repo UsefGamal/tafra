@@ -21,7 +21,7 @@ This page is the one place for product decisions. Decisions from reviews are cop
 - **See progress.** A goal card with the weight trend and a pace inside a safe band, a weekly streak with a free skip, and badges that never reward weight loss alone.
 - **Keep the data.** Versioned data with automatic upgrades, snapshots before every upgrade or import, backups the person can save anywhere, and a reminder to back up.
 - **Seasons.** Ramadan mode (suhoor and iftar slots, a capped deficit) and a maintenance phase after the goal.
-- **Languages.** English, with every screen working right-to-left. Arabic text is deferred until after the pilot (decided 19 Nov 2026); every visible string already goes through `t()` so it can be added.
+- **Languages.** English and Arabic, picked in Settings or at setup; every screen works right-to-left. Arabic is for display only: saved data, exports and safety rules keep the English names (`docs/ARABIC.md`).
 
 ## How we ship it
 
@@ -53,7 +53,7 @@ Graduation from the app, a co-op challenge, one points currency, accessory refre
 ## Decided 10 Dec 2026
 
 - No release freeze; keep merging. Recovery and mobility ship switched on.
-- Arabic text stays deferred until after the pilot; every string still goes through `t()` and RTL keeps passing.
+- Every string goes through `t()` and has its Arabic in the same change; RTL keeps passing.
 - Send backup will encrypt by default, with sending plain as a choice, once the restore test passes on two phones. Progress photos never leave the phone, for now.
 - No list of Egyptian dishes. No core/optional split: every feature stays equal. No motivation feature is cut before the pilot; friends are asked which ones they noticed.
 - Routines can keep being added. Session rotation starts small: Start marks this week's sessions not done yet.

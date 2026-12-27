@@ -32,7 +32,9 @@ import java.util.Locale;
  * silent, vibrate or Do Not Disturb unless headphones are in. Each line asks
  * for transient, may-duck audio focus, so music dips while it is said and
  * comes back after. A new line replaces the one being said. The cue words
- * are English, so the voice is English whatever the phone's language.
+ * come in the app's language ("en" or "ar"), so the voice has that language
+ * whatever the phone's. Without an Arabic voice nothing is said: an English
+ * one would read the Arabic as noise.
  */
 @CapacitorPlugin(name = "Speech")
 public class SpeechPlugin extends Plugin {
@@ -45,16 +47,16 @@ public class SpeechPlugin extends Plugin {
     private boolean ready = false;
     private boolean failed = false;
     private String waiting = null;
+    private String waitingLang = "en";
+    private String voice = ""; // the language the voice is set to
+    private PluginCall asking = null; // has(), asked before the engine was up
     private AudioFocusRequest focus;
 
     @Override
     public void load() {
         tts = new TextToSpeech(getContext(), status -> {
             if (tts == null) return;
-            if (status != TextToSpeech.SUCCESS) { failed = true; waiting = null; return; }
-            int r = tts.setLanguage(Locale.US);
-            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) r = tts.setLanguage(Locale.UK);
-            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) { failed = true; waiting = null; return; }
+            if (status != TextToSpeech.SUCCESS) { failed = true; waiting = null; answer(); return; }
             tts.setAudioAttributes(ATTRS);
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { }
@@ -64,10 +66,50 @@ public class SpeechPlugin extends Plugin {
             });
             ready = true;
             if (waiting != null) {
-                say(waiting);
+                if (use(waitingLang)) say(waiting);
                 waiting = null;
             }
+            answer();
         });
+    }
+
+    /** Voices to try, best first. */
+    private static Locale[] voices(String lang) {
+        return "ar".equals(lang) ? new Locale[] {new Locale("ar", "EG"), new Locale("ar")} : new Locale[] {Locale.US, Locale.UK};
+    }
+
+    /** Set the voice to this language; false when the phone has none. */
+    private boolean use(String lang) {
+        if (lang.equals(voice)) return true;
+        for (Locale l : voices(lang)) {
+            if (tts.setLanguage(l) >= TextToSpeech.LANG_AVAILABLE) {
+                voice = lang;
+                return true;
+            }
+        }
+        voice = "";
+        return false;
+    }
+
+    /** Is there a voice for `lang`? Resolves { ok }. */
+    @PluginMethod
+    public void has(PluginCall call) {
+        if (asking != null) asking.resolve(new JSObject());
+        asking = call;
+        if (ready || failed) answer();
+    }
+
+    private void answer() {
+        if (asking == null) return;
+        String lang = asking.getString("lang", "en");
+        JSObject out = new JSObject();
+        boolean ok = false;
+        if (!failed && tts != null) {
+            for (Locale l : voices(lang)) ok = ok || tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE;
+        }
+        out.put("ok", ok);
+        asking.resolve(out);
+        asking = null;
     }
 
     private AudioManager audio() {
@@ -105,15 +147,22 @@ public class SpeechPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text", "");
+        String lang = "ar".equals(call.getString("lang", "en")) ? "ar" : "en";
         JSObject out = new JSObject();
         if (text == null || text.isEmpty() || text.length() > 300 || tts == null || failed || !TonePlayer.allowed(getContext())) {
             out.put("spoken", false);
             call.resolve(out);
             return;
         }
-        if (ready) say(text);
-        else waiting = text;
-        out.put("spoken", true);
+        boolean spoken = true;
+        if (ready) {
+            spoken = use(lang);
+            if (spoken) say(text);
+        } else {
+            waiting = text;
+            waitingLang = lang;
+        }
+        out.put("spoken", spoken);
         call.resolve(out);
     }
 
@@ -127,7 +176,7 @@ public class SpeechPlugin extends Plugin {
     public void listen(PluginCall call) {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-US")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG".equals(call.getString("lang", "")) ? "ar-EG" : "en-US")
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         String prompt = call.getString("prompt", "");

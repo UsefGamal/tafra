@@ -16,10 +16,11 @@ export function voiceOn(training) {
 /** "30 seconds", "1 minute 30", "2 minutes". */
 export function sayTime(seconds) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));
-  if (s < 60) return `${s} second${s === 1 ? '' : 's'}`;
+  const said = (key, n) => t(n === 1 ? `cue.${key}One` : `cue.${key}`, { n });
+  if (s < 60) return said('sec', s);
   const m = Math.floor(s / 60);
   const r = s % 60;
-  return r ? `${m} minute${m === 1 ? '' : 's'} ${r}` : `${m} minute${m === 1 ? '' : 's'}`;
+  return r ? t('cue.minSec', { min: said('min', m), n: r }) : said('min', m);
 }
 
 /** What is said as interval step `index` starts. */
